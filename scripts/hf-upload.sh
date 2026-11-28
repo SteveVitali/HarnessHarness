@@ -12,7 +12,7 @@
 #   hf-upload.sh login     — REFUSED (the token never persists, REQ-XH-023)
 #
 # The declaration (hh-archive-upload-decl/1) names {phase, window,
-# ticket, dataset{repo, revision, visibility}, harvest{manifest, root},
+# ticket, dataset{repo, revision, visibility[, public_release]}, harvest{manifest, root},
 # index, files[{path, role}]}; the remediation declaration adds
 # rotated_provided, purge{note, revision}, tombstone{reason, refs[]}.
 # A second env file the decl may name — slot_token_env — carries
@@ -97,7 +97,15 @@ load_decl() {
   WINDOW="$(J window)"; PHASE="$(J phase)"; TICKET="$(J ticket)"
   REPO_ID="$(J dataset.repo)"; REV="$(J dataset.revision)"
   VIS="$(J dataset.visibility)"
-  [ "$VIS" = "private" ] || refuse "dataset.not_private"
+  if [ "$VIS" != "private" ]; then
+    # a public target is an immediate publication act — admitted only
+    # when the decl names the authorizing release record in
+    # dataset.public_release (the REQ-XH-103 scan is unchanged: every
+    # file still sweeps before upload). A bare public decl refuses.
+    REL="$(J dataset.public_release 2>/dev/null || true)"
+    [ "$VIS" = "public" ] && [ -n "$REL" ] \
+      || refuse "dataset.not_private"
+  fi
 }
 
 # REQ-XB-220 — the harvest manifest verifies locally before any upload.
@@ -189,7 +197,7 @@ rec = {"schema": "hh-archive-upload/1", "kind": kind,
                    "visibility": d["dataset"]["visibility"]},
        "tool": {"name": "hf", "package": "huggingface_hub", "version": "2.4.0",
                 "admission": "ADR-0437",
-                "scope": "one private HF dataset repository",
+                "scope": "one %s HF dataset repository" % d["dataset"]["visibility"],
                 "token_handling": "HF_TOKEN env per invocation; no login"},
        "provided": {"HF_WRITE_TOKEN": provided},
        "files": files, "commands": cmds,
