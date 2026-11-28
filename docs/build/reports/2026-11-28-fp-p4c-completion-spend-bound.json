@@ -3,7 +3,7 @@
   "gate": "GATE-G39",
   "readout_path": "docs/build/readouts/GATE-G39.md",
   "ruling": "Completion window: \"Run (recommended)\" \u2014 --resume of p4c-c-r4, exactly the 3 unresolved slots, declared ceiling $2.00.",
-  "verbatim_sha256": "a9922355031fd0c363b49e63d66d4c3c7c16a5b09b2d0e01f0dcbdc11e0b123c"
+  "verbatim_sha256": "a9922355031f0b8aba6e2da2e3950b1c34dcab44249cfc06f2032b12c47cbb52"
  },
  "bound_micros": 2000000,
  "dead_man": "the declaration's own bounds stand \u2014 driver slot deadlines + in-guest timer + teardown on completion or abort; a window that cannot complete inside the bound withholds verbatim and teardown runs",

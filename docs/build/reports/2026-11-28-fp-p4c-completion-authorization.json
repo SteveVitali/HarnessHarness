@@ -3,6 +3,7 @@
  "gate": "GATE-G39",
  "model_line": "authorized",
  "note": "GATE-G39 PASSED \u2014 run (operator verbatim 'Run (recommended)', 2026-11-28): the P4-C completion window \u2014 --resume of p4c-c-r4, exactly the 3 unresolved slots (baseline headless-terminal r2, baseline kv-store-grpc r5, V1 model-extraction-relu-logits r4), sealed schedule rows, amended fold post-hoc labelled",
+ "quote_id": "pq-48c1c225e144baa7",
  "readout_path": "docs/build/readouts/GATE-G39.md",
  "recorded_at": "2026-11-28T20:50:00Z",
  "schema": "hh-fp-authorization/1",
