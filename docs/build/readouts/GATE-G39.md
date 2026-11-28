@@ -5,7 +5,7 @@
   edits or deletes anything above it.
 -->
 # GATE-G39 readout — P4C-COMPLETE: run the 3-slot completion window
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > Completion-envelope gate for the Round-7 P4-C confirmation. The executed record is
 > append-only: this window re-executes exactly the slots the sealed manifest never
@@ -61,3 +61,11 @@ confirmation record stays append-only; a completion record amends — never rewr
 <!-- agent-drafted:begin -->
 (decision content above)
 <!-- agent-drafted:end -->
+
+## Signature
+
+- Decision 1 (run the completion window): "Run (recommended)" — operator structured
+  ruling 2026-11-28; verbatim_sha256 a9922355031f0b8aba6e2da2e3950b1c34dcab44249cfc06f2032b12c47cbb52.
+- Scope: provision + 3-slot resume window + teardown + amended fold + superseding
+  publication record, end-to-end under the declared .00 ceiling.
+- Signed 2026-11-28 (operator CLI session; the readout's lines above are unchanged).
