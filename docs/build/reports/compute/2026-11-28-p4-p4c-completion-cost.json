@@ -1,0 +1,145 @@
+{
+  "attribution": {
+    "idle_seconds": 5254.0,
+    "slot_wall_ms": 0,
+    "utilization_ppm": 0
+  },
+  "billed": {
+    "amount_micros": null,
+    "read_at": null,
+    "reason": null,
+    "record": null,
+    "source": "Cloud Billing report, project filter, read by operator",
+    "status": "pending"
+  },
+  "estimate": {
+    "free_tier_applied": false,
+    "lines_micros": {
+      "disk": 59984,
+      "egress": 120000,
+      "instance": 391190,
+      "ipv4": 7298,
+      "nat": 0
+    },
+    "rounding": "ceil per line",
+    "total_micros": 578472
+  },
+  "phase": "p4",
+  "project_id": "hh-p4-a1b2c3",
+  "provided": {
+    "OLLAMA_API_KEY": "yes",
+    "gcloud_auth": "yes"
+  },
+  "provider": "gce",
+  "quote": {
+    "ceiling_micros": 2000000,
+    "dead_man_h": 4,
+    "id": "48c1c225e144baa7"
+  },
+  "rate_table": {
+    "path": "docs/build/reports/live/pricing.json",
+    "rows": [
+      {
+        "price_micros": 268040,
+        "retrieved": "2026-11-07",
+        "sku": "e2-standard-8",
+        "source": "https://cloud.google.com/compute/vm-instance-pricing#e2_standard_machine_types",
+        "unit": "hour"
+      },
+      {
+        "price_micros": 120000,
+        "retrieved": "2026-11-07",
+        "sku": "egress",
+        "source": "https://cloud.google.com/vpc/network-pricing#egress",
+        "unit": "gib"
+      },
+      {
+        "price_micros": 5000,
+        "retrieved": "2026-11-07",
+        "sku": "ipv4",
+        "source": "https://cloud.google.com/vpc/network-pricing#ipaddress",
+        "unit": "hour"
+      },
+      {
+        "price_micros": 44000,
+        "retrieved": "2026-11-07",
+        "sku": "nat_gateway",
+        "source": "https://cloud.google.com/nat/pricing",
+        "unit": "hour"
+      },
+      {
+        "price_micros": 137,
+        "retrieved": "2026-11-07",
+        "sku": "pd-balanced",
+        "source": "https://cloud.google.com/compute/disks-image-pricing#persistent-disk-pricing",
+        "unit": "gib_hour"
+      }
+    ],
+    "schema": "hh-live-pricing/2",
+    "sha256": "045e0b8612e901505b9dbd66cbb460286ba763f8b6a169bef7721eb6251033e2"
+  },
+  "receipts": {
+    "provision": {
+      "path": "/private/tmp/hh-h21-confirm/docs/build/reports/compute/2026-11-28-p4-p4c-completion-provision.json",
+      "sha256": "50b7128a5696bc7a0662269e83099e435b5a86e977093ee71f5df5c3714fc521"
+    },
+    "teardown": {
+      "path": "/private/tmp/hh-h21-confirm/docs/build/reports/compute/2026-11-28-p4-p4c-completion-teardown.json"
+    }
+  },
+  "reconciliation": {
+    "delta_micros": null,
+    "tolerance_micros": null,
+    "verdict": "pending"
+  },
+  "record_id": "cc-b5e0eabab74a0647",
+  "recorded_at": "2026-11-28T21:31:20Z",
+  "schema": "hh-compute-cost/1",
+  "ticket": "344_R7.10",
+  "usage": {
+    "disk": {
+      "gib_seconds": 1576200.0,
+      "intervals": [
+        {
+          "from": "2026-11-28T20:03:45.737Z",
+          "to": "2026-11-28T21:31:19Z"
+        }
+      ],
+      "micros": 59984,
+      "size_gib": 300,
+      "type": "pd-balanced"
+    },
+    "egress": {
+      "gib_bound": 1.0,
+      "gib_measured": null,
+      "label": "estimated",
+      "method": "declared estimate \u2014 guest NIC counters unrecorded",
+      "micros": 120000
+    },
+    "instance": {
+      "billable_seconds": 5254.0,
+      "intervals": [
+        {
+          "from": "2026-11-28T20:03:45.737Z",
+          "state": "RUNNING",
+          "to": "2026-11-28T21:31:19Z"
+        }
+      ],
+      "machine_type": "e2-standard-8",
+      "micros": 391190,
+      "seconds": 5254.0
+    },
+    "ipv4": {
+      "kind": "ephemeral",
+      "micros": 7298,
+      "seconds": 5254.0
+    },
+    "nat": {
+      "micros": 0,
+      "present": false,
+      "seconds": 0
+    }
+  },
+  "window": "p4c-completion",
+  "zone": "us-central1-a"
+}

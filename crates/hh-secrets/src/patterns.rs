@@ -115,6 +115,12 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         min_len: 20,
     },
     SecretPattern {
+        name: "hf_token",
+        prefix: "hf_",
+        charset: CharClass::Token,
+        min_len: 20,
+    },
+    SecretPattern {
         name: "openai_key",
         prefix: "sk-",
         charset: CharClass::Token,
@@ -142,4 +148,29 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
 /// credential-shaped string.
 pub fn pem_block_is_private_key(text_after_prefix: &str) -> bool {
     text_after_prefix.contains("PRIVATE KEY-----")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hf_token_shape_registers_and_matches() {
+        // 2026-11-28 regression pin: a task-baked `hf_…` credential in
+        // sanitize-git-repo store-blobs escaped the p4c archive prescan
+        // (the pattern set lacked the HF spelling) and reached the public
+        // dataset — GitHub push protection caught the same value in the
+        // window record. The hf_token row closes the gap.
+        let pat = REGISTERED_PATTERNS
+            .iter()
+            .find(|p| p.name == "hf_token")
+            .expect("hf_token row registered");
+        let hits = pat.find_all("echo 'hf_abcdefghij0123456789abcdefghijklmnopqrst' > t");
+        assert_eq!(hits.len(), 1);
+        // too short / glued to an identifier → no hit
+        assert!(pat.find_all("hf_short").is_empty());
+        assert!(pat
+            .find_all("xhf_abcdefghij0123456789abcdefghijklmnopqrst")
+            .is_empty());
+    }
 }

@@ -172,6 +172,10 @@ LAYOUT_FUNCS = frozenset({
     # R6.20: the frontier's log-scale coordinates and deterministic
     # label placement are drawing math, recorded here — not derivations.
     ("components", "frontier_svg"),
+    # 2026-11-28: ppm -> probability/percent display text — pure
+    # formatting, recorded here like the SVG coordinate math, not a
+    # derivation (the packet's raw ppm stays annotated beside it).
+    ("sitepages", "_prob_str"), ("sitepages", "_ppm_cell"),
 })
 # The auditor's own public API — scanned differently (it formats violation
 # strings; it never transforms packet values). Not a derivation.

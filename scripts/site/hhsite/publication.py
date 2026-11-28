@@ -50,7 +50,7 @@ PHASE_GATES = {
     # "Publish — same terms as G31" (2026-11-19).
     "phase-2": ("GATE-G31",),
     "phase-3": ("GATE-G31",),
-    "phase-4": ("GATE-G31", "GATE-G38"),
+    "phase-4": ("GATE-G31", "GATE-G38", "GATE-G39"),
 }
 PHASES = tuple(sorted(set(PHASE_GATES) | {"phase-2"}))
 
@@ -270,7 +270,7 @@ def load_dir(repo_root):
             # The owner-supported basename form names the same predecessor.
             # Use its canonical identity in the archive/supersession graph.
             if isinstance(doc.get("supersedes"), str) and "/" not in doc["supersedes"]:
-                doc["supersedes"] = PUB_DIR_REL + "/" + doc["supersedes"]
+                doc["supersedes"] = "%s/%s" % (PUB_DIR_REL, doc["supersedes"])
             records.append((rel, doc))
     records.sort(key=lambda r: (r[1].get("recorded_at", ""), r[0]))
     return records, errors
@@ -310,7 +310,7 @@ def checked_pin_errors(rel, record, current_inputs, repo_root):
         raw = json.loads(raw_bytes)
         view = dict(raw)
         if isinstance(view.get("supersedes"), str) and "/" not in view["supersedes"]:
-            view["supersedes"] = PUB_DIR_REL + "/" + view["supersedes"]
+            view["supersedes"] = "%s/%s" % (PUB_DIR_REL, view["supersedes"])
         if view != record:
             return ["record view differs from the immutable record"]
         if record_digest(raw["inputs"]) != raw.get("inputs_digest"):

@@ -128,6 +128,29 @@ PUB="$T/pub.json"; mkdecl "$PUB" public ''
 expect_rc 2 "non-private dataset refuses" bash scripts/hf-upload.sh upload "$PUB"
 grep -q 'Refused{dataset.not_private}' "$T/err" && ok || bad "private-only refusal"
 
+# public is admitted only with an authorizing release record cited in
+# dataset.public_release — a bare public decl refuses, a cited one
+# uploads (the post-publication archive posture).
+python3 -I - "$PUB" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["dataset"]["public_release"] = "fixtures/publication/test-release.json"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 0 "public with release record uploads" bash scripts/hf-upload.sh upload "$PUB"
+PRCPT="$(ls -t "$REPORTS"/*-upload.json | head -1)"
+grep -q '"visibility": "public"' "$PRCPT" && ok || bad "public receipt visibility"
+
+# a non-{private,public} spelling still refuses even with a citation.
+python3 -I - "$PUB" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["dataset"]["visibility"] = "internal"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "non-standard visibility refuses" bash scripts/hf-upload.sh upload "$PUB"
+grep -q 'Refused{dataset.not_private}' "$T/err" && ok || bad "visibility refusal"
+
 # unverified harvest manifest refuses — f1's bytes drift from the
 # recorded manifest (the recorded sha no longer matches).
 cp "$HARV/MANIFEST.sha256" "$T/man.good"

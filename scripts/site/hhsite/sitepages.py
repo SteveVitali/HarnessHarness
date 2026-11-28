@@ -2150,13 +2150,15 @@ def _p4c_bound_cell(b):
         if isinstance(iv, dict) and isinstance(iv.get("kind"), str):
             kind = " <code>%s</code>" % ESC(iv["kind"])
             if isinstance(iv.get("level_ppm"), dict):
-                kind += " %s" % _tree_cell(iv["level_ppm"])
+                kind = "%s %s" % (kind, _tree_cell(iv["level_ppm"]))
         return ('<span class="micro">[%s, %s]</span>%s%s'
                 % (_span(b["low"]), _span(b["high"]), kind, extra))
     return _tree_cell(b)
 
 
-def _p4c_section(p, pkts):
+def _p4c_section(p, pkts, key="p4c",
+                 heading="Second pass — P4-C held-out confirmation",
+                 cite=("p4c-confirm",), note=None, transcripts=None):
     """The phase-4 second pass — the GATE-G38-authorized
     hh-p4-c-confirmation/1 fold rendered verbatim (R7.7): the §8.8
     two-statement claims, the typed dispositions, resolved/unresolved
@@ -2165,7 +2167,7 @@ def _p4c_section(p, pkts):
     transcript surface — the archive upload leg is deferred by the
     operator's verbatim; every unavailable leg stays the packet's own
     typed marker, never imputed."""
-    c = p["p4c"]
+    c = p[key]
     cl = c["claims"]
 
     # dispositions — one stamp per member, verdict text verbatim
@@ -2275,11 +2277,12 @@ def _p4c_section(p, pkts):
         for m in cl["exploratory_estimates"]["members"])
 
     return "".join([
-        "<h2>Second pass — P4-C held-out confirmation</h2>",
+        "<h2>%s</h2>" % ESC(heading),
         '<p class="meta">%s · schema %s · recorded %s · ticket %s</p>'
         % (_span(c["packet_disposition"]), _span(c["schema"]),
            _span(c["recorded_at"]), _span(c["ticket"])),
-        _pkt_cite(pkts, ("p4c-confirm",)),
+        _pkt_cite(pkts, cite),
+        "" if note is None else '<p class="meta">%s</p>' % ESC(note),
         '<p class="meta">%s</p>' % _span(c["determinism"]),
         disp,
         "<h3>Claims — §8.8 two-statement form verbatim</h3>",
@@ -2335,10 +2338,28 @@ def _p4c_section(p, pkts):
         _tree_table(c["terminal_state"]),
         "<h3>Input manifest</h3>",
         _tree_table(c["input_manifest"]),
-        '<p class="meta">transcripts — packet-only; the sanitized '
-        'archive upload leg is deferred by the operator\'s GATE-G38 '
-        'verbatim (no transcript links on this page)</p>',
+        '<p class="meta">%s</p>' % ESC(
+            transcripts or
+            'transcripts — packet-only; the sanitized archive upload '
+            'leg was deferred by the operator\'s GATE-G38 verbatim'),
     ])
+
+
+def _p4c_completion_section(p, pkts):
+    """The GATE-G39 completion-window amended fold — post-hoc labelled,
+    rendered through the same verbatim path as the executed packet."""
+    if not p.get("p4c_completion"):
+        return ""
+    return _p4c_section(
+        p, pkts, key="p4c_completion",
+        heading="Amended fold — completion window (post-hoc)",
+        cite=("p4c-confirm-completion",),
+        note="post-hoc: GATE-G39 completion window re-executed the 3 "
+             "unresolved slots — 370/370 recorded; the executed "
+             "packet above is never rewritten",
+        transcripts="transcripts — the sanitized p4c run-root archive "
+                    "landed on the public HF dataset "
+                    "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)")
 
 
 def phase4_page(sd, pkts, commit):
@@ -2400,9 +2421,11 @@ def phase4_page(sd, pkts, commit):
            _span(p["metric"])),
         '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
         '<p class="meta">%s</p>' % ESC(p["executed_evidence"]["text"]),
-        _pkt_cite(pkts, ("p4-fp", "p3-l2", "p4c-confirm")),
+        _pkt_cite(pkts, ("p4-fp", "p3-l2", "p4c-confirm",
+                         "p4c-confirm-completion")),
         _baseline_block(p),
         _p4c_section(p, pkts),
+        _p4c_completion_section(p, pkts),
         "<h2>First pass — fp-w4x capability demonstration</h2>",
         '<p class="meta">the exploratory first pass below is context, '
         'not the confirmatory result — the held-out confirmation is '

@@ -1,0 +1,40 @@
+{
+ "authorization": {
+  "gate": "GATE-G39",
+  "readout_path": "docs/build/readouts/GATE-G39.md",
+  "ruling": "Completion window: \"Run (recommended)\" \u2014 --resume of p4c-c-r4, exactly the 3 unresolved slots, declared ceiling $2.00.",
+  "verbatim_sha256": "a9922355031f0b8aba6e2da2e3950b1c34dcab44249cfc06f2032b12c47cbb52"
+ },
+ "bound_micros": 2000000,
+ "dead_man": "the declaration's own bounds stand \u2014 driver slot deadlines + in-guest timer + teardown on completion or abort; a window that cannot complete inside the bound withholds verbatim and teardown runs",
+ "operator_verbatim": "Run (recommended)",
+ "phase": "fp",
+ "pinned_schedule": {
+  "concurrency": 1,
+  "replicates": "sealed \u2014 the manifest's own schedule rows",
+  "seed": "p4-c-schedule-r7.4-2026-11-24 (sealed)",
+  "slots": "p4c-baseline-headless-terminal-r2, p4c-baseline-kv-store-grpc-r5, p4c-V1-model-extraction-relu-logits-r4 \u2014 the confirmation record's unresolved_members verbatim"
+ },
+ "projection_micros": {
+  "compute": {
+   "ceiling": 400000,
+   "source": "single-VM provision\u21923 slots\u2192teardown, est. ~$0.15\u20130.40"
+  },
+  "model": {
+   "ceiling": 600000,
+   "source": "3 slots at the r4 per-slot WAL profile (~56\u00b5$/baseline, ~34\u00b5$/V1 \u2192 ~146\u00b5$; headroom \u00d74)"
+  },
+  "total_ceiling_shape": 1000000
+ },
+ "recorded_at": "2026-11-28T20:52:00Z",
+ "recorded_before_first_metered_call": true,
+ "schema": "hh-fp-spend-bound/1",
+ "scope": [
+  "provision GCE instance (same posture as p4c r4)",
+  "--resume window over the sealed schedule \u2014 the 3 unresolved slots only",
+  "teardown + zero-billables verify + harvest"
+ ],
+ "stage": "completion",
+ "ticket": "344_R7.10",
+ "window": "p4c-completion"
+}
