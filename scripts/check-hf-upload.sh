@@ -134,7 +134,7 @@ grep -q 'Refused{dataset.not_private}' "$T/err" && ok || bad "private-only refus
 python3 -I - "$PUB" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-d["dataset"]["public_release"] = "docs/results/publication/phase-4-2026-11-26.json"
+d["dataset"]["public_release"] = "fixtures/publication/test-release.json"
 json.dump(d, open(sys.argv[1], "w"))
 PY
 expect_rc 0 "public with release record uploads" bash scripts/hf-upload.sh upload "$PUB"

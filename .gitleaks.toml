@@ -121,9 +121,9 @@ regexes = ['''^slot_token": "[0-9a-f]{32}"$''']
 
 
 [[allowlists]]
-description = "R7.5/R7.6 p4c window records: generic-api-key false positives on `order_key` members — 64-hex sha256 deterministic schedule-ordering digests (same member shape as committed fp-w4/fp-w4x/fp-p4x0 window records), not credentials. Scoped to these files + the exact field format; any new hit elsewhere still reports"
+description = "R7.5/R7.6/R7.10 p4c window records: generic-api-key false positives on `order_key` members — 64-hex sha256 deterministic schedule-ordering digests (same member shape as committed fp-w4/fp-w4x/fp-p4x0 window records), not credentials. Scoped to these files + the exact field format; any new hit elsewhere still reports"
 condition = "AND"
 rules = ["generic-api-key"]
-paths = ['''^docs/build/reports/2026-11-26-fp-p4c-window\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r4\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r2-attempt1-native_lane_hold\.json$''']
+paths = ['''^docs/build/reports/2026-11-26-fp-p4c-window\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r4\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r2-attempt1-native_lane_hold\.json$''', '''^docs/build/reports/2026-11-28-fp-p4c-window-r5c\.json$''']
 regexTarget = "match"
 regexes = ['''^order_key": "[0-9a-f]{64}"$''']
