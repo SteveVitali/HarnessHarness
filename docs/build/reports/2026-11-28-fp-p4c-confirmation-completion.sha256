@@ -1,0 +1,2 @@
+5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f  docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json
+# recompute: shasum -a 256 -c docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.sha256 (run from the repo root — the record is canonical Json::to_canonical_string output, CC1)

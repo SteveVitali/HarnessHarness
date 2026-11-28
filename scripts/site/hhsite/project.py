@@ -1484,6 +1484,8 @@ def phase4(inputs):
 
     return {
         "p4c": _p4c(i["p4c-confirm"]),
+        "p4c_completion": _p4c(i["p4c-confirm-completion"])
+        if "p4c-confirm-completion" in i else None,
         "baseline_label": _baseline_label(l2),
         "claim": _t(pkt, "/claim"),
         "executed_evidence": _t(pkt, "/executed_evidence"),
@@ -1608,7 +1610,8 @@ FILES = {
     "claims.json": (claims, ("estimators", "record")),
     "tfp.json": (tfp, ("p2-fp",)),
     "phase3.json": (phase3, ("p3-l1", "p3-l2", "p3-l3")),
-    "phase4.json": (phase4, ("p4-fp", "p3-l2", "p4c-confirm")),
+    "phase4.json": (phase4, ("p4-fp", "p3-l2", "p4c-confirm",
+                             "p4c-confirm-completion")),
     "pilot.json": (pilot, ("p2-pilot",)),
     "quote.json": (quote, ("p2-quote",)),
     "trials-fp.json": (trials_fp, ("p2-fp", "p2-index")),

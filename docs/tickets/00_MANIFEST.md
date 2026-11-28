@@ -690,6 +690,8 @@ pattern; REQ-XD-221's recorded-verbatim authorizations). Partition + decisions:
 | 340 | `340_R7.7__pub-p4c-land.md` | Round 7 | ticket | Publication leg: `p4c-confirm` site input + `hh-p4-c-confirmation/1` renderer + `hh-site-publication/1` mint (gate_row GATE-G38) + site-data regen + claims checks | — |
 | 341 | `341_R7.8__df-sweep.md` | Round 7 | ticket | Machinery-debt sweep: DF-R7.5-1/-2, DF-CAP7.1-1/-2, DF-R7.3-4(a) repairs; DF-R7.3-2 disposition; DF-R7.3-1 ADR draft; compute-open receipt; PR-424 conflict resolution | — |
 | 342 | `342_R7.9__probe-v345.md` | Round 7 | ticket | DF-R7.1-2 unblock: usage/activation-metric machinery + conditional operator probe window — pre-authorized ≤ $25; estimate over ceiling re-presents before spend | — |
+| 343 | `343_GATE-G39__p4c-completion.md` | Round 7 | gate | P4-C completion envelope: authorize re-executing the 3 unresolved slots under an amendment envelope — post-hoc labelled amended fold, executed record append-only | STOP |
+| 344 | `344_R7.10__p4c-completion-run.md` | Round 7 | ticket | P4-C completion run: provision + resume-seeded re-execution of the 3 cells + amended fold + republication input | — |
 
 ## Milestone gates
 **GATE-G1 — Stage-0 acceptance & ecosystem-decision revalidation** (Stage 0). Criterion (verbatim): S1/S2 gates pass and the revalidation rule is evaluated: any C5/C7/C12 score outside the assumed ±1 band, or a gate failure on the winning candidate, re-runs ADR-0009 steps 5–7 (§10.6; OQ-131).

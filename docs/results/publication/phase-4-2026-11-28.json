@@ -1,72 +1,76 @@
 {
-    "dataset": {
-        "contamination_scan_ref": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
-        "revision": "9a3feaaa2d4038698bf70080bd6374db9f6fb105",
-        "secret_scan_ref": "docs/build/reports/2026-11-19-fp-answer-scan.json",
-        "visibility": "public"
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+    "revision": "65d470e56cd30ea7903a3a1304e49a30ec673c4c",
+    "secret_scan_ref": "docs/build/reports/2026-11-19-fp-answer-scan.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/build/reports/2026-11-19-fp-dataset-card.md",
+    "sha256": "50c417b3c252bafffdae7f460e6d83572ef197fec6d313f0b7cd8d3e7212737a"
+  },
+  "dataset_flip": "done{human_h17:2026-11-19T04:23Z}",
+  "gate_row": "343 GATE-G39 (343_GATE-G39__p4c-completion.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-results-p4-fp-frozen.json",
+      "sha256": "ef6d1be98faf50bea3a2120327dd1a77e19eb779f4a31ea0f17f903a2316785c"
     },
-    "dataset_card_ref": {
-        "path": "docs/build/reports/2026-11-19-fp-dataset-card.md",
-        "sha256": "50c417b3c252bafffdae7f460e6d83572ef197fec6d313f0b7cd8d3e7212737a"
+    {
+      "path": "docs/build/reports/2026-11-26-fp-p4c-confirmation.json",
+      "sha256": "ebaf0b17f7c3ae22b1be39f2c646a17c58b4c4e23b7b233c3ede9c754752f44c"
     },
-    "dataset_flip": "done{human_h17:2026-11-19T04:23Z}",
-    "gate_row": "339 GATE-G38 (339_GATE-G38__pub-p4c.md)",
-    "inputs": [
-        {
-            "path": "docs/build/reports/2026-11-20-fp-w4x-results-p4-fp-frozen.json",
-            "sha256": "ef6d1be98faf50bea3a2120327dd1a77e19eb779f4a31ea0f17f903a2316785c"
-        },
-        {
-            "path": "docs/build/reports/2026-11-26-fp-p4c-confirmation.json",
-            "sha256": "ebaf0b17f7c3ae22b1be39f2c646a17c58b4c4e23b7b233c3ede9c754752f44c"
-        }
-    ],
-    "inputs_digest": "sha256:966bf3c4ab5a357554b0747549c5e5b15ed7d1800ee25d479ab2fc06cc6fe61e",
-    "labels": {
-        "evidence_class": "recorded execution",
-        "outside_verified": false
-    },
-    "pages": [
-        "/phase-4/"
-    ],
-    "phase": "phase-4",
-    "readout": "docs/build/readouts/GATE-G38.md",
-    "recorded_at": "2026-11-28",
-    "scan_refs": [
-        {
-            "path": "docs/build/reports/2026-11-19-fp-answer-scan.json",
-            "sha256": "f836343a99c056a0567fb2027fb4c9f9db0f90f6728765bc2cb75bddf0b13853"
-        },
-        {
-            "path": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
-            "sha256": "421399fd7025375b288ce7cc01ecd8cde39bb75ee0942a8996e90647f8284cdd"
-        },
-        {
-            "path": "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
-            "sha256": "907f38d350dd0034b77fbdb6b6ed6cbad071b136209fba11c49bfd2215a42d88"
-        },
-        {
-            "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
-            "sha256": "d56c0d91c16cca6a98c307246598ff457e3f00ce9e06cbbe748de632e50d312e"
-        },
-        {
-            "path": "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
-            "sha256": "b132c026033718bac6a8282775482a300ffed438e2b343dbffe7f259de5cc1c3"
-        },
-        {
-            "path": "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
-            "sha256": "d8d98441e0ee73b5b18bc55374ffeda9fa6746dc89341d09c2391830de1325ce"
-        },
-        {
-            "path": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json",
-            "sha256": "27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e2017d670caae51ca595f89a53d6bc055dc50e5e5e1ad2eb9c26f585f8cd"
-        }
-    ],
-    "schema": "hh-site-publication/1",
-    "supersedes": "phase-4-2026-11-26.json",
-    "supersession": {
-        "gate": "docs/build/readouts/GATE-G38.md",
-        "reason": "GATE-G38 deferred leg landed: the sanitized p4c archive uploaded (30 members \u2014 window records, run-root tree hh-run-tree/1 with 16082 members / 282 skipped{slot-token + prescan_hit} / 371 slot_token_value elisions, harvest, wiring, receipt index) to the public dataset; read-back archive_verified (docs/build/reports/archive/2026-11-28-p4-p4c-verify.json); dataset revision re-pinned a11591e9 \u2192 9a3feaaa",
-        "ticket": "post-round-tail"
+    {
+      "path": "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json",
+      "sha256": "5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f"
     }
+  ],
+  "inputs_digest": "sha256:2efcef0d9be98510f2ac70619ef8e5ba2ea186260311fc9af9055cebf35c5e2e",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/phase-4/"
+  ],
+  "phase": "phase-4",
+  "readout": "docs/build/readouts/GATE-G39.md",
+  "recorded_at": "2026-11-28",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/2026-11-19-fp-answer-scan.json",
+      "sha256": "f836343a99c056a0567fb2027fb4c9f9db0f90f6728765bc2cb75bddf0b13853"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+      "sha256": "421399fd7025375b288ce7cc01ecd8cde39bb75ee0942a8996e90647f8284cdd"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+      "sha256": "907f38d350dd0034b77fbdb6b6ed6cbad071b136209fba11c49bfd2215a42d88"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+      "sha256": "d56c0d91c16cca6a98c307246598ff457e3f00ce9e06cbbe748de632e50d312e"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+      "sha256": "b132c026033718bac6a8282775482a300ffed438e2b343dbffe7f259de5cc1c3"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+      "sha256": "d8d98441e0ee73b5b18bc55374ffeda9fa6746dc89341d09c2391830de1325ce"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json",
+      "sha256": "27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e2017d670caae51ca595f89a53d6bc055dc50e5e5e1ad2eb9c26f585f8cd"
+    }
+  ],
+  "schema": "hh-site-publication/1",
+  "supersedes": "phase-4-2026-11-26.json",
+  "supersession": {
+    "gate": "docs/build/readouts/GATE-G38.md",
+    "reason": "GATE-G38 deferred leg landed: the sanitized p4c archive uploaded (30 members \u2014 window records, run-root tree hh-run-tree/1 with 16082 members / 282 skipped{slot-token + prescan_hit} / 371 slot_token_value elisions, harvest, wiring, receipt index) to the public dataset; read-back archive_verified (docs/build/reports/archive/2026-11-28-p4-p4c-verify.json); dataset revision re-pinned a11591e9 \u2192 9a3feaaa; GATE-G39 completion window landed the same deploy: 370/370 recorded, the amended post-hoc-labelled fold (2026-11-28-fp-p4c-confirmation-completion.json) joins the rendered input set alongside the executed 11-26 packet; corrective re-pin: the first uploaded run-root-tree carried a task-baked hf_ credential (34 occurrences in sanitize-git-repo store-blobs, prescan pattern gap) \u2014 elided tree re-uploaded as commit 65d470e5, verify archive_verified (2026-11-28-p4-p4c-verify-correction.json); the pre-correction commit remains in HF history and the token is treated as exposed",
+    "ticket": "post-round-tail"
+  }
 }
