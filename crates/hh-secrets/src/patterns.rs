@@ -169,6 +169,8 @@ mod tests {
         assert_eq!(hits.len(), 1);
         // too short / glued to an identifier → no hit
         assert!(pat.find_all("hf_short").is_empty());
-        assert!(pat.find_all("xhf_abcdefghij0123456789abcdefghijklmnopqrst").is_empty());
+        assert!(pat
+            .find_all("xhf_abcdefghij0123456789abcdefghijklmnopqrst")
+            .is_empty());
     }
 }
