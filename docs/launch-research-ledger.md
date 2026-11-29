@@ -18,8 +18,8 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 
 ```text
 projectStatus:   IN_PROGRESS
-nextUnit:        B3
-lastCompleted:   C3
+nextUnit:        B4
+lastCompleted:   B3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,7 +28,7 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T21:30:08Z
+updatedAt:       2026-11-29T21:30:53Z
 ```
 
 **Current phase:** research/design waves. Waves 1–2 done (A1, A2, A3, B1, B2, C1, C2, D1, D2, E1); wave 3 in progress (B3, B4, C3); then E2, H1, O1–O3, O4.
@@ -101,7 +101,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 |---|---|---|---|---|
 | B1 | **Site generator and checker anatomy; root causes.** Map `scripts/site/` (build.py, `hhsite/*`, config, fixtures, golden, tests), `scripts/check-site.sh` and `scripts/check-publication.sh` legs (the provenance leg's `data-src` raw-verbatim rule, banned phrases and claims language, the `derive.py` D-registry and `test_sitedata` code audit, goldens), publication-record pin rules and `pages.yml`. Root-cause each audit finding S1–S12 (brief §3 §1.2) with file:line, the minimal fix, and the checker legs/goldens it changes; list the frozen experiments-spec §9 `REQ-XF-*` requirements that constrain a redesign. Reqs `REQ-LB-001…`. | R | done | [46_site-anatomy.md](research/46_site-anatomy.md) |
 | B2 | **Plain-language presentation layer (Q-L3).** A generated-sentence grammar per result kind from packet fields (never free text), percent/interval formatting as registered derivations, one "Scope & caveats" disclosure carrying each mandatory label once, glossary tooltips, de-duplication of the scope suffix, coexistence with the verbatim-pinned §8.8 statements, checker extensions (sentence ↔ packet consistency; label-once presence; no promotion), the ADR outline and the dated notes it needs against frozen `REQ-XF-*`. Depends B1, A1. Reqs `REQ-LB-101…`. | D | done | [47_plain-language-layer.md](design/47_plain-language-layer.md) |
-| B3 | **Site IA, visual design and chart set.** Page map (home, phases 1–4, external reference, method, spend, limits, data, how-to-read, glossary, about), the home hero and three findings (Q-L1), chart components each specified by inputs, encoding, accessible text, theme tokens, determinism and golden tests — dot-whisker with HF markers, per-task heatmap (HH k=5 beside HF's 3 attempts), reliability bars, exploration→confirmation shrinkage, cost-vs-accuracy, spend waterfall, pipeline diagram; OG/meta/sitemap; the headless-Chrome screenshot review protocol and acceptance. Re-read `research/29_reference-sites.md`, `design/39_results-site.md` and the brief §5 screenshots. Depends B1, B2, A1, A2. Reqs `REQ-LB-201…`. | D | in-progress | — (reserved `design/48_site-visual-design.md`) |
+| B3 | **Site IA, visual design and chart set.** Page map (home, phases 1–4, external reference, method, spend, limits, data, how-to-read, glossary, about), the home hero and three findings (Q-L1), chart components each specified by inputs, encoding, accessible text, theme tokens, determinism and golden tests — dot-whisker with HF markers, per-task heatmap (HH k=5 beside HF's 3 attempts), reliability bars, exploration→confirmation shrinkage, cost-vs-accuracy, spend waterfall, pipeline diagram; OG/meta/sitemap; the headless-Chrome screenshot review protocol and acceptance. Re-read `research/29_reference-sites.md`, `design/39_results-site.md` and the brief §5 screenshots. Depends B1, B2, A1, A2. Reqs `REQ-LB-201…`. | D | done | [48_site-visual-design.md](design/48_site-visual-design.md) |
 | B4 | **Site data layer and publication changes.** New inputs and schemas (`hh-external-reference/1`, the gap-analysis record, the diagnostic results), codec registration, `inputs.json` changes, retiring the phase-2 fixture inputs, batched publication-record re-mints (one publication gate per batch), dataset re-pin and the HF dataset card upload under Q-L8, deploy sequencing. Depends B1, A2, A3. Reqs `REQ-LB-301…`. | D | in-progress | — (reserved `design/49_site-data-publication.md`) |
 
 ## C. Documentation
@@ -173,3 +173,4 @@ Recommendations live in the notes; an agent recommendation is never recorded as 
 - 2026-11-29T21:05:31Z — C2 closed (note 51; REQ-LC-101…125): 15 frozen files → `docs/program/{founding,evidence-adoption,experiments}/`, generated anchor-forwarding stubs, guard relocation map, pure-rename commit + merge-commit landing; operator questions OQ-1 (accept 424 in-file relative links broken at new depth, with commit-pinned links from stubs/index) and OQ-2 (merge commit vs gitleaks exception) held for ratification. Wave 3 assignment: C3 → `design/52_reader-docs-design.md` (deps C1, C2, A1, B2 done).
 - 2026-11-29T21:09:01Z — A3 closed (note 45; REQ-LA-201…230): ranked descriptive causes — agent egress restriction (P2 allowlist denial on `build-cython-ext`; P4-C native lane had no network), a Pi Node OOM on `write-compressor` scored as fails (§6.8 infra-retry question), small-sample noise, HH-side agent timeouts; serving route and harness versions untested; the "900 s cap / rc −15" hypothesis ruled out. Gap records `hh-gap-extract/1` + `hh-gap-analysis/1`; diagnostic GAP-DX1 (original mini-swe-agent, allowlisted vs open egress, 84 trials, planning cap ≈ $18.5 within ≤ $25). Operator questions held for ratification. Wave 3 assignment: B4 → `design/49_site-data-publication.md` (deps B1, A2, A3 done).
 - 2026-11-29T21:30:08Z — C3 closed (note 52; REQ-LC-201…258): reader-first README prototyped against all pins (spine self-test trap F2 — reference-style links above the spine), JSON-RPC quickstart retained, code-only sparse clone, new pages, diagram plan, style guide, cold-reader protocol (three fresh agents, eleven questions, blind grader); conflict with C2 on the `docs/README.md#how-documentation-changes` anchor recorded for H1. Operator questions held for ratification.
+- 2026-11-29T21:30:53Z — B3 closed (note 48; REQ-LB-201…251): page map incl. `/reference/` ("External reference" — REQ-XC-014-safe), `/phase-2/` overview, `/how-to-read/`, `/glossary/`; eleven chart specs (six shippable now, five waiting on B4 pins); identity kept (system fonts, contrast-checked ramp, no per-harness colours); screenshot protocol (iframe for 390 px, DOM probe, rubric vs HF). Wording hazards: "every call receipted", "did not replicate". Operator questions held for ratification.
