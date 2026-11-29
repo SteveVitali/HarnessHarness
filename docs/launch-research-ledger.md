@@ -28,10 +28,10 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T21:53:43Z
+updatedAt:       2026-11-29T22:02:56Z
 ```
 
-**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); operator decision round on the notes' open questions (§Q Q-L9…) before H1; then H1, O1–O3, O4.
+**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); operator decision rounds done (Q-L9…Q-L67 decided); next H1, then O1–O3, O4.
 
 **Resume (any harness — Devin or Claude Code).** This ledger is the resume surface. In a fresh session in this worktree: read the brief, this ledger's CURRENT STATE, the row tables and the latest change-log lines; `git log --oneline main..claude/launch-spec` shows committed progress. Any row still `in-progress` whose reserved note does not exist was interrupted — re-dispatch it with the same assignment (the row text plus the Execution contract are the full prompt; a prompt template is any wave assignment in the change log). A row whose note exists but whose status is `in-progress` needs only the coordinator close (status → `done`, evidence link, change-log line). Then continue the wave order below, then the `synthesize-spec` modes `synthesize` (O1), `review` (O2), `ratify` (O3, operator answers required), then `decompose-spec mode=extend` (O4).
 
@@ -148,7 +148,7 @@ B2, C2, D2. Wave 3: B3, B4, C3. Wave 4: E2. Wave 5: H1. Then O1–O3, then O4.
 
 Answers are recorded verbatim (selected option label, plus any free text) with receipt date and
 channel. Channel for Q-L1…Q-L8: the planning conversation, Devin CLI session of 2026-11-29,
-structured-question dialog; received ≈2026-11-29T19:00Z; recorded 2026-11-29T19:11:18Z. The option
+structured-question dialog; Q-L1…Q-L8 received ≈2026-11-29T19:00Z, Q-L9…Q-L18, Q-L66 and Q-L67 received ≈2026-11-29T22:02Z (verbatim selected labels, the shown option description following the dash); recorded 2026-11-29T19:11:18Z. The option
 descriptions shown to the operator are reproduced in the [brief §2.2](launch-brief.md#22-operator-decisions-recorded-at-planning).
 Recommendations live in the notes; an agent recommendation is never recorded as an operator answer.
 
@@ -162,62 +162,77 @@ Recommendations live in the notes; an agent recommendation is never recorded as 
 | Q-L6 | Upstream synthesis rigor | "Full, subagent rows" | this ledger; O1–O4 |
 | Q-L7 | Ticket sizing / dispatch target | "Opus 1M, headless" | H1, O4 |
 | Q-L8 | Destructive or settings-level housekeeping | "Agent with confirm" | B4, D2, E1, H1 |
+| Q-L9 | Headline wording & numeral precision (A1 OQ-1, B2 OQ-1/2, C3 OQ-C3-1/4) | "Test-outcome, strict" — test-outcome wording (e.g. the pre-registered Holm test separated neither Pi nor Claude Code from mini-swe-agent, adjusted p = 1, which does not show they perform alike; P4-C 47% vs 46%, −1 point, 95% credible interval −7 to +6, not confirmed; low effort 40% lower recorded model spend per trial, descriptive), strict REQ-XF-021 precision, no lexicon amendment | B2, B3, C3, E2 |
+| Q-L10 | Run GAP-DX1 (A3 OQ-A3-1/2) | "Primary, 84 trials" — 3 network-sensitive tasks at k = 8 + 9 other P2 tasks at k = 2; planning cap ≈ $18.5; envelope $14 model / $6 compute / $5 reserve; open-minus-answer-keys egress arm by ADR; spend behind its own operator gate | A3, B4, H1 |
+| Q-L11 | Launch sequencing vs GAP-DX1 (A3 OQ-A3-7, B4 OQ-B4-9, E2 OQ-E2-3) | "Launch after GATE-LP1" | B4, E2, H1 |
+| Q-L12 | Docs-move link policy (C2 OQ-1) | "Accept + permalinks" — layout `docs/program/{founding,evidence-adoption,experiments}/`, frozen bytes untouched, anchor-forwarding stubs and program index link each record at `844f199d`, broken-link census committed | C2, H1 |
+| Q-L13 | Spend headline (A1 OQ-2, B4 OQ-B4-6) | "Per-round + range" — per-round rows with a basis column plus a range total from `hh-spend-summary/1` | B3, B4, C3, E2 |
+| Q-L14 | v0.2.0 archive binaries (D1 OQ-1, D2 OQ-1) | "Three, as now" — `hh`, `hh-kernel`, `hh-helper` | D2, C3 |
+| Q-L15 | LICENSE-APACHE text (D1 OQ-2, D2 OQ-2) | "Restore canonical" — verbatim Apache-2.0 text; CHANGELOG notes the 0.1.0 artifacts carried the reworded file | D2, E1 |
+| Q-L16 | REQ-XH-105 vs public raw_receipts/store_segment members (E1 OQ-E1-5, B4 OQ-B4-5) | "Scan, then rule" — read-only scan establishes contents; operator rules (deviation ADR vs removal) at the dataset-acts gate before any upload | B4, E1, H1 |
+| Q-L17 | Claude Code terms (E1 OQ-E1-2, C3 OQ-C3-7) | "Keep + disclose" — keep published results; add the non-Claude-model disclosure on site/README/FAQ; future docs present Claude Code only as a user-supplied, user-credentialed harness; name in plain text, no logo or implied endorsement | B3, C3, E2 |
+| Q-L18 | GitHub secret scanning + push protection (E1 OQ-E1-3, D2 OQ-8) | "Enable before launch" — both; known-fixture alerts closed with recorded dispositions; future harvests scrubbed/allowlisted | D2, E1, H1 |
+| Q-L66 | Crates publish actor (D2 OQ-4) | "Agent with confirm" | D2, H1 |
+| Q-L67 | Launch posts and disclosure (E2 OQ-E2-1/2) | "You write; disclose" — the operator writes HN/X posts and replies from the kit's fact sheet; the Show HN body states plainly that the code was built by coding agents through gated, recorded tickets | E2 |
 
 ### Agent-drafted defaults (pending operator confirmation)
 
 Collected from the notes' open questions. Each row is the recommending note's proposal,
 recorded as `agent-drafted, pending confirmation`; it becomes a decision only when the
 operator confirms it (by id or as a set), with the confirmation quoted and dated here.
+Confirmed as a set on 2026-11-29T22:02:46Z through the structured-question dialog: question "Confirm the
+agent-drafted defaults Q-L19…Q-L65 exactly as written in docs/launch-research-ledger.md §Q",
+operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written.").
 
 | id | question (abridged; source) | agent-drafted answer | status |
 |---|---|---|---|
-| Q-L19 | Phase-2 fixture inputs `p2-pilot`/`p2-quote`/`p2-index` (B1 OQ-1, B4 OQ-B4-1) | Drop from the phase-2 input set at GATE-LP1; keep the files for tests | agent-drafted, pending confirmation |
-| Q-L20 | HF reference, gap analysis, diagnostic and spend rollup placement (B4 OQ-B4-2) | New publication units `external` and `spend`, with a dated note against REQ-XF-114/129 | agent-drafted, pending confirmation |
-| Q-L21 | Outbound links and the dataset viewer (B1 OQ-2, B4 OQ-B4-3) | Declare outbound `reference_links` (HF board, dataset page); keep `dataset_origins` empty so the transcript viewer stays dormant | agent-drafted, pending confirmation |
-| Q-L22 | Dataset card front matter (B4 OQ-B4-4) | `license: other` with `license_name`/`license_link` (MIT OR Apache-2.0 for HH-authored content, third-party carve-out), `viewer: false` | agent-drafted, pending confirmation |
-| Q-L23 | `PHASE_SPEND.jsonl` (B4 OQ-B4-7) | Leave unchanged; dispositions live in the `hh-spend-summary/1` rollup and one dated correction note | agent-drafted, pending confirmation |
-| Q-L24 | Activation refold + completion authorization as phase-4 inputs (B4 OQ-B4-8) | Yes, pinned at GATE-LP1 | agent-drafted, pending confirmation |
-| Q-L25 | P2 interval level companion record (B2 OQ-3, B4 OQ-B4-10) | No companion record; render "finite-manifest interval" without a level | agent-drafted, pending confirmation |
-| Q-L26 | HF reference pin after HF's next release (A2 OQ-A2-5, B4 OQ-B4-11) | Keep v0.1.12 for launch; any re-pin is a separate external-only gate after launch | agent-drafted, pending confirmation |
-| Q-L27 | Dataset card upload form (B4 OQ-B4-12) | Direct to `main` through `hf-upload.sh` under per-act confirmation | agent-drafted, pending confirmation |
-| Q-L28 | Scan all 42 OCI images before the card states sanitization scope (B4 OQ-B4-13) | Yes (free reads) | agent-drafted, pending confirmation |
-| Q-L29 | HF board raw rows (A2 OQ-A2-1, E2 OQ-E2-4) | Commit derived per-task counts and rates only; no raw CSVs; no licence ask | agent-drafted, pending confirmation |
-| Q-L30 | HF marker interval (A2 OQ-A2-4) | HH's task bootstrap on the chart; the record carries both it and HF's own rule | agent-drafted, pending confirmation |
-| Q-L31 | Effort framing (A2 OQ-A2-6) | "Neither source separates low from high effort on these tasks" | agent-drafted, pending confirmation |
-| Q-L32 | Extra phase pins for charts (B2 OQ-4, B3 OQ-B3-7) | Pin levels-gen3, exploration/selection, W4/W4x outcome and P4-C window records in GATE-LP1 | agent-drafted, pending confirmation |
-| Q-L33 | "Scope & caveats" default (B2 OQ-5) | Collapsed, evidence class in the summary line, expanded in print | agent-drafted, pending confirmation |
-| Q-L34 | Identity mock-review gate (B3 OQ-B3-1) | One REQ-XF-101 mock-review gate after the component work, separate from the publication gate | agent-drafted, pending confirmation |
-| Q-L35 | HF markers on home card 1 (B3 OQ-B3-2) | Yes, with the fixed external label | agent-drafted, pending confirmation |
-| Q-L36 | Spend chart form (B3 OQ-B3-3) | Cumulative step chart (no REQ-XF-108 amendment) | agent-drafted, pending confirmation |
-| Q-L37 | Optimism-band companion record (B3 OQ-B3-4) | No; caption text only | agent-drafted, pending confirmation |
-| Q-L38 | Self-hosted font (B3 OQ-B3-5) | No for launch (system stacks) | agent-drafted, pending confirmation |
-| Q-L39 | OG image content (B3 OQ-B3-6) | Numberless wordmark + tagline | agent-drafted, pending confirmation |
-| Q-L40 | Review screenshots / X images in the repo (B3 OQ-B3-8, E2 OQ-E2-11) | JSON + hashes + capture recipe; at most four PNGs | agent-drafted, pending confirmation |
-| Q-L41 | Flip-share axis (B3 OQ-B3-11) | 0–50 % labelled as a diagnostic | agent-drafted, pending confirmation |
-| Q-L42 | P4-C completion packet's inherited date/ticket (B1 OQ-3, A1 OQ-4) | Dated correction note in build memory + site-side labelling; packet bytes unchanged | agent-drafted, pending confirmation |
-| Q-L43 | Dataset `revision` re-pin after the card upload (B1 OQ-6) | Re-pin in the records minted after the upload | agent-drafted, pending confirmation |
-| Q-L44 | Merge method for the docs-move PR (C2 OQ-2) | Merge commit (pure-rename commit first); no gitleaks exception | agent-drafted, pending confirmation |
-| Q-L45 | Timing of moving the launch-* program files (C2 OQ-3) | Late Round 8, own ticket | agent-drafted, pending confirmation |
-| Q-L46 | Quickstart checked block (C3 OQ-C3-2) | Keep the full clone in the checked block; sparse-clone tip in prose | agent-drafted, pending confirmation |
-| Q-L47 | Docs lexicon (C3 OQ-C3-3) | Curated `docs_banned` list over the reader doc set, with a dated note against REQ-XF-134 | agent-drafted, pending confirmation |
-| Q-L48 | Write-up timing (C3 OQ-C3-6) | Publish with GATE-LAUNCH, dated at the signature | agent-drafted, pending confirmation |
-| Q-L49 | Human cold reader (C3 OQ-C3-8, E2 OQ-E2-8) | Agent cold readers as build-harness subagents (no paid API) plus one human reader recorded `human-completed` | agent-drafted, pending confirmation |
-| Q-L50 | Crate `homepage` (D2 OQ-3) | The results site; `repository` → the HarnessHarness repo | agent-drafted, pending confirmation |
-| Q-L51 | Release flow (D2 OQ-5) | Draft release, then publish; MAINTAINING.md Releasing updated | agent-drafted, pending confirmation |
-| Q-L52 | `deleteBranchOnMerge` (D2 OQ-6) | Leave off until verified against the stacked chain-merge tooling | agent-drafted, pending confirmation |
-| Q-L53 | `claude/experiments-spec` remote branch (D2 OQ-9) | Keep until its worktree is retired | agent-drafted, pending confirmation |
-| Q-L54 | `hf_` residual disposition (E1 OQ-E1-1, OQ-E1-6) | Dated LEDGER correction: upstream TB 2.1 fixture, byte-identical; no rotation; finding closed; the "w4x unaffected" line corrected; optional FYI to TB maintainers inside the courtesy notes | agent-drafted, pending confirmation |
-| Q-L55 | Narrow the two broad gitleaks allowlists (E1 OQ-E1-4) | Yes, by ADR, narrowing only | agent-drafted, pending confirmation |
-| Q-L56 | Pi `write-compressor` exit-134 slots (A3 OQ-A3-5) | Dated note against the P2 packet; no re-fold; published numbers stand | agent-drafted, pending confirmation |
-| Q-L57 | W4/W4x archive privacy for the gap extract (A3 OQ-A3-4) | Keep private; label `recompute: operator-archive` | agent-drafted, pending confirmation |
-| Q-L58 | Serving-route arm / HH-native-with-network extension (A3 OQ-A3-3, OQ-A3-8) | Neither for launch | agent-drafted, pending confirmation |
-| Q-L59 | Launch-day channels (E2 OQ-E2-5) | HN and X on day 0; r/LocalLLaMA and an HF community post after day 2, from the same audited kit | agent-drafted, pending confirmation |
-| Q-L60 | First-week response targets (E2 OQ-E2-6) | As in note 56 F20; the operator is the only responder | agent-drafted, pending confirmation |
-| Q-L61 | Triage labels (E2 OQ-E2-7) | Add `claims`, `reproduce`, `launch-feedback`, `needs-triage` to D2's labels act | agent-drafted, pending confirmation |
-| Q-L62 | GATE-LAUNCH blocking/waivable split (E2 OQ-E2-9) | As proposed in note 56 F14; critical cold-reader failures cannot be waived | agent-drafted, pending confirmation |
-| Q-L63 | Launch freeze (E2 OQ-E2-10) | Seven days; correction-only publication allowed | agent-drafted, pending confirmation |
-| Q-L64 | Line-count census in public (E2 OQ-E2-12) | Only as a committed dated record with the src/tests split; never a headline | agent-drafted, pending confirmation |
-| Q-L65 | Courtesy note to the HF board author (E2 OQ-E2-4) | Private message ≥ 72 h before posting | agent-drafted, pending confirmation |
+| Q-L19 | Phase-2 fixture inputs `p2-pilot`/`p2-quote`/`p2-index` (B1 OQ-1, B4 OQ-B4-1) | Drop from the phase-2 input set at GATE-LP1; keep the files for tests | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L20 | HF reference, gap analysis, diagnostic and spend rollup placement (B4 OQ-B4-2) | New publication units `external` and `spend`, with a dated note against REQ-XF-114/129 | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L21 | Outbound links and the dataset viewer (B1 OQ-2, B4 OQ-B4-3) | Declare outbound `reference_links` (HF board, dataset page); keep `dataset_origins` empty so the transcript viewer stays dormant | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L22 | Dataset card front matter (B4 OQ-B4-4) | `license: other` with `license_name`/`license_link` (MIT OR Apache-2.0 for HH-authored content, third-party carve-out), `viewer: false` | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L23 | `PHASE_SPEND.jsonl` (B4 OQ-B4-7) | Leave unchanged; dispositions live in the `hh-spend-summary/1` rollup and one dated correction note | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L24 | Activation refold + completion authorization as phase-4 inputs (B4 OQ-B4-8) | Yes, pinned at GATE-LP1 | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L25 | P2 interval level companion record (B2 OQ-3, B4 OQ-B4-10) | No companion record; render "finite-manifest interval" without a level | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L26 | HF reference pin after HF's next release (A2 OQ-A2-5, B4 OQ-B4-11) | Keep v0.1.12 for launch; any re-pin is a separate external-only gate after launch | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L27 | Dataset card upload form (B4 OQ-B4-12) | Direct to `main` through `hf-upload.sh` under per-act confirmation | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L28 | Scan all 42 OCI images before the card states sanitization scope (B4 OQ-B4-13) | Yes (free reads) | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L29 | HF board raw rows (A2 OQ-A2-1, E2 OQ-E2-4) | Commit derived per-task counts and rates only; no raw CSVs; no licence ask | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L30 | HF marker interval (A2 OQ-A2-4) | HH's task bootstrap on the chart; the record carries both it and HF's own rule | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L31 | Effort framing (A2 OQ-A2-6) | "Neither source separates low from high effort on these tasks" | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L32 | Extra phase pins for charts (B2 OQ-4, B3 OQ-B3-7) | Pin levels-gen3, exploration/selection, W4/W4x outcome and P4-C window records in GATE-LP1 | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L33 | "Scope & caveats" default (B2 OQ-5) | Collapsed, evidence class in the summary line, expanded in print | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L34 | Identity mock-review gate (B3 OQ-B3-1) | One REQ-XF-101 mock-review gate after the component work, separate from the publication gate | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L35 | HF markers on home card 1 (B3 OQ-B3-2) | Yes, with the fixed external label | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L36 | Spend chart form (B3 OQ-B3-3) | Cumulative step chart (no REQ-XF-108 amendment) | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L37 | Optimism-band companion record (B3 OQ-B3-4) | No; caption text only | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L38 | Self-hosted font (B3 OQ-B3-5) | No for launch (system stacks) | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L39 | OG image content (B3 OQ-B3-6) | Numberless wordmark + tagline | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L40 | Review screenshots / X images in the repo (B3 OQ-B3-8, E2 OQ-E2-11) | JSON + hashes + capture recipe; at most four PNGs | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L41 | Flip-share axis (B3 OQ-B3-11) | 0–50 % labelled as a diagnostic | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L42 | P4-C completion packet's inherited date/ticket (B1 OQ-3, A1 OQ-4) | Dated correction note in build memory + site-side labelling; packet bytes unchanged | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L43 | Dataset `revision` re-pin after the card upload (B1 OQ-6) | Re-pin in the records minted after the upload | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L44 | Merge method for the docs-move PR (C2 OQ-2) | Merge commit (pure-rename commit first); no gitleaks exception | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L45 | Timing of moving the launch-* program files (C2 OQ-3) | Late Round 8, own ticket | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L46 | Quickstart checked block (C3 OQ-C3-2) | Keep the full clone in the checked block; sparse-clone tip in prose | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L47 | Docs lexicon (C3 OQ-C3-3) | Curated `docs_banned` list over the reader doc set, with a dated note against REQ-XF-134 | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L48 | Write-up timing (C3 OQ-C3-6) | Publish with GATE-LAUNCH, dated at the signature | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L49 | Human cold reader (C3 OQ-C3-8, E2 OQ-E2-8) | Agent cold readers as build-harness subagents (no paid API) plus one human reader recorded `human-completed` | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L50 | Crate `homepage` (D2 OQ-3) | The results site; `repository` → the HarnessHarness repo | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L51 | Release flow (D2 OQ-5) | Draft release, then publish; MAINTAINING.md Releasing updated | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L52 | `deleteBranchOnMerge` (D2 OQ-6) | Leave off until verified against the stacked chain-merge tooling | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L53 | `claude/experiments-spec` remote branch (D2 OQ-9) | Keep until its worktree is retired | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L54 | `hf_` residual disposition (E1 OQ-E1-1, OQ-E1-6) | Dated LEDGER correction: upstream TB 2.1 fixture, byte-identical; no rotation; finding closed; the "w4x unaffected" line corrected; optional FYI to TB maintainers inside the courtesy notes | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L55 | Narrow the two broad gitleaks allowlists (E1 OQ-E1-4) | Yes, by ADR, narrowing only | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L56 | Pi `write-compressor` exit-134 slots (A3 OQ-A3-5) | Dated note against the P2 packet; no re-fold; published numbers stand | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L57 | W4/W4x archive privacy for the gap extract (A3 OQ-A3-4) | Keep private; label `recompute: operator-archive` | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L58 | Serving-route arm / HH-native-with-network extension (A3 OQ-A3-3, OQ-A3-8) | Neither for launch | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L59 | Launch-day channels (E2 OQ-E2-5) | HN and X on day 0; r/LocalLLaMA and an HF community post after day 2, from the same audited kit | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L60 | First-week response targets (E2 OQ-E2-6) | As in note 56 F20; the operator is the only responder | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L61 | Triage labels (E2 OQ-E2-7) | Add `claims`, `reproduce`, `launch-feedback`, `needs-triage` to D2's labels act | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L62 | GATE-LAUNCH blocking/waivable split (E2 OQ-E2-9) | As proposed in note 56 F14; critical cold-reader failures cannot be waived | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L63 | Launch freeze (E2 OQ-E2-10) | Seven days; correction-only publication allowed | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L64 | Line-count census in public (E2 OQ-E2-12) | Only as a committed dated record with the src/tests split; never a headline | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
+| Q-L65 | Courtesy note to the HF board author (E2 OQ-E2-4) | Private message ≥ 72 h before posting | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
 
 ## Change log
 
@@ -232,3 +247,5 @@ operator confirms it (by id or as a set), with the confirmation quoted and dated
 - 2026-11-29T21:30:53Z — B3 closed (note 48; REQ-LB-201…251): page map incl. `/reference/` ("External reference" — REQ-XC-014-safe), `/phase-2/` overview, `/how-to-read/`, `/glossary/`; eleven chart specs (six shippable now, five waiting on B4 pins); identity kept (system fonts, contrast-checked ramp, no per-harness colours); screenshot protocol (iframe for 390 px, DOM probe, rubric vs HF). Wording hazards: "every call receipted", "did not replicate". Operator questions held for ratification.
 - 2026-11-29T21:31:04Z — B4 closed (note 49; REQ-LB-301…343): 13 new batch-1 inputs, two new publication units (`external`, `spend` with `hh-spend-summary/1`), phase-2 fixtures retired, inputs + records land in one commit after GATE-LP1 (five records), GATE-LP2 only if GAP-DX1 runs; 120-hex pin defect in 8 fields/5 records repaired by superseding records + one dated correction; dataset acts (full scan incl. 42 OCI images → card as README.md → delta scan) behind per-act confirmation; REQ-XH-105 ruling needed before any upload. 13 operator questions held for ratification. Wave 4 assignment: E2 → `design/56_launch-kit-design.md` (deps A1, A3, B3, C3, D2, E1 done).
 - 2026-11-29T21:53:43Z — E2 closed (note 56; REQ-LE-101…148): HN bans AI-generated/edited posts and comments — agents supply facts, the operator writes; `check-claims-trace.sh`; GATE-LAUNCH 16 criteria (12 blocking); launch after GATE-LP1 without waiting for GAP-DX1 recommended. Open questions consolidated: high-impact ones to be asked as Q-L9…Q-L18; the rest recorded as agent-drafted defaults Q-L19…Q-L65 pending confirmation.
+- 2026-11-29T22:02:08Z — Operator decision round 2 recorded verbatim: Q-L9…Q-L18, Q-L66, Q-L67 (all recommended options except Q-L15 "Restore canonical", Q-L18 "Enable before launch", Q-L66 "Agent with confirm", which carried no agent recommendation). Q-L19…Q-L65 presented for confirmation as a set.
+- 2026-11-29T22:02:46Z — Q-L19…Q-L65 confirmed as a set by the operator ("Confirm all"); 47 rows flipped to confirmed. Next unit H1.
