@@ -28,7 +28,7 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T23:21:52Z
+updatedAt:       2026-11-29T23:22:29Z
 ```
 
 **Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); O1 synthesized (`docs/launch-spec.md` v0.1); next O2 review, O3 ratify, O4 decompose.
@@ -137,7 +137,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | done | [launch-spec.md](launch-spec.md) v0.1 (Draft for operator review) |
-| O2 | Fresh-context adversarial review (`design/58_launch-spec-review.md`); dispositions in Appendix E (`accept/adapt/rebut/defer`). | S | open | — |
+| O2 | Fresh-context adversarial review (`design/58_launch-spec-review.md`); dispositions in Appendix E (`accept/adapt/rebut/defer`). | S | in-progress | — |
 | O3 | Operator ratification; freeze this ledger; write `docs/launch-decomposition-prompt.md`. | S | open | — |
 | O4 | (Downstream, not a synthesis unit) `decompose-spec mode=extend` appending Round 8 after manifest row 344, with a fresh-context split review. | S | open | — |
 
@@ -254,3 +254,4 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 - 2026-11-29T22:36:14Z — O1 assignment: a fresh-context synthesis subagent writes `docs/launch-spec.md` from notes 43–57 per H1 Part 10.1 (front matter, §0–§7, Appendices A–H incl. the C-06 frozen-note reference classification as Appendix H; ID sync must show 522 ids, 0 missing). Prompt kept at `~/hh-launch/prompts/O1.md`. The coordinator updates the outline trace from its reply.
 - 2026-11-29T22:53:56Z — O1 re-dispatch (coordinator: Claude Code session, resuming the Devin session that ended mid-O1; operator confirmed that session and its subagents stopped). The first O1 worker left scratch only (renamed to `/tmp/hh-O1.prev-interrupted/`) and no `docs/launch-spec.md`; per the Resume rule the row is re-dispatched with the unchanged assignment at `~/hh-launch/prompts/O1.md` (same baseline, allowed writes, limits and stop conditions).
 - 2026-11-29T23:21:52Z — O1 closed: `docs/launch-spec.md` v0.1 (2,904 lines; §0–§7 + Appendices A–H). ID sync PASS — 522 note ids, 522 body rows, 522 Appendix A rows, 0 missing/extra/duplicate (444 adopted, 78 merged-with); coordinator re-ran the worker's `idsync.py` and an independent note-vs-spec id diff (the only spec-only ids, REQ-LD-012/111, appear solely in the §0.3 gaps sentence). `check-living-docs.sh` OK; 113 relative links, 0 broken. Outline trace OL-01…OL-24 all `mapped(§…)`. Appendix H: 43 refs = 13 prospective, 17 base-shifted, 13 misparsed, 0 genuine errors. Worker-flagged items for O2: note 57's "nine" vs eleven frozen-spec amendment lines (App F lists eleven); REQ-LD-011 treated as merged-with REQ-LC-206; REQ-LH owner units assigned by O1 (marked "(O1)" in App A); acceptance kind/layer tags assigned by keyword rule; REQ-LE-138 order vs note 57's chain (chain governs). NQ-1, NQ-2 remain open for O3.
+- 2026-11-29T23:22:29Z — O2 assignment: a fresh-context adversarial reviewer (no authoring history) writes `design/58_launch-spec-review.md` over `docs/launch-spec.md` v0.1 at commit `2e27927c`; inputs = review mode contract, spec, brief, ledger, outline trace, notes 43–57, read-only code spot-checks; findings RV-nn with severity, evidence, proposed fix and recommended disposition; operator-only items as proposed Q-L68+; writes only that note (scratch `/tmp/hh-O2/`); same limits as the Execution contract. The coordinator dispositions into spec Appendix E. Prompt kept at `~/hh-launch/prompts/O2.md`.
