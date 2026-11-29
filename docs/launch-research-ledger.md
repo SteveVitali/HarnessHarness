@@ -19,7 +19,7 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 ```text
 projectStatus:   IN_PROGRESS
 nextUnit:        B3
-lastCompleted:   A3
+lastCompleted:   C3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,7 +28,7 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T21:09:01Z
+updatedAt:       2026-11-29T21:30:08Z
 ```
 
 **Current phase:** research/design waves. Waves 1–2 done (A1, A2, A3, B1, B2, C1, C2, D1, D2, E1); wave 3 in progress (B3, B4, C3); then E2, H1, O1–O3, O4.
@@ -110,7 +110,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 |---|---|---|---|---|
 | C1 | **Docs corpus inventory and pins.** Every human-facing doc by mode (living/frozen/historical/generated), audience, Diátaxis mode and quality; every checker pin (`check-position`, `check-examples`, `check-trace`, `check-contributing`, `check-quickstart`, `check-living-docs`, any site/claims checks over docs) with the exact pinned phrases and their mutation self-tests; inbound-reference counts (files and scripts, by path) for each frozen top-level `docs/` file a move would touch, including guards and scripts that read those paths; jargon and staleness audit of README, status, evidence and results README; diagrams present. Reqs `REQ-LC-001…`. | R | done | [50_docs-inventory.md](research/50_docs-inventory.md) |
 | C2 | **Docs IA and physical-move design (Q-L5).** Target tree for the frozen program corpus, stub format and mode marker, link-rewrite policy (living docs rewritten; historical and frozen records resolve through stubs, never rewritten), checker/guard/script updates for moved paths, `docs/README.md` mode map, AGENTS.md references, the ADR and the dated amendment notes for moved frozen files, `docs/experiments.md` → `docs/examples.md`. Depends C1. Reqs `REQ-LC-101…`. | D | done | [51_docs-ia-moves.md](design/51_docs-ia-moves.md) |
-| C3 | **Reader documentation set and style.** README rewrite outline preserving pins; `docs/status.md` restructure (current state above dated history); new pages — concepts, first-experiment tutorial, how experiments work, reproduce our results, glossary, FAQ, a dated results write-up — each with Diátaxis mode, outline, the claim sources it may cite (A1 register), diagrams (Mermaid vs committed SVG); a style guide (voice, jargon budget); the CHANGELOG backfill policy; the cold-reader acceptance protocol; the closing `agent-docs` refresh. Depends C1, C2, A1, B2. Reqs `REQ-LC-201…`. | D | in-progress | — (reserved `design/52_reader-docs-design.md`) |
+| C3 | **Reader documentation set and style.** README rewrite outline preserving pins; `docs/status.md` restructure (current state above dated history); new pages — concepts, first-experiment tutorial, how experiments work, reproduce our results, glossary, FAQ, a dated results write-up — each with Diátaxis mode, outline, the claim sources it may cite (A1 register), diagrams (Mermaid vs committed SVG); a style guide (voice, jargon budget); the CHANGELOG backfill policy; the cold-reader acceptance protocol; the closing `agent-docs` refresh. Depends C1, C2, A1, B2. Reqs `REQ-LC-201…`. | D | done | [52_reader-docs-design.md](design/52_reader-docs-design.md) |
 
 ## D. Product surface and release
 
@@ -172,3 +172,4 @@ Recommendations live in the notes; an agent recommendation is never recorded as 
 - 2026-11-29T21:04:21Z — E1 (note 55; REQ-LE-001…018), B2 (note 47; REQ-LB-101…138) and D2 (note 54; REQ-LD-101…170) closed. E1: the `hf_` residual values are byte-identical to the public TB 2.1 `sanitize-git-repo` fixture (FAKE_HUGGINGFACE_TOKEN_2) — the LEDGER finding needs a dated correction; full-history gitleaks clean under committed config. New operator questions held for ratification: B2 headline wording / precision (REQ-XF-021) / P2 interval level / extra pins / disclosure default; D2 archive binary set, canonical Apache text, crate homepage, publish actor, draft releases, branch auto-delete, secret scanning timing, `claude/experiments-spec` branch; E1 OQ-E1-1…6. Wave 3 assignment: B3 → `design/48_site-visual-design.md` (deps A1, A2, B1, B2 done); B4 and C3 wait on A3 and C2.
 - 2026-11-29T21:05:31Z — C2 closed (note 51; REQ-LC-101…125): 15 frozen files → `docs/program/{founding,evidence-adoption,experiments}/`, generated anchor-forwarding stubs, guard relocation map, pure-rename commit + merge-commit landing; operator questions OQ-1 (accept 424 in-file relative links broken at new depth, with commit-pinned links from stubs/index) and OQ-2 (merge commit vs gitleaks exception) held for ratification. Wave 3 assignment: C3 → `design/52_reader-docs-design.md` (deps C1, C2, A1, B2 done).
 - 2026-11-29T21:09:01Z — A3 closed (note 45; REQ-LA-201…230): ranked descriptive causes — agent egress restriction (P2 allowlist denial on `build-cython-ext`; P4-C native lane had no network), a Pi Node OOM on `write-compressor` scored as fails (§6.8 infra-retry question), small-sample noise, HH-side agent timeouts; serving route and harness versions untested; the "900 s cap / rc −15" hypothesis ruled out. Gap records `hh-gap-extract/1` + `hh-gap-analysis/1`; diagnostic GAP-DX1 (original mini-swe-agent, allowlisted vs open egress, 84 trials, planning cap ≈ $18.5 within ≤ $25). Operator questions held for ratification. Wave 3 assignment: B4 → `design/49_site-data-publication.md` (deps B1, A2, A3 done).
+- 2026-11-29T21:30:08Z — C3 closed (note 52; REQ-LC-201…258): reader-first README prototyped against all pins (spine self-test trap F2 — reference-style links above the spine), JSON-RPC quickstart retained, code-only sparse clone, new pages, diagram plan, style guide, cold-reader protocol (three fresh agents, eleven questions, blind grader); conflict with C2 on the `docs/README.md#how-documentation-changes` anchor recorded for H1. Operator questions held for ratification.
