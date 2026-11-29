@@ -18,8 +18,8 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 
 ```text
 projectStatus:   IN_PROGRESS
-nextUnit:        O1
-lastCompleted:   H1
+nextUnit:        O2
+lastCompleted:   O1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,10 +28,10 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T22:36:14Z
+updatedAt:       2026-11-29T23:21:52Z
 ```
 
-**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); next O1 synthesize, then O2 review, O3 ratify, O4 decompose.
+**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); O1 synthesized (`docs/launch-spec.md` v0.1); next O2 review, O3 ratify, O4 decompose.
 
 **Resume (any harness — Devin or Claude Code).** This ledger is the resume surface. In a fresh session in this worktree: read the brief, this ledger's CURRENT STATE, the row tables and the latest change-log lines; `git log --oneline main..claude/launch-spec` shows committed progress. Any row still `in-progress` whose reserved note does not exist was interrupted — re-dispatch it with the same assignment (the row text plus the Execution contract are the full prompt; a prompt template is any wave assignment in the change log). A row whose note exists but whose status is `in-progress` needs only the coordinator close (status → `done`, evidence link, change-log line). Then continue the wave order below, then the `synthesize-spec` modes `synthesize` (O1), `review` (O2), `ratify` (O3, operator answers required), then `decompose-spec mode=extend` (O4).
 
@@ -136,7 +136,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | in-progress | — |
+| O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | done | [launch-spec.md](launch-spec.md) v0.1 (Draft for operator review) |
 | O2 | Fresh-context adversarial review (`design/58_launch-spec-review.md`); dispositions in Appendix E (`accept/adapt/rebut/defer`). | S | open | — |
 | O3 | Operator ratification; freeze this ledger; write `docs/launch-decomposition-prompt.md`. | S | open | — |
 | O4 | (Downstream, not a synthesis unit) `decompose-spec mode=extend` appending Round 8 after manifest row 344, with a fresh-context split review. | S | open | — |
@@ -252,3 +252,5 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 - 2026-11-29T22:03:50Z — Wave 5 assignment: H1 → `design/57_launch-program-plan.md` (deps: all 14 notes done; §Q Q-L1…Q-L67 bind). Assignment prompt kept on the operator machine at `~/hh-launch/prompts/H1.md`.
 - 2026-11-29T22:34:31Z — H1 closed (note 57; REQ-LH-001…048; 474 note requirements + 48 program requirements = 522, each mapped to exactly one unit, ~60 alias pairs): Round 8 = 57 rows after manifest row 344 (R8.1–R8.38 incl. one GAP-DX1 skeleton window, CAP8.1, CAP8.2, DOC8.1; GATE-G40…G48; HUMAN-H22…H28), ADR-0456+ (8 + 1 conditional), 33 note conflicts ruled, guard red at baseline because LEDGER lacks the GATE-G39 decision row (R8.1 repairs + Round-8 legs). New operator questions for O3: NQ-1 (does spec ratification approve its listed frozen-spec amendments) and NQ-2 (three mid-round merge checkpoints after R8.26/R8.31/R8.38). Coordinator to classify 43 broken references inside frozen notes before O3.
 - 2026-11-29T22:36:14Z — O1 assignment: a fresh-context synthesis subagent writes `docs/launch-spec.md` from notes 43–57 per H1 Part 10.1 (front matter, §0–§7, Appendices A–H incl. the C-06 frozen-note reference classification as Appendix H; ID sync must show 522 ids, 0 missing). Prompt kept at `~/hh-launch/prompts/O1.md`. The coordinator updates the outline trace from its reply.
+- 2026-11-29T22:53:56Z — O1 re-dispatch (coordinator: Claude Code session, resuming the Devin session that ended mid-O1; operator confirmed that session and its subagents stopped). The first O1 worker left scratch only (renamed to `/tmp/hh-O1.prev-interrupted/`) and no `docs/launch-spec.md`; per the Resume rule the row is re-dispatched with the unchanged assignment at `~/hh-launch/prompts/O1.md` (same baseline, allowed writes, limits and stop conditions).
+- 2026-11-29T23:21:52Z — O1 closed: `docs/launch-spec.md` v0.1 (2,904 lines; §0–§7 + Appendices A–H). ID sync PASS — 522 note ids, 522 body rows, 522 Appendix A rows, 0 missing/extra/duplicate (444 adopted, 78 merged-with); coordinator re-ran the worker's `idsync.py` and an independent note-vs-spec id diff (the only spec-only ids, REQ-LD-012/111, appear solely in the §0.3 gaps sentence). `check-living-docs.sh` OK; 113 relative links, 0 broken. Outline trace OL-01…OL-24 all `mapped(§…)`. Appendix H: 43 refs = 13 prospective, 17 base-shifted, 13 misparsed, 0 genuine errors. Worker-flagged items for O2: note 57's "nine" vs eleven frozen-spec amendment lines (App F lists eleven); REQ-LD-011 treated as merged-with REQ-LC-206; REQ-LH owner units assigned by O1 (marked "(O1)" in App A); acceptance kind/layer tags assigned by keyword rule; REQ-LE-138 order vs note 57's chain (chain governs). NQ-1, NQ-2 remain open for O3.
