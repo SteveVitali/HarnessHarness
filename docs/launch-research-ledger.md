@@ -28,7 +28,7 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T22:34:31Z
+updatedAt:       2026-11-29T22:36:14Z
 ```
 
 **Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); next O1 synthesize, then O2 review, O3 ratify, O4 decompose.
@@ -136,7 +136,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | open | — |
+| O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | in-progress | — |
 | O2 | Fresh-context adversarial review (`design/58_launch-spec-review.md`); dispositions in Appendix E (`accept/adapt/rebut/defer`). | S | open | — |
 | O3 | Operator ratification; freeze this ledger; write `docs/launch-decomposition-prompt.md`. | S | open | — |
 | O4 | (Downstream, not a synthesis unit) `decompose-spec mode=extend` appending Round 8 after manifest row 344, with a fresh-context split review. | S | open | — |
@@ -251,3 +251,4 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 - 2026-11-29T22:02:46Z — Q-L19…Q-L65 confirmed as a set by the operator ("Confirm all"); 47 rows flipped to confirmed. Next unit H1.
 - 2026-11-29T22:03:50Z — Wave 5 assignment: H1 → `design/57_launch-program-plan.md` (deps: all 14 notes done; §Q Q-L1…Q-L67 bind). Assignment prompt kept on the operator machine at `~/hh-launch/prompts/H1.md`.
 - 2026-11-29T22:34:31Z — H1 closed (note 57; REQ-LH-001…048; 474 note requirements + 48 program requirements = 522, each mapped to exactly one unit, ~60 alias pairs): Round 8 = 57 rows after manifest row 344 (R8.1–R8.38 incl. one GAP-DX1 skeleton window, CAP8.1, CAP8.2, DOC8.1; GATE-G40…G48; HUMAN-H22…H28), ADR-0456+ (8 + 1 conditional), 33 note conflicts ruled, guard red at baseline because LEDGER lacks the GATE-G39 decision row (R8.1 repairs + Round-8 legs). New operator questions for O3: NQ-1 (does spec ratification approve its listed frozen-spec amendments) and NQ-2 (three mid-round merge checkpoints after R8.26/R8.31/R8.38). Coordinator to classify 43 broken references inside frozen notes before O3.
+- 2026-11-29T22:36:14Z — O1 assignment: a fresh-context synthesis subagent writes `docs/launch-spec.md` from notes 43–57 per H1 Part 10.1 (front matter, §0–§7, Appendices A–H incl. the C-06 frozen-note reference classification as Appendix H; ID sync must show 522 ids, 0 missing). Prompt kept at `~/hh-launch/prompts/O1.md`. The coordinator updates the outline trace from its reply.
