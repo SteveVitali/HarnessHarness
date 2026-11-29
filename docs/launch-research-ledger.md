@@ -28,7 +28,7 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T22:02:56Z
+updatedAt:       2026-11-29T22:03:50Z
 ```
 
 **Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); operator decision rounds done (Q-L9…Q-L67 decided); next H1, then O1–O3, O4.
@@ -130,7 +130,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| H1 | **Program plan and synthesis readiness.** Phase ordering and dependency DAG for a Round 8 appended after manifest row 344; every gate (publication, diagnostic spend, Q-L8 confirmations, GATE-LAUNCH) and HUMAN row; the ADR register; the ≤ $25 envelope; ticket sizing for the Opus 1M headless target (Q-L7); cross-note conflict resolution; cross-cutting invariants and out of scope for decomposition. Depends on all other rows. Reqs `REQ-LH-001…`. | A | open | — (reserved `design/57_launch-program-plan.md`) |
+| H1 | **Program plan and synthesis readiness.** Phase ordering and dependency DAG for a Round 8 appended after manifest row 344; every gate (publication, diagnostic spend, Q-L8 confirmations, GATE-LAUNCH) and HUMAN row; the ADR register; the ≤ $25 envelope; ticket sizing for the Opus 1M headless target (Q-L7); cross-note conflict resolution; cross-cutting invariants and out of scope for decomposition. Depends on all other rows. Reqs `REQ-LH-001…`. | A | in-progress | — (reserved `design/57_launch-program-plan.md`) |
 
 ## O. Spec synthesis & review process
 
@@ -249,3 +249,4 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 - 2026-11-29T21:53:43Z — E2 closed (note 56; REQ-LE-101…148): HN bans AI-generated/edited posts and comments — agents supply facts, the operator writes; `check-claims-trace.sh`; GATE-LAUNCH 16 criteria (12 blocking); launch after GATE-LP1 without waiting for GAP-DX1 recommended. Open questions consolidated: high-impact ones to be asked as Q-L9…Q-L18; the rest recorded as agent-drafted defaults Q-L19…Q-L65 pending confirmation.
 - 2026-11-29T22:02:08Z — Operator decision round 2 recorded verbatim: Q-L9…Q-L18, Q-L66, Q-L67 (all recommended options except Q-L15 "Restore canonical", Q-L18 "Enable before launch", Q-L66 "Agent with confirm", which carried no agent recommendation). Q-L19…Q-L65 presented for confirmation as a set.
 - 2026-11-29T22:02:46Z — Q-L19…Q-L65 confirmed as a set by the operator ("Confirm all"); 47 rows flipped to confirmed. Next unit H1.
+- 2026-11-29T22:03:50Z — Wave 5 assignment: H1 → `design/57_launch-program-plan.md` (deps: all 14 notes done; §Q Q-L1…Q-L67 bind). Assignment prompt kept on the operator machine at `~/hh-launch/prompts/H1.md`.
