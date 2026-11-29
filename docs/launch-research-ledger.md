@@ -18,8 +18,8 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 
 ```text
 projectStatus:   IN_PROGRESS
-nextUnit:        B4
-lastCompleted:   B3
+nextUnit:        E2
+lastCompleted:   B4
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,10 +28,10 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T21:30:53Z
+updatedAt:       2026-11-29T21:31:04Z
 ```
 
-**Current phase:** research/design waves. Waves 1–2 done (A1, A2, A3, B1, B2, C1, C2, D1, D2, E1); wave 3 in progress (B3, B4, C3); then E2, H1, O1–O3, O4.
+**Current phase:** research/design waves. Waves 1–3 done (A1–A3, B1–B4, C1–C3, D1, D2, E1); wave 4 (E2) in progress; then H1, O1–O3, O4.
 
 **Resume (any harness — Devin or Claude Code).** This ledger is the resume surface. In a fresh session in this worktree: read the brief, this ledger's CURRENT STATE, the row tables and the latest change-log lines; `git log --oneline main..claude/launch-spec` shows committed progress. Any row still `in-progress` whose reserved note does not exist was interrupted — re-dispatch it with the same assignment (the row text plus the Execution contract are the full prompt; a prompt template is any wave assignment in the change log). A row whose note exists but whose status is `in-progress` needs only the coordinator close (status → `done`, evidence link, change-log line). Then continue the wave order below, then the `synthesize-spec` modes `synthesize` (O1), `review` (O2), `ratify` (O3, operator answers required), then `decompose-spec mode=extend` (O4).
 
@@ -102,7 +102,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 | B1 | **Site generator and checker anatomy; root causes.** Map `scripts/site/` (build.py, `hhsite/*`, config, fixtures, golden, tests), `scripts/check-site.sh` and `scripts/check-publication.sh` legs (the provenance leg's `data-src` raw-verbatim rule, banned phrases and claims language, the `derive.py` D-registry and `test_sitedata` code audit, goldens), publication-record pin rules and `pages.yml`. Root-cause each audit finding S1–S12 (brief §3 §1.2) with file:line, the minimal fix, and the checker legs/goldens it changes; list the frozen experiments-spec §9 `REQ-XF-*` requirements that constrain a redesign. Reqs `REQ-LB-001…`. | R | done | [46_site-anatomy.md](research/46_site-anatomy.md) |
 | B2 | **Plain-language presentation layer (Q-L3).** A generated-sentence grammar per result kind from packet fields (never free text), percent/interval formatting as registered derivations, one "Scope & caveats" disclosure carrying each mandatory label once, glossary tooltips, de-duplication of the scope suffix, coexistence with the verbatim-pinned §8.8 statements, checker extensions (sentence ↔ packet consistency; label-once presence; no promotion), the ADR outline and the dated notes it needs against frozen `REQ-XF-*`. Depends B1, A1. Reqs `REQ-LB-101…`. | D | done | [47_plain-language-layer.md](design/47_plain-language-layer.md) |
 | B3 | **Site IA, visual design and chart set.** Page map (home, phases 1–4, external reference, method, spend, limits, data, how-to-read, glossary, about), the home hero and three findings (Q-L1), chart components each specified by inputs, encoding, accessible text, theme tokens, determinism and golden tests — dot-whisker with HF markers, per-task heatmap (HH k=5 beside HF's 3 attempts), reliability bars, exploration→confirmation shrinkage, cost-vs-accuracy, spend waterfall, pipeline diagram; OG/meta/sitemap; the headless-Chrome screenshot review protocol and acceptance. Re-read `research/29_reference-sites.md`, `design/39_results-site.md` and the brief §5 screenshots. Depends B1, B2, A1, A2. Reqs `REQ-LB-201…`. | D | done | [48_site-visual-design.md](design/48_site-visual-design.md) |
-| B4 | **Site data layer and publication changes.** New inputs and schemas (`hh-external-reference/1`, the gap-analysis record, the diagnostic results), codec registration, `inputs.json` changes, retiring the phase-2 fixture inputs, batched publication-record re-mints (one publication gate per batch), dataset re-pin and the HF dataset card upload under Q-L8, deploy sequencing. Depends B1, A2, A3. Reqs `REQ-LB-301…`. | D | in-progress | — (reserved `design/49_site-data-publication.md`) |
+| B4 | **Site data layer and publication changes.** New inputs and schemas (`hh-external-reference/1`, the gap-analysis record, the diagnostic results), codec registration, `inputs.json` changes, retiring the phase-2 fixture inputs, batched publication-record re-mints (one publication gate per batch), dataset re-pin and the HF dataset card upload under Q-L8, deploy sequencing. Depends B1, A2, A3. Reqs `REQ-LB-301…`. | D | done | [49_site-data-publication.md](design/49_site-data-publication.md) |
 
 ## C. Documentation
 
@@ -124,7 +124,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | E1 | **Security and legal pre-flight.** The `hf_` residual: byte-match the exposed values against upstream TB 2.1 `sanitize-git-repo` at `12b75656` (report match yes/no, counts and sha256 only — never the value); full-history secret-scan plan and tool availability; HF dataset scan; licences and terms for publishing results of Claude Code, Pi and mini-swe-agent on GLM-5.3-Flash via Ollama Cloud (Q-X26 record), HF and Ollama terms, TB 2.1 Apache-2.0 attribution for vendored harvest material, reuse terms of the HF board's bucket data, harness names/logos on the site; repository weight and clone guidance. Reqs `REQ-LE-001…`. | R | done | [55_security-legal-preflight.md](research/55_security-legal-preflight.md) |
-| E2 | **Launch kit and launch acceptance.** Requirements for the Show HN post, X thread, dated results write-up and courtesy note to the HF board author (claims only from the A1 register; the gap stated up front); the FAQ answer set; the claims-traceability audit; the cold-reader test (fresh context, public URLs only); clean-clone timing on macOS and Linux; pre-registered GATE-LAUNCH thresholds; post-launch triage. Depends A1, A3, B3, C3, D2, E1. Reqs `REQ-LE-101…`. | D | open | — (reserved `design/56_launch-kit-design.md`) |
+| E2 | **Launch kit and launch acceptance.** Requirements for the Show HN post, X thread, dated results write-up and courtesy note to the HF board author (claims only from the A1 register; the gap stated up front); the FAQ answer set; the claims-traceability audit; the cold-reader test (fresh context, public URLs only); clean-clone timing on macOS and Linux; pre-registered GATE-LAUNCH thresholds; post-launch triage. Depends A1, A3, B3, C3, D2, E1. Reqs `REQ-LE-101…`. | D | in-progress | — (reserved `design/56_launch-kit-design.md`) |
 
 ## H. Program plan
 
@@ -174,3 +174,4 @@ Recommendations live in the notes; an agent recommendation is never recorded as 
 - 2026-11-29T21:09:01Z — A3 closed (note 45; REQ-LA-201…230): ranked descriptive causes — agent egress restriction (P2 allowlist denial on `build-cython-ext`; P4-C native lane had no network), a Pi Node OOM on `write-compressor` scored as fails (§6.8 infra-retry question), small-sample noise, HH-side agent timeouts; serving route and harness versions untested; the "900 s cap / rc −15" hypothesis ruled out. Gap records `hh-gap-extract/1` + `hh-gap-analysis/1`; diagnostic GAP-DX1 (original mini-swe-agent, allowlisted vs open egress, 84 trials, planning cap ≈ $18.5 within ≤ $25). Operator questions held for ratification. Wave 3 assignment: B4 → `design/49_site-data-publication.md` (deps B1, A2, A3 done).
 - 2026-11-29T21:30:08Z — C3 closed (note 52; REQ-LC-201…258): reader-first README prototyped against all pins (spine self-test trap F2 — reference-style links above the spine), JSON-RPC quickstart retained, code-only sparse clone, new pages, diagram plan, style guide, cold-reader protocol (three fresh agents, eleven questions, blind grader); conflict with C2 on the `docs/README.md#how-documentation-changes` anchor recorded for H1. Operator questions held for ratification.
 - 2026-11-29T21:30:53Z — B3 closed (note 48; REQ-LB-201…251): page map incl. `/reference/` ("External reference" — REQ-XC-014-safe), `/phase-2/` overview, `/how-to-read/`, `/glossary/`; eleven chart specs (six shippable now, five waiting on B4 pins); identity kept (system fonts, contrast-checked ramp, no per-harness colours); screenshot protocol (iframe for 390 px, DOM probe, rubric vs HF). Wording hazards: "every call receipted", "did not replicate". Operator questions held for ratification.
+- 2026-11-29T21:31:04Z — B4 closed (note 49; REQ-LB-301…343): 13 new batch-1 inputs, two new publication units (`external`, `spend` with `hh-spend-summary/1`), phase-2 fixtures retired, inputs + records land in one commit after GATE-LP1 (five records), GATE-LP2 only if GAP-DX1 runs; 120-hex pin defect in 8 fields/5 records repaired by superseding records + one dated correction; dataset acts (full scan incl. 42 OCI images → card as README.md → delta scan) behind per-act confirmation; REQ-XH-105 ruling needed before any upload. 13 operator questions held for ratification. Wave 4 assignment: E2 → `design/56_launch-kit-design.md` (deps A1, A3, B3, C3, D2, E1 done).
