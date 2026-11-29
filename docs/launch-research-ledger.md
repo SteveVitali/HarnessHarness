@@ -18,8 +18,8 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 
 ```text
 projectStatus:   IN_PROGRESS
-nextUnit:        H1
-lastCompleted:   E2
+nextUnit:        O1
+lastCompleted:   H1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,10 +28,10 @@ specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T22:03:50Z
+updatedAt:       2026-11-29T22:34:31Z
 ```
 
-**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); operator decision rounds done (Q-L9…Q-L67 decided); next H1, then O1–O3, O4.
+**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); next O1 synthesize, then O2 review, O3 ratify, O4 decompose.
 
 **Resume (any harness — Devin or Claude Code).** This ledger is the resume surface. In a fresh session in this worktree: read the brief, this ledger's CURRENT STATE, the row tables and the latest change-log lines; `git log --oneline main..claude/launch-spec` shows committed progress. Any row still `in-progress` whose reserved note does not exist was interrupted — re-dispatch it with the same assignment (the row text plus the Execution contract are the full prompt; a prompt template is any wave assignment in the change log). A row whose note exists but whose status is `in-progress` needs only the coordinator close (status → `done`, evidence link, change-log line). Then continue the wave order below, then the `synthesize-spec` modes `synthesize` (O1), `review` (O2), `ratify` (O3, operator answers required), then `decompose-spec mode=extend` (O4).
 
@@ -130,7 +130,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| H1 | **Program plan and synthesis readiness.** Phase ordering and dependency DAG for a Round 8 appended after manifest row 344; every gate (publication, diagnostic spend, Q-L8 confirmations, GATE-LAUNCH) and HUMAN row; the ADR register; the ≤ $25 envelope; ticket sizing for the Opus 1M headless target (Q-L7); cross-note conflict resolution; cross-cutting invariants and out of scope for decomposition. Depends on all other rows. Reqs `REQ-LH-001…`. | A | in-progress | — (reserved `design/57_launch-program-plan.md`) |
+| H1 | **Program plan and synthesis readiness.** Phase ordering and dependency DAG for a Round 8 appended after manifest row 344; every gate (publication, diagnostic spend, Q-L8 confirmations, GATE-LAUNCH) and HUMAN row; the ADR register; the ≤ $25 envelope; ticket sizing for the Opus 1M headless target (Q-L7); cross-note conflict resolution; cross-cutting invariants and out of scope for decomposition. Depends on all other rows. Reqs `REQ-LH-001…`. | A | done | [57_launch-program-plan.md](design/57_launch-program-plan.md) |
 
 ## O. Spec synthesis & review process
 
@@ -250,3 +250,4 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 - 2026-11-29T22:02:08Z — Operator decision round 2 recorded verbatim: Q-L9…Q-L18, Q-L66, Q-L67 (all recommended options except Q-L15 "Restore canonical", Q-L18 "Enable before launch", Q-L66 "Agent with confirm", which carried no agent recommendation). Q-L19…Q-L65 presented for confirmation as a set.
 - 2026-11-29T22:02:46Z — Q-L19…Q-L65 confirmed as a set by the operator ("Confirm all"); 47 rows flipped to confirmed. Next unit H1.
 - 2026-11-29T22:03:50Z — Wave 5 assignment: H1 → `design/57_launch-program-plan.md` (deps: all 14 notes done; §Q Q-L1…Q-L67 bind). Assignment prompt kept on the operator machine at `~/hh-launch/prompts/H1.md`.
+- 2026-11-29T22:34:31Z — H1 closed (note 57; REQ-LH-001…048; 474 note requirements + 48 program requirements = 522, each mapped to exactly one unit, ~60 alias pairs): Round 8 = 57 rows after manifest row 344 (R8.1–R8.38 incl. one GAP-DX1 skeleton window, CAP8.1, CAP8.2, DOC8.1; GATE-G40…G48; HUMAN-H22…H28), ADR-0456+ (8 + 1 conditional), 33 note conflicts ruled, guard red at baseline because LEDGER lacks the GATE-G39 decision row (R8.1 repairs + Round-8 legs). New operator questions for O3: NQ-1 (does spec ratification approve its listed frozen-spec amendments) and NQ-2 (three mid-round merge checkpoints after R8.26/R8.31/R8.38). Coordinator to classify 43 broken references inside frozen notes before O3.
