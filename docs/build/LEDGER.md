@@ -17,7 +17,7 @@
 ```
 projectStatus: IN_PROGRESS
 nextTicket: DONE
-lastCompleted:   R7.9
+lastCompleted:   R7.10
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,16 +28,18 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness
 buildBranchBase: codex/harnessharness-evidence
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        codex/harnessharness-r6.53
+chainTip:        main (post-round tail merged through PRs #426–#429)
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           7
 harness:         devin-cli/swe-2-high/subagent
-updatedAt:       2026-11-26T11:50Z
+updatedAt:       2026-11-29T00:05Z
 ```
 
 ## OPEN FINDINGS
+
+- 2026-11-28 · **Task-baked `hf_` credential exposed in public dataset history — operator action flagged.** The p4c archive's first upload carried an `hf_` access token baked into `sanitize-git-repo` task store-blobs (34 occurrences / 3 variants — the `hh-secret-scan` registered pattern set lacked the HF spelling). Remediated in-repo + re-uploaded (corrected tree `65d470e5`, verify `archive_verified`, `hf_token` registered + regression pin, w4x unaffected) — but **the pre-correction commit `9a3feaaa` stays fetchable in HF git history; the token must be treated as exposed.** Revocation/rotation is the task-author credential owner's act — the operator is flagged. w4x sweep scoped-clean (no sanitize-git-repo tasks in its corpus).
 
 - 2026-11-26 · **R7.9 landed — DF-R7.1-2 unblock (FINAL manifest row 342/342): SSE usage machinery + conditional probe executed under the $25 bound (live USD $0.000007 measured).** Machinery (AC-1): `hh-hosting`'s `usage_cost` extracts usage from SSE terminal chunks — openai.chat `{"choices":[],"usage":{…}}` + anthropic `message_start`/`message_delta` merge — and `model.call.completed` carries `tokens.input.uncached`; streams without usage stay honest `absent`. Fixture `crates/hh-hosting/tests/r7_9.rs` 3/3 fails without it. Probe (AC-2): estimate = slot `slice_micros` bound $0.25 ≤ $25 → `admitted{forecast_ok}`; `ws1-proxy-session.py --mode live` local session (zero VM inside "at most one"), streamed openai.chat vs `ollama.com`/`glm-5.3-flash` ledgered `tokens.input.uncached: 19` + `measurement.cost.attributed` 7 µ$ — live end-to-end proof on the previously-absent arm class; `include_usage`-less leg stayed honest-estimate; anthropic surface fixture-covered only (no lane credential — noted verbatim); run-root retained `~/hh-retained/r7.9-probe/` (wal `e8d538c5…`), record `2026-11-26-r7.9-usage-probe.json`. Corpus+refold: `p4-activation-corpus.py` → `2026-11-26-fp-p4-activation-corpus.json` (5,124 calls/49 subjects; selected_fields covers the missing usage sources) → `fp_p4_refold`/`p4_activation_refold` → `2026-11-26-fp-p4-activation-refold.json` — measured verdicts: **V3 `withheld{inert_predicted}` 4/49 (81,632 ppm), V4 `withheld{inert_predicted}` 267/1441 (185,287 ppm, exact), V5 `admitted{forecast_ok}` 1354/5124 (264,246 ppm)** — REQ-XD-205/209 re-checked; below-floor shares withhold, never promote. **DF-R7.1-2 CLOSED** (dated disposition + lead token). Verification: hharness-hosting suite green · runner r7_9 4/4 · fmt+clippy clean · corpus deterministic · deferrals-open 4→3 (DF-R7.3-1, DF-R7.5-2, DF-R7.8-1 carried — all R7.8-scoped). Bookkeeping: BUILD_INDEX row 342; LEDGER `lastCompleted: R7.9` / `nextTicket: DONE` (manifest 342/342 — terminal row; the DONE-token guard posture is the recorded precedent); runs/R7.9.md + pr/R7.9.md. Residuals unchanged: 3 open DF rows; `pending{clock}` p4c confirming read due ~2026-11-27 07:26Z; `compute-open.sh` posture per R7.8 mint.
 - 2026-11-26 · **R7.8 landed — open-deferral sweep: five machinery repairs + dated dispositions, compute-open receipt minted, records-hygiene CI repair (offline USD $0.00).** Both drivers gained run_id-keyed session/sentinel/log/probe artifacts + stale-session archive-or-refuse (DF-R7.5-1 CLOSED); declared `--slot-memory-mb` 6144 bound wired through `connection_info.cell_spec` → `--memory <mb>m` on slot cells + the verify clone (DF-R7.5-2 — bound declared-and-wired, the OOM-kill-inside-cgroup evidence leg pending — row OPEN); post-seal `reconcile_costs` rewrites committed slot records to the sealed-WAL sum + `cost_snapshot{approximate}` (DF-CAP7.1-1 CLOSED); run-keyed `verify_tag` + `podman rm -f` pre-clean + bounded retry → typed `verifier_unavailable{container_conflict}` (DF-CAP7.1-2 CLOSED); `last-run-root-<window>` marker-resolved harvest root + remote `mkdir -p` removed (DF-R7.3-4 CLOSED — leg (b) landed R7.5). DF-R7.3-2 dated CLOSE (H21 landed; residuals stand as recorded estimates — `unavailable` compute read). DF-R7.3-1: **ADR-0455 drafted `proposed`** — drive-level `refusal` gates the leg, vacuous `pass` impossible; the fold change deliberately unlanded pending the operator's ruling (row OPEN). Records: `compute/2026-11-26-p4-p4c-teardown.json`(+`.sha256`) minted from the verbatim ops log (H21 ruling B `a6a80923…`) — `compute-open.sh` empty, the `p4 | p4c` posture discharged. Records hygiene: `check-compute-receipts` repaired from a pre-existing HEAD failure — `costvalidate` self-consistent path for `n/a{…}` teardown refs + a rowed-declaration-exception mechanism (DF-R7.8-1 minted for `fp-p4c2.json`'s executed-record defect). Verification: check-gce-backend 121/121; check-compute-receipts OK; deferrals-open 8→4 (5 closed + 1 minted). chainTip → codex/harnessharness-r6.53 · nextTicket → R7.9
