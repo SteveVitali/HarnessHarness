@@ -2,7 +2,8 @@
 
 Inputs are named in ``scripts/site/config/inputs.json``: each entry gives
 ``{id, path, schema, phase}`` — never discovered by glob. An unknown or
-mismatched schema and a missing input each exit 2 through
+mismatched schema, a missing input and a Python-produced record that
+fails its ``records.py`` codec (REQ-LB-305) each exit 2 through
 ``values.Refusal``.
 
 The record input is a Markdown file whose bounds block is marked
@@ -20,6 +21,7 @@ import json
 import re
 from pathlib import Path
 
+from . import records
 from .values import Refusal, check_hygiene
 
 BOUNDS_BEGIN = "<!-- bounds:begin -->"
@@ -73,6 +75,10 @@ class Input(object):
                 raise Refusal(
                     "input %r schema mismatch: declared %r, packet "
                     "carries %r" % (self.id, self.schema, declared))
+            # REQ-LB-305: a Python-produced record is validated by its one
+            # codec (records.py) at load — a malformed record refuses.
+            if self.schema in records.SCHEMAS:
+                records.check(self.doc, "input %r" % self.id)
         if self.schema in FIXTURE_GATED_SCHEMAS:
             fixture_ok = (entry.get("fixture") is True and
                           self.doc.get("fixture") is True)
