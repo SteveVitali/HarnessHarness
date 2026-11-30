@@ -17,21 +17,21 @@ and upstream of the [build ledger](build/LEDGER.md), whose state it never writes
 ## CURRENT STATE
 
 ```text
-projectStatus:   IN_PROGRESS
-nextUnit:        O3
-lastCompleted:   O2
-blockedOn:       operator answers for O3: NQ-1, NQ-2, Q-L68…Q-L73 (spec §1.3)
-pauseRequested:  true
+projectStatus:   DONE
+nextUnit:        DONE
+lastCompleted:   O3
+blockedOn:       (nothing)
+pauseRequested:  false
 returnPass:      (none)
 brief:           docs/launch-brief.md
 specOut:         docs/launch-spec.md
 memoryRoot:      docs
 autonomy:        checkpoint-per-wave
 round:           1
-updatedAt:       2026-11-29T23:57:47Z
+updatedAt:       2026-11-30T01:47:52Z
 ```
 
-**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); O1 synthesized; O2 reviewed (note 58) and folded (`docs/launch-spec.md` v0.2); next O3 ratify — paused by operator request, awaiting answers to NQ-1, NQ-2, Q-L68…Q-L73, O3 ratify, O4 decompose.
+**Current phase:** research/design waves. Waves 1–4 done (A1–A3, B1–B4, C1–C3, D1, D2, E1, E2); all research/design rows done (A1–H1); O1 synthesized; O2 reviewed (note 58) and folded; O3 ratified (2026-11-30T01:45:09Z; Q-L74) — `docs/launch-spec.md` canonical v1.0; **ledger frozen**. Downstream: O4 (`decompose-spec mode=extend`) from [launch-decomposition-prompt.md](launch-decomposition-prompt.md), O3 ratify, O4 decompose.
 
 **Resume (any harness — Devin or Claude Code).** This ledger is the resume surface. In a fresh session in this worktree: read the brief, this ledger's CURRENT STATE, the row tables and the latest change-log lines; `git log --oneline main..claude/launch-spec` shows committed progress. Any row still `in-progress` whose reserved note does not exist was interrupted — re-dispatch it with the same assignment (the row text plus the Execution contract are the full prompt; a prompt template is any wave assignment in the change log). A row whose note exists but whose status is `in-progress` needs only the coordinator close (status → `done`, evidence link, change-log line). Then continue the wave order below, then the `synthesize-spec` modes `synthesize` (O1), `review` (O2), `ratify` (O3, operator answers required), then `decompose-spec mode=extend` (O4).
 
@@ -138,7 +138,7 @@ obligations are `OL-*` in the [outline trace](launch-OUTLINE_TRACE.md).
 |---|---|---|---|---|
 | O1 | Synthesize `docs/launch-spec.md` from the accepted notes (front matter, §0 conventions with `req_id_pattern: REQ-L[A-H]-[0-9]+`, decision register, body by stream, appendices A–F incl. outline-superset proof). | S | done | [launch-spec.md](launch-spec.md) v0.1 (Draft for operator review) |
 | O2 | Fresh-context adversarial review (`design/58_launch-spec-review.md`); dispositions in Appendix E (`accept/adapt/rebut/defer`). | S | done | [58_launch-spec-review.md](design/58_launch-spec-review.md); spec v0.2 [Appendix E](launch-spec.md#appendix-e) |
-| O3 | Operator ratification; freeze this ledger; write `docs/launch-decomposition-prompt.md`. | S | open | — |
+| O3 | Operator ratification; freeze this ledger; write `docs/launch-decomposition-prompt.md`. | S | done | spec canonical v1.0 (§1.3; Q-L74); [launch-decomposition-prompt.md](launch-decomposition-prompt.md) |
 | O4 | (Downstream, not a synthesis unit) `decompose-spec mode=extend` appending Round 8 after manifest row 344, with a fresh-context split review. | S | open | — |
 
 **Dispatch waves.** Wave 1 (parallel, no dependencies): A1, A2, B1, C1, D1, E1. Wave 2: A3,
@@ -234,20 +234,21 @@ operator selection verbatim "Confirm all" ("I confirm Q-L19…Q-L65 as written."
 | Q-L64 | Line-count census in public (E2 OQ-E2-12) | Only as a committed dated record with the src/tests split; never a headline | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
 | Q-L65 | Courtesy note to the HF board author (E2 OQ-E2-4) | Private message ≥ 72 h before posting | confirmed (operator "Confirm all", 2026-11-29T22:02Z) |
 
-### Open for O3 (raised at O2; pending operator answer)
+### Decided at O3 (raised by note 57 and the O2 review)
 
-Options and the agent recommendation for each are in [spec §1.3](launch-spec.md); spec text marked `(pending Q-Lnn)` is written under the recommended option. Not decisions until answered.
+Channel: the Claude Code coordinator session that resumed the Devin session, structured-question dialog. Receipt stamps are `date -u` taken immediately after each dialog returned: round 1 (Q-L73, Q-L72, Q-L70, Q-L71) 2026-11-30T01:44:02Z; round 2 (Q-L69, Q-L68, NQ-1, NQ-2) 2026-11-30T01:44:41Z; ratification (Q-L74) 2026-11-30T01:45:09Z. Questions are reproduced verbatim as put; decisions are the selected option labels verbatim, followed by the option description shown. The options and agent recommendations are in spec v0.2 §1.3 (commit `fc079bda`); every selection was the recommended option.
 
-| id | question (abridged; source) | status |
-|---|---|---|
-| NQ-1 | Does spec ratification approve its listed frozen-spec amendment lines (Appendix F), incl. the 20 relocation pointer lines? (note 57; RV-20) | open |
-| NQ-2 | Minimum mid-round merge checkpoints HUMAN-H22/H23/H28 vs Q-L11 (note 57; RV-20) | open |
-| Q-L68 | If GATE-G42 rules "removal", when DS-3 runs relative to LP1 (RV-08) | open |
-| Q-L69 | How the write-up is dated at the GATE-G45 signature (RV-13) | open |
-| Q-L70 | The human cold reader's class at GATE-G45 (RV-15) | open |
-| Q-L71 | Exploration numeral "+5" vs "+4.5" (RV-21) | open |
-| Q-L72 | Whether GH-6 (secret scanning) blocks launch (RV-10) | open |
-| Q-L73 | Operator post texts written and traced before GATE-G45 (RV-01, blocker) | open |
+| id | question (verbatim as put) | decision (verbatim) | unblocks / new rows |
+|---|---|---|---|
+| Q-L73 | "Q-L73 (fixes the review's one blocker): GATE-LAUNCH item L-11 requires your day-0 HN/X post texts to have passed the claims trace, but the plan has you writing them only after the gate. How should this work?" | "Write + trace before gate (Recommended)" — You write the day-0 HN/X texts before GATE-G45 (in HUMAN-H24) and run the trace on them; changed texts and day-2 texts are re-traced in HUMAN-H25. | spec §6.2, §6.4.1, HUMAN-H24/H25; closes RV-01 |
+| Q-L72 | "Q-L72: Is GH-6 (GitHub secret scanning + push protection) blocking at the launch gate? Q-L18 said "Enable before launch", but the confirmed Q-L62 split makes GitHub-settings acts waivable per act." | "Blocking (Recommended)" — Blocking under L-8 (security evidence, REQ-LE-132), excluded from L-13's per-act waiver. Matches Q-L18 literally. | REQ-LE-132; GATE-G44/G45 |
+| Q-L70 | "Q-L70: Q-L49 requires one human cold reader in addition to the agent cold readers. What role does that human reader play at GATE-LAUNCH? (In every option the record is anonymised and consent is recorded.)" | "Required, informational (Recommended)" — Absence blocks unless you waive it in verbatim words; wrong answers become findings for R8.33, not a non-waivable critical failure. | REQ-LE-127; HUMAN-H24 |
+| Q-L71 | "Q-L71: The pinned exploration statement reads "+4.5" byte-exact, while Q-L9 requires strict whole-percent precision in plain sentences. How should the exploration estimate appear in plain sentences and the launch kit?" | `"+5" with caption (Recommended)` — Plain sentence and kit say "+5 points", with the fixed caption "rounded to whole points; the recorded statement reads +4.5". Keeps Q-L9 strict. | spec Appendix B.3 (K8) |
+| Q-L69 | "Q-L69: Q-L48 says the results write-up is "dated at the GATE-LAUNCH signature", but the date isn't known until you sign, and any later commit to a public surface re-opens acceptance. How should the dating work?" | "Dating-only commit (Recommended)" — After the signature, a dating-only commit (filename + dateline) that you merge, with L-4 re-run on the write-up and L-9 CI; it becomes the launch commit of record. Keeps Q-L48 literally. | REQ-LC-230, REQ-LE-107, REQ-LE-136; HUMAN-H25 |
+| Q-L68 | "Q-L68: If GATE-G42 rules "removal" for the public raw_receipts/store_segment members of the HF dataset (a destructive external delete, DS-3), when does DS-3 run relative to the LP1 publication gate?" | "Before LP1 (Recommended)" — DS-3 is confirmed at GATE-G42 as a conditional act and run by R8.22 before DS-0b, so the LP1 records pin the post-removal revision; launch waits for it. Records never pin bytes ruled for removal. | REQ-LB-334; GATE-G42; R8.22 |
+| NQ-1 | "NQ-1: Does ratifying the launch spec approve its frozen-spec amendment lines (Appendix F: the eleven amendments to REQ-XF/XD/XC/XB rows, plus the twenty relocation pointer lines F-13…F-32), or must each be approved at a gate?" | "Ratification approves all (Recommended)" — Ratification approves the eleven amendment lines and the twenty pointer lines, re-listed in GATE-G40's readout; anything not enumerated needs its own gate. | spec Appendix F (F-01…F-11, F-13…F-32 approved at ratification; conditional F-12 at GATE-G42); GATE-G40 readout |
+| NQ-2 | "NQ-2: Launching before the GAP-DX1 diagnostic (Q-L11) needs a release tag on a merged-main SHA and merged LP1 records, so a single end-of-round merge doesn't work. Which merges to main should be minimum HUMAN checkpoints?" | "H22/H23/H28 minimum (Recommended)" — HUMAN-H22 (after R8.26), HUMAN-H23 (after R8.31) and HUMAN-H28 (after R8.38) as the minimum merge points; merging more often is always allowed. | REQ-LH-007; RI-15 |
+| Q-L74 | "Ratify docs/launch-spec.md v0.2 as canonical, with NQ-1, NQ-2 and Q-L68…Q-L73 answered as just recorded? Ratifying flips the spec to canonical, approves the 31 Appendix F frozen-spec amendment and pointer lines (per your NQ-1 answer), freezes the launch research ledger, and writes the decomposition hand-off for O4." | "Ratify v0.2 (Recommended)" — Spec becomes canonical (v1.0); ledger frozen; docs/launch-decomposition-prompt.md written. Decomposition (O4) is a separate next step. | O3 → spec canonical v1.0 (pre-flip v0.2 sha256 `0a0eedc7e4288bb805f539d6aeaf462c90f1e50025564f242006b8f05f964106`); O4 |
 
 ## Change log
 
@@ -271,3 +272,6 @@ Options and the agent recommendation for each are in [spec §1.3](launch-spec.md
 - 2026-11-29T23:21:52Z — O1 closed: `docs/launch-spec.md` v0.1 (2,904 lines; §0–§7 + Appendices A–H). ID sync PASS — 522 note ids, 522 body rows, 522 Appendix A rows, 0 missing/extra/duplicate (444 adopted, 78 merged-with); coordinator re-ran the worker's `idsync.py` and an independent note-vs-spec id diff (the only spec-only ids, REQ-LD-012/111, appear solely in the §0.3 gaps sentence). `check-living-docs.sh` OK; 113 relative links, 0 broken. Outline trace OL-01…OL-24 all `mapped(§…)`. Appendix H: 43 refs = 13 prospective, 17 base-shifted, 13 misparsed, 0 genuine errors. Worker-flagged items for O2: note 57's "nine" vs eleven frozen-spec amendment lines (App F lists eleven); REQ-LD-011 treated as merged-with REQ-LC-206; REQ-LH owner units assigned by O1 (marked "(O1)" in App A); acceptance kind/layer tags assigned by keyword rule; REQ-LE-138 order vs note 57's chain (chain governs). NQ-1, NQ-2 remain open for O3.
 - 2026-11-29T23:22:29Z — O2 assignment: a fresh-context adversarial reviewer (no authoring history) writes `design/58_launch-spec-review.md` over `docs/launch-spec.md` v0.1 at commit `2e27927c`; inputs = review mode contract, spec, brief, ledger, outline trace, notes 43–57, read-only code spot-checks; findings RV-nn with severity, evidence, proposed fix and recommended disposition; operator-only items as proposed Q-L68+; writes only that note (scratch `/tmp/hh-O2/`); same limits as the Execution contract. The coordinator dispositions into spec Appendix E. Prompt kept at `~/hh-launch/prompts/O2.md`.
 - 2026-11-29T23:57:47Z — O2 closed: review note 58 (25 findings: 1 blocker, 15 major, 9 minor) dispositioned by a fresh author-reviser worker into spec v0.2 Appendix E (41 rows: 30 accept, 5 adapt, 0 rebut, 6 defer → O3); RV-03 acceptance tags re-derived for every row under §0.5 (75 build-leg tags changed); coordinator re-verified ID sync PASS (522/522/522, 0 missing/extra/dup, 0 synthesis-allocated), living-docs OK, every RV-01…RV-25 present in Appendix E. Open for O3 (§Q above, spec §1.3): NQ-1, NQ-2, Q-L68…Q-L73. Outline trace unchanged (sections unchanged; spec Appendix D carries the HUMAN-H24/H25 notes). Paused at operator request (`pauseRequested: true`) before O3; resume by presenting spec §1.3 to the operator (`synthesize-spec` mode `ratify`).
+- 2026-11-30T01:43:41Z — Resumed by operator ("resume"); `pauseRequested: false`. O3 (ratify) begins: NQ-1, NQ-2, Q-L68…Q-L73 presented from spec §1.3 through the structured-question dialog.
+- 2026-11-30T01:45:09Z — O3: operator answered NQ-1, NQ-2, Q-L68…Q-L73 (all recommended options; verbatim in §Q "Decided at O3") and ratified (Q-L74). Spec flipped to canonical v1.0 (pre-flip v0.2 sha256 `0a0eedc7…`, commit `fc079bda`): pending markers resolved to `(per …)`, §1.3 records the decisions, Appendix F approvers set per NQ-1 (F-12 conditional stays with GATE-G42, not enumerated in the chosen option), Appendix E defer rows marked resolved. ID sync PASS after the flip. H1-OQ-3 satisfied by the O1-close line above (Appendix H: 13 prospective, 17 base-shifted, 13 misparsed, 0 genuine errors). Hand-off written: `docs/launch-decomposition-prompt.md`.
+- 2026-11-30T01:47:52Z — Ledger frozen at ratification, round 1. `projectStatus: DONE`; this ledger is now historical (corrections by dated note only). O4 is downstream: run `decompose-spec` per the hand-off.
