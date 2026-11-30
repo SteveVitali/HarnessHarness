@@ -1,5 +1,5 @@
 # GATE-G40 — Round-8 registration review; authorizes R8.1 only · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -82,3 +82,8 @@ All reads at 2026-11-30T07:01:58Z in `~/MetaHarness-harnessharness-r8` at `b8375
 8–9. Items 8–9 quoted for the record — acknowledge.
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received in the structured-question dialog between the readout commit 144dbfbf (2026-11-30T07:05:58Z) and the session's resume after an interruption; exact receipt time lost, recorded at resume 2026-11-30T07:43:55Z, via the Claude Code orchestrator session's structured-question dialog): "Accept all; authorize R8.1 only" — PASSED: items 1–9 accepted as presented, including both flagged deviations; scoped bootstrap authorizes R8.1 only (guard --no-checker route DISPATCH — R8.1 + validator 0 violations), expiring at R8.1's landing.
+GATE DECISIONS row: 2026-11-30T07:43:55Z | GATE-G40
+Operator confirmation of agent-drafted text: none given separately; the decision accepts the evidence items as presented. The agent-drafted block (sha256:42c7c09bb75e) is not represented as hash-confirmed.
+Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
