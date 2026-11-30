@@ -72,6 +72,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 
 1. Note 56 F14's criterion verbatim (spec §6.4.1, quoted above) with GATE-LP1 read as GATE-G43 and GATE-LP2 as GATE-G47 (C-11, REQ-LH-016): L-1…L-16 at a single launch commit on `main`.
 2. Blocking: L-1 to L-9, L-11, L-12 (for a row that blocks a stated claim) and L-15. Waivable only by the operator's verbatim words per item: L-10, L-13, L-14, L-16, the crates sub-item of L-2 and a non-critical shortfall in L-5; a waived item stays listed with its state and is never reported as passed.
+   - **Decomposition note (not spec text; split review SR-13):** GH-6 (secret scanning + push protection) is evidenced under blocking L-8 and excluded from L-13's per-act decline, so it is not waivable under L-13 (Q-L72, REQ-LE-132).
 3. Q-L62 verbatim: "As proposed in note 56 F14; critical cold-reader failures cannot be waived".
 4. Cold-reader thresholds (REQ-LE-125): "3 of 3 valid sessions; each 5/5 critical answers graded correct (partial = fail); ≥ 4/6 others correct; 0 must-not violations"; the human reader (Q-L49) recorded `human-completed` under L-5, informational, never the agent pass (REQ-LE-127; RV-15, per Q-L70).
 5. The readout also carries the do-not-claim list verbatim (spec Appendix B.2), the residual risks and the freeze terms of Q-L63 and REQ-LE-140. Posting begins only after `Status: PASSED` (REQ-LH-016).
@@ -93,6 +94,8 @@ This gate does not pass while any `OPEN` row in `DEFERRALS.md` scoped to the wor
 ## Disposition
 
 Recorded only from the operator's own words, never ticked or signed by an agent: the readout (READOUT shape) appends a Signature block with the decision verbatim and its `verbatim_sha256`, and flips its single `Status:` line to PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE (+ what would pass it); the same words, verbatim, go in `docs/build/LEDGER.md` GATE DECISIONS (`kind: decision`). Old acceptance never substitutes; a pending or failed gate stops dependent dispatch. Gate ids are matched as tokens; the alias above never appears as an id (C-11, RI-14).
+
+**Decomposition note (not spec text; split review SR-17):** before presentation the coordinator appends HUMAN-H24's evidence pointers (L-5 human sub-item, L-11, L-14) to this readout in R8.32's labelled agent-drafted block (BM-GATE-08) and commits the operator-supplied trace records.
 
 ## Operating clauses
 

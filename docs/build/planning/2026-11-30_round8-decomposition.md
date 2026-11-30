@@ -1,7 +1,7 @@
 # Round 8 — decomposition record (launch readiness)
 
-- **Status:** decomposition draft — O4 author pass (`decompose-spec mode=extend` Phases 0–3 and 5). The Phase-4 fresh-context split review is a separate worker and is **pending**; GATE-G40 is pending. No row is landed, no gate pre-signed, nothing executed.
-- **Written:** 2026-11-30T02:11:22Z (`date -u`).
+- **Status:** decomposition — O4 author pass (`decompose-spec mode=extend` Phases 0–3 and 5) with the Phase-4 fold-back applied: the fresh-context split review (SR-01…SR-23) is dispositioned in the [Phase-4 review record](#phase-4-review-record) and the operator rulings OQ-1…OQ-4 are recorded there. GATE-G40 is pending. No row is landed, no gate pre-signed, nothing executed.
+- **Written:** 2026-11-30T02:11:22Z (`date -u`); Phase-4 fold-back 2026-11-30T05:14:43Z.
 - **Invocation (frozen hand-off §1):** `decompose-spec spec=docs/launch-spec.md build_name=launch mode=extend tickets_dir=docs/tickets tail=minimal req_id_pattern='REQ-L[A-H]-[0-9]+' dispatch_target='<fresh top-level Opus-class session, 1M context, headless>'`.
 - **Skills:** `decompose-spec` (SKILL.md, episteme copy) and `build-memory` (the episteme copy is a symlink to the agent-skills checkout — one source; layout.md, templates/ticket.md, ticket-skeleton.md, GATE.md, HUMAN.md, tail/).
 
@@ -94,7 +94,7 @@ Totals: 57 rows = 41 implement-spec (37 tickets + 1 skeleton + 2 capstones + 1 d
 - **Owner assignment: Appendix A verbatim**, including the 15 merged-with aliases owned at a row other than their target's owner (table below). This departs from the Round-6 register rule "an alias inherits its target's owner" because the ratified Appendix A says otherwise; the register records `target_primary` beside `primary`.
 - **Per-id AC lines are derived mechanically** from each id's spec acceptance cell (hook, kind, layer and a ≤ 170-character method excerpt), with a short requirement label; the spec row governs (cite, don't copy). Unit-level ACs (guard route, CI mode, byte-equality, act order) are hand-authored from §7.1–§7.3.
 - **Layer words:** contracts keep the spec's D/E/R/P layer letters (§0.5; the round-5 ladder) and state the BM-STATUS-01 reading once per contract (D, E → engineered/fixture-verified; R → recorded execution, never live-executed; P → public or human-completed by after-state read).
-- **LEDGER registration:** `chainTip: main` and `buildBranchBase: main` (both resolve; equal = the pre-first-ticket case the guard accepts); the earlier `codex/harnessharness-evidence` base and the `main (post-round tail …)` tip text are replaced in place (values only, BM-LEDGER-08). `pinnedBaseSha` (`001490c1…`, an ancestor of `main`) and `buildWorktree` are unchanged — orchestrate-build SETUP decides both (the launch worktree vs the shared build worktree is an operator call). `harness: claude-code/opus-1m/headless` names Q-L7's class; each run ledger records the exact model id (BM-HARNESS-01).
+- **LEDGER registration:** `chainTip: main` and `buildBranchBase: main` (both resolve; equal = the pre-first-ticket case the guard accepts); the earlier `codex/harnessharness-evidence` base and the `main (post-round tail …)` tip text are replaced in place (values only, BM-LEDGER-08). `pinnedBaseSha` (`001490c1…`, an ancestor of `main`) and `buildWorktree` are unchanged — orchestrate-build SETUP decides both (the launch worktree vs the shared build worktree is an operator call). At the Phase-4 fold-back, operator ruling OQ-1 settled it: `buildWorktree` now holds the placeholder `(unset; OQ-1: …)` — SETUP creates a new dedicated local worktree from `main` after the registration PR merges — and `pinnedBaseSha` stays for SETUP to pin. `harness: claude-code/opus-1m/headless` names Q-L7's class; each run ledger records the exact model id (BM-HARNESS-01).
 - **Manifest:** `## Spec amendments applied` is not touched (Appendix F lines are written by their owning units at landing); the `req_id_pattern:` header line is unchanged (spec §7.4).
 
 ## Merged-with aliases owned away from their target
@@ -123,45 +123,47 @@ A shared decision lands once, in the earliest row that needs it; later rows cite
 
 | decision | owner | consumers |
 |---|---|---|
-| Round-8 guard legs, act-readout semantics, `unused{…}` disposition, GATE-G39 restatement, baseline amendments, AR-01 | R8.1 | every Round-8 gate/HUMAN row; R8.6; CAP8.1; CAP8.2 |
-| Single Python codec `scripts/site/hhsite/records.py`; `hh-spend-summary/1` | R8.2 | R8.8, R8.9, R8.16, R8.17, R8.21, R8.22, R8.35, R8.37 |
+| Round-8 guard legs, act-readout semantics, `unused{…}` disposition, GATE-G39 restatement, baseline amendments, the inputs leg (SR-07), AR-01 incl. the headless dispatch posture (OQ-2) | R8.1 | every Round-8 gate/HUMAN row; R8.6; CAP8.1; CAP8.2 |
+| Single Python codec `scripts/site/hhsite/records.py` (framework, `packets.Input` load hook); `hh-spend-summary/1`; the REQ-LB-306 producer-convention helper (SR-03) | R8.2 | R8.8, R8.9, R8.16, R8.17, R8.21, R8.22, R8.35, R8.37 (R8.16 and R8.21 add their codecs into the module) |
 | Benchmark-fixture registry (by sha256); per-member prescan outcome; terms record; AR-02 | R8.3 | R8.15, R8.21, R8.22, R8.32 |
 | CLI help table, discovery order, spawn rule; AR-03 | R8.4 | R8.5, R8.24, R8.27 |
 | Release tooling, `release.yml`, licence text; AR-04 | R8.5 | R8.25, R8.26, R8.27 |
-| `hh-docs-relocation/1`, `relocation.py`, `Guard.path()` (guard 1.3.0); AR-05 | R8.6 | R8.7, R8.30, R8.31 |
-| Units and text-span provenance helpers | R8.8 | R8.9, R8.10, R8.13, R8.14 |
+| `hh-docs-relocation/1`, `relocation.py`, `Guard.path()` (guard 1.3.0); AR-05 — distinct from the existing `hh-site-publication-relocations/1`, whose helpers it reuses (SR-20) | R8.6 | R8.7, R8.30, R8.31 |
+| Units, text-span provenance helpers and the F19 site-data key shape (value/text/absent objects with `src`; REQ-LB-338's predicate, audited by R8.17 — SR-04); the producer-record leg (SR-07) | R8.8 | R8.9, R8.10, R8.11, R8.13, R8.14, R8.17 |
 | Publication units `external`/`spend`, token gate matching, overlay, `hh-site-deploy-verify/1`; AR-06 | R8.9 | R8.17, R8.22, R8.23, R8.27, R8.32, R8.38, CAP8.2 |
-| `hh-site-sentences/1`, D-2 functions, D-9…D-13, lexicon lists, `docs_banned` decision; AR-07 | R8.10 | R8.11, R8.12, R8.14, R8.17, R8.19, R8.24, R8.29 |
+| `hh-site-sentences/1` (incl. the reserved `@short` slot — SR-19), D-2 functions, D-9…D-13, lexicon lists, `docs_banned` decision; AR-07 | R8.10 | R8.11, R8.12, R8.14, R8.17, R8.19, R8.24, R8.29 |
 | `scripts/glossary.json` (single glossary source) | R8.11 | R8.15, R8.20 |
 | Claims register, tokenizer (in `scripts/claims/`), `hh-claims-trace/1` | R8.12 | R8.19, R8.25, R8.29, R8.32, HUMAN-H24, HUMAN-H25 |
 | Chart kit `hhsite/charts/`, identity tokens | R8.13 | R8.14, R8.15, R8.17, R8.18, R8.20 |
-| `hh-external-reference/1`, `hh-gap-analysis/1` | R8.16 | R8.17, R8.22, R8.37 |
+| `hh-external-reference/1`, `hh-gap-extract/1`, `hh-gap-analysis/1` and their codecs in R8.2's `records.py` (SR-03) | R8.16 | R8.17, R8.22, R8.37 |
 | Screenshot review tool and record form | R8.18 | GATE-G41, R8.29 |
 | `check-reader-docs.sh`, `docs/style.md`, `docs_banned` list (created) | R8.19 | R8.20, R8.24, R8.28, R8.29, R8.31, R8.32 |
-| `hh-dataset-scan/1`; dataset card v2 | R8.21 | R8.22, R8.36 |
+| `hh-dataset-scan/1` (codec in `records.py`); dataset card v2; the frozen DS-1 → DS-3 → DS-0b act order (SR-09) | R8.21 | R8.22, R8.36 |
 | `mint-publication.py`; draft-record form | R8.22 | R8.23, R8.37, R8.38 |
+| The GATE-G44 readout file (GH-1…GH-11 and BR-M/BR-U act rows; the BR-M TSV recipe) (SR-16) | R8.25 | R8.26 (REL rows), GATE-G44 |
+| The dating-only-commit recipe `scripts/launch/date-writeup.sh` (SR-05) | R8.28 | R8.29, HUMAN-H25, R8.32 |
 | Open-minus-answer-keys egress epoch; AR-08 | R8.34 | R8.35, R8.36 |
-| `hh-gap-dx-prereg/1`, `hh-gap-dx-results/1`, estimators | R8.35 | GATE-G46, R8.36, R8.37 |
+| `hh-gap-dx-prereg/1`, `hh-gap-dx-results/1`, estimators; the GATE-G46 readout draft and its DS-2 act row (SR-02) | R8.35 | GATE-G46, R8.36, R8.37 |
 
 ## Overflow judgments (L rows, Q-L7: L ≤ 3,000 changed source/test lines; focused context under ≈ 40 % of a 1M window)
 
-Every L row fits the soft ceiling of the headless target on a context estimate (spec slice + named files + tests, well under 400k tokens). The line budget is the binding risk. Each row's seam is pre-registered here; a measured overflow stops at that seam for a scoped `decompose-spec` split (REQ-LH-032).
+Every L row fits the soft ceiling of the headless target on a context estimate (spec slice + named files + tests, well under 400k tokens). The line budget is the binding risk. Each row's seam is pre-registered here; a measured overflow stops at that seam for a scoped `decompose-spec` split (REQ-LH-032). At the Phase-4 fold-back (SR-08) each seam was also written into its contract's Notes as an "Overflow seam" bullet with the ids by half, verified against Appendix A by script; the contract text governs where it refines a cell below (R8.8 (a) gains the producer-record leg and (b) the F19 key shape; R8.10, R8.16 and R8.20 carry adapted partitions — see SR-08 in the Phase-4 review record).
 
 | row | owned ids | judgment | pre-registered seam |
 |---|---|---|---|
-| R8.4 | 24 | fits; tests dominate the line count | (a) help pre-dispatch + discovery + spawn | (b) `config explain`, `--version`, stderr summaries, docs edits, ADR |
-| R8.5 | 20 | **at risk** — many independent scripts, each with a self-test, plus `release.yml` | (a) compat hash, metadata, licences, bump/changelog tools | (b) publish-order, publish-metadata, `release.yml`, MAINTAINING, ADR |
-| R8.8 | 17 | fits | (a) CI hardening + S1/S2 | (b) S3/S4/S6/S7, units, text-span provenance |
-| R8.9 | 16 | fits | (a) units + token matching + strict legs | (b) overlay, origins, deploy verifier, README/CHECKLIST, ADR |
-| R8.10 | 34 | **highest risk** — 34 ids; goldens are excluded from the count, the template engine and lattice are not | (a) D-2/D-9…D-13 derivations, predicate language, lattice, lexicon lists | (b) `sentences.json` K1–K11, `sentences` leg, `test_sentences.py`, export, ADR — (a) owns the shared functions |
-| R8.14 | 12 | fits | (a) phase-2 pages | (b) phase-3/4 pages + figure export |
-| R8.15 | 19 | fits | (a) nav, home, reader pages, About | (b) metadata, OG image, `raster.py`, `meta` leg |
-| R8.16 | 34 | **at risk** — 34 ids over three tools | (a) `hf_reference.py` + tamper fixtures | (b) `gap_extract.py` + `gap_analysis.py` — separate schemas, the weakest seam in the round |
-| R8.17 | 21 | fits | (a) `/external/` | (b) per-task grid, method pipeline, `/spend/` |
-| R8.19 | 34 | **at risk** — 34 ids; checker plus current-state docs | (a) `check-reader-docs.sh` + self-test + CI + `docs_banned` + `docs/style.md` | (b) status, results README, evidence cards, getting-started |
-| R8.20 | 12 | fits; prose-heavy (reader docs count as changed lines) | (a) concepts, glossary, how-experiments-work | (b) tutorial + diagrams + exported figures |
-| R8.27 | 19 | fits on lines; context dominated by act transcripts and 18 carried verify legs | (a) release acts VD-1…REL-3 + record | (b) GH and branch acts |
-| R8.29 | 14 | fits | (a) launch kit | (b) clone timing + review run 2 |
+| R8.4 | 24 | fits; tests dominate the line count | (a) help pre-dispatch + discovery + spawn · (b) `config explain`, `--version`, stderr summaries, docs edits, ADR |
+| R8.5 | 20 | **at risk** — many independent scripts, each with a self-test, plus `release.yml` | (a) compat hash, metadata, licences, bump/changelog tools · (b) publish-order, publish-metadata, `release.yml`, MAINTAINING, ADR |
+| R8.8 | 17 | fits | (a) CI hardening + S1/S2 · (b) S3/S4/S6/S7, units, text-span provenance |
+| R8.9 | 16 | fits | (a) units + token matching + strict legs · (b) overlay, origins, deploy verifier, README/CHECKLIST, ADR |
+| R8.10 | 34 | **highest risk** — 34 ids; goldens are excluded from the count, the template engine and lattice are not | (a) D-2/D-9…D-13 derivations, predicate language, lattice, lexicon lists · (b) `sentences.json` K1–K11, `sentences` leg, `test_sentences.py`, export, ADR — (a) owns the shared functions |
+| R8.14 | 12 | fits | (a) phase-2 pages · (b) phase-3/4 pages + figure export |
+| R8.15 | 19 | fits | (a) nav, home, reader pages, About · (b) metadata, OG image, `raster.py`, `meta` leg |
+| R8.16 | 34 | **at risk** — 34 ids over three tools | (a) `hf_reference.py` + tamper fixtures · (b) `gap_extract.py` + `gap_analysis.py` — separate schemas, the weakest seam in the round |
+| R8.17 | 21 | fits | (a) `/external/` · (b) per-task grid, method pipeline, `/spend/` |
+| R8.19 | 34 | **at risk** — 34 ids; checker plus current-state docs | (a) `check-reader-docs.sh` + self-test + CI + `docs_banned` + `docs/style.md` · (b) status, results README, evidence cards, getting-started |
+| R8.20 | 12 | fits; prose-heavy (reader docs count as changed lines) | (a) concepts, glossary, how-experiments-work · (b) tutorial + diagrams + exported figures |
+| R8.27 | 19 | fits on lines; context dominated by act transcripts and 18 carried verify legs | (a) release acts VD-1…REL-3 + record · (b) GH and branch acts |
+| R8.29 | 14 | fits | (a) launch kit · (b) clone timing + review run 2 |
 
 ## Tail = minimal (spec §7.9)
 
@@ -180,10 +182,61 @@ Three reasons, quoted from the spec's own record: the operator chose the minimal
 9. **§7.1 REQ counts vs Appendix A.** Differences are exactly the O1-assigned REQ-LH ids (e.g. R8.30 "1" vs 4 = REQ-LC-119 + REQ-LH-020/038/039); no note id moved.
 10. **Stock-validator warning carried:** `LEDGER nextTicket … is not the lowest chain row that has not landed ('GATE-G1' …)` is a pre-existing legacy warning (rows 1–106); it persists with `GATE-G40` and is in the guard's reviewed baseline class.
 
+**Resolution at the Phase-4 fold-back:** (1) confirmed by the review; R8.1 AC-12 enforces it (SR-21). (2) ruled by the operator — OQ-2 "Headless, guard authoritative (Recommended)"; R8.1 deliverables 6–7. (3) ruled — OQ-1 "New dedicated worktree (Recommended)"; LEDGER `buildWorktree` placeholder. (4) confirmed; evidence-source lines added to GATE-G42, GATE-G43, GATE-G46 and GATE-G47, and the dating-only commit got its authoring row (SR-05). (5) no split now; seams written into the contracts (SR-08). (6) REQ-LD-011 fixed (SR-14). (7) CAP8.1 deliverable 2 (SR-20). (8) confirmed; AC-4 re-anchored (SR-11). (9) confirmed. (10) carried in GATE-G40 threshold 7's decomposition note.
+
 <a id="phase-4-review-record"></a>
 ## Phase-4 review record
 
-**Pending — fresh-context review.** A separate worker re-reads the spec, this record, the coverage register and the contracts from disk and hunts for fragmented decisions, overflow, orphan seams, coverage/scope gaps, ordering and over-factoring. Its findings and dispositions are appended below with `date -u` and summarized in the manifest's `### Round 8 decomposition decisions`; the author does not self-review in its place.
+**Reviewer and file.** A fresh-context worker that did not author the plan wrote [`2026-11-30_round8-split-review.md`](2026-11-30_round8-split-review.md) at 2026-11-30T02:50:47Z against the inputs it lists by sha256 (spec `326d89f3c24b6323`; this record's pre-review state `59f6406c37837337`). **Counts:** 23 findings — 0 blocker, 10 major (SR-01…SR-10), 13 minor (SR-11…SR-23); verdict *revise*; four operator questions OQ-1…OQ-4. **Fold-back** (2026-11-30T05:14:43Z, a separate fixer context; every finding verified against the plan, spec and code before acting): **16 accept, 7 adapt, 0 rebut**. No new row, no re-partition, no change of an Appendix A primary owner; 15 build-contributor legs over 13 ids are recorded in the coverage register instead (JSON `build_contributors`). The plan stays revisable at run time: orchestrate-build may split an overflowing row at its pre-registered seam or merge trivial rows through a scoped `decompose-spec mode=extend`, written back to the ledger and `## Plan extensions`.
+
+### Operator rulings at decomposition (OQ-1…OQ-4)
+
+Received 2026-11-30T04:45:12Z in the Claude Code coordinator session through the structured-question dialog: per question, the selected label verbatim, then the option description shown (question text abridged in parentheses). sha256 of the four lines below (UTF-8, each newline-terminated): `2a1dc5d403d9d1488a4dc71ec88686b84d5e1f7176fe13435cdae3b8862ad6a4`. They bind the Round-8 plan as operator rulings at decomposition; they are **not gate decisions** — no GATE DECISIONS row is written, and GATE-G40 does not re-decide them.
+
+```text
+OQ-1 (where Round 8 runs; when GATE-G40 is presented) → "New dedicated worktree (Recommended)" — orchestrate-build SETUP creates a new local worktree from main after the Round-8 registration PR merges; GATE-G40 is presented only after that merge. Must be local (R8.16 gap extract and R8.29 clone timing run on your machine).
+OQ-2 (dispatch posture under Q-L7) → "Headless, guard authoritative (Recommended)" — An ADR (AR-01) records that Round-8 boundaries dispatch headless via orchestrate-build drive-build, with the guard route (PASS + DISPATCH — <id> before and after) as the authority. dispatch_driver.py stays the Round-5 subagent proof; its fixtures pin subagent.
+OQ-3 (freeze-period corrections) → "385a… inserts with own gate (Recommended)" — Freeze-period corrections are scoped decompose-spec inserts numbered 385a… (after GATE-G45, before HUMAN-H25), each with its own correction gate. No guard change needed; fixes that can wait go in as 387a….
+OQ-4 (public site after a GATE-G46 decline) → "Correction-only re-mint (Recommended)" — A decline routes a conditional correction-only publication insert (its own gate) that re-mints the external and spend pages with the declined wording; until it lands, CAP8.2 lists the stale state with owner and trigger.
+```
+
+Applied: OQ-1 → LEDGER `buildWorktree` placeholder (the validator checks key order only and the guard never reads the key) and GATE-G40 threshold 1's decomposition note; OQ-2 → R8.1 deliverables 6–7 and AC-14, LEDGER `dispatchTarget: headless` kept; OQ-3 → R8.33 Notes and the HUMAN-H25 decomposition note; OQ-4 → GATE-G46 threshold 7's decomposition note and CAP8.2 deliverable 3.
+
+### Dispositions (SR-01…SR-23)
+
+| finding | severity | reviewer | disposition | change applied |
+|---|---|---|---|---|
+| SR-01 | major | accept | adapt | R8.1 deliverables 6–7, AC-5, AC-14: the true baseline (dispatch 17/5 of 22; guard 46/18 of 64 with the `x-paid-body` patch abort) plus a fifth measured cause — the dispatch runner omits `docs/experiments-spec.md` (`missing-input`); era syntheses pin `round` and `dispatchTarget: subagent`; driver unchanged and AR-01 records the headless posture (OQ-2); GATE-G40 threshold 7 lists both failing sets |
+| SR-02 | major | accept | accept | R8.35 deliverable 4 + AC: GATE-G46 readout drafted `PENDING` (REQ-XH-004 fields, prereg hash, quote, probe plan, stop rules, B-arm posture, AR-08, freeze end, DS-2 act row per C-19); out-of-scope reads signing/presenting; GATE-G46 Readout line; REQ-LH-035 contributor |
+| SR-03 | major | adapt | adapt | R8.2 AC-1 narrowed to its build leg; R8.2 follows REQ-LB-306 through a shared producer helper and joins the REQ-LB-341 step; R8.16 and R8.21 add their codecs (deliverable + AC); contributors LB-305 (R8.16, R8.21), LB-306 and LB-341 (R8.2); `hh-gap-extract/1` → R8.16 in the shared-decision table; Appendix A owner unchanged |
+| SR-04 | major | accept | accept | R8.8 deliverable 4 + AC own the F19 key shape; Load/Notes lines in R8.10, R8.11, R8.13, R8.14 and notes in R8.9, R8.17; REQ-LB-338 contributor R8.8; shared-decision row |
+| SR-05 | major | adapt | adapt | R8.28 deliverable 3 + AC: `scripts/launch/date-writeup.sh` (inbound links discovered, `--dry-run`, `--check`, self-test), CI mode full; R8.29 AC dry-runs it over the kit (the kit lands after R8.28); HUMAN-H25 item-1 decomposition note (coordinator prepares on instruction, operator merges, L-4/L-9 evidence committed); REQ-LE-107 contributor R8.28 |
+| SR-06 | major | adapt (OQ-3) | adapt per OQ-3 | R8.33 Notes and a HUMAN-H25 decomposition note: freeze-period correction-only publications are `385a…` inserts with their own correction gate, waitable fixes `387a…`; no guard change |
+| SR-07 | major | accept | accept | R8.1 inputs leg (deliverable 2, AC-13) and R8.8 producer-record leg (deliverable 5 + AC), mutation-tested; CAP8.1 deliverable 3 reads both; contributors LH-008 (R8.1), LH-009 (R8.8) |
+| SR-08 | major | accept | adapt | "Overflow seam" + ids by half in the Notes of all 13 L contracts, verified by script against Appendix A (halves disjoint, union = owner set); partitions adapted for R8.10 (LA-007/008/009/014/015 → (b): sentence-test acceptance), R8.16 (LA-214 → (a): an `hh-external-reference/1` field), R8.20 (LC-026, LC-235 → (a): concepts carries G2/G4/G5); no split now |
+| SR-09 | major | accept | accept | R8.21 freezes DS-1 → DS-3 → DS-0b in the readout (deliverable + AC); R8.22 goal, deliverables 2–3 and an AC pin the head after the last executed act (Q-L68); GATE-G42 threshold-4 and GATE-G40 threshold-2 decomposition notes |
+| SR-10 | major | adapt (OQ-4) | adapt per OQ-4 | GATE-G46 threshold-7 decomposition note (conditional correction-only re-mint insert after the gate, its own gate); CAP8.2 deliverable 3 + AC route the stale state until it lands; R8.10 note (the declined variant) |
+| SR-11 | minor | accept | accept | R8.1 AC-4: restated row appended and parsed as `PASSED`; a `round: 7` fixture without the row routes HOLD on GATE-G39 |
+| SR-12 | minor | accept | accept | Load `rg` paths → `docs/program/launch/launch-spec.md` in the 10 implement-spec contracts of rows 381–401 (the 11 markers and the skeleton carry no `rg` Load line) |
+| SR-13 | minor | accept | accept | GATE-G45 threshold-2 decomposition note: GH-6 not waivable under L-13 (Q-L72, REQ-LE-132) |
+| SR-14 | minor | accept | accept | R8.29 AC-1 carries the superseded-by(REQ-LE-129) partial disposition (C-26) |
+| SR-15 | minor | accept | accept | CI mode full for R8.27; R8.31 and DOC8.1 full whenever `AGENTS.md`/`CLAUDE.md` outside `docs/` change; R8.28 full (SR-05's script); the §7.1 labels are noted as predictions |
+| SR-16 | minor | accept | accept | R8.25 creates `GATE-G44.md` `PENDING` (deliverable 3 + AC); R8.26 appends the REL rows; GATE-G44 Readout line and threshold-3 note (BR-M TSV regenerated and pinned at presentation) |
+| SR-17 | minor | accept | accept | R8.32 deliverable 4 leaves a labelled agent-drafted block; HUMAN-H24 and GATE-G45 decomposition notes: the coordinator appends HUMAN-H24's evidence pointers and commits the trace records (BM-GATE-08) |
+| SR-18 | minor | accept | adapt | not HUMAN-H26 checklist items (they would hold GATE-G46 to day 30): R8.33 deliverable 4 + AC schedule the weekly readouts to day 30 and the day-14 decision; non-exit notes in HUMAN-H25 and HUMAN-H26; CAP8.2 deliverable 5 + AC verify or route; REQ-LE-144 contributor R8.33 |
+| SR-19 | minor | accept | accept | R8.10 deliverable 1 and Notes reserve the `@short` slot; R8.12 Load and Notes add entries only |
+| SR-20 | minor | accept | accept | R8.6 note (`hh-site-publication-relocations/1` distinct, helpers reused); CAP8.1 generalises `cap6_gap_hunt.py`, matrix at `docs/build/reports/round8/COVERAGE_MATRIX.csv`, marker legs from readouts, REQ-LH-015 via the HUMAN-H28 readout (CAP8.2 contributor); CAP8.2 names `cap5_closure.py` and the CAP6.2 artifacts |
+| SR-21 | minor | accept | accept | R8.1 AC-12: alias legs read `primary` and `target_primary` separately; mutation test |
+| SR-22 | minor | accept | accept | R8.2 path `<D>`; the overflow table uses "·" inside cells; coverage `revision` and status updated; the AC layer-word mapping is binding in the manifest |
+| SR-23 | minor | accept | accept | GATE-G40 threshold-1 decomposition note: presented only after the registration PR merges, on a base containing rows 345–401 and these dispositions (OQ-1) |
+
+The review's §2 notes were applied too: item 4 (marker-owned ids cite the rows that build their evidence — GATE-G42, GATE-G43, GATE-G46, GATE-G47 gained evidence-source lines and the coverage register records those rows as build contributors) and item 10 (the legacy `nextTicket` warning is listed in GATE-G40's baseline).
+
+**R8.1's measured fixture baseline** (re-measured read-only in two detached scratch worktrees, at `5946daeb` and at the pre-registration `003c727d`, with a scratch copy of the guard runner that continues past patch aborts; both worktrees removed afterwards): dispatch driver 17 passed / 5 failed of 22 (`failed-gate`, `happy`, `pending-gate`, `skeleton`, `stale-signature`) on both trees, the registered tree adding `dispatch-target` to each and both showing `missing-input` (`docs/experiments-spec.md` not copied by the runner), `old-gate-routing` and `unexplained-diagnostic`; supplement guard 46 passed / 18 failed of 64 on both trees (the stock runner aborts at `x-paid-body` after 27 ✓ / 10 ✗). The reviewer's counts reproduce exactly; the `missing-input` cause is new.
+
+**Appendix A ownership deviations: none.** Every fragmented decision (SR-03, SR-04, SR-19) was resolved by making the earliest row own the shared decision and later rows reference it, with build contributors recorded; spec Appendix A is not edited.
+
+**Spec amendment candidates** (noted for a later amendment line under the protocol; not applied — the spec is frozen v1.0): (a) REQ-LH-031 and §7.2.4 say freeze corrections enter "after HUMAN-H25"; OQ-3 places freeze-period correction inserts at `385a…`, read as temporal (after the GATE-G45 signature, while HUMAN-H25 is open). (b) REQ-LH-008 and RI-03 admit a correction-only landing "during the freeze"; OQ-4's post-decline re-mint may land after it. (c) §7.1's CI-mode labels for R8.27, R8.28, R8.31 and DOC8.1 were predictions (SR-15). (d) §7.1's R8.1 cell states baseline battery counts, which are not targets (SR-01).
 
 ## Verification at planning time
 
@@ -201,3 +254,17 @@ Run from the worktree root after writing, clock 2026-11-30 (UTC); outputs kept i
 
 The guard and its baselines were not changed (R8.1 owns that).
 
+### Verification after the Phase-4 fold-back
+
+Run from the worktree root by the fixer, clock 2026-11-30T05:25:52Z; outputs kept in the fixer's scratch. "Before" is the committed checkpoint `5946daeb`.
+
+| check | before (`5946daeb`) | after (this fold-back, uncommitted) |
+|---|---|---|
+| `bash "$AGENT_SKILLS_ROOT/skills/build-memory/scripts/check-build-memory.sh" .` | exit 0 · 0 violations · 71 warnings | exit 0 · 0 violations · 71 warnings — the identical warning set (diffed) |
+| `check-history.sh --staged` (temporary index; the real index untouched) | — | 0 violations · 0 warnings (2 record dates, 1,087 changed protected lines judged) |
+| `bash scripts/check-bm-tools.sh` | OK | OK |
+| `bash scripts/check-living-docs.sh` | OK (628 files) | OK (628 files) |
+| `bash docs/build/tools/check-supplement-guard.sh` (stock checker) | FAIL · route `HOLD — gate GATE-G40 pending — RETURN PASS` · 2 × `unexplained-diagnostic` | unchanged: FAIL · same route · the same 2 R8.1-owned diagnostics (BUILD_INDEX duplicate seq `325a`; `p4-p4c-completion/run-root.tar.gz` > 5 MB) |
+| `bash docs/build/tools/check-supplement-guard.sh --no-checker` | PASS · route `HOLD — gate GATE-G40 pending — RETURN PASS` | PASS · same route |
+| coverage + chain script (scratch) | 522/522 | 522/522 ids, each with exactly one primary owner equal to Appendix A; JSON ↔ coverage.md (register, owner index, build-contributor table) ↔ contract owner lists ↔ manifest ownership index agree; every acceptance and verify anchor resolves once; `contributors` = `verify_at` ∪ `build_contributors`; 57 manifest rows ↔ 57 files; every `Depends on:` backward; Run lines on the 40 implement-spec rows only; 13 L rows each carry one "Overflow seam" bullet whose halves partition the row's ids; no added line carries an absolute personal path |
+| fixture batteries (read-only, scratch worktrees, removed after) | dispatch 17/5 of 22; guard 46/18 of 64 past the abort | not re-run — the fold-back changes no fixture, runner or guard file |

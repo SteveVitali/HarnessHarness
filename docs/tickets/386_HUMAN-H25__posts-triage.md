@@ -40,10 +40,15 @@ Requirement rows this row's readout discharges (verbatim from the spec body):
 
 ## Checklist
 
-- [ ] Before the first post: merge the dating-only commit (write-up filename and dateline); L-4 re-run for the write-up and L-9 CI run on it; it becomes the launch commit of record (RV-13, per Q-L69). <!-- tick with `date -u +%F` + readout pointer -->
+- [ ] Before the first post: merge the dating-only commit (write-up filename and dateline); L-4 re-run for the write-up and L-9 CI run on it; it becomes the launch commit of record (RV-13, per Q-L69). *Decomposition note (not spec text; split review SR-05):* the coordinator prepares the commit with R8.28's `scripts/launch/date-writeup.sh` on the operator's instruction; the operator merges it; the L-4 re-run record and the L-9 run id are committed as this readout's evidence. <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] Write the HN and X posts from the fact sheet (Q-L67); each passes the claims trace within 24 h before posting (REQ-LE-123); re-trace texts changed after HUMAN-H24 or older than 24 h, and the day-2 texts (Q-L59). <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] HN and X on day 0; r/LocalLLaMA and an HF community post after day 2 (Q-L59), not before the courtesy note + 72 h. <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] Supply as-posted text, URL and UTC time for `docs/launch/as-posted/`; daily triage entries days 0–7 (REQ-LE-144); observe the freeze to day 7. <!-- tick with `date -u +%F` + readout pointer -->
+
+## Freeze-period corrections and post-day-7 obligations
+
+- **Decomposition note (not spec text; operator ruling OQ-3, 2026-11-30T04:45:12Z; split review SR-06):** a correction-only publication during the freeze is a scoped `decompose-spec mode=extend` insert numbered `385a…` (after GATE-G45, before HUMAN-H25) with its own correction gate, so the guard routes it while HUMAN-H25 is open — no guard change; reader-path fixes that can wait go in as `387a…`. Each insert carries a fresh-context review (REQ-LH-031, REQ-LE-146); a freeze-period insert's landing that touches `scripts/site/config/inputs.json` is the gated correction-only landing REQ-LH-008 admits.
+- **Decomposition note (not spec text; split review SR-18):** the weekly triage readouts after day 7 (to day 30, REQ-LE-144) and the day-14 Round-9 route decision (REQ-LE-146) are not part of this row's exit; R8.33 schedules them, they are recorded as they fall due, and CAP8.2 verifies them or routes them with owner and trigger.
 
 ## Exit criterion
 

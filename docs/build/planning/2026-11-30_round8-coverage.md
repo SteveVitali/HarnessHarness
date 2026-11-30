@@ -1,6 +1,6 @@
 # Round 8 — REQ-L coverage register (exact supplemental ownership)
 
-**Status:** decomposition draft (O4 author pass, `decompose-spec mode=extend`); the Phase-4 fresh-context split review and GATE-G40 are pending. It carries no implementation, publication or execution evidence. Written 2026-11-30T02:11:22Z with the [decomposition record](2026-11-30_round8-decomposition.md). Supplement: [`docs/launch-spec.md`](../../launch-spec.md), canonical v1.0 (Q-L74), sha256 `326d89f3c24b6323a3a7bfe273768d9dc4320532aa6b5efc87e653b89bf10565`; pattern `REQ-L[A-H]-[0-9]+` (a third supplement; no mixed matcher). The id source is spec Appendix A (REQ-LH-026). The machine-readable companion is [`2026-11-30_round8-coverage.json`](2026-11-30_round8-coverage.json) (schema `hh-supplement-plan/1`, `round: 8`; the Round-6 field set plus `verify_at`, `owner_note`, `target_primary`, `spec_row_sha256` and `dx1_dependent`). R8.1 builds the guard's register legs over this file.
+**Status:** decomposition (O4 author pass, `decompose-spec mode=extend`) with the Phase-4 fold-back applied 2026-11-30: the fresh-context [split review](2026-11-30_round8-split-review.md) (SR-01…SR-23) is dispositioned in the [decomposition record](2026-11-30_round8-decomposition.md#phase-4-review-record) and the operator rulings OQ-1…OQ-4 are recorded; every primary owner is unchanged; GATE-G40 is pending. It carries no implementation, publication or execution evidence. Written 2026-11-30T02:11:22Z with the [decomposition record](2026-11-30_round8-decomposition.md). Supplement: [`docs/launch-spec.md`](../../launch-spec.md), canonical v1.0 (Q-L74), sha256 `326d89f3c24b6323a3a7bfe273768d9dc4320532aa6b5efc87e653b89bf10565`; pattern `REQ-L[A-H]-[0-9]+` (a third supplement; no mixed matcher). The id source is spec Appendix A (REQ-LH-026). The machine-readable companion is [`2026-11-30_round8-coverage.json`](2026-11-30_round8-coverage.json) (schema `hh-supplement-plan/1`, `round: 8`; the Round-6 field set plus `verify_at`, `owner_note`, `target_primary`, `spec_row_sha256`, `dx1_dependent` and, from the Phase-4 fold-back, `build_contributors`). R8.1 builds the guard's register legs over this file.
 
 There are **522** candidates (474 note candidates + 48 program ids): **446 adopted** and **76 merged-with**. Every id has exactly one primary owner row: **0 unowned, 0 double-owned**, across 52 owner rows. 46 ids carry 50 verify legs (`verify_at`). 16 ids are GAP-DX1-dependent.
 
@@ -34,7 +34,7 @@ There are **522** candidates (474 note candidates + 48 program ids): **446 adopt
 
 ## Merged-with aliases owned at a row other than their target's owner
 
-Appendix A assigns these aliases their own owner row (the row whose surface carries the alias's own hook). The Round-6 register rule "an alias inherits its target's owner" does not hold for them; R8.1's alias legs read `primary` and `target_primary` separately (decomposition record, open item for Phase 4).
+Appendix A assigns these aliases their own owner row (the row whose surface carries the alias's own hook). The Round-6 register rule "an alias inherits its target's owner" does not hold for them; R8.1's alias legs read `primary` and `target_primary` separately (confirmed by the Phase-4 split review, §2 item 1; R8.1 AC-12 enforces it — SR-21).
 
 | alias | target | alias owner | target owner |
 |---|---|---|---|
@@ -115,6 +115,26 @@ Appendix A assigns these aliases their own owner row (the row whose surface carr
 | CAP8.2 (2) | 399_CAP8.2__closure.md | REQ-LH-014, REQ-LH-037 |
 | GATE-G48 (1) | 400_GATE-G48__accept.md | REQ-LH-018 |
 | DOC8.1 (0) | 401_DOC8.1__docs.md | — (none) |
+
+## Build contributors (Phase-4 fold-back)
+
+Rows that build machinery or a recorded part an owner's acceptance relies on (JSON `build_contributors`; the JSON `contributors` list is the `verify_at` rows plus these). They never own the id and never become dispatch dependencies; the primary owner of every id is unchanged — Appendix A verbatim, no ownership deviation. 13 ids, 15 contributor legs; basis = the [split review](2026-11-30_round8-split-review.md) finding.
+
+| id | primary (unchanged) | build contributor(s) | basis |
+|---|---|---|---|
+| REQ-LA-225 | GATE-G46 | R8.1 | §2 item 4 |
+| REQ-LB-305 | R8.2 | R8.16, R8.21 | SR-03 |
+| REQ-LB-306 | R8.16 | R8.2 | SR-03 |
+| REQ-LB-318 | GATE-G43 | R8.9 | §2 item 4 |
+| REQ-LB-323 | GATE-G47 | R8.9 | §2 item 4 |
+| REQ-LB-338 | R8.17 | R8.8 | SR-04 |
+| REQ-LB-341 | R8.16 | R8.2 | SR-03 |
+| REQ-LE-107 | R8.29 | R8.28 | SR-05 |
+| REQ-LE-144 | HUMAN-H25 | R8.33 | SR-18 |
+| REQ-LH-008 | CAP8.1 | R8.1 | SR-07 |
+| REQ-LH-009 | CAP8.1 | R8.8 | SR-07 |
+| REQ-LH-015 | HUMAN-H28 | CAP8.2 | SR-20 |
+| REQ-LH-035 | GATE-G42 | R8.21, R8.35 | SR-02; §2 item 4 |
 
 ## Register (one row per id)
 
@@ -645,4 +665,4 @@ Appendix A assigns these aliases their own owner row (the row whose surface carr
 
 ## Machine check
 
-`/tmp/hh-O4/verify.py` (stdlib; the decomposition's scratch check, not a committed tool) recomputed at writing: every Appendix A id present once in the JSON and once in exactly one contract's primary/alias list or marker REQ coverage; every `acceptance_anchor` and verify anchor present in its file; every `Depends on:` backward; manifest Round-8 rows ↔ files equal. The committed check is R8.1's guard register legs.
+`/tmp/hh-O4/verify.py` (stdlib; the decomposition's scratch check, not a committed tool) recomputed at writing: every Appendix A id present once in the JSON and once in exactly one contract's primary/alias list or marker REQ coverage; every `acceptance_anchor` and verify anchor present in its file; every `Depends on:` backward; manifest Round-8 rows ↔ files equal. The committed check is R8.1's guard register legs. Re-run after the Phase-4 fold-back (2026-11-30, the fixer's scratch check, not a committed tool): 522/522 ids, each with exactly one primary owner and 0 owner changes; JSON ↔ this file (owner index, register rows, build-contributor table) ↔ contract files agree; every acceptance and verify anchor still resolves.

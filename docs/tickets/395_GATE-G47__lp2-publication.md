@@ -45,6 +45,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 <a id="ac-gate-g47-req-lb-323"></a>
 
 - **Primary (discharged by this marker's readout and its recorded words):** REQ-LB-323 (`AC-3.4-23` · det+agt · E)
+- **Evidence source (machinery built elsewhere; split review §2 item 4):** `check-publication.sh`'s token gate matching and strict legs are R8.9's (REQ-LB-313…316); the readout cites that row's transcript.
 
 ## DEFERRALS rule
 

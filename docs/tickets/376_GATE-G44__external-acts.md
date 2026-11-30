@@ -15,7 +15,7 @@
 - **Depends on:** HUMAN-H22
 - **Blocks:** R8.27
 - **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
-- **Readout:** `docs/build/readouts/GATE-G44.md` (create from `docs/build/readouts/_TEMPLATE.md` at presentation; no pre-signed readout)
+- **Readout:** `docs/build/readouts/GATE-G44.md` (created `Status: PENDING` by R8.25 from `docs/build/readouts/_TEMPLATE.md`, REL rows appended by R8.26; never pre-signed — split review SR-16)
 - **Spend:** none — this gate authorizes no spend (spec §7.5)
 
 > **Milestone gate — NOT an `implement-spec` input.** The chain STOPS here until the operator
@@ -38,6 +38,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 1. One readout, one confirmation entry per act id (REQ-LD-150: "Blanket confirmations count only for the act ids they enumerate"); `Status: PASSED` only when every act id is confirmed or declined (REQ-LH-040).
 2. Release acts REL-1 (dispatch dry run with `--ref main` at the merged-main SHA; the record asserts `headSha`), REL-2 (annotated tag push), REL-4 (crates publish under `--confirm`, Q-L66), REL-3 (un-draft, Q-L51).
 3. Repository acts GH-1…GH-11 as enumerated in the row above (GH-6 not declinable, evidenced under L-8; GH-7 recorded `not_run{pending_chain_tooling_verification}` with owner and trigger; GH-11 optional); BR-M merged-branch batches (selection rule REQ-LD-153, TSV sha256 pinned at gate time) and BR-U per unmerged branch (`claude/experiments-spec` kept, Q-L53).
+   - **Decomposition note (not spec text; split review SR-16):** the coordinator regenerates the BR-M TSV with R8.25's recipe and pins its sha256 at presentation, after HUMAN-H22's merges change the branch set.
 4. Preconditions: HUMAN-H22 done; Pages deploy green.
 5. GitHub auth and crates.io token `provided: yes/no` only.
 

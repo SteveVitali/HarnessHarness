@@ -39,6 +39,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 2. DS-0 record: `unregistered_hits: 0`, `oci.scanned = 42/42`, the role census; the card file sha.
 3. Act DS-1: frozen command via `hf-upload.sh`, precondition reads incl. `hf version` = admitted 2.4.0, expected after-state "`cardData.license` non-null; tree diff R0→R1 = {`README.md` added}", rollback DS-1R; Q-L22 front matter; Q-L27 direct-to-`main`.
 4. Under a removal ruling: per-act confirmation of the conditional DS-3 act row (frozen deletion command, pinned path list from DS-0's role census, precondition reads, expected after-state, rollback), executed by R8.22 before DS-0b (RV-08, per Q-L68). Under a deviation ruling: AR-09 and Appendix F line F-12 approved here.
+   - **Decomposition note (not spec text; split review SR-09, Q-L68):** the act order is DS-1 → DS-3 (removal ruling only; its expected after-state measured from R1) → DS-0b, so DS-1's frozen after-state holds; the LP1 drafts pin the dataset head after the last executed act (R8.21 drafts the order; R8.22 executes it).
 5. One verbatim confirmation per act id (DS-1, DS-1R, and DS-3 if ruled); `HF_WRITE_TOKEN` `provided: yes/no` only.
 
 ## REQ coverage
@@ -46,6 +47,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 <a id="ac-gate-g42-req-lh-035"></a>
 
 - **Primary (discharged by this marker's readout and its recorded words):** REQ-LH-035 (`AC-7.10-35` · det+agt · E)
+- **Evidence sources (machinery built elsewhere; split review §2 item 4):** the declaration lint is R8.21's REQ-LB-334; the DS-2 act row is drafted by R8.35 into the GATE-G46 readout (coverage register `contributors`).
 
 ## DEFERRALS rule
 

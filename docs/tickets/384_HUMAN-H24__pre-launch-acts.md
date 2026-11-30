@@ -41,6 +41,8 @@ Requirement rows this row's readout discharges (verbatim from the spec body):
 - [ ] (3) The optional TB-maintainers FYI sent or not (Q-L54; REQ-LE-109). <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] (4) Write the day-0 HN title/body and X thread from the fact sheet and the `x-thread.md` skeleton; run `bash scripts/check-claims-trace.sh --surface <file>` on each (operator-run; agents never edit the text); the trace record committed by the operator or by R8.32's resumed readout as L-11 evidence (RV-01, per Q-L73). <!-- tick with `date -u +%F` + readout pointer -->
 
+**Decomposition note (not spec text; split review SR-17):** "R8.32's resumed readout" is a coordinator act — before GATE-G45 is presented, the coordinator appends this row's evidence pointers (L-5 human sub-item, L-11, L-14) to the GATE-G45 readout in R8.32's labelled agent-drafted block (BM-GATE-08) and commits the operator-supplied trace records; agents never edit the operator's texts.
+
 ## Exit criterion
 
 The spec's exit cell above holds, recorded in the readout with the operator's own words, UTC time and channel, and the readout's `Status:` leaves PENDING. A HUMAN act readout lands only at `DONE` or `DECLINED`, never `PARTIAL` (REQ-LH-006, R8.1's leg); attempted but unconfirmed action is not completion.

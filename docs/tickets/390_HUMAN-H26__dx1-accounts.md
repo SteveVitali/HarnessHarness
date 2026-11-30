@@ -36,6 +36,10 @@ Spec [§7.3.2](../launch-spec.md#s7-3) HUMAN row (verbatim):
 - [ ] Ollama included-allowance and purchased balance read before the window (the model envelope needs a balance ≥ $14 or a recorded consequence); topping up is the operator's prepayment, not Round-8 spend (spec §7.5). <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] GCP project and billing-alert state recorded. <!-- tick with `date -u +%F` + readout pointer -->
 
+## Out-of-chain operator acts in this window (not exit criteria)
+
+- **Decomposition note (not spec text; split review SR-18):** days 14, 21 and 28–30 after launch fall inside the GAP-DX1 block. The weekly triage readouts (REQ-LE-144) and the day-14 Round-9 route decision (REQ-LE-146) that R8.33 schedules are operator acts recorded as they fall due; they are not part of this row's exit and never hold GATE-G46. CAP8.2 verifies them or routes them with owner and trigger.
+
 ## Exit criterion
 
 The spec's exit cell above holds, recorded in the readout with the operator's own words, UTC time and channel, and the readout's `Status:` leaves PENDING. A HUMAN act readout lands only at `DONE` or `DECLINED`, never `PARTIAL` (REQ-LH-006, R8.1's leg); attempted but unconfirmed action is not completion.

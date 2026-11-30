@@ -15,7 +15,7 @@
 - **Depends on:** HUMAN-H26
 - **Blocks:** the scoped insert that fleshes R8.36
 - **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
-- **Readout:** `docs/build/readouts/GATE-G46.md` (create from `docs/build/readouts/_TEMPLATE.md` at presentation; no pre-signed readout)
+- **Readout:** `docs/build/readouts/GATE-G46.md` (drafted `Status: PENDING` by R8.35 from `docs/build/readouts/_TEMPLATE.md` with the DS-2 act row; never pre-signed — split review SR-02)
 - **Spend:** the only Round-8 spend gate — GAP-DX1 ≤ $25.00 (spec §7.5)
 
 > **Milestone gate — NOT an `implement-spec` input.** The chain STOPS here until the operator
@@ -44,6 +44,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 5. Act DS-2 (C-19; role allow-list from GATE-G42's ruling, REQ-LH-035).
 6. Window start ≥ the end of the freeze (REQ-LH-013). Credentials re-confirmed from HUMAN-H26 (`provided: yes/no`).
 7. A decline is recorded verbatim; rows 392–397 then take `unused{dx1_declined}` in their gate cells (spec §7.2.2) and CAP8.2 routes the DX1 ids as `not_run{operator_declined}` (REQ-LH-037).
+   - **Decomposition note (not spec text; operator ruling OQ-4, 2026-11-30T04:45:12Z; split review SR-10):** a decline also routes a conditional correction-only publication — a scoped `decompose-spec mode=extend` insert placed after this gate (e.g. `391a…`) with its own gate — that re-mints `external` and `spend` with the declined wording (R8.10's declined diagnostic variant); until it lands, CAP8.2's routing register lists the stale public state (`pending{operator_spend_gate}`) with owner and trigger. If the re-mint touches `scripts/site/config/inputs.json`, its landing is a gated correction-only landing (REQ-LH-008, RI-03; R8.1's inputs leg).
 
 ## REQ coverage
 
@@ -51,6 +52,7 @@ Fixed before presentation; each item is decided separately; none is pre-answered
 <a id="ac-gate-g46-req-lh-013"></a>
 
 - **Primary (discharged by this marker's readout and its recorded words):** REQ-LA-225 (`AC-2.4-10` · det · E), REQ-LH-013 (`AC-7.10-13` · det · E)
+- **Evidence source (machinery built elsewhere; split review §2 item 4):** the guard's refusal to dispatch without the gate record (REQ-LA-225's acceptance) is R8.1's skeleton, paid-body and spend-gate legs; the readout is R8.35's draft.
 
 ## DEFERRALS rule
 
