@@ -82,6 +82,15 @@ the merged-main SHA, then tag it; any gitleaks finding → rotate first, history
 **Round 7 HUMAN rows (§8.x second pass)** — owner: the operator.
 - **HUMAN-H21** (`334_HUMAN-H21__r7-billing.md`): Round-7 billing/settlement reconciliation — one dated entry per executed window ≥ 24 h post-teardown (the H18 consolidated pattern); billed-figure claims withheld until the entries land
 
+**Round 8 HUMAN rows (launch readiness)** — owner: the operator; each marker names its owner, trigger, exit and withheld claims verbatim from the [launch spec](../launch-spec.md) §7.3.2; credentials are recorded `provided: yes/no` only; merges happen only at the three merge-checkpoint rows or at the operator's discretion (NQ-2, RI-15).
+- **HUMAN-H22** (`375_HUMAN-H22__merge-checkpoint-1.md`): Merge checkpoint 1: stack through R8.26; Pages deploys
+- **HUMAN-H23** (`382_HUMAN-H23__merge-checkpoint-2.md`): Merge checkpoint 2: launch candidate
+- **HUMAN-H24** (`384_HUMAN-H24__pre-launch-acts.md`): Human cold reader + courtesy note (≥ 72 h before posting) + operator day-0 texts traced (per Q-L73)
+- **HUMAN-H25** (`386_HUMAN-H25__posts-triage.md`): Dating-only commit (per Q-L69) + operator posts + first-week triage; freeze to day 7
+- **HUMAN-H26** (`390_HUMAN-H26__dx1-accounts.md`): DX1 account readiness
+- **HUMAN-H27** (`393_HUMAN-H27__dx1-integrity.md`): DX1 integrity review
+- **HUMAN-H28** (`397_HUMAN-H28__dx1-reconcile.md`): DX1 billing reconciliation + merge checkpoint 3
+
 ## The chain
 
 | # | file | phase | kind | scope | gate |
@@ -693,6 +702,70 @@ pattern; REQ-XD-221's recorded-verbatim authorizations). Partition + decisions:
 | 343 | `343_GATE-G39__p4c-completion.md` | Round 7 | gate | P4-C completion envelope: authorize re-executing the 3 unresolved slots under an amendment envelope — post-hoc labelled amended fold, executed record append-only | STOP |
 | 344 | `344_R7.10__p4c-completion-run.md` | Round 7 | ticket | P4-C completion run: provision + resume-seeded re-execution of the 3 cells + amended fold + republication input | — |
 
+### Round 8 — 2026-11-30 · launch readiness (decompose-spec mode=extend; tail=minimal)
+
+Source: [ratified launch spec](../launch-spec.md) (canonical v1.0, ratified under Q-L74; sha256 `326d89f3c24b…`) and its [frozen hand-off](../launch-decomposition-prompt.md); supplemental pattern `REQ-L[A-H]-[0-9]+` (a third supplement beside round 5's `REQ-[A-H]-[0-9]+` and Round 6's `REQ-X[A-H]-[0-9]+`; no mixed matcher). [Partition, deviations, overflow judgments and the Phase-4 review record](../build/planning/2026-11-30_round8-decomposition.md) · [REQ-L owner register](../build/planning/2026-11-30_round8-coverage.md) ([json](../build/planning/2026-11-30_round8-coverage.json)). 57 rows (345–401): 38 R8 tickets (R8.36, the GAP-DX1 window, a skeleton) + CAP8.1, CAP8.2 + DOC8.1 = 41 implement-spec rows; nine gates GATE-G40…G48; seven HUMAN rows HUMAN-H22…H28. Only GATE-G46 authorizes spend (GAP-DX1 ≤ $25: model ≤ $14.00, compute ≤ $6.00, reserve $5.00 not pre-authorized); every other row is $0. GATE-G40 authorizes R8.1 only. No row is landed and no gate is pre-signed. If GATE-G46 records a decline, rows 392–397 take `unused{dx1_declined}` in their gate cells.
+
+| # | file | phase | kind | scope | gate |
+|---|---|---|---|---|---|
+| 345 | `345_GATE-G40__bootstrap.md` | Round 8 | gate | Round-8 registration review: partition, coverage register, split review, ADR/amendment register, LIC-1, dispatch posture; authorizes R8.1 only | STOP |
+| 346 | `346_R8.1__guard-l.md` | Round 8 | ticket | Guard 1.2.0 for Round 8 + GATE-G39 decision restatement + baseline amendments + fixture batteries green | — |
+| 347 | `347_R8.2__record-corrections.md` | Round 8 | ticket | Record corrections (RC-1…RC-12, LEDGER `hf_`, dated notes) + `hh-spend-summary/1` | — |
+| 348 | `348_R8.3__secret-legal-hygiene.md` | Round 8 | ticket | Secret-scan and legal hygiene + gitleaks narrowing ADR + TB 2.1 attribution + terms record | — |
+| 349 | `349_R8.4__cli-help-discovery.md` | Round 8 | ticket | CLI help, discovery, minimal human output + CLI ADR | — |
+| 350 | `350_R8.5__release-tooling.md` | Round 8 | ticket | Release tooling, compat hash, metadata, canonical licence, `release.yml` + release ADR | — |
+| 351 | `351_R8.6__relocation-machinery.md` | Round 8 | ticket | Docs relocation machinery (empty map) + relocation ADR | — |
+| 352 | `352_R8.7__docs-move.md` | Round 8 | ticket | Docs move: pure-rename commit, stubs, rewrites, program index (merge commit) | — |
+| 353 | `353_R8.8__site-ci-hardening.md` | Round 8 | ticket | Site CI hardening + S1–S4, S6, S7 fixes, units, text-span provenance | — |
+| 354 | `354_R8.9__publication-units.md` | Round 8 | ticket | Publication units, strict validator, gating, overlay, origins, deploy verifier + site IA ADR | — |
+| 355 | `355_R8.10__plain-language-1.md` | Round 8 | ticket | Plain-language layer I + plain-language ADR | — |
+| 356 | `356_R8.11__plain-language-2.md` | Round 8 | ticket | Plain-language layer II (disclosure, labels-once, glossary, tooltips) | — |
+| 357 | `357_R8.12__claims-trace.md` | Round 8 | ticket | Claims register + claims-trace tool | — |
+| 358 | `358_R8.13__chart-kit.md` | Round 8 | ticket | Chart kit + identity tokens | — |
+| 359 | `359_R8.14__phase-pages.md` | Round 8 | ticket | Phase 2–4 pages and charts | — |
+| 360 | `360_R8.15__home-ia-meta.md` | Round 8 | ticket | Home, IA, reader pages, metadata, disclosures | — |
+| 361 | `361_R8.16__external-gap-records.md` | Round 8 | ticket | External-reference and gap records | — |
+| 362 | `362_R8.17__external-spend-renders.md` | Round 8 | ticket | External, per-task, method, spend renders behind absent states | — |
+| 363 | `363_R8.18__review-run-1.md` | Round 8 | ticket | Review tool + review run 1 | — |
+| 364 | `364_GATE-G41__mock-review.md` | Round 8 | gate | Identity mock review (REQ-XF-101) | STOP |
+| 365 | `365_R8.19__reader-docs-machinery.md` | Round 8 | ticket | Reader-docs machinery + current-state docs | — |
+| 366 | `366_R8.20__concepts-tutorial.md` | Round 8 | ticket | Concepts, glossary, how experiments work, tutorial, diagrams | — |
+| 367 | `367_R8.21__dataset-scan-card.md` | Round 8 | ticket | Dataset scan (DS-0), card v2, dataset act table | — |
+| 368 | `368_GATE-G42__dataset-acts.md` | Round 8 | gate | Dataset acts: REQ-XH-105 ruling + DS-1 confirmation | STOP |
+| 369 | `369_R8.22__lp1-prep.md` | Round 8 | ticket | LP1 prep: DS-1, DS-0b, five draft records, readout | — |
+| 370 | `370_GATE-G43__lp1-publication.md` | Round 8 | gate | LP1 publication: five records | STOP |
+| 371 | `371_R8.23__lp1-landing.md` | Round 8 | ticket | LP1 landing commit (commit C) | — |
+| 372 | `372_R8.24__readme-faq.md` | Round 8 | ticket | README, docs map reader copy, FAQ | — |
+| 373 | `373_R8.25__changelog-gh-drafts.md` | Round 8 | ticket | CHANGELOG `[0.2.0]`, counts, repository-act drafts | — |
+| 374 | `374_R8.26__version-bump.md` | Round 8 | ticket | Version bump + pre-release evidence + release act rows | — |
+| 375 | `375_HUMAN-H22__merge-checkpoint-1.md` | Round 8 | human | Merge checkpoint 1: stack through R8.26; Pages deploys | — |
+| 376 | `376_GATE-G44__external-acts.md` | Round 8 | gate | External acts: release + repository, per-act confirmations | STOP |
+| 377 | `377_R8.27__execute-acts.md` | Round 8 | ticket | Execute confirmed acts; release record; VD-1 | — |
+| 378 | `378_R8.28__reproduce-writeup.md` | Round 8 | ticket | Reproduce guide + dated write-up draft | — |
+| 379 | `379_R8.29__launch-kit.md` | Round 8 | ticket | Launch kit + clean-clone timing + review run 2 | — |
+| 380 | `380_R8.30__launch-files-relocation.md` | Round 8 | ticket | Launch-program files relocation | — |
+| 381 | `381_R8.31__closing-docs-refresh.md` | Round 8 | ticket | Closing reader/agent-docs refresh | — |
+| 382 | `382_HUMAN-H23__merge-checkpoint-2.md` | Round 8 | human | Merge checkpoint 2: launch candidate | — |
+| 383 | `383_R8.32__launch-acceptance.md` | Round 8 | ticket | Launch acceptance run + GATE-G45 readout | — |
+| 384 | `384_HUMAN-H24__pre-launch-acts.md` | Round 8 | human | Human cold reader + courtesy note (≥ 72 h before posting) + operator day-0 texts traced (per Q-L73) | — |
+| 385 | `385_GATE-G45__launch.md` | Round 8 | gate | LAUNCH (sixteen pre-registered criteria) | STOP |
+| 386 | `386_HUMAN-H25__posts-triage.md` | Round 8 | human | Dating-only commit (per Q-L69) + operator posts + first-week triage; freeze to day 7 | — |
+| 387 | `387_R8.33__day7-closeout.md` | Round 8 | ticket | Day-7 closeout | — |
+| 388 | `388_R8.34__dx1-machinery-1.md` | Round 8 | ticket | GAP-DX1 machinery I + egress-epoch ADR | — |
+| 389 | `389_R8.35__dx1-machinery-2.md` | Round 8 | ticket | GAP-DX1 machinery II + minted prereg and quote | — |
+| 390 | `390_HUMAN-H26__dx1-accounts.md` | Round 8 | human | DX1 account readiness | — |
+| 391 | `391_GATE-G46__dx1-spend.md` | Round 8 | gate | DX1 spend gate (+ DS-2 act) | STOP |
+| 392 | `392_R8.36__dx1-window.md` | Round 8 | skeleton | DX1 window body (fleshes after GATE-G46 PASSED) | — |
+| 393 | `393_HUMAN-H27__dx1-integrity.md` | Round 8 | human | DX1 integrity review | — |
+| 394 | `394_R8.37__dx1-fold.md` | Round 8 | ticket | DX1 fold, v2 records, LP2 drafts | — |
+| 395 | `395_GATE-G47__lp2-publication.md` | Round 8 | gate | LP2 publication: `external`, `spend` | STOP |
+| 396 | `396_R8.38__lp2-landing.md` | Round 8 | ticket | LP2 landing commit | — |
+| 397 | `397_HUMAN-H28__dx1-reconcile.md` | Round 8 | human | DX1 billing reconciliation + merge checkpoint 3 | — |
+| 398 | `398_CAP8.1__gap-analysis.md` | Round 8 | capstone | Round-8 gap analysis | — |
+| 399 | `399_CAP8.2__closure.md` | Round 8 | capstone | Closure: sums, VD-2, live reads, routing register | — |
+| 400 | `400_GATE-G48__accept.md` | Round 8 | gate | Round-8 acceptance (`400_GATE-G48__accept.md`) | STOP |
+| 401 | `401_DOC8.1__docs.md` | Round 8 | docs | Post-launch docs refresh | — |
+
 ## Milestone gates
 **GATE-G1 — Stage-0 acceptance & ecosystem-decision revalidation** (Stage 0). Criterion (verbatim): S1/S2 gates pass and the revalidation rule is evaluated: any C5/C7/C12 score outside the assumed ±1 band, or a gate failure on the winning candidate, re-runs ADR-0009 steps 5–7 (§10.6; OQ-131).
 
@@ -782,6 +855,17 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
 - **GATE-G36** (`331_GATE-G36__p4-c.md`): G-P4-C — authorize the held-out confirmation envelope (frozen member list, T = 37 census, hash-before-subjects — REQ-XD-221 leg 2)
 - **GATE-G37** (`337_GATE-G37__accept.md`): Round-7 acceptance — the pass's terminal state, the minted O-3 record, BL-50's dispositions and the reconciliation verified; an incomplete pass re-presents the O-3 ruling
 
+**Round 8 gates (launch readiness)** — each marker quotes its criterion and pre-registered content verbatim from the [launch spec](../launch-spec.md) §7.3.1 (GATE-G45 also §6.4.1, note 56 F14 as resolved by Q-L70, Q-L72 and Q-L73); none is pre-answered; a pending gate is RETURN PASS; the notes' names survive only as `Alias:` bullets (C-11, RI-14).
+- **GATE-G40** (`345_GATE-G40__bootstrap.md`; alias: Round-8 registration (bootstrap)): Round-8 registration review: partition, coverage register, split review, ADR/amendment register, LIC-1, dispatch posture; authorizes R8.1 only — unblocks R8.1 only
+- **GATE-G41** (`364_GATE-G41__mock-review.md`; alias: identity mock review (Q-L34)): Identity mock review (REQ-XF-101) — unblocks R8.19 onward in the linear chain; R8.22 in the DAG
+- **GATE-G42** (`368_GATE-G42__dataset-acts.md`; alias: dataset acts (Q-L16, Q-L8); act rows HUMAN-L(ds)): Dataset acts: REQ-XH-105 ruling + DS-1 confirmation — unblocks R8.22
+- **GATE-G43** (`370_GATE-G43__lp1-publication.md`; alias: LP1, publication batch 1 (GATE-LP1)): LP1 publication: five records — unblocks R8.23
+- **GATE-G44** (`376_GATE-G44__external-acts.md`; alias: external acts: release + repository (Q-L8); act rows HUMAN-L(gh)): External acts: release + repository, per-act confirmations — unblocks R8.27
+- **GATE-G45** (`385_GATE-G45__launch.md`; alias: LAUNCH (GATE-LAUNCH)): LAUNCH (sixteen pre-registered criteria) — unblocks HUMAN-H25 (the posting window opens)
+- **GATE-G46** (`391_GATE-G46__dx1-spend.md`; alias: GAP-DX1 spend (GATE-DX1, Q-L10); act DS-2): DX1 spend gate (+ DS-2 act) — unblocks the scoped insert that fleshes R8.36
+- **GATE-G47** (`395_GATE-G47__lp2-publication.md`; alias: LP2, publication batch 2 (GATE-LP2)): LP2 publication: `external`, `spend` — unblocks R8.38
+- **GATE-G48** (`400_GATE-G48__accept.md`; alias: Round-8 acceptance (GATE-ACCEPT role)): Round-8 acceptance (`400_GATE-G48__accept.md`) — unblocks DOC8.1
+
 ## Phase gates & ownership notes
 - **Removability** (CC6): from Stage 2, every stage gate runs `removability(0…3)` — the build with
   tiers > n absent passes the tier-n acceptance suite unchanged; the hosting-absent, C3-absent and
@@ -799,6 +883,8 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
   external participants; the surface ecosystem (HUMAN-H1) and real tracker (HUMAN-H2) are operator
   prerequisites with fixture-adapter proxies.
 
+- **Round 8 shared decisions owned by the earliest ticket** (the [decomposition record](../build/planning/2026-11-30_round8-decomposition.md#shared-decision-ownership) is the full table): the guard's Round-8 legs and act-readout semantics (R8.1); the single Python codec `scripts/site/hhsite/records.py` and `hh-spend-summary/1` (R8.2); the fixture registry (R8.3); the relocation map and `Guard.path()` (R8.6); units and text-span provenance helpers (R8.8); publication units, overlay and `hh-site-deploy-verify/1` (R8.9); `hh-site-sentences/1` and the D-2 functions (R8.10); `scripts/glossary.json` (R8.11); the claims tokenizer and `hh-claims-trace/1` (R8.12); the chart kit and tokens (R8.13); `hh-external-reference/1` and `hh-gap-analysis/1` (R8.16); `check-reader-docs.sh` and `docs/style.md` (R8.19); `hh-dataset-scan/1` (R8.21); the egress epoch (R8.34). Later rows cite them and never redefine (CC1, CC7, CC10).
+
 ## Cross-cutting invariants
 Every ticket's gap-analysis re-checks these; the capstone re-checks all.
 - **CC1 — one scheme per concern (§8 rule 1)** — One `ProvenanceRecord` + `Label` lattice, one dimension taxonomy, one identity model, one `plugin_abi/1`. A second class/label/dimension/id-kind/extension-protocol anywhere is a defect (ADR-0033/0039/0036/0181; ADR-0008).
@@ -811,6 +897,7 @@ Every ticket's gap-analysis re-checks these; the capstone re-checks all.
 - **CC8 — additive / back-compat discipline** — Additive changes never bump `contract_version` (tri-state `hello` capabilities SUPPORTED/UNSUPPORTED/UNKNOWN, T-LCD-07); a breaking change is a new `contract_version` with a dated sunset window; adding an enum/dimension/placement value is an HIR dialect bump with migration; a rename keeps `semantic_id`, changes `version_id`; results pool by `configuration_id`.
 - **CC9 — matched-budget-or-refuse; research-grade is walled off (§8.2 / ADR-0002)** — Every comparison arm carries `MatchSpec` + `search_budget` + `eval_budget`; a result without a `MatchSpec` is refused (typed), never warned or made comparable retroactively; a `research-grade` result never enters a C0–C3 acceptance decision or a leaderboard without independent reproduction (ADR-0209 D3).
 - **CC10 — home-plane / ownership boundaries** — Every entity kind, class, plane operator and event family declares exactly one home plane; a section that fixes records does not own the services (Π owned by §5g, `StopReason` by §5e, bundle format by §5h, `role_map` a §5b surface). Cite shared schemas by name+ADR; never redefine locally — propose a CF row.
+- **Round 8 — RI-01…RI-16** ([launch spec §7.6.1](../launch-spec.md#s7-6), by reference): no promotion; claims only from the register; publication only through records after the operator gate; generated files via generators; frozen and historical records append-only; pins preserved or re-pinned with self-tests; no new dependency; shell/Python writes for build memory; doc-surface checkers in both modes; secrets `provided: yes/no`; external acts only from frozen act rows; external-reference labelling; evidence labels require evidence; marker aliases never ids; `mergePolicy: OPERATOR`; deferrals-first. The spec's table governs; every Round-8 ticket's gap analysis re-checks them (REQ-LH-028) and CAP8.1 re-checks all. CC1–CC10 and XO-01…XO-06 continue wherever their machinery is touched.
 
 ## Operating rules
 
@@ -829,6 +916,10 @@ Full-target D/E/R/P closure is distinct from bounded ticket completion: at an ea
 ### Round 7 scope
 
 The §8.x second pass is bounded to CAP6.2's 18 routed §8.x ids plus the conditional O-3/BL-50 records closure under GATE-G34/ADR-0454. The Round-6 contract invariants XO-01–XO-06 continue wherever Round-6 machinery is touched. Dispatch: `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each dispatch boundary; the guard's round-6-keyed marker/window legs are inert under `round: 7` (a recorded limitation — the skeleton discipline still binds through the contracts and the stock validator's skeleton/no-`Run` check). Paid window bodies are skeletons fleshed by scoped `decompose-spec` inserts after their gates (the R6.45x pattern). Registration authorizes no spend, provisioning, publication or merge. Merges remain `mergePolicy: OPERATOR`.
+
+### Round 8 scope
+
+> Round 8 is the launch-readiness round under the ratified launch spec (`REQ-L[A-H]-[0-9]+`, a third supplement; no mixed matcher). The canonical CC1–CC10 and the Round-6 invariants XO-01–XO-06 continue wherever their machinery is touched; the Round-8 invariants RI-01–RI-16 bind every row. Dispatch: GATE-G40 authorizes R8.1 only, dispatched with the retained guard's route computed in `--no-checker` mode plus the stock validator at 0 violations (the GATE-G8/GATE-G20 precedent; the baseline red diagnostics are listed in the GATE-G40 readout); from R8.2 on, `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each dispatch boundary. Gate and HUMAN aliases (LP1, LP2, DX1, LAUNCH, merge checkpoints) never appear as ids. Only GATE-G46 authorizes spend (GAP-DX1 ≤ $25: model ≤ $14.00, compute ≤ $6.00, reserve $5.00 not pre-authorized); every other row is $0. Input-set changes land only in R8.23 and R8.38 after their gates. External acts run only from frozen act rows with per-act confirmations (Q-L8). The GAP-DX1 window body is a skeleton fleshed by a scoped `decompose-spec` insert after GATE-G46. From the GATE-G45 signature to day 7 (Q-L63: seven days, correction-only publication allowed): no publication gate except correction-only, no README findings change except corrections, no experiment window (REQ-LE-140), no HF re-pin (Q-L26). Merges remain `mergePolicy: OPERATOR` at HUMAN-H22, HUMAN-H23 and HUMAN-H28 or at the operator's discretion; R8.7's PR is merged with a merge commit.
 
 ## Out of scope
 No ticket builds any of these (the scope-creep guard; ADR-0006 D3):
@@ -854,6 +945,8 @@ Inherited spec-level deferrals (tickets inherit; they do not re-decide):
 - R-2.12.3 (language/ecosystem selection) is ratified by ADR-0050 (polyglot split, late-bound surface layer); GATE-G1 evaluates the Stage-0 revalidation trigger. R-2.12.4 (packaging/licensing/OSS governance/docs/community) is the one `deferred(ADR-0210)` scope row — WS-L6, out of build scope; ADR-0210 holds its interim rule + entry tests. R-2.12.5 (novelty/naming thesis, §1) is program-level, no code.
 
 - **Round 6:** everything the [experiments spec](../experiments-spec.md) §10.6 assigns to later passes (tranches beyond the 10-task first pass, the full L2, explore → confirm sweeps, the remaining harnesses, Terminus-2) — routed by CAP6.2's later-pass register, never implemented in Round 6.
+
+- **Round 8:** everything [launch spec §7.6.2](../launch-spec.md#s7-6) lists (no row builds these); a proposal to build one is a new operator decision recorded before the row is decomposed (REQ-LH-048).
 
 ## Requirement-ID → ticket index
 Authoritative for coverage. Each base R-id maps to the ticket(s) that land its slices across stages.
@@ -937,6 +1030,70 @@ Supplemental canonical source: `docs/experiments-spec.md` (canonical v0.3); lite
 ### Round 7 supplemental requirement ownership
 
 Round-7 implementation mapping (the Round-6 registers stay append-only — primary owner of record remains CAP6.2's routing row; contributing rows retain owners, rule O2): REQ-XD-204, REQ-XD-205 (+REQ-XE-127), REQ-XD-208, REQ-XD-209, REQ-XD-225 → R7.1; REQ-XD-206, REQ-XD-207, REQ-XD-210, REQ-XD-211, REQ-XD-212, REQ-XD-213, REQ-XD-214 → R7.2 machinery + R7.3/R7.4 execution legs; REQ-XD-217, REQ-XD-218 → R7.4; REQ-XD-215, REQ-XD-216, REQ-XD-219 → R7.5/R7.6; REQ-XD-221 → the GATE-G35/GATE-G36 readout legs. The conditional O-3 remainder set (15 non-§8.x routed ids + any unsatisfied §8.x member) is CAP7.2's verbatim disposition record, never a new engineering owner. No acceptance is earned by this table.
+
+### Round 8 supplemental requirement ownership
+
+Supplemental canonical source: `docs/launch-spec.md` (canonical v1.0, Q-L74); literal ERE `REQ-L[A-H]-[0-9]+` (the round-5 and Round-6 registers and this manifest's `req_id_pattern:` line are untouched; mixed-namespace literal indexing stays disabled). The [522-row owner register](../build/planning/2026-11-30_round8-coverage.md) and its [machine-readable companion](../build/planning/2026-11-30_round8-coverage.json) bind every id — 446 adopted, 76 merged-with aliases (literal predicates retained at their targets) — to exactly one primary Round-8 row (spec Appendix A owner, verbatim): 0 unowned, 0 double-owned; 46 ids carry 50 `verify_at` legs. The compact index below lists every id under its one owner (`→` marks a merged-with alias and its target). No acceptance is earned by this table.
+
+| owner | ids | count |
+|---|---|---|
+| GATE-G40 | REQ-LC-120, REQ-LC-253, REQ-LD-156, REQ-LD-170, REQ-LE-138, REQ-LE-148, REQ-LH-001, REQ-LH-002, REQ-LH-007, REQ-LH-010, REQ-LH-011, REQ-LH-024, REQ-LH-027, REQ-LH-032, REQ-LH-036, REQ-LH-046 | 16 |
+| R8.1 | REQ-LC-027, REQ-LC-028→REQ-LH-002, REQ-LD-150, REQ-LH-003, REQ-LH-004, REQ-LH-005, REQ-LH-006, REQ-LH-012, REQ-LH-026 | 9 |
+| R8.2 | REQ-LA-010→REQ-LB-310, REQ-LA-011→REQ-LB-314, REQ-LB-305, REQ-LB-310, REQ-LB-326, REQ-LB-328, REQ-LE-001 | 7 |
+| R8.3 | REQ-LE-004, REQ-LE-006, REQ-LE-011, REQ-LE-015, REQ-LE-017, REQ-LE-018 | 6 |
+| R8.4 | REQ-LD-001→REQ-LD-101, REQ-LD-002→REQ-LD-102, REQ-LD-003→REQ-LD-101, REQ-LD-004→REQ-LD-107, REQ-LD-005→REQ-LD-108, REQ-LD-006→REQ-LD-109, REQ-LD-007→REQ-LD-113, REQ-LD-008→REQ-LD-112, REQ-LD-009→REQ-LD-110, REQ-LD-101, REQ-LD-102, REQ-LD-103, REQ-LD-104, REQ-LD-105, REQ-LD-106, REQ-LD-107, REQ-LD-108, REQ-LD-109, REQ-LD-110, REQ-LD-112, REQ-LD-113, REQ-LD-114, REQ-LD-115, REQ-LD-116 | 24 |
+| R8.5 | REQ-LD-022→REQ-LD-126, REQ-LD-024→REQ-LD-130, REQ-LD-025→REQ-LD-123, REQ-LD-028→REQ-LD-135, REQ-LD-029→REQ-LD-132, REQ-LD-040→REQ-LD-125, REQ-LD-041→REQ-LD-124, REQ-LD-120, REQ-LD-121, REQ-LD-123, REQ-LD-124, REQ-LD-125, REQ-LD-126, REQ-LD-127, REQ-LD-130, REQ-LD-131, REQ-LD-132, REQ-LD-135, REQ-LD-139, REQ-LH-041 | 20 |
+| R8.6 | REQ-LC-008→REQ-LC-105, REQ-LC-010→REQ-LC-121, REQ-LC-104, REQ-LC-105, REQ-LC-106, REQ-LC-107, REQ-LC-108, REQ-LC-113, REQ-LC-123 | 9 |
+| R8.7 | REQ-LC-005→REQ-LC-116, REQ-LC-006→REQ-LC-117, REQ-LC-007→REQ-LC-102, REQ-LC-009→REQ-LC-109, REQ-LC-011→REQ-LC-111, REQ-LC-012→REQ-LC-114, REQ-LC-013→REQ-LC-118, REQ-LC-014, REQ-LC-023→REQ-LC-232, REQ-LC-101, REQ-LC-102, REQ-LC-103, REQ-LC-109, REQ-LC-110, REQ-LC-111, REQ-LC-112, REQ-LC-114, REQ-LC-115, REQ-LC-116, REQ-LC-117, REQ-LC-118, REQ-LC-121, REQ-LC-122, REQ-LC-124, REQ-LC-125, REQ-LH-023 | 26 |
+| R8.8 | REQ-LA-006→REQ-LB-007, REQ-LB-001, REQ-LB-002, REQ-LB-003, REQ-LB-004, REQ-LB-005, REQ-LB-006, REQ-LB-007, REQ-LB-008, REQ-LB-010, REQ-LB-011, REQ-LB-017, REQ-LB-018, REQ-LB-019, REQ-LB-020, REQ-LB-022, REQ-LB-026 | 17 |
+| R8.9 | REQ-LB-021→REQ-LB-337, REQ-LB-311, REQ-LB-312, REQ-LB-313, REQ-LB-314, REQ-LB-315, REQ-LB-316, REQ-LB-317, REQ-LB-320, REQ-LB-329, REQ-LB-330, REQ-LB-336, REQ-LB-337, REQ-LB-340, REQ-LH-021, REQ-LH-034 | 16 |
+| R8.10 | REQ-LA-004, REQ-LA-007, REQ-LA-008, REQ-LA-009, REQ-LA-012→REQ-LB-131, REQ-LA-014, REQ-LA-015, REQ-LA-017, REQ-LA-113, REQ-LA-226, REQ-LB-023, REQ-LB-024→REQ-LB-107, REQ-LB-101, REQ-LB-102, REQ-LB-103, REQ-LB-104, REQ-LB-105, REQ-LB-106, REQ-LB-107, REQ-LB-108, REQ-LB-109, REQ-LB-110, REQ-LB-111, REQ-LB-112, REQ-LB-113, REQ-LB-114, REQ-LB-127, REQ-LB-130, REQ-LB-131, REQ-LB-132, REQ-LB-133, REQ-LB-134, REQ-LB-135, REQ-LB-137 | 34 |
+| R8.11 | REQ-LA-016, REQ-LB-009→REQ-LB-115, REQ-LB-115, REQ-LB-116, REQ-LB-117, REQ-LB-118, REQ-LB-119, REQ-LB-120, REQ-LB-121, REQ-LB-122, REQ-LB-123, REQ-LB-124, REQ-LB-125, REQ-LB-126, REQ-LB-128, REQ-LB-138, REQ-LH-022 | 17 |
+| R8.12 | REQ-LA-001, REQ-LA-013→REQ-LB-134, REQ-LA-018→REQ-LE-116, REQ-LE-002→REQ-LE-113, REQ-LE-111, REQ-LE-112, REQ-LE-113, REQ-LE-114, REQ-LE-115, REQ-LE-116, REQ-LE-117, REQ-LE-118, REQ-LE-119, REQ-LE-120, REQ-LE-121, REQ-LE-122, REQ-LE-123, REQ-LE-124, REQ-LH-044 | 19 |
+| R8.13 | REQ-LB-013→REQ-LB-210, REQ-LB-210, REQ-LB-211, REQ-LB-212, REQ-LB-213, REQ-LB-214, REQ-LB-215, REQ-LB-216, REQ-LB-218, REQ-LB-219, REQ-LB-220, REQ-LB-221, REQ-LB-222, REQ-LB-239, REQ-LB-240, REQ-LB-241 | 16 |
+| R8.14 | REQ-LA-003→REQ-LB-105, REQ-LA-005→REQ-LB-106, REQ-LB-136, REQ-LB-204, REQ-LB-223, REQ-LB-224, REQ-LB-227, REQ-LB-228, REQ-LB-229, REQ-LB-230, REQ-LB-234, REQ-LB-236 | 12 |
+| R8.15 | REQ-LB-014→REQ-LB-243, REQ-LB-015, REQ-LB-025, REQ-LB-129, REQ-LB-201, REQ-LB-202, REQ-LB-203, REQ-LB-205, REQ-LB-206, REQ-LB-207, REQ-LB-208, REQ-LB-209, REQ-LB-238, REQ-LB-243, REQ-LB-244, REQ-LB-245, REQ-LB-248, REQ-LE-008, REQ-LE-010 | 19 |
+| R8.16 | REQ-LA-101, REQ-LA-102, REQ-LA-103, REQ-LA-104, REQ-LA-105, REQ-LA-106, REQ-LA-107, REQ-LA-108, REQ-LA-109, REQ-LA-111, REQ-LA-114→REQ-LE-013, REQ-LA-115→REQ-LB-325, REQ-LA-116, REQ-LA-201, REQ-LA-202, REQ-LA-203, REQ-LA-204, REQ-LA-205, REQ-LA-206, REQ-LA-207→REQ-LB-339, REQ-LA-208, REQ-LA-209, REQ-LA-210, REQ-LA-211, REQ-LA-212, REQ-LA-213, REQ-LA-214, REQ-LA-215, REQ-LB-306, REQ-LB-307, REQ-LB-325, REQ-LB-341, REQ-LB-342, REQ-LE-013 | 34 |
+| R8.17 | REQ-LA-002→REQ-LB-303, REQ-LA-110, REQ-LA-112, REQ-LA-230→REQ-LB-322, REQ-LB-012→REQ-LB-232, REQ-LB-217, REQ-LB-225→REQ-LB-303, REQ-LB-226, REQ-LB-231, REQ-LB-232, REQ-LB-233, REQ-LB-235, REQ-LB-237, REQ-LB-249, REQ-LB-250, REQ-LB-251, REQ-LB-303, REQ-LB-304, REQ-LB-322, REQ-LB-338, REQ-LB-339 | 21 |
+| R8.18 | REQ-LB-246, REQ-LB-247 | 2 |
+| GATE-G41 | REQ-LB-242 | 1 |
+| R8.19 | REQ-LC-004→REQ-LC-206, REQ-LC-015→REQ-LC-216, REQ-LC-016→REQ-LC-255, REQ-LC-017→REQ-LC-243, REQ-LC-018, REQ-LC-019→REQ-LC-256, REQ-LC-020, REQ-LC-021, REQ-LC-022→REQ-LC-240, REQ-LC-025, REQ-LC-203, REQ-LC-204, REQ-LC-209→REQ-LE-118, REQ-LC-216, REQ-LC-217, REQ-LC-218, REQ-LC-219, REQ-LC-225, REQ-LC-231, REQ-LC-237, REQ-LC-239, REQ-LC-240, REQ-LC-241, REQ-LC-242, REQ-LC-243, REQ-LC-244, REQ-LC-245, REQ-LC-246, REQ-LC-254, REQ-LC-255, REQ-LC-256, REQ-LC-257, REQ-LC-258, REQ-LE-014 | 34 |
+| R8.20 | REQ-LC-026→REQ-LC-234, REQ-LC-213, REQ-LC-220, REQ-LC-221, REQ-LC-222, REQ-LC-223, REQ-LC-224, REQ-LC-228, REQ-LC-234, REQ-LC-235, REQ-LC-236, REQ-LC-238 | 12 |
+| R8.21 | REQ-LB-016→REQ-LB-332, REQ-LB-331, REQ-LB-332, REQ-LB-333, REQ-LB-334, REQ-LB-335, REQ-LE-005→REQ-LB-331, REQ-LE-007, REQ-LE-009, REQ-LE-012→REQ-LB-332 | 10 |
+| GATE-G42 | REQ-LH-035 | 1 |
+| R8.22 | REQ-LB-321, REQ-LB-327, REQ-LB-343 | 3 |
+| GATE-G43 | REQ-LB-318 | 1 |
+| R8.23 | REQ-LB-301, REQ-LB-302, REQ-LB-319, REQ-LB-324 | 4 |
+| R8.24 | REQ-LC-001→REQ-LC-201, REQ-LC-002, REQ-LC-003→REQ-LC-205, REQ-LC-201, REQ-LC-202, REQ-LC-205, REQ-LC-206, REQ-LC-208, REQ-LC-210, REQ-LC-211, REQ-LC-212, REQ-LC-214→REQ-LC-201, REQ-LC-215, REQ-LC-229→REQ-LE-110, REQ-LC-233, REQ-LD-010 | 16 |
+| R8.25 | REQ-LC-247, REQ-LC-248, REQ-LD-030→REQ-LD-134, REQ-LD-031→REQ-LD-133, REQ-LD-044→REQ-LD-155, REQ-LD-045, REQ-LD-134, REQ-LD-155, REQ-LE-016, REQ-LE-141 | 10 |
+| R8.26 | REQ-LD-020→REQ-LD-121, REQ-LD-021→REQ-LD-122, REQ-LD-023→REQ-LD-128, REQ-LD-122, REQ-LD-128 | 5 |
+| HUMAN-H22 | REQ-LH-047 | 1 |
+| GATE-G44 | REQ-LH-040 | 1 |
+| R8.27 | REQ-LC-024→REQ-LC-254, REQ-LC-207, REQ-LD-026→REQ-LD-129, REQ-LD-027→REQ-LD-137, REQ-LD-032, REQ-LD-042→REQ-LD-151, REQ-LD-043→REQ-LD-153, REQ-LD-129, REQ-LD-133, REQ-LD-136, REQ-LD-137, REQ-LD-138, REQ-LD-151, REQ-LD-152, REQ-LD-153, REQ-LD-154, REQ-LD-157, REQ-LD-158, REQ-LH-042 | 19 |
+| R8.28 | REQ-LC-226, REQ-LC-227, REQ-LC-230→REQ-LE-107 | 3 |
+| R8.29 | REQ-LD-011, REQ-LE-101, REQ-LE-102, REQ-LE-103, REQ-LE-104, REQ-LE-105, REQ-LE-106, REQ-LE-107, REQ-LE-108, REQ-LE-110, REQ-LE-128, REQ-LE-129, REQ-LE-143, REQ-LE-145 | 14 |
+| R8.30 | REQ-LC-119, REQ-LH-020, REQ-LH-038, REQ-LH-039 | 4 |
+| R8.31 | REQ-LC-232, REQ-LC-251, REQ-LC-252, REQ-LH-030 | 4 |
+| HUMAN-H23 | — (none as primary) | 0 |
+| R8.32 | REQ-LC-249→REQ-LE-125, REQ-LE-003, REQ-LE-125, REQ-LE-126, REQ-LE-127, REQ-LE-130, REQ-LE-131, REQ-LE-132, REQ-LE-133, REQ-LE-136, REQ-LH-019, REQ-LH-029, REQ-LH-045 | 13 |
+| HUMAN-H24 | REQ-LE-109 | 1 |
+| GATE-G45 | REQ-LC-250, REQ-LE-134, REQ-LE-135, REQ-LE-139, REQ-LH-016 | 5 |
+| HUMAN-H25 | REQ-LE-137, REQ-LE-142, REQ-LE-144 | 3 |
+| R8.33 | REQ-LE-140, REQ-LE-146, REQ-LE-147, REQ-LH-017, REQ-LH-031 | 5 |
+| R8.34 | REQ-LA-218, REQ-LA-219, REQ-LA-222, REQ-LA-223, REQ-LA-228 | 5 |
+| R8.35 | REQ-LA-216, REQ-LA-217, REQ-LA-220, REQ-LA-221, REQ-LA-224, REQ-LB-308, REQ-LB-309 | 7 |
+| HUMAN-H26 | — (none as primary) | 0 |
+| GATE-G46 | REQ-LA-225, REQ-LH-013 | 2 |
+| R8.36 | REQ-LH-043 | 1 |
+| HUMAN-H27 | — (none as primary) | 0 |
+| R8.37 | REQ-LA-227, REQ-LA-229 | 2 |
+| GATE-G47 | REQ-LB-323 | 1 |
+| R8.38 | — (none as primary) | 0 |
+| HUMAN-H28 | REQ-LH-015 | 1 |
+| CAP8.1 | REQ-LH-008, REQ-LH-009, REQ-LH-025, REQ-LH-028, REQ-LH-033, REQ-LH-048 | 6 |
+| CAP8.2 | REQ-LH-014, REQ-LH-037 | 2 |
+| GATE-G48 | REQ-LH-018 | 1 |
+| DOC8.1 | — (none as primary) | 0 |
 
 ## Spec amendments applied
 (none — the spec is ratified v1.0-rc2, gate-passed PASS 7/7; amend via the protocol above.)
@@ -1277,6 +1434,15 @@ Round-7 implementation mapping (the Round-6 registers stay append-only — prima
 - The guard's round-6-keyed checks (`check_markers6`, `check_window6`, `LATER_ROUND_ID6`) do not fire under `round: 7`; skeleton discipline binds via contract + stock validator. A Round-7 guard extension is out of this registration's scope (recorded as an OPEN FINDING).
 - [Partition, Phase-4 self-review record, deviations](../build/planning/2026-11-20_round7-decomposition.md).
 
+### Round 8 decomposition decisions
+
+- Round 8 is the launch-readiness round under the ratified launch spec: the spec §7.1–§7.3 plan adopted unchanged — 57 rows 345–401 in §7.2.2's linear chain order with its proposed sequence numbers (no re-partition at authoring; Q-L6 lets the decomposer re-partition only with a reason recorded in the Phase-4 review). Dispatch target: a fresh top-level Opus-class session, 1M context, headless (Q-L7); sizes S ≤ 600, M ≤ 1,500, L ≤ 3,000 changed source/test lines; a measured overflow stops at its next boundary for a scoped split (REQ-LH-032). The plan is revisable at run time.
+- Tail: `tail=minimal`, for spec §7.9's three reasons — (1) the operator's Round-6/7 precedent and the guard's banner parse; (2) R8.32's acceptance run is a stronger composed check than `CAP.2`; (3) the full tail's `REC.1`/`REC.3` roles are covered by the merge checkpoints, the release record and CAP8.2's live reads and routing register. Role mapping: CAP.1 → CAP8.1; CAP.3 + live reads → CAP8.2 (the CAP6.2 precedent); GATE-ACCEPT → GATE-G48 (`400_GATE-G48__accept.md`); DOC.1 + DOC.2 → DOC8.1. The tail is contiguous and last (REQ-LH-036).
+- Two acceptance-style gates (C-14): GATE-G45 authorizes posting; GATE-G48 accepts the round. Merges are operator acts at HUMAN-H22, HUMAN-H23 and HUMAN-H28 (NQ-2). GAP-DX1 sits after the freeze as a post-launch block; R8.36 is a skeleton until GATE-G46 passes; a decline routes rows 392–397 to `unused{dx1_declined}`.
+- Coverage: owners are spec Appendix A's, verbatim; per-id AC lines in each contract are derived from the spec's acceptance cells (hook, kind, layer, method excerpt) and the spec row governs. 15 merged-with aliases are owned at a row other than their target's owner (register table); R8.1's alias legs must not import the Round-6 "alias inherits the target's owner" rule unchanged.
+- Guard: red at registration for reasons independent of the launch work (spec §7.8); R8.1 owns the Round-8 legs, the GATE-G39 restatement and the baseline amendments; until it lands, the documented alternative posture applies to R8.1 alone.
+- **Phase-4 adversarial split review: pending — fresh-context review** (a separate worker; its record and dispositions are appended to the [decomposition record](../build/planning/2026-11-30_round8-decomposition.md#phase-4-review-record) and summarized here before GATE-G40 is presented).
+
 ## Plan extensions
 (append-only: inserts `NNa_…`, splits `<ID>a`/`<ID>b` with the original marked superseded-by-split, rounds)
 - 2026-09-15 · **inserted** `003a_S0.3b__cross-candidate-online-spike.md` (id `S0.3b`, row `3a`) between S0.3 and GATE-G1. Reason: the operator's GATE-G1 disposition authorized an **online** spike budget to close the machine-achievable cells of DF-S0.3-1 (MCP/ACP official SDK round-trip + cross-candidate G1 byte-identity) and DF-S0.3-3 (E2/E3 cross-candidate scoring + E5b/E5c splits). The R2 human cross-camp reviewer signature and the Stage-3 polyglot CI (DF-S0.3-2) are explicitly NOT pulled into this ticket. GATE-G1 stays PENDING until S0.3b lands and the operator re-reads the extended sheet.
@@ -1450,3 +1616,5 @@ Round-7 implementation mapping (the Round-6 registers stay append-only — prima
 - 2026-11-26T09:00Z · **Round-7 post-round extension — publication + backlog closeout (operator-directed):** operator authorizations verbatim in the same CLI session — publish: "We should publish what we have so far and later we can follow up and  publish updated results when they're ready" (verbatim_sha256 `e2773490…`); transcripts: "Perhaps we defer on the sanitized p4c archive in HF and do packet-only for now" (`aa273de7…`); DF-R7.1-2 probe: "I authorize up to $25 of spend in advance. If it's estimated to be more than that, you can raise to me for re-authorization" (`a312b4a9…`); a second confirmation attempt deferred ("Defer decision" — inconclusive stands, no new envelope drafted). Rows 339–342 (4) appended after row 338: `339_GATE-G38` (publication authorization — readout presented and signed by the same rulings), `340_R7.7` (publication leg), `341_R7.8` (machinery-debt sweep), `342_R7.9` (DF-R7.1-2 unblock + conditional probe window). No existing file renamed, no row superseded. The $25 probe authorization is a spend bound, not a new confirmation envelope — GATE-G38 authorizes publication only; the retry decision stays deferred by the operator's verbatim.
 
 - 2026-11-28T20:30Z · **Round-7 post-tail extension — P4-C completion window (operator-directed):** operator structured rulings recorded 2026-11-28 — retry shape "Complete standing manifest (rec)" (verbatim_sha256 `353c72d5…`: re-run the 3 unresolved cells' slots under an amendment envelope; the executed record stays append-only, the contrast recomputes under a completion record — post-hoc labelled); round-8 spine "P4-C line continues (rec)" (`b2983dab…`); transcript upload authorized + landed same-session (PR #429). Rows 343–344 (2) appended: `343_GATE-G39` (completion-envelope gate — spend act, readout presented PENDING for the operator's answer), `344_R7.10` (completion run + fold + republication, fleshes after GATE-G39). No existing file renamed, no row superseded, no gate pre-signed. The ≤$25 probe-window bound (`a312b4a9…`) does NOT cover this envelope — the completion ceiling is declared in GATE-G39's readout. This records planning authorization only; no provisioning or spend is authorized by it.
+
+- 2026-11-30T02:11:22Z · **Round 8 extension — launch readiness (decompose-spec mode=extend; tail=minimal):** spec `docs/launch-spec.md` canonical v1.0, ratified under Q-L74 (sha256 `326d89f3c24b6323a3a7bfe273768d9dc4320532aa6b5efc87e653b89bf10565`); frozen hand-off `docs/launch-decomposition-prompt.md`. Rows 345–401 (57) appended after row 344 under the `### Round 8` banner: 38 R8 tickets (R8.36 a skeleton), CAP8.1, CAP8.2, DOC8.1, GATE-G40…G48, HUMAN-H22…H28. No existing file renamed; no row superseded; no gate pre-signed; no `## Spec amendments applied` line written (Appendix F lines land with their owning units). Coverage register `docs/build/planning/2026-11-30_round8-coverage.{md,json}` (522/522 ids owned once); partition record `docs/build/planning/2026-11-30_round8-decomposition.md`. LEDGER: `round: 8`, `nextTicket: GATE-G40`. Phase-4 fresh-context split review pending.
