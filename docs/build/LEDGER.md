@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: DONE
+nextTicket: GATE-G40
 lastCompleted:   R7.10
 blockedOn:       (none)
 pauseRequested:  false
@@ -24,17 +24,17 @@ returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   spec/CANONICAL_SPEC.md
 memoryRoot:      docs/build
-dispatchTarget:  subagent
-buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness
-buildBranchBase: codex/harnessharness-evidence
+dispatchTarget:  headless
+buildWorktree:   (unset; OQ-1: orchestrate-build SETUP creates a new dedicated local worktree from main after the Round-8 registration PR merges)
+buildBranchBase: main
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        main (post-round tail merged through PRs #426–#429)
+chainTip:        main
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
-round:           7
-harness:         devin-cli/swe-2-high/subagent
-updatedAt:       2026-11-29T00:05Z
+round:           8
+harness:         claude-code/opus-1m/headless
+updatedAt:       2026-11-30T05:38:13Z
 ```
 
 ## OPEN FINDINGS
@@ -1613,3 +1613,10 @@ updatedAt:       2026-11-29T00:05Z
 - 2026-11-28T23:55Z · **Credential-exposure repair — task-baked hf_ token in the p4c archive (USD $0.00)** — GitHub push protection caught an `hf_` access token inside `2026-11-28-fp-p4c-window-r5c.json` (verifier stdout_tail of `p4c-V1-sanitize-git-repo-r4`). Root cause: `hh-secret-scan`'s registered pattern set lacked the HF spelling — 34 occurrences (3 variants of one task-baked credential, `sanitize-git-repo` slots) escaped the archive prescan and reached the **public** dataset inside `run-root-tree.json` at commit `9a3feaaa`. Remediated: token elided in the window record + staged tree (policy block records the new `hf_task_token` elision class), corrected tree re-uploaded (`65d470e5`), verify `archive_verified`, publication record re-pinned + `hf_token` row added to `REGISTERED_PATTERNS` with a regression pin. **Residual, honestly stated:** the pre-correction dataset commit remains fetchable in HF git history — the token must be treated as exposed; revocation/rotation of the task-baked credential is the operator's call (it is a task-author credential, not one of ours). No other credential shapes found in a swept corpus scan.
 
 - 2026-11-28 · **Disposition — operator ruling on the `hf_` residual:** flag to the task author. The credential is a task-author asset baked into the `sanitize-git-repo` task material (3 variants of one token, 34 store-blob occurrences); the operator owns notifying the author that it is public in HF dataset history commit `9a3feaaa` (pre-correction). In-repo remediation is complete and verified (corrected head `65d470e5`, `hf_token` registered + pinned, w4x corpus clean); nothing further owed on the repo side. Finding stays OPEN until the author-facing notification is recorded.
+
+## PHASE LOG — Round 8
+
+- 2026-11-30 — ROUND8 round — branch claude/launch-spec · PR (none yet; the coordinator commits and the registration lands through an operator-merged PR) · base main 844f199d · Round 8 registered by `decompose-spec mode=extend` from `docs/launch-spec.md` canonical v1.0 (sha256 326d89f3c24b…, Q-L74) per the frozen hand-off `docs/launch-decomposition-prompt.md`: 57 rows 345–401 = 41 implement-spec (38 R8 tickets incl. the skeleton R8.36, CAP8.1, CAP8.2, DOC8.1) + 9 gates GATE-G40…G48 + 7 HUMAN rows HUMAN-H22…H28; tail=minimal (spec §7.9); coverage register 522/522 REQ-L ids owned once (446 adopted, 76 merged-with); dispatch target Q-L7 "Opus 1M, headless"; the plan is revisable at run time (scoped decompose-spec inserts); Phase-4 fresh-context split review pending · **Verify:** check-build-memory 0 violations (71 warnings, baseline 72; no new class); check-history --staged 0/0; check-bm-tools OK; check-living-docs OK; guard FAIL with only the 2 unexplained stock-warning classes R8.1 amends, route HOLD — GATE-G40 (`--no-checker` PASS, same route); coverage 522/522 · **Deferrals:** opened none · closed none · **Deviations:** none from spec §7.2.2's chain or sequence; `dispatch_driver.py` preflight is subagent-only (GATE-G40 open item); `buildWorktree` unchanged (SETUP decides) · chainTip → main · next → GATE-G40
+- 2026-11-30T02:55:21Z · **Round-8 plan paused before Phase-4 fixes (operator-requested pause):** the fresh-context split review `docs/build/planning/2026-11-30_round8-split-review.md` (SR-01…SR-23: 0 blocker, 10 major, 13 minor; verdict revise; four proposed operator questions OQ-1 buildWorktree, OQ-2 dispatch target, OQ-3 freeze corrections, OQ-4 post-decline public state) is committed with the plan; its dispositions are NOT yet applied. `pauseRequested: true` — do not present GATE-G40 or dispatch any Round-8 row until the fixes land, the operator answers OQ-1…OQ-4, and this flag is cleared.
+- 2026-11-30 — ROUND8 correction — branch claude/launch-spec · PR (none yet; the coordinator commits; the registration lands through an operator-merged PR) · base main 844f199d · Phase-4 fold-back of the fresh-context split review `docs/build/planning/2026-11-30_round8-split-review.md`: 23 findings dispositioned — 16 accept, 7 adapt, 0 rebut; no new row, no re-partition, no Appendix A owner change (15 build-contributor legs recorded); overflow seams written into the 13 L contracts. Operator rulings at decomposition received 2026-11-30T04:45:12Z (Claude Code coordinator session, structured-question dialog; verbatim in the manifest's `### Round 8 decomposition decisions`; not gate decisions, no GATE DECISIONS row): OQ-1 "New dedicated worktree (Recommended)" → `buildWorktree` placeholder; OQ-2 "Headless, guard authoritative (Recommended)" → `dispatchTarget: headless` kept, AR-01 owed by R8.1; OQ-3 "385a… inserts with own gate (Recommended)"; OQ-4 "Correction-only re-mint (Recommended)" · **Verify:** check-build-memory exit 0, 0 violations, 71 warnings (baseline 71; identical warning set); check-history --staged on a temporary index 0 violations/0 warnings; check-bm-tools OK; check-living-docs OK (628 files); guard FAIL with only the 2 R8.1-owned baseline diagnostics (BUILD_INDEX duplicate seq `325a`; `p4-p4c-completion/run-root.tar.gz` > 5 MB), route HOLD — GATE-G40 (`--no-checker` PASS, same route); coverage 522/522 ids, one primary each, JSON ↔ md ↔ contracts agree; no added absolute personal path · **Deferrals:** opened none · closed none · **Deviations:** none from Appendix A; spec amendment candidates noted, not applied (decomposition record) · chainTip → main · next → GATE-G40 (presented only after the registration PR merges; `pauseRequested: true` stays for the coordinator to clear)
+- 2026-11-30T05:38:13Z · **Round-8 plan final (Phase 4 folded):** SR-01…SR-23 dispositioned (16 accept, 7 adapt, 0 rebut; manifest `### Round 8 decomposition decisions` → Phase-4 dispositions) and OQ-1…OQ-4 operator rulings recorded verbatim there; no new rows; Appendix A ownership unchanged (522/522, one primary owner each). `pauseRequested: false` — the pre-fix pause is lifted. Next: the Round-8 registration PR (operator merge, `mergePolicy: OPERATOR`); then orchestrate-build SETUP creates the dedicated local worktree (OQ-1) and presents GATE-G40 (bootstrap; authorizes R8.1 only). Guard: HOLD GATE-G40, two R8.1-owned baseline diagnostics (spec §7.8).
