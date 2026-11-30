@@ -18,6 +18,16 @@ HUMAN, skeleton, window and paid-row rules, and it folds the committed
 planning checker (check_round6_coverage.py) into guard legs so one
 implementation remains (SR-23).
 
+Round 8 (GUARD-L, R8.1: REQ-LH-003/004/005/006/012/026, REQ-LD-150,
+REQ-LC-027/028; ADR AR-01): a third frozen source — the launch spec and its
+REQ-L coverage register — with register, owner, alias, count and `verify_at`
+legs; the marker, skeleton, window and spend-gate legs generalised to the
+active round (Round 6's checks and counts unchanged); act-readout legs
+(per-act confirmations with `verbatim_sha256`, HUMAN act readouts landing only
+at DONE/DECLINED); gate-cell `unused{…}` counted as dispositioned; and the
+Round-8 inputs leg (`scripts/site/config/inputs.json` changes only in the
+landing rows or a gated correction-only insert).
+
 Usage:
   supplement_guard.py [--root DIR] [--checker-json FILE | --no-checker] [--json]
 
@@ -25,6 +35,7 @@ Exit: 0 = all checks pass (HOLD routing is a legal verdict, not a failure);
       1 = at least one error diagnostic; 2 = invocation/prerequisite error.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -33,7 +44,7 @@ import subprocess
 import sys
 
 GUARD_SCHEMA = "hh-supplement-guard/1"
-GUARD_VERSION = "1.1.0"
+GUARD_VERSION = "1.2.0"
 
 COVERAGE_MD = "docs/build/planning/2026-10-30_evidence-coverage.md"
 COVERAGE_JSON = "docs/build/planning/2026-10-30_evidence-coverage.json"
@@ -122,6 +133,56 @@ SPEND_READOUT_FIELDS6 = (
 # A Round-7/8 (later-pass) row may appear in Round 6 only as a skeleton
 # (REQ-XH-001/024); a fleshed or non-skeleton later-round row is refused.
 LATER_ROUND_ID6 = re.compile(r"^[A-Z]*[78]\.|^R[7-9]\.|^CAP[78]\.|^REC[78]\.|^DOC[78]\.")
+
+# Round-8 frozen source (GUARD-L, REQ-LH-003/026): the launch spec, its REQ-L
+# coverage register and the spec's own §7.2.2 linear chain (the frozen plan
+# the window legs read, as Round 6 reads its partition plan).
+SPEC8 = "docs/launch-spec.md"
+COVERAGE8_MD = "docs/build/planning/2026-11-30_round8-coverage.md"
+COVERAGE8_JSON = "docs/build/planning/2026-11-30_round8-coverage.json"
+ROUND8 = 8
+REQL_ID = re.compile(r"^REQ-L[A-H]-\d+$")
+EXPECTED8_CANDIDATES = 522
+EXPECTED8_DISPOSITIONS = {"adopted": 446, "merged-with": 76}
+# Merged-with aliases Appendix A owns away from their target (register R2).
+EXPECTED8_CROSS_OWNED = 15
+# Rounds whose marker/skeleton/window/spend legs run when active (Round 7
+# registered no guard legs; its rows keep the chain/routing checks only).
+MARKER_ROUNDS = (ROUND6, ROUND8)
+SPEND_GATES = SPEND_GATES6 | {"GATE-G46"}
+# A later-round row may appear in the active round only as a skeleton:
+# Round 6 refuses Round-7/8 ids, Round 8 refuses Round-9+ ids.
+LATER_ROUND_ID8 = re.compile(r"^(?:R|CAP|REC|DOC)(?:9|[1-9]\d)\.")
+LATER_ROUND_IDS = {ROUND6: (LATER_ROUND_ID6, "7/8"), ROUND8: (LATER_ROUND_ID8, "9+")}
+# Window tokens a skeleton's frozen scope names (Round 6: plan aliases;
+# Round 8: the GAP-DX1 window, token DX1).
+WINDOW_TOKEN = re.compile(r"\b(W[1-4]|Wc|DX\d+)\b")
+# Marker aliases never become chain ids (launch spec §0.6, RI-14, C-11).
+MARKER_ALIAS8 = re.compile(r"^GATE-(?:LP\d+|DX\d+|LAUNCH)$|^HUMAN-L")
+# REQ-LH-006: a Round-8+ HUMAN readout lands only at DONE or DECLINED.
+HUMAN_LANDED8 = {"DONE", "DECLINED"}
+# REQ-LH-012: a gate cell `unused{<reason>}` dispositions its row.
+UNUSED_CELL = re.compile(r"^`?unused\{[^{}\s]+\}`?$")
+# REQ-LH-008 (R8.1 contributes the per-boundary leg; CAP8.1 owns the id).
+INPUTS_FILE = "scripts/site/config/inputs.json"
+INPUTS_WRITERS8 = {"R8.23", "R8.38"}
+# Act-readout grammar (REQ-LD-150, REQ-LH-006; ADR AR-01). One line each:
+#   - **act-frozen** act: <ID> · command: `<cmd>`
+#   - **act-confirmation** acts: <ID>[, <ID>…] · utc: <UTC> · operator: <who>
+#     · channel: <ch> · verbatim: "<words>" · verbatim_sha256: <64 hex>
+#   - **act-executed** act: <ID> · utc: <UTC> · command: `<cmd>`[ · …]
+ACT_ID = r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*"
+UTC = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z"
+# Loose detection: a near-miss act line (indent, `*` bullet, "Act executed")
+# fails to parse instead of being skipped.
+ACT_LINE = re.compile(r"(?i)^\s*[-*]\s+\*\*act[- ]")
+ACT_FROZEN = re.compile(r"^- \*\*act-frozen\*\* act: (" + ACT_ID + r") · command: `([^`\n]+)`\s*$")
+ACT_CONFIRM = re.compile(
+    r"^- \*\*act-confirmation\*\* acts: (" + ACT_ID + r"(?:, " + ACT_ID + r")*) · utc: ("
+    + UTC + r") · operator: ([^·\n]+?) · channel: ([^·\n]+?) · verbatim: \"([^\"\n]+)\" · "
+    r"verbatim_sha256: ([0-9a-f]{64})\s*$")
+ACT_EXECUTED = re.compile(r"^- \*\*act-executed\*\* act: (" + ACT_ID + r") · utc: (" + UTC
+                          + r") · command: `([^`\n]+)`(?: · [^\n]*)?$")
 
 
 def sha256_file(path):
@@ -953,6 +1014,279 @@ class Guard:
                 self.err("plan-shared", f"only {nsh} shared decisions parsed")
         return rows
 
+    # ---------------- Round-8 (GUARD-L) frozen source ----------------
+
+    def check_coverage8(self, spec_text, manifest_ids, kind_at):
+        """REQ-L register legs (REQ-LH-003/026): ids sourced from the launch
+        spec's Appendix A; literal predicates recomputed; one primary owner
+        per id, the Appendix A owner verbatim. A merged-with alias keeps its
+        own owner (register rule R2): `primary` and `target_primary` are read
+        separately — the Round-6 "alias inherits the target's owner" rule is
+        not imported (split review SR-21). `verify_at` carries Appendix A's
+        verify legs; each names a chain row whose contract holds the leg's
+        anchor."""
+        cov = self.read(COVERAGE8_JSON)
+        if cov is None:
+            return {}
+        try:
+            data = json.loads(cov)
+        except json.JSONDecodeError as e:
+            self.err("coverage-json", f"round-8 coverage json not parseable: {e}")
+            return {}
+        if not isinstance(data, dict) or not isinstance(data.get("candidates"), list):
+            self.err("coverage-json", "round-8 coverage json is not a register object "
+                                      "with a candidates list")
+            return {}
+        if data.get("schema") != "hh-supplement-plan/1" or data.get("round") != ROUND8:
+            self.err("coverage-json", f"round-8 coverage schema/round "
+                                      f"{data.get('schema')!r}/{data.get('round')!r} unexpected")
+        if data.get("pattern") != "REQ-L[A-H]-[0-9]+":
+            self.err("coverage-json",
+                     f"round-8 coverage pattern {data.get('pattern')!r} unexpected")
+        sup_rel = data.get("supplement", "")
+        if sup_rel != SPEC8 or not os.path.isfile(self.path(sup_rel)):
+            self.err("coverage-json", f"round-8 supplement {sup_rel!r} missing")
+        else:
+            actual = sha256_file(self.path(sup_rel))
+            if actual != data.get("supplement_sha256"):
+                self.err("frozen-source",
+                         f"launch-spec sha256 drifted: {actual[:12]} != "
+                         f"{str(data.get('supplement_sha256'))[:12]}")
+            self.digests[sup_rel] = actual
+        appendix, arow, srow = {}, {}, {}
+        m = re.search(r"## Appendix A — Requirement inventory(.*?)\n<a id=\"appendix-b\">",
+                      spec_text, re.S)
+        if not m:
+            self.err("coverage-json", "launch spec has no Appendix A zone")
+        for line in (m.group(1) if m else "").split("\n"):
+            c = self._cells(line) if line.startswith("| REQ-L") else []
+            if len(c) == 7 and REQL_ID.match(c[0]):
+                kl = re.match(r"^(\S+) · ([DERP](?:/[DERP])*)$", c[5])
+                appendix[c[0]] = {
+                    "sec": c[1], "disp": c[2], "owner": re.sub(r" \(.*\)$", "", c[3]),
+                    "hook": c[4].strip("`"), "kind": kl.group(1) if kl else None,
+                    "layer": kl.group(2) if kl else None,
+                    "verify": [] if c[6] == "—" else [
+                        tuple(x.strip() for x in leg.split(" · "))
+                        for leg in c[6].split(";")]}
+                arow[c[0]] = line
+        for line in spec_text[:m.start() if m else len(spec_text)].split("\n"):
+            mm = re.match(r"^\| (REQ-L[A-H]-\d+) \| (?!§)", line)
+            if mm:
+                srow.setdefault(mm.group(1), line)
+        anchors = set(re.findall(r'<a id="([^"]+)"', spec_text))
+        if len(appendix) != EXPECTED8_CANDIDATES:
+            self.err("coverage-count", f"launch-spec Appendix A has {len(appendix)} "
+                                       f"ids != {EXPECTED8_CANDIDATES}")
+        for i in sorted(set(appendix) - set(srow)):
+            self.err("omitted-id", f"{i} has no normative row in the launch spec")
+        cands = data["candidates"]
+        self.counts["candidates8"] = len(cands)
+        bad = [c for c in cands if not isinstance(c, dict) or not isinstance(c.get("id"), str)]
+        if bad:
+            self.err("coverage-json", f"{len(bad)} round-8 candidate(s) lack a string id")
+        cands = [c for c in cands if c not in bad]
+        ids = [c["id"] for c in cands]
+        for i in sorted(set(ids)):
+            if ids.count(i) > 1:
+                self.err("duplicate-id", f"round-8 candidate id {i} appears more than once")
+        by_id = {}
+        for c in cands:
+            by_id.setdefault(c["id"], c)
+        for i in sorted(set(by_id) - set(appendix)):
+            self.err("foreign-id", f"candidate {i} is not a launch-spec Appendix A id")
+        for i in sorted(set(appendix) - set(by_id)):
+            self.err("omitted-id", f"launch-spec Appendix A id {i} absent from the register")
+        disps = {"adopted": 0, "merged-with": 0}
+        for c in by_id.values():
+            dm = re.match(r"^(adopted|merged-with)$", str(c.get("disposition", "")))
+            if not dm:
+                self.err("disposition", f"{c['id']}: disposition "
+                                        f"{c.get('disposition')!r} outside adopted/merged-with")
+            else:
+                disps[dm.group(1)] += 1
+            try:
+                self.check_candidate8(c, by_id, appendix.get(c["id"]), arow, srow,
+                                      anchors, manifest_ids, kind_at)
+            except (TypeError, AttributeError, KeyError, ValueError) as e:
+                self.err("coverage-json", f"{c['id']}: malformed register entry ({e!r})")
+        self.counts["dispositions8"] = dict(disps)
+        for k, want in EXPECTED8_DISPOSITIONS.items():
+            if disps[k] != want:
+                self.err("coverage-count", f"round-8 disposition {k}: {disps[k]} != {want}")
+        cross = sum(1 for c in by_id.values() if c.get("disposition") == "merged-with"
+                    and c.get("primary") != c.get("target_primary"))
+        if cross != EXPECTED8_CROSS_OWNED:
+            self.err("coverage-count", f"round-8 cross-owned merged-with aliases: {cross} "
+                                       f"!= {EXPECTED8_CROSS_OWNED}")
+        return by_id
+
+    def check_candidate8(self, c, by_id, a, arow, srow, anchors, manifest_ids, kind_at):
+        cid = c["id"]
+        if a is None:
+            return
+        sha = lambda s: hashlib.sha256((s or "").encode()).hexdigest()  # noqa: E731
+        lr = c.get("literal_row") or ""
+        if not lr or c.get("source_sha256") != sha(lr):
+            self.err("alias-predicate", f"{cid}: literal_row empty or its sha256 "
+                                        "!= source_sha256")
+        src = c.get("literal_source", "")
+        if not src or not os.path.isfile(self.path(src)):
+            self.err("frozen-source", f"{cid}: literal_source {src!r} missing")
+        else:
+            with open(self.path(src), "rb") as f:
+                raw = f.read()
+            if c.get("literal_source_sha256") != hashlib.sha256(raw).hexdigest():
+                self.err("frozen-source", f"{cid}: literal_source_sha256 drifted")
+            elif lr and (lr.encode() not in raw or cid not in lr):
+                self.err("alias-predicate", f"{cid}: literal_row is not verbatim in {src}")
+        if c.get("appendix_a_row") != arow.get(cid) or \
+                c.get("appendix_a_row_sha256") != sha(arow.get(cid)):
+            self.err("ac-anchor", f"{cid}: appendix_a_row/digest mismatch")
+        if c.get("ac_hook") != a["hook"] or not AC_HOOK.fullmatch(a["hook"]) or \
+                c.get("ac_hook_resolution") != "appendix-a-row":
+            self.err("ac-anchor", f"{cid}: ac_hook {c.get('ac_hook')!r} is not the "
+                                  "Appendix A hook")
+        if c.get("spec_anchor") not in anchors or c.get("section") != a["sec"]:
+            self.err("ac-anchor", f"{cid}: spec_anchor/section does not resolve")
+        if c.get("spec_row_sha256") != sha(srow.get(cid)) or \
+                (srow.get(cid) and a["hook"] not in srow[cid]):
+            self.err("alias-predicate", f"{cid}: spec_row_sha256 or hook != the "
+                                        "spec's normative row")
+        if (c.get("kind"), c.get("layer")) != (a["kind"], a["layer"]):
+            self.err("layer", f"{cid}: kind/layer {c.get('kind')}/{c.get('layer')} "
+                              f"!= Appendix A {a['kind']}/{a['layer']}")
+        if c.get("disposition_cell") != a["disp"]:
+            self.err("disposition", f"{cid}: disposition_cell {c.get('disposition_cell')!r} "
+                                    f"!= Appendix A {a['disp']!r}")
+        # one primary owner: the Appendix A owner, a real chain row + contract
+        primary = str(c.get("primary", "")).strip()
+        if primary != a["owner"]:
+            self.err("owner", f"{cid}: primary {primary!r} != Appendix A owner {a['owner']!r}")
+        if not CHAIN_ID.match(primary) or primary not in manifest_ids:
+            self.err("owner", f"{cid}: primary owner {primary!r} is not a manifest chain row")
+        elif c.get("primary_kind") != kind_at.get(primary):
+            self.err("owner", f"{cid}: primary_kind {c.get('primary_kind')!r} != "
+                              f"manifest kind {kind_at.get(primary)!r}")
+        self._check_anchor_file(cid, primary, c.get("primary_file", ""),
+                                c.get("acceptance_anchor", ""), "acceptance anchor")
+        # alias legs: own owner kept; target_primary read separately (R2, SR-21)
+        tgt = c.get("target", "")
+        tc = by_id.get(tgt)
+        if c.get("disposition") == "adopted":
+            if tgt != cid or c.get("target_primary") != primary:
+                self.err("disposition", f"{cid}: adopted row target/target_primary "
+                                        "must be its own id/primary")
+        elif a["disp"] != f"merged-with({tgt})" or tc is None or \
+                tc.get("disposition") != "adopted":
+            self.err("disposition", f"{cid}: merged-with target {tgt!r} is not its "
+                                    "adopted Appendix A target")
+        elif c.get("target_primary") != tc.get("primary"):
+            self.err("owner", f"{cid}: target_primary {c.get('target_primary')!r} != "
+                              f"target {tgt} primary {tc.get('primary')!r}")
+        if c.get("target_spec_row_sha256") != sha(srow.get(tgt)):
+            self.err("alias-predicate", f"{cid}: target_spec_row_sha256 mismatch")
+        # verify_at: Appendix A's verify legs, each anchored in its row's contract
+        va = c.get("verify_at")
+        if not isinstance(va, list):
+            self.err("verify-at", f"{cid}: verify_at column absent")
+            va = []
+        got = [(v.get("row"), v.get("kind"), v.get("layer")) for v in va
+               if isinstance(v, dict)]
+        if got != [tuple(x) for x in a["verify"]]:
+            self.err("verify-at", f"{cid}: verify_at {got} != Appendix A {a['verify']}")
+        for v in va:
+            if isinstance(v, dict):
+                self._check_anchor_file(cid, v.get("row", ""), v.get("row_file", ""),
+                                        f"ac-{v.get('row', '').lower().replace('.', '-')}"
+                                        f"-verify-{cid.lower()}", "verify anchor")
+        cons = c.get("contributors", [])
+        want = {v[0] for v in got} | {b.get("row") for b in c.get("build_contributors", [])
+                                      if isinstance(b, dict)}
+        if primary in cons or set(cons) != want or \
+                any(x not in manifest_ids for x in cons):
+            self.err("owner", f"{cid}: contributors {cons} != verify_at rows + "
+                              "build contributors (never the primary)")
+
+    def _check_anchor_file(self, cid, row, rel, anchor, what):
+        if not rel or not os.path.isfile(self.path(rel)) or f"_{row}__" not in rel:
+            self.err("owner", f"{cid}: {rel!r} is not the {row} contract")
+            return
+        with open(self.path(rel), encoding="utf-8") as f:
+            if not anchor or f'<a id="{anchor}">' not in f.read():
+                self.err("ac-anchor", f"{cid}: {what} {anchor!r} not present in {rel}")
+
+    def check_coverage8_md(self, by_id):
+        """The round-8 .md register table (one row per id, the Appendix A
+        line), the cross-owned alias table and the owner index agree with the
+        json register."""
+        text = self.read(COVERAGE8_MD)
+        if text is None or not by_id:
+            return
+        try:
+            self._check_coverage8_md(text, by_id)
+        except (TypeError, AttributeError, KeyError, ValueError) as e:
+            self.err("coverage-md", f"round-8 md/json comparison failed on a malformed "
+                                    f"entry ({e!r})")
+
+    def _check_coverage8_md(self, text, by_id):
+        sections = dict(re.findall(r"\n## ([^\n]+)\n(.*?)(?=\n## |\Z)", text, re.S))
+        reg = [ln for ln in sections.get("Register (one row per id)", "").split("\n")
+               if ln.startswith("| REQ-L")]
+        self.counts["coverage8_md_rows"] = len(reg)
+
+        def md_form(row):  # the md owner cell drops Appendix A's "(O1 …)" note
+            c = self._cells(row or "")
+            if len(c) == 7:
+                c[3] = re.sub(r" \(.*\)$", "", c[3])
+            return "| " + " | ".join(c) + " |"
+        if [ln.split(" | ")[0][2:] for ln in reg] != sorted(by_id) or \
+                any(ln != md_form(by_id[ln.split(" | ")[0][2:]].get("appendix_a_row"))
+                    for ln in reg):
+            self.err("coverage-md", f"round-8 md register ({len(reg)} rows) != the "
+                                    "json register's Appendix A rows")
+        cross = {c["id"]: (c["target"], c["primary"], c.get("target_primary"))
+                 for c in by_id.values()
+                 if c.get("disposition") == "merged-with"
+                 and c.get("primary") != c.get("target_primary")}
+        md_cross = {}
+        for ln in sections.get("Merged-with aliases owned at a row other than their "
+                               "target's owner", "").split("\n"):
+            c = self._cells(ln) if ln.startswith("| REQ-L") else []
+            if len(c) == 4:
+                md_cross[c[0]] = tuple(c[1:])
+        if md_cross != cross:
+            self.err("owner", f"round-8 md cross-owned alias table ({len(md_cross)}) "
+                              f"!= json ({len(cross)})")
+        got = {}
+        for ln in sections.get("Owner index", "").split("\n"):
+            c = self._cells(ln) if ln.startswith("| ") else []
+            mm = re.match(r"^(\S+) \(\d+\)$", c[0]) if len(c) == 3 else None
+            if mm and not c[2].startswith("—"):
+                got[mm.group(1)] = {x.split(" →")[0].strip() for x in c[2].split(",")}
+        want = {}
+        for c in by_id.values():
+            want.setdefault(c.get("primary"), set()).add(c["id"])
+        if got != want:
+            bad = sorted(k for k in set(got) | set(want) if got.get(k) != want.get(k))
+            self.err("coverage-md", f"round-8 md owner index disagrees with json for {bad[:6]}")
+
+    def load_plan8(self, spec_text):
+        """The frozen Round-8 linear chain (launch spec §7.2.2): seq, id,
+        kind, scope, deps — the window legs read it as Round 6 reads its
+        partition plan (a skeleton's kind there is frozen; the manifest's
+        changes when the body is fleshed)."""
+        m = re.search(r"#### 7\.2\.2 The linear chain(.*?)\n#### ", spec_text, re.S)
+        rows = {}
+        for line in (m.group(1) if m else "").split("\n"):
+            c = self._cells(line) if re.match(r"^\| \d{3} \| ", line) else []
+            if len(c) == 6:
+                rows[c[1]] = {"seq": int(c[0]), "kind": c[2], "scope": c[3],
+                              "deps": [d.strip() for d in c[4].split(",")]}
+        if not rows:
+            self.err("plan-table", "launch spec §7.2.2 chain table does not parse")
+        return rows
+
     # ---------------- Round-6 markers, windows and paid rows ----------------
 
     def _contract_text(self, row):
@@ -963,11 +1297,18 @@ class Guard:
         with open(tf, encoding="utf-8") as f:
             return f.read()
 
-    def check_markers6(self, active, pos, kind_at, decisions, spec_text):
+    def check_markers(self, active, decisions, spec_text, round_n):
         """Gate markers (REQ-XH-025), HUMAN rows (REQ-XH-026), paid bodies
-        (REQ-XH-001/024) and the spend-gate readout fields (REQ-XH-004)."""
+        (REQ-XH-001/024) and the spend-gate readout fields (REQ-XH-004) —
+        generalised to the active round (R8.1, REQ-LH-003): Round 6 reads the
+        experiments spec, Round 8 the launch spec (GATE-G46 joins the spend
+        gates; Round-9+ ids may appear in Round 8 only as skeletons)."""
+        later_re, later_label = LATER_ROUND_IDS[round_n]
         specn = re.sub(r"\s+", " ", spec_text)
         for r in active:
+            if round_n >= ROUND8 and MARKER_ALIAS8.match(r["id"]):
+                self.err("marker-alias", f"{r['id']}: a marker alias is never a chain id "
+                                         "(launch spec §0.6, RI-14)")
             t = self._contract_text(r)
             if not t:
                 continue
@@ -993,7 +1334,7 @@ class Guard:
                         self.err("gate-disposition",
                                  f"{r['id']}: PASSED decision carries no "
                                  "pre-registered disposition form")
-                if r["id"] in SPEND_GATES6:
+                if r["id"] in SPEND_GATES:
                     for pat in SPEND_READOUT_FIELDS6:
                         if not pat.search(t):
                             self.err("readout-fields",
@@ -1031,15 +1372,16 @@ class Guard:
                         self.err("paid-body",
                                  f"{r['id']}: paid window body is fleshed but its "
                                  f"gate {gate} is not recorded PASSED")
-                if LATER_ROUND_ID6.match(r["id"]):
+                if later_re.match(r["id"]):
                     self.err("paid-body",
-                             f"{r['id']}: a later-round (7/8) row may appear in "
-                             "Round 6 only as a skeleton")
+                             f"{r['id']}: a later-round ({later_label}) row may appear in "
+                             f"Round {round_n} only as a skeleton")
 
-    def check_window6(self, active, pos):
+    def check_window(self, active, pos):
         """REQ-XH-008 window pattern: per window, PROV gate → window body → its
         HUMAN-reconcile entry, as an ordered subsequence (consolidated
-        HUMAN-H18; GATE-G20 D-1/D-2 accepted)."""
+        HUMAN-H18; GATE-G20 D-1/D-2 accepted). Generalised to the active round
+        (R8.1): Round 8's GAP-DX1 window is GATE-G46 → R8.36 → HUMAN-H28."""
         # reconcile coverage: a human row covers a window when its manifest
         # scope cell names that window's token in a reconcile context (the
         # consolidated HUMAN-H18 scope names all five; a per-window reconcile
@@ -1049,7 +1391,7 @@ class Guard:
             scope = h.get("scope", "")
             if not re.search(r"reconcil", scope, re.I):
                 continue
-            for w in ("W1", "W2", "W3", "W4", "Wc"):
+            for w in sorted(set(self._paid_window_names.values())):
                 if re.search(r"\b" + w + r"\b", scope):
                     covers.setdefault(w, []).append(h)
         for body, gate in self._paid_bodies.items():
@@ -1075,6 +1417,109 @@ class Guard:
                                  f"{h['id']}: reconcile entry for {wname} sits "
                                  f"before its window body {body}")
 
+    def check_acts(self, active):
+        """Act-readout legs (REQ-LD-150, REQ-LH-006; grammar in the header
+        constants and docs/build/tools/README.md). Over the active round's
+        readouts: every act line parses; a confirmation's verbatim_sha256 is
+        the sha256 of its verbatim words; every executed act cites a prior
+        confirmation that enumerates its id (a blanket confirmation counts
+        only for the ids it lists); an executed command equals the act's
+        frozen command (an executed act without one fails). A Round-8 HUMAN
+        readout at PARTIAL never lands (see landed())."""
+        frozen, confirmed, executed = {}, {}, []
+        for r in active:
+            ro = self.path(os.path.join(READOUTS_DIR, f"{r['id']}.md"))
+            if not os.path.isfile(ro):
+                continue
+            with open(ro, encoding="utf-8") as f:
+                lines = f.read().split("\n")
+            for n, ln in enumerate(lines, 1):
+                if not ACT_LINE.match(ln):
+                    continue
+                where = f"{r['id']}.md:{n}"
+                fm, cm, em = ACT_FROZEN.match(ln), ACT_CONFIRM.match(ln), ACT_EXECUTED.match(ln)
+                if fm:
+                    if frozen.get(fm.group(1), fm.group(2)) != fm.group(2):
+                        self.err("act-command", f"{where}: conflicting frozen commands "
+                                                f"for {fm.group(1)}")
+                    frozen[fm.group(1)] = fm.group(2)
+                elif cm:
+                    if hashlib.sha256(cm.group(5).encode()).hexdigest() != cm.group(6):
+                        self.err("act-confirmation", f"{where}: verbatim_sha256 is not the "
+                                                     "sha256 of the recorded verbatim")
+                        continue
+                    for act in cm.group(1).split(", "):
+                        confirmed.setdefault(act, []).append(self._utc(cm.group(2)))
+                elif em:
+                    executed.append((where, em.group(1), self._utc(em.group(2)), em.group(3)))
+                else:
+                    self.err("act-readout", f"{where}: act line does not parse "
+                                            "(act ids are enumerated, never blanket)")
+        for where, act, utc, cmd in executed:
+            if not any(c <= utc for c in confirmed.get(act, [])):
+                self.err("act-confirmation", f"{where}: executed act {act} cites no prior "
+                                             "per-act confirmation enumerating it")
+            if frozen.get(act) != cmd:
+                self.err("act-command", f"{where}: executed command for {act} "
+                         + ("!= its frozen command" if act in frozen
+                            else "has no frozen command (act-frozen line)"))
+
+    @staticmethod
+    def _utc(s):
+        """UTC stamp with or without seconds → comparable datetime."""
+        fmt = "%Y-%m-%dT%H:%M:%SZ" if s.count(":") == 2 else "%Y-%m-%dT%H:%MZ"
+        return datetime.datetime.strptime(s, fmt)
+
+    def check_inputs(self, rows, active, decisions):
+        """REQ-LH-008 inputs leg (R8.1 contributes it; CAP8.1 owns the id):
+        within the active round — every commit reachable from HEAD and not
+        from the parent of the commit that introduced the round's manifest
+        banner (a branch merged mid-round included) — a non-merge commit
+        touching scripts/site/config/inputs.json is attributed to the first
+        chain id in its subject and must be a landing row (R8.23, R8.38) or a
+        correction-only insert whose own correction gate is recorded PASSED
+        (OQ-3, OQ-4)."""
+        git = lambda *a: subprocess.run(["git", "-C", self.root, *a],  # noqa: E731
+                                        capture_output=True, text=True)
+        if git("rev-parse", "--git-dir").returncode != 0:
+            self.note("inputs-leg", "skipped — root is not a git checkout")
+            return
+        if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+            self.note("inputs-leg", "skipped — shallow clone; the round's history is incomplete")
+            return
+        rnd = active[0]["round"] if active else None
+        base = git("log", "--format=%H", f"-S### Round {rnd} ", "--", MANIFEST).stdout.split()
+        if not base:
+            self.note("inputs-leg", f"skipped — no commit introduces the Round {rnd} banner")
+            return
+        writers = set(INPUTS_WRITERS8)
+        by_id = {r["id"]: r for r in rows}
+        corr = re.compile(r"correction-only", re.I)
+        for r in active:
+            if corr.search(r.get("scope", "")) and r["kind"] == "ticket":
+                t = self._contract_text(r)
+                dm = re.search(r"^- \*\*Depends on:\*\*\s*(.+)$", t, re.M)
+                deps = [d.strip() for d in dm.group(1).split(",")] if dm else []
+                if any(by_id.get(d, {}).get("kind") == "gate"
+                       and corr.search(by_id[d].get("scope", ""))
+                       and decisions.get(d, {}).get("passed") for d in deps):
+                    writers.add(r["id"])
+        ids = set(by_id)
+        root_commit = git("rev-parse", "--verify", "-q", f"{base[-1]}^").returncode != 0
+        rng = "HEAD" if root_commit else f"{base[-1]}^..HEAD"
+        log = git("log", "--no-merges", "--format=%h%x09%s", rng, "--", INPUTS_FILE)
+        if log.returncode != 0:
+            self.err("inputs-leg", f"git log over the Round {rnd} range failed: "
+                                   f"{log.stderr.strip()[:120]}")
+        for line in log.stdout.splitlines():
+            sha, _, subject = line.partition("\t")
+            who = next((x for x in re.findall(r"[A-Z][A-Z0-9]*[.-][A-Za-z0-9.]*[0-9a-z]",
+                                              subject) if x in ids), None)
+            if who not in writers:
+                self.err("inputs-leg", f"commit {sha} ({who or 'unattributed'}) touches "
+                                       f"{INPUTS_FILE} outside the landing rows / a "
+                                       "gated correction-only insert")
+
     def _init_paid_windows(self, plan_rows):
         """Window bodies and their PROV gates from the frozen plan table:
         skeleton rows whose dep is a gate; window names from the plan alias
@@ -1091,6 +1536,20 @@ class Guard:
             wm = re.match(r"(W[1-4]|Wc)\b", r.get("alias", ""))
             if wm:
                 self._paid_window_names[cid] = wm.group(1)
+
+    def _init_paid_windows8(self, plan_rows):
+        """Round-8 window bodies from the frozen §7.2.2 chain: skeleton rows
+        whose dependency is a gate; window name from the scope token (DX1)."""
+        self._paid_bodies = {}
+        self._paid_window_names = {}
+        for cid, r in plan_rows.items():
+            gate = next((d for d in r["deps"]
+                         if plan_rows.get(d, {}).get("kind") == "gate"), None)
+            if r["kind"] == "skeleton" and gate:
+                self._paid_bodies[cid] = gate
+                wm = WINDOW_TOKEN.search(r["scope"])
+                if wm:
+                    self._paid_window_names[cid] = wm.group(1)
 
     def check_chain(self, rows, active_round):
         ids = [r["id"] for r in rows]
@@ -1168,8 +1627,19 @@ class Guard:
         return active, kind_at
 
     def landed(self, row, index_ids, index_seqs, decisions):
-        """Completion evidence per kind; returns True/False."""
+        """Completion evidence per kind; returns True/False. A gate cell
+        `unused{<reason>}` dispositions any row (REQ-LH-012); a Round-8+
+        HUMAN readout lands only at DONE or DECLINED (REQ-LH-006)."""
         k = row["kind"]
+        if UNUSED_CELL.match(row.get("gate", "")):
+            return True
+        if k == "human" and (row.get("round") or 0) >= ROUND8:
+            ro = self.path(os.path.join(READOUTS_DIR, f"{row['id']}.md"))
+            if not os.path.isfile(ro):   # the readout is the landing record
+                return False
+            with open(ro, encoding="utf-8") as f:
+                st = re.search(r"^Status:\s*(\S+)", f.read(4096), re.M)
+            return bool(st and st.group(1) in HUMAN_LANDED8)
         if k == "gate":
             d = decisions.get(row["id"])
             return bool(d and d["passed"])
@@ -1511,11 +1981,12 @@ class Guard:
     def run(self, checker_json):
         for rel in (COVERAGE_MD, COVERAGE_JSON, BASELINE_JSON, MANIFEST, LEDGER,
                     BUILD_INDEX, COVERAGE6_MD, COVERAGE6_JSON, PLAN6, SPEC6,
-                    DEFERRALS):
+                    DEFERRALS, COVERAGE8_MD, COVERAGE8_JSON, SPEC8):
             self.digest(rel)
         spec_rel = "docs/evidence-and-adoption-spec.md"
         spec_text = self.read(spec_rel)
         spec6_text = self.read(SPEC6)
+        spec8_text = self.read(SPEC8)
         ledger_text = self.read(LEDGER)
         manifest_text = self.read(MANIFEST)
         index_text = self.read(BUILD_INDEX)
@@ -1546,8 +2017,20 @@ class Guard:
             self._init_paid_windows(plan_rows)
             pos = {r["id"]: n for n, r in enumerate(rows)}
             if active_round == ROUND6:
-                self.check_markers6(active, pos, kind_at, decisions, spec6_text)
-                self.check_window6(active, pos)
+                self.check_markers(active, decisions, spec6_text, ROUND6)
+                self.check_window(active, pos)
+        # Round-8 frozen source (GUARD-L): REQ-L register legs, the frozen
+        # §7.2.2 chain for the window legs, act readouts and the inputs leg.
+        if spec8_text is not None:
+            by_id8 = self.check_coverage8(spec8_text, manifest_ids, kind_at)
+            self.check_coverage8_md(by_id8)
+            if active_round == ROUND8:
+                self._init_paid_windows8(self.load_plan8(spec8_text))
+                pos = {r["id"]: n for n, r in enumerate(rows)}
+                self.check_markers(active, decisions, spec8_text, ROUND8)
+                self.check_window(active, pos)
+                self.check_acts(active)
+                self.check_inputs(rows, active, decisions)
         self.check_routing(state, rows, active, kind_at,
                            index_ids, index_seqs, decisions)
         self.check_git_ancestry(state)

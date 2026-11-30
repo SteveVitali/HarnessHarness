@@ -1,14 +1,19 @@
 # docs/build/tools — the retained supplemental coverage/routing guard
 
-`hh-supplement-guard/1` (tool version 1.1.0), landed by R5.1 under the GATE-G8
+`hh-supplement-guard/1` (tool version 1.2.0), landed by R5.1 under the GATE-G8
 bounded bootstrap authorization and extended to the Round-6 experiments
 supplement by R6.1 (GUARD-X) under GATE-G20's scoped bootstrap authorization
 (REQ-XH-001/002/003/004/008/024/025/026, AR-31). It is the guard the
 supplemental spec §9.4 and experiments spec REQ-XH-002 require before any
 product dispatch; the named bootstrap exceptions cover only the guard's own
-implementation rows. One guard, two frozen sources (CC1): the Round-5
-evidence-and-adoption register's checks and counts stay byte-for-byte in
-force beside the Round-6 REQ-X register.
+implementation rows. R8.1 (GUARD-L, ADR-0456 / AR-01) extended it to the
+Round-8 launch spec under GATE-G40's scoped bootstrap authorization
+(REQ-LH-003/004/005/006/012/026, REQ-LD-150, REQ-LC-027/028). One guard,
+three frozen sources (CC1): the Round-5 evidence-and-adoption register's and
+the Round-6 REQ-X register's checks and counts stay byte-for-byte in force
+beside the Round-8 REQ-L register. From R8.2 on, every Round-8 dispatch
+boundary (headless `drive-build`, operator ruling OQ-2) shows `verdict PASS`
+with `route: DISPATCH — <id>` before and after.
 
 ## Properties
 
@@ -56,6 +61,21 @@ a missing prerequisite is never a pass.
 | `gate-criterion`, `gate-disposition`, `readout-fields` | Every active-round gate contract's `## Criterion (verbatim from the spec)` `> |` quotes appear in the frozen spec (REQ-XH-025); a recorded PASSED disposition-gate decision carries a pre-registered form (G27 `run`/`not_run{…}`, G28 `triggered{…}`/`not triggered; Wc unused`, G29 `full`/`fallback`, G30 `run{…}`/`end_after_w2`; a basis containing `FAILED` or `NOT PASSABLE` stays non-PASSED); the spend gates carry the REQ-XH-004 readout fields (model authorization, compute authorization separately, quote id, hard-cap formula) |
 | `human-marker`, `human-deferred` | Each HUMAN contract names owner, trigger, exit and withheld claims (REQ-XH-026); a `DEFERRED` readout must cite an existing DEFERRALS row naming the HUMAN row — `DECLINED`, `NOT_NEEDED` and `N/A` land the row |
 | `paid-body`, `window-order` | A paid window body is a skeleton until its gate is PASSED (REQ-XH-001/024); a later-round (7/8) row may appear only as a skeleton; per window the PROV gate → window body → HUMAN-reconcile entry stays an ordered subsequence (consolidated HUMAN-H18; GATE-G20 D-1/D-2) |
+| REQ-L register (`coverage-*`, `owner`, `ac-anchor`, `alias-predicate`, `disposition`, `layer`, `foreign-id`, `omitted-id`, `duplicate-id`, `frozen-source`, `verify-at` families) — Round 8, R8.1 | The 522 REQ-L candidates: 446 adopted / 76 merged-with; the third frozen-source digest (`docs/launch-spec.md`, register `supplement_sha256` `326d89f3…`); ids from the spec's Appendix A; one primary owner per id = the Appendix A owner verbatim, with contract file + `acceptance_anchor` and manifest kind; a merged-with alias keeps **its own** owner — `primary` and `target_primary` are read separately (15 aliases are owned away from their target; the Round-6 inherit rule is not imported, SR-21); literal rows, spec-row and target-row digests recompute; `verify_at` present on every id and equal to Appendix A's verify legs, each anchored `ac-<row>-verify-<id>` in its row's contract; contributors = verify rows + build contributors, never the primary; the .md register table, cross-owned alias table and owner index agree with the json |
+| Round-8 markers (`gate-criterion`, `readout-fields`, `human-marker`, `paid-body`, `window-order`, `skeleton`, `marker-alias`) | The marker/window legs generalised to the active round (`check_markers`, `check_window`; Rounds 6 and 8): Round-8 gate criteria quote the launch spec verbatim; `SPEND_GATES` gains GATE-G46; Round-9+ ids appear in Round 8 only as skeletons; window bodies come from the frozen §7.2.2 chain (GAP-DX1: GATE-G46 → R8.36 skeleton → HUMAN-H28; REQ-LH-043); marker aliases (`GATE-LP1`/`LP2`/`DX1`/`LAUNCH`, `HUMAN-L…`) are never chain ids (spec §0.6, RI-14) |
+| `act-readout`, `act-confirmation`, `act-command` — Round 8 | Act lines in the active round's readouts (REQ-LD-150, REQ-LH-006; grammar below): a confirmation's `verbatim_sha256` is the sha256 of its quoted words; every executed act cites a confirmation at or before its UTC that **enumerates** its id (blanket confirmations count only for the ids they list; `all` is not an id; UTC stamps compare as times, seconds optional); an executed command equals the act's `act-frozen` command — an executed act without one fails, as do conflicting frozen commands; an act-like line outside the grammar (indented, `*` bullet, `**Act executed**`) fails rather than being skipped |
+| `last-completed`, routing — Round 8 HUMAN rows | A Round-8+ HUMAN row lands only by its readout at `Status: DONE` or `DECLINED` — `PARTIAL` never lands, and a decision row without a readout does not land it (REQ-LH-006). Note: `readouts/_TEMPLATE.md`'s Status comment lists the gate vocabulary; a HUMAN readout must use DONE/DECLINED (a PASSED HUMAN readout holds the route — fails closed) |
+| routing — `unused{…}` | A manifest gate cell `unused{<reason>}` counts its row as dispositioned in landing and dependency checks (REQ-LH-012; the GAP-DX1 rows after a GATE-G46 decline) |
+| `inputs-leg` — Round 8 | Within the active round — every commit reachable from HEAD and not from the parent of the commit that introduced the round's manifest banner, so a branch merged mid-round counts — every non-merge commit touching `scripts/site/config/inputs.json` is attributed to the first chain id in its subject and must be R8.23, R8.38 or a correction-only insert whose own correction-only gate is recorded PASSED (REQ-LH-008 contributor leg; CAP8.1 owns the id; OQ-3/OQ-4); noted skipped outside a git checkout or in a shallow clone |
+
+**Act-readout grammar** (ADR-0456 Decision 3; one line each, in the gate or
+HUMAN readout that owns the act):
+
+```text
+- **act-frozen** act: REL-2 · command: `<exact command>`
+- **act-confirmation** acts: REL-1, REL-2 · utc: 2026-01-01T10:00:00Z · operator: <who> · channel: <channel> · verbatim: "<the operator's words>" · verbatim_sha256: <sha256 of the words>
+- **act-executed** act: REL-2 · utc: 2026-01-01T10:05:00Z · command: `<exact command>` · <after-state read, free text>
+```
 
 Route verdicts: `DISPATCH <id>` (first unlanded row, deps satisfied, Run line
 present), `HOLD` (gate/human pending — RETURN PASS, or round complete),
@@ -65,9 +85,25 @@ present), `HOLD` (gate/human pending — RETURN PASS, or round complete),
 
 `docs/build/fixtures/supplement-guard/run-fixtures.sh` mutates scratch copies
 of the inputs per `cases/<name>/patch.sh` and requires the named fatal
-diagnostic in `cases/<name>/expected.txt`. `checker-green.json` is a stand-in
-`build-memory-check/2` record of the conforming diagnostic set — a fixture,
-not a live validation result.
+diagnostic in `cases/<name>/expected.txt` (or `PASS`; an optional
+`route.txt` names a substring the `route:` line must carry). `checker-green.json`
+is a stand-in `build-memory-check/2` record of the conforming diagnostic set —
+a fixture, not a live validation result.
+
+Since R8.1 (2026-11-30) the runner copies every input guard 1.2.0 reads and
+applies a fixture-only **era synthesis** (`era.py`) so a case replays the
+recorded boundary it was written for at any later chain position: `x-*` and
+`round6-*` → era 6 (the GATE-G32 presentation boundary; the later
+`Round 6 addendum` rows dropped), `g39-*` → era 7 (Round 7 closed — the
+GATE-G39 restatement pair), `l-*` → era 8 (the R8.2 dispatch boundary —
+Round-8 register, marker, window, act, HUMAN-landing, `unused{…}` and inputs
+cases; the inputs cases build a scratch git repository with
+`git-scratch.sh`). Round-5 cases pin their own round in `patch.sh`. A patch
+that fails its own assertion is that case's failure; the battery no longer
+aborts. Stale literals were re-anchored with dated notes (`x-paid-body`,
+`x-round7-row`, `x-failed-basis`, `x-gate-disposition`, `round6-skeleton-run`)
+and the stand-in drops the BUILD_INDEX column-count class the baseline records
+`resolved-by-repair` (2026-11-20); no expected diagnostic changed.
 
 ## dispatch-driver — the guarded native launch path (R5.2)
 
@@ -114,7 +150,16 @@ require `VALID` or the named diagnostic. `ci-pass-209-e2b24b8.json` and
 `ci-fail-209-ef40a13.json` are the **real recorded** ci-boundary/1 reads for
 PR #209 (pass at closeout head; inherited-red record at commit `7b5ac8df`);
 `ci-pending.json` and `checker-green.json` are labeled stand-ins
-(`capture_kind`). The stub-leg transcripts returned by the coordinator are
+(`capture_kind`). The plan-mode era synthesis replays the recorded R5.2
+boundary: besides `nextTicket`/`lastCompleted`/`chainTip`/`buildBranchBase`
+it pins `round: 5`, `dispatchTarget: subagent` and `buildWorktree` (the
+sandbox root) — R8.1, 2026-11-30. The driver's preflight is unchanged
+(operator ruling OQ-2, ADR-0456 Decision 7): it remains the Round-5
+**subagent**-route proof while Round-8 boundaries dispatch headless with the
+guard route as the authority, so the live ledger's `dispatchTarget: headless`
+correctly refuses `plan` with `dispatch-target`. The runner copies the same
+inputs as the guard battery and matches through here-strings (a
+`printf | grep -q` pipeline under `pipefail` could SIGPIPE a matching case). The stub-leg transcripts returned by the coordinator are
 validated against the committed `envelope-*.json`; `transcripts/valid-*.json`
 are stand-in contracts, not execution records.
 

@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_239 ADRs: 187 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_240 ADRs: 188 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -223,6 +223,7 @@ _239 ADRs: 187 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0453 | Any proposal to run a further arm class (a fourth contrast arm, a new provider, or arms past the declared 150-slot geometry) — then this ADR's scope must be re-ruled explicitly; the $100 ceiling does not silently extend to arms not named in the verbatim ruling. |
 | ADR-0454 | Any proposal to extend the pass beyond the §8.x cluster (e.g., pulling §7.8 or §5.5 ids back into scope), to run further rounds after the O-3 closure record lands, or to treat the O-3 signature as effective before the pass's honest terminal state — then this ADR's scope must be re-ruled explicitly. |
 | ADR-0455 | Revisit if a second refusal-class leg surfaces needing finer-grained partial-refusal semantics (e.g. a drive armed for k < n turns — the adopted rule treats any `refusal` member as leg-gating), or if a leg-scope `drive_refusal` needs a durable `hh-l1-diff/1` record of its own (today it mints none — it sits outside the REQ-XD-104 diff whitelist by design). |
+| ADR-0456 | Reopen when any of these occurs: a Round-9 supplement is registered (a fourth frozen source, or a generalised source table); an act readout needs a form the Decision 3 grammar cannot express; the operator changes the Round-8 dispatch posture (`dispatchTarget`, or the guard as authority); or R8.6 extends the guard to 1.3.0 (`Guard.path()` and the relocation map). That extension must keep every leg recorded here. |
 
 ## Fired-and-answered triggers (BL-48)
 
