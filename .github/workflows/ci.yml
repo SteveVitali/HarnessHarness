@@ -121,6 +121,7 @@ jobs:
           bash scripts/ci/test-check-trace.sh
           bash scripts/ci/test-check-site.sh
           python3 scripts/site/tests/test_publication_relocations.py
+          python3 scripts/site/tests/test_records.py
           bash scripts/ci/test-check-pages-workflow.sh
           bash scripts/ci/test-gen-revisit-triggers.sh
           bash scripts/ci/test-publish-order.sh
@@ -198,11 +199,14 @@ jobs:
       # ci-mode: both — reads committed packets under docs/build/reports and
       # the generated docs/results/site-data layer; a docs-only head that
       # drifts a packet, a site-data file or a claim must not take the fast
-      # path green.
+      # path green. The offline recompute checks (REQ-LB-341) read committed
+      # records under docs/build (readouts, reports, PHASE_SPEND) — a
+      # docs-only head that drifts one must not take the fast path green.
       - name: Results site build + claims/provenance/a11y check
         run: |
           bash scripts/check-site.sh
           bash scripts/check-site.sh --head
+          python3 scripts/spend/spend_summary.py --check
 
       # ci-mode: both — validates committed hh-compute-receipt/1 and
       # hh-compute-decl/1 files; a docs-only head that drifts a receipt or

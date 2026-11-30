@@ -32,6 +32,13 @@ preview banners, private dataset paths and host paths in rendered pages
   formula), `raster` (stdlib `zlib`/`struct` PNG writer + glyph
   rasterizer), `components` (stamps, needle readout, bands, receipt
   rail, calibration block, skeleton + guards), `pages` (shell + URL map).
+  `records` (R8.2) is the one codec home for Python-produced record
+  schemas (REQ-LB-305): a closed `SCHEMAS` map that `packets.Input`
+  calls at load (a malformed record refuses, exit 2), plus the shared
+  producer conventions (canonical bytes, `<sha>  <repo-path>` sidecar,
+  producer and input pins with a recompute class; REQ-LB-306). Registered:
+  `hh-spend-summary/1`; later rows add their schemas here, never a
+  second codec.
 - `config/harnesses.json` — two-character monograms + display names
   (admission-record order; no measurement values).
 - `config/origins.json` — `hh-site-origins/1`: the declared origin set
@@ -55,6 +62,8 @@ python3 scripts/site/build.py --out <dir> --profile public   # the deployable pr
 bash scripts/check-site.sh                    # the fourteen §9.4 legs (internal)
 bash scripts/check-site.sh --profile public   # the same legs on the deployable tree
 bash scripts/check-publication.sh             # hh-site-publication/1 + manifest rows
+python3 scripts/spend/spend_summary.py --check  # hh-spend-summary/1 recompute byte-equality
+python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock
 python3 scripts/site/build_mock.py --out <dir> --profile all-absent \
     --manifest scripts/site/golden/all-absent.manifest          # regen golden
