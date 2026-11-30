@@ -593,7 +593,8 @@ const EXIT_CLASSES: &str = "0 ok, 64 invocation_error, 65 validation_error, \
 70 infrastructure_failure, 71 oracle_failure, 72 approval_denied_unattended, \
 73 tampered.";
 
-const DOCS_URL: &str = "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/reference.md";
+/// The repository front page — its README links the reference and guides.
+const DOCS_URL: &str = "https://github.com/SteveVitali/HarnessHarness";
 
 /// The top-level help text.
 pub fn top_text() -> String {
