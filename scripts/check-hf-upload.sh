@@ -108,7 +108,10 @@ RCPT="$(ls "$REPORTS"/*-upload.json 2>/dev/null | tail -1)"
 python3 -I - "$RCPT" <<'PY' && ok || bad "receipt shape"
 import json, sys
 r = json.load(open(sys.argv[1]))
-assert r["schema"] == "hh-archive-upload/1" and r["kind"] == "upload"
+assert r["schema"] == "hh-archive-upload/2" and r["kind"] == "upload"
+# REQ-LE-018 — every uploaded member carries its prescan outcome.
+assert all(f["prescan"] == {"outcome": "clean", "detector_counts": {},
+                            "dispositions": []} for f in r["files"]), r["files"]
 assert r["tool"]["name"] == "hf" and r["tool"]["version"] == "2.4.0"
 assert r["tool"]["admission"] == "ADR-0437"
 assert r["provided"]["HF_WRITE_TOKEN"] == "yes"
@@ -207,6 +210,69 @@ json.dump(d, open(sys.argv[1], "w"))
 PY
 expect_rc 2 "derived-role token refuses" bash scripts/hf-upload.sh upload "$TOKD"
 grep -q 'Refused{tombstone_missing' "$T/err" && ok || bad "tombstone refusal"
+
+# ── REQ-LE-004/018 — registered benchmark fixtures (ADR-0457) ─────────
+# A synthetic value (built at run time, never a literal token) registered
+# by sha256 + length in a scratch registry: the member uploads with a
+# dispositioned prescan citing the row; a same-shape unregistered value
+# refuses; a registry carrying a value, or no registry, refuses.
+FXV="hf_$(printf 'Synth0Registered1%s' 'Fixture2Body3x')"
+OTHER="hf_$(printf 'Synth0Unregister1%s' 'Fixture2Body3y')"
+REG="$T/fixtures.json"
+python3 -I - "$REG" "$FXV" <<'PY'
+import hashlib, json, sys
+out, v = sys.argv[1:3]
+json.dump({"schema": "hh-benchmark-fixture-registry/1", "rows": [{
+    "id": "FX-TEST-01", "sha256": hashlib.sha256(v.encode()).hexdigest(),
+    "length": len(v), "detector": "hf_token",
+    "upstream": {"repo": "example/upstream", "commit": "0000000",
+                 "path": "tests/t.py", "name": "SYNTH"},
+    "derivation": "verbatim", "reason": "synthetic check-hf-upload fixture",
+    "evidence": "check-hf-upload.sh"}]}, open(out, "w"))
+PY
+export HH_FIXTURE_REGISTRY="$REG"
+printf '{"stdout": "pytest line\\n%s tail"}\n' "$FXV" > "$HARV/fx.json"
+FXD="$T/fxd.json"; mkdecl "$FXD" private ''
+python3 -I - "$FXD" "$HARV" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["files"] = [{"src": sys.argv[2] + "/fx.json", "path": "w1/fx.json",
+               "role": "raw_receipts"}]
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 0 "registered fixture uploads (dispositioned)" bash scripts/hf-upload.sh upload "$FXD"
+FRCPT="$(ls -t "$REPORTS"/*-upload.json | head -1)"
+python3 -I - "$FRCPT" "$REG" <<'PY' && ok || bad "dispositioned prescan shape"
+import hashlib, json, sys
+r = json.load(open(sys.argv[1]))
+reg_sha = hashlib.sha256(open(sys.argv[2], "rb").read()).hexdigest()
+assert r["schema"] == "hh-archive-upload/2"
+assert r["files"][0]["prescan"] == {
+    "outcome": "dispositioned", "detector_counts": {"pattern:hf_token": 1},
+    "dispositions": [{"row": "FX-TEST-01", "count": 1}],
+    "registry_sha256": reg_sha}, r["files"][0]
+PY
+grep -q "$FXV" "$FRCPT" && bad "fixture bytes in receipt" || ok
+printf '{"stdout": "pytest line\\n%s tail"}\n' "$OTHER" > "$HARV/fx.json"
+expect_rc 2 "same-shape unregistered value refuses" bash scripts/hf-upload.sh upload "$FXD"
+grep -q 'Refused{live_credential' "$T/err" && ok || bad "unregistered fixture refusal"
+python3 -I - "$REG" "$FXV" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); d["rows"][0]["reason"] = sys.argv[2]
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "a registry carrying a value refuses" bash scripts/hf-upload.sh upload "$FXD"
+grep -q 'Refused{prescan_error' "$T/err" && ok || bad "valued-registry refusal"
+export HH_FIXTURE_REGISTRY="$T/no-registry.json"
+expect_rc 2 "absent registry refuses" bash scripts/hf-upload.sh upload "$FXD"
+grep -q 'Refused{fixture_registry.absent' "$T/err" && ok || bad "absent-registry refusal"
+unset HH_FIXTURE_REGISTRY
+# a member the text scanner cannot read (non-UTF-8) refuses — never clean,
+# never uploaded unscanned (skipped(binary) is a codec outcome, not an upload).
+printf '\377\376 binary' > "$HARV/fx.json"
+expect_rc 2 "non-UTF-8 member refuses" bash scripts/hf-upload.sh upload "$FXD"
+grep -q 'Refused{prescan_error' "$T/err" && ok || bad "binary-member refusal"
+rm -f "$HARV/fx.json"
 
 # ── verify: archive_verified / sha_mismatch / readback_unavailable ─────
 python3 -I - "$DECL" "$IDX" <<'PY'

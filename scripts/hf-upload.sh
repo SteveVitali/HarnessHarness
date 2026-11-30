@@ -19,6 +19,12 @@
 # SLOT_TOKEN_<id>=<value> for the REQ-XH-103 tier-2 sweep; revoked lists
 # the ids whose security.credential.revoked rows were verified.
 #
+# The prescan applies the committed benchmark-fixture registry
+# ($HH_FIXTURE_REGISTRY, default scripts/secret-scan/benchmark-fixtures.json;
+# REQ-LE-004/018, ADR-0457): a hit whose exact bytes a row names is
+# dispositioned, any other hit refuses; each upload member's outcome lands
+# in the hh-archive-upload/2 receipt as files[].prescan.
+#
 # HF_WRITE_TOKEN is read at use from HH_OPERATOR_ENV_FILE and passed per
 # invocation as HF_TOKEN — never printed, persisted or `login`ed; the
 # receipt records provided: yes/no. Receipts land in
@@ -34,6 +40,7 @@ REPO="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 LIB="$REPO/scripts/gce-backend/receipt_lib.py"
 REPORTS="${HH_ARCHIVE_REPORTS_DIR:-$REPO/docs/build/reports/archive}"
 SCAN_BIN="${HH_SECRET_SCAN:-$REPO/target/debug/hh-secret-scan}"
+FIXTURES="${HH_FIXTURE_REGISTRY:-$REPO/scripts/secret-scan/benchmark-fixtures.json}"
 HF="${HH_HF_BIN:-hf}"
 
 say()  { printf '%s\n' "hf-upload: $*"; }
@@ -51,6 +58,7 @@ tmpd() {
   TMPD="$(mktemp -d "${TMPDIR:-/tmp}/hh-hf.XXXXXX")"
   trap 'rm -rf "$TMPD"' EXIT
   CMDS_JSONL="$TMPD/commands.jsonl"; : > "$CMDS_JSONL"
+  PRESCAN_JSONL="$TMPD/prescan.jsonl"; : > "$PRESCAN_JSONL"
 }
 
 scan_bin() {
@@ -157,8 +165,36 @@ prescan() { # $1 file $2 role — exit 0 pass | refuse/stop
   sb="$(scan_bin)"
   local envf="${HH_OPERATOR_ENV_FILE:-}" margs=()
   margs+=(--mask-env "$envf")
-  "$sb" scan "${margs[@]}" "$f" > "$TMPD/ps.out" 2>/dev/null \
-    || refuse "live_credential:$f"
+  [ -f "$FIXTURES" ] || refuse "fixture_registry.absent:$FIXTURES"
+  margs+=(--fixture-registry "$FIXTURES")
+  local rc=0
+  "$sb" scan "${margs[@]}" "$f" > "$TMPD/ps.out" 2>/dev/null || rc=$?
+  case "$rc" in
+    0) ;;
+    1) refuse "live_credential:$f" ;;
+    *) refuse "prescan_error:$f" ;; # unreadable (e.g. non-UTF-8) or a refused registry — never clean
+  esac
+  # REQ-LE-018 — the member's outcome: registered-fixture dispositions
+  # (row ids + counts, the registry pinned by sha256) or clean. Only
+  # content-free scanner lines are read; a leak line never gets here.
+  python3 -I - "$f" "$TMPD/ps.out" "$(sha256_file "$FIXTURES")" >> "$PRESCAN_JSONL" <<'PY' \
+    || refuse "prescan_record:$f"
+import collections, json, re, sys
+src, out, reg_sha = sys.argv[1:4]
+counts, rows = collections.Counter(), collections.Counter()
+for line in open(out):
+    m = re.search(r": pattern ([a-z0-9_]+) fixture:(FX-[A-Z0-9]+-[0-9]+)$", line.rstrip("\n"))
+    if not m:
+        sys.exit("hf-upload: unexpected scanner line on a passing scan")
+    counts["pattern:" + m.group(1)] += 1
+    rows[m.group(2)] += 1
+pre = {"outcome": "dispositioned" if rows else "clean",
+       "detector_counts": dict(sorted(counts.items())),
+       "dispositions": [{"row": r, "count": n} for r, n in sorted(rows.items())]}
+if rows:
+    pre["registry_sha256"] = reg_sha
+print(json.dumps({"src": src, "prescan": pre}, sort_keys=True))
+PY
   local tenv revoked="" id tok
   tenv="$(J slot_token_env 2>/dev/null || true)"
   if [ -n "$tenv" ] && [ -f "$tenv" ]; then
@@ -177,20 +213,29 @@ prescan() { # $1 file $2 role — exit 0 pass | refuse/stop
 }
 
 write_receipt() { # $1 kind $2 verification-or-empty
-  python3 -I - "$1" "$2" "$DECL" "$CMDS_JSONL" "$PROVIDED" "$REPO/scripts/hf-upload.sh" <<'PY'
+  python3 -I - "$1" "$2" "$DECL" "$CMDS_JSONL" "$PROVIDED" "$REPO/scripts/hf-upload.sh" "$PRESCAN_JSONL" <<'PY'
 import datetime, hashlib, json, subprocess, sys
-kind, ver, decl_p, cmds_p, provided, script = sys.argv[1:7]
+kind, ver, decl_p, cmds_p, provided, script, prescan_p = sys.argv[1:8]
 d = json.load(open(decl_p))
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
+pre = {}
+for l in open(prescan_p):
+    if l.strip():
+        r = json.loads(l); pre[r["src"]] = r["prescan"]
 try:
-    head = subprocess.check_output(["git", "-C", sys.argv[7] if len(sys.argv) > 7 else ".",
+    head = subprocess.check_output(["git", "-C", sys.argv[8] if len(sys.argv) > 8 else ".",
         "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
 except Exception:
     head = "unknown"
 files = [{"path": f["path"], "sha256": sha(f["src"]), "bytes": len(open(f["src"],"rb").read())}
          for f in d.get("files", []) if kind in ("upload", "verify")]
+if kind == "upload":  # REQ-LE-018 — every uploaded member carries its prescan
+    for f, rec_f in zip(d.get("files", []), files):
+        if f["src"] not in pre:
+            sys.exit("hf-upload: no prescan outcome for " + f["path"])
+        rec_f["prescan"] = pre[f["src"]]
 cmds = [json.loads(l) for l in open(cmds_p) if l.strip()]
-rec = {"schema": "hh-archive-upload/1", "kind": kind,
+rec = {"schema": "hh-archive-upload/2", "kind": kind,
        "recorded_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
        "ticket": d["ticket"], "phase": d["phase"], "window": d["window"],
        "dataset": {"repo": d["dataset"]["repo"], "revision": d["dataset"]["revision"],
@@ -234,7 +279,7 @@ PY
     hfo upload "$REPO_ID" "$src" "$path" --repo-type dataset \
       || refuse "upload.failed:$path"
   done < "$TMPD/files.json"
-  write_receipt upload "" > "$TMPD/receipt.json"
+  write_receipt upload "" > "$TMPD/receipt.json" || refuse "receipt.prescan_missing"
   persist "$TMPD/receipt.json" upload
 }
 

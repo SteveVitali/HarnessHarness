@@ -4,8 +4,9 @@ REQ-LB-305 (CC1/CC10): a closed ``SCHEMAS = {schema: validate_fn}`` map.
 Producers validate through it before writing; ``packets.Input`` calls it
 at load, so a malformed record refuses the build (exit 2). Rust-produced
 schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
-summary/1`` (R8.2); R8.16 and R8.21 add their four schemas here, never
-as a second codec (split review SR-03).
+summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017); R8.16 and
+R8.21 add their four schemas here, never as a second codec (split review
+SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
 ``values.canonical`` bytes, a ``<sha>  <repo-path>`` sidecar, the
@@ -441,4 +442,89 @@ def validate_spend_summary(doc):
             derrs.extend(_source_errs(d["source"], dw + ".source"))
             derrs.extend(_pinned_errs(d["source"], dw + ".source", pins))
         errs.extend(derrs)
+    return errs
+
+
+# ── hh-terms-record/1 (R8.3; REQ-LE-017) ──────────────────────────────
+# The terms record the About page cites (consumer R8.15): one entry per
+# published terms document with URL, date and dated retrievals. A
+# retrieval whose observed date wording differs from the entry's is a
+# material update the record has not absorbed — the codec refuses it, so a
+# stale record cannot reach a page.
+
+TERMS_SCHEMA = "hh-terms-record/1"
+TERMS_REQUIRED_IDS = ("anthropic-commercial-terms", "anthropic-consumer-terms",
+                      "anthropic-aup", "claude-code-legal", "ollama-terms",
+                      "hf-terms")
+TERMS_DATE_KINDS = ("effective", "last_updated", "undated")
+_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+_TERMS_DATE = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")
+
+
+@register(TERMS_SCHEMA)
+def validate_terms_record(doc):
+    errs = _keys(doc, "$", ("disclaimer", "re_read_rule", "recorded_at",
+                            "requirement", "schema", "source", "terms"))
+    if errs:
+        return errs
+    for k in ("disclaimer", "re_read_rule", "requirement", "source"):
+        if not _text(doc[k]):
+            errs.append("$.%s: empty" % k)
+    if not (isinstance(doc["recorded_at"], str)
+            and _UTC.match(doc["recorded_at"])):
+        errs.append("$.recorded_at: not a UTC timestamp")
+    terms = doc["terms"]
+    if not (isinstance(terms, list) and terms):
+        return errs + ["$.terms: empty"]
+    seen = []
+    for i, t in enumerate(terms):
+        w = "$.terms[%d]" % i
+        e = _keys(t, w, ("date", "date_kind", "date_text", "document", "id",
+                         "party", "reading", "retrievals", "url"))
+        if e:
+            errs.extend(e)
+            continue
+        if t["id"] in seen:
+            errs.append("%s.id: %r duplicated" % (w, t["id"]))
+        seen.append(t["id"])
+        for k in ("date_text", "document", "id", "party", "reading"):
+            if not _text(t[k]):
+                errs.append("%s.%s: empty" % (w, k))
+        if not (isinstance(t["url"], str) and t["url"].startswith("https://")):
+            errs.append("%s.url: not an https URL" % w)
+        if t["date_kind"] not in TERMS_DATE_KINDS:
+            errs.append("%s.date_kind: %r not in %s"
+                        % (w, t["date_kind"], TERMS_DATE_KINDS))
+        elif (t["date_kind"] == "undated") != (t["date"] is None):
+            errs.append("%s.date: null exactly when undated" % w)
+        elif t["date"] is not None and not (
+                isinstance(t["date"], str) and _TERMS_DATE.match(t["date"])):
+            errs.append("%s.date: not YYYY-MM[-DD]" % w)
+        rets = t["retrievals"]
+        if not (isinstance(rets, list) and rets):
+            errs.append("%s.retrievals: empty" % w)
+            continue
+        for j, r in enumerate(rets):
+            rw = "%s.retrievals[%d]" % (w, j)
+            e = _keys(r, rw, ("by", "from", "observed", "to"))
+            if e:
+                errs.extend(e)
+                continue
+            if not (_text(r["by"]) and _text(r["observed"])):
+                errs.append("%s: by/observed empty" % rw)
+            if not all(isinstance(r[k], str) and _UTC.match(r[k])
+                       for k in ("from", "to")) or r["from"] > r["to"]:
+                errs.append("%s: from/to not ordered UTC timestamps" % rw)
+            if j and isinstance(rets[j - 1], dict) and \
+                    str(rets[j - 1].get("to", "")) > str(r["from"]):
+                errs.append("%s: retrievals out of order (append-only)" % rw)
+        last = rets[-1]
+        if isinstance(last, dict) and last.get("observed") != t["date_text"]:
+            errs.append("%s: latest retrieval observed %r != date_text %r "
+                        "— a material update the record has not absorbed"
+                        % (w, last.get("observed"), t["date_text"]))
+    for need in TERMS_REQUIRED_IDS:
+        if need not in seen:
+            errs.append("$.terms: required entry %r missing (REQ-LE-017)"
+                        % need)
     return errs

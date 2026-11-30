@@ -4,7 +4,8 @@
 //! the patterns or mask machinery exists anywhere else.
 //!
 //! ```text
-//! hh-secret-scan scan   [--mask-env FILE] [--mask-var NAME]... [--] FILE...
+//! hh-secret-scan scan   [--mask-env FILE] [--mask-var NAME]...
+//!                       [--fixture-registry FILE] [--] FILE...
 //! hh-secret-scan redact [--mask-env FILE] [--mask-var NAME]... < in > out
 //! ```
 //!
@@ -12,21 +13,26 @@
 //! file — values stay process-local, never printed) and `--mask-var` (names
 //! read from the process environment). `scan` prints one content-free line
 //! per leak (`<file>: <detector> <label-or-fingerprint>`) and exits 1; 0 when
-//! clean. `redact` writes the redacted text to stdout and reports the hit
-//! count + detector names (never spans of matched bytes) on stderr.
+//! clean. With `--fixture-registry` (`hh-benchmark-fixture-registry/1`;
+//! REQ-LE-004, ADR-0457) a `pattern` hit whose exact bytes a registry row
+//! names prints `<file>: pattern <name> fixture:<row-id>` and is not a leak;
+//! every other hit still is. `redact` writes the redacted text to stdout and
+//! reports the hit count + detector names (never spans of matched bytes) on
+//! stderr.
 //! Usage/IO errors exit 2.
 
 use std::io::{Read, Write};
 use std::process::ExitCode;
 
 use hharness_secrets::{
-    is_inheritable, redact, CredentialBroker, DenyAllResolver, DetectorSet, MaskEntry, MaskSet,
-    ScanTarget,
+    is_inheritable, redact, registry_scan, CredentialBroker, DenyAllResolver, DetectorSet,
+    FixtureRegistry, MaskEntry, MaskSet, ScanTarget,
 };
 
 const USAGE: &str =
-    "usage: hh-secret-scan <scan|redact> [--mask-env FILE] [--mask-var NAME]... [--] [FILE...]\n\
-     scan: FILE args are swept (`-` or none = stdin); exit 1 on any leak\n\
+    "usage: hh-secret-scan <scan|redact> [--mask-env FILE] [--mask-var NAME]... [--fixture-registry FILE] [--] [FILE...]\n\
+     scan: FILE args are swept (`-` or none = stdin); exit 1 on any leak;\n\
+     --fixture-registry dispositions registered benchmark fixtures by sha256 (scan only)\n\
      redact: stdin -> stdout through the one canonical redactor";
 
 /// Parse `NAME=VALUE` / `export NAME=VALUE` lines; comments + blanks skipped.
@@ -113,6 +119,7 @@ fn main() -> ExitCode {
     };
     let mut env_files = Vec::new();
     let mut mask_vars = Vec::new();
+    let mut registry_path: Option<String> = None;
     let mut files = Vec::new();
     let mut literal = false;
     let rest: Vec<String> = args.collect();
@@ -139,11 +146,37 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
             }
+        } else if !literal && a == "--fixture-registry" {
+            i += 1;
+            match rest.get(i) {
+                Some(_) if registry_path.is_some() => {
+                    eprintln!("hh-secret-scan: --fixture-registry given twice\n{USAGE}");
+                    return ExitCode::from(2);
+                }
+                Some(p) => registry_path = Some(p.clone()),
+                None => {
+                    eprintln!("hh-secret-scan: --fixture-registry needs a path\n{USAGE}");
+                    return ExitCode::from(2);
+                }
+            }
         } else {
             files.push(a.clone());
         }
         i += 1;
     }
+    let registry = match &registry_path {
+        None => FixtureRegistry::default(),
+        Some(p) => match std::fs::read_to_string(p)
+            .map_err(|e| e.to_string())
+            .and_then(|t| FixtureRegistry::parse(&t))
+        {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("hh-secret-scan: fixture registry {p} refused: {e}");
+                return ExitCode::from(2);
+            }
+        },
+    };
     let detectors = match build_detectors(&env_files, &mask_vars) {
         Ok(d) => d,
         Err(e) => {
@@ -153,6 +186,10 @@ fn main() -> ExitCode {
     };
     match mode.as_str() {
         "redact" => {
+            if registry_path.is_some() {
+                eprintln!("hh-secret-scan: --fixture-registry applies to scan only\n{USAGE}");
+                return ExitCode::from(2);
+            }
             if !files.is_empty() {
                 eprintln!("hh-secret-scan: redact reads stdin only\n{USAGE}");
                 return ExitCode::from(2);
@@ -175,6 +212,7 @@ fn main() -> ExitCode {
                 files.push("-".to_string());
             }
             let mut leaks = 0u32;
+            let mut fixtures = 0u32;
             for f in &files {
                 let (name, text) = if f == "-" {
                     let mut t = String::new();
@@ -194,10 +232,21 @@ fn main() -> ExitCode {
                         }
                     }
                 };
-                for leak in hharness_secrets::leak_scan(
+                let scan = registry_scan(
                     &[(ScanTarget::Artifact(name.clone()), text.as_str())],
                     &detectors,
-                ) {
+                    &registry,
+                );
+                for d in &scan.dispositions {
+                    println!(
+                        "{}: pattern {} fixture:{}",
+                        d.target.location(),
+                        d.pattern,
+                        d.row
+                    );
+                    fixtures += 1;
+                }
+                for leak in scan.leaks {
                     let detail = leak
                         .fingerprint
                         .clone()
@@ -211,6 +260,9 @@ fn main() -> ExitCode {
                     );
                     leaks += 1;
                 }
+            }
+            if fixtures > 0 {
+                eprintln!("hh-secret-scan: {fixtures} registered fixture hit(s)");
             }
             if leaks > 0 {
                 eprintln!("hh-secret-scan: {leaks} leak(s)");

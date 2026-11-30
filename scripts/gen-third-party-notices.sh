@@ -6,23 +6,66 @@
 # `cargo metadata --format-version 1` (the crates' own manifests).
 # A lock package with no license expression, or a metadata↔lockfile set
 # mismatch, fails loudly — a new admission forces a notice review, never
-# a silent omission. Modes:
+# a silent omission. Non-Cargo third-party material vendored into the tree
+# (e.g. the Terminal-Bench 2.1 task files; REQ-LE-011, ADR-0457) comes from
+# the committed, hand-authored data-admissions input
+# scripts/third-party-data.json (hh-third-party-data/1; HH_THIRD_PARTY_DATA
+# overrides the path for self-tests); every entry's path globs must match
+# tracked files. Modes:
 #   gen-third-party-notices.sh           write THIRD_PARTY_NOTICES.md
 #   gen-third-party-notices.sh --check   regenerate to temp; fail on drift
+#   gen-third-party-notices.sh --check-data
+#                                        validate the data-admissions input
+#                                        only (no cargo; CI runs it on every
+#                                        head: its globs name tracked paths)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE=write
 [ "${1:-}" = "--check" ] && MODE=check
+[ "${1:-}" = "--check-data" ] && MODE=check-data
 command -v python3 >/dev/null || { echo "gen-third-party-notices: python3 absent" >&2; exit 2; }
-command -v cargo   >/dev/null || { echo "gen-third-party-notices: cargo absent" >&2; exit 2; }
+[ "$MODE" = check-data ] || command -v cargo >/dev/null \
+  || { echo "gen-third-party-notices: cargo absent" >&2; exit 2; }
 
 OUT=THIRD_PARTY_NOTICES.md
-GEN_FILE="$OUT" GEN_TMP="" python3 - "$MODE" <<'PY'
-import json, os, re, subprocess, sys
+DATA="${HH_THIRD_PARTY_DATA:-scripts/third-party-data.json}"
+GEN_FILE="$OUT" GEN_TMP="" GEN_DATA="$DATA" python3 - "$MODE" <<'PY'
+import fnmatch, json, os, re, subprocess, sys
 
 mode = sys.argv[1]
 out_path = os.environ["GEN_FILE"]
+
+# --- non-Cargo data admissions (REQ-LE-011) -------------------------------------
+DATA_FIELDS = ["id", "name", "upstream_url", "commit", "license", "license_text",
+               "paths", "modification", "canary_notice", "notes"]
+data_path = os.environ["GEN_DATA"]
+try:
+    data = json.load(open(data_path, encoding="utf-8"))
+except (OSError, ValueError) as e:
+    sys.exit(f"gen-third-party-notices: cannot read {data_path}: {e}")
+if data.get("schema") != "hh-third-party-data/1" or \
+        set(data) - {"schema", "description", "entries"} or \
+        not isinstance(data.get("entries"), list):
+    sys.exit(f"gen-third-party-notices: {data_path} is not a closed hh-third-party-data/1 document")
+tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+entries, seen = [], set()
+for i, e in enumerate(data["entries"]):
+    if not isinstance(e, dict) or sorted(e) != sorted(DATA_FIELDS):
+        sys.exit(f"gen-third-party-notices: entries[{i}] must carry exactly {DATA_FIELDS}")
+    if e["id"] in seen:
+        sys.exit(f"gen-third-party-notices: entries[{i}].id {e['id']} duplicated")
+    seen.add(e["id"])
+    if not all(isinstance(e[k], str) and e[k].strip() for k in DATA_FIELDS if k != "paths") \
+            or not e["paths"] or not all(isinstance(g, str) and g for g in e["paths"]):
+        sys.exit(f"gen-third-party-notices: entries[{i}] has an empty field")
+    for g in e["paths"]:
+        if not any(fnmatch.fnmatchcase(t, g) for t in tracked):
+            sys.exit(f"gen-third-party-notices: entries[{i}] glob {g!r} matches no tracked file")
+    entries.append(e)
+if mode == "check-data":
+    print(f"gen-third-party-notices: {data_path} valid ({len(entries)} entries)")
+    sys.exit(0)
 
 # --- component set + versions from Cargo.lock ---------------------------------
 lock = open("Cargo.lock", encoding="utf-8").read()
@@ -133,7 +176,8 @@ L.append("")
 L.append("HarnessHarness is dual-licensed under **MIT OR Apache-2.0** (see")
 L.append("`LICENSE-MIT` and `LICENSE-APACHE`). The workspace is pure-std")
 L.append("modulo a named, pinned admission set (ADR-0359; ADR-0365) plus one")
-L.append("dev-dependency — the complete inventory is below.")
+L.append("dev-dependency — the complete inventory is below, followed by the")
+L.append("third-party data vendored outside Cargo (ADR-0457).")
 L.append("")
 L.append("This file is **generated — do not edit**. Regenerate with")
 L.append("`bash scripts/gen-third-party-notices.sh`; CI fails on drift")
@@ -165,6 +209,22 @@ if noted:
     for (name, ver), _lic in noted:
         L.append(f"- **{name} {ver}** — {NOTES[name]}")
     L.append("")
+if entries:
+    L.append("## Vendored third-party data (non-Cargo)")
+    L.append("")
+    L.append("Third-party material committed outside the Cargo graph, from the")
+    L.append("data-admissions input `scripts/third-party-data.json`.")
+    L.append("")
+    for e in sorted(entries, key=lambda e: e["id"]):
+        L.append(f"### {e['name']} — {e['license']}")
+        L.append("")
+        L.append(f"- **Upstream:** {e['upstream_url']} at commit `{e['commit']}`")
+        L.append(f"- **License:** {e['license']}; full text: {e['license_text']}")
+        L.append("- **Vendored paths:** " + ", ".join(f"`{g}`" for g in e["paths"]))
+        L.append(f"- **Modification:** {e['modification']}")
+        L.append(f"- **Canary:** {e['canary_notice']}")
+        L.append(f"- **Notes:** {e['notes']}")
+        L.append("")
 L.append("## Appendix — referenced license texts")
 L.append("")
 L.append("### ISC license (`rustls-webpki`, `untrusted`; the ISC component of `ring`)")

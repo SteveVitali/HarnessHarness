@@ -125,6 +125,9 @@ jobs:
           bash scripts/ci/test-check-pages-workflow.sh
           bash scripts/ci/test-gen-revisit-triggers.sh
           bash scripts/ci/test-publish-order.sh
+          # R8.3 (REQ-LE-011): the data-admissions input's globs name
+          # tracked docs/ paths, so its cargo-free validation runs here.
+          bash scripts/gen-third-party-notices.sh --check-data
 
       # ci-mode: both — the step-mode lint reads this file and the working tree.
       - name: CI step-mode lint
@@ -247,12 +250,15 @@ jobs:
 
       # L4.1 (R-2.12.4 licensing leg): every workspace package licensed
       # "MIT OR Apache-2.0" + the notices file regenerated drift-free.
+      # R8.3 (REQ-LE-011; ADR-0457): the non-Cargo data-admissions leg and
+      # its mutation self-test (removing the TB 2.1 row must drift).
       # Reads manifests/lockfile only — gated like the other build legs.
       - name: License metadata + third-party notices check
         if: steps.path.outputs.mode != 'fast'
         run: |
           bash scripts/check-licenses.sh
           bash scripts/gen-third-party-notices.sh --check
+          bash scripts/ci/test-gen-third-party-notices.sh
 
       - name: Build
         if: steps.path.outputs.mode != 'fast'

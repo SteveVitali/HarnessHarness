@@ -517,30 +517,29 @@ pub fn leak_scan(items: &[(ScanTarget, &str)], detectors: &DetectorSet) -> Vec<L
     let mut leaks = Vec::new();
     for (target, text) in items {
         for h in detect(text, detectors) {
-            match h.detector {
-                DetectorKind::PlaceholderPassthrough => {} // the safe form — not a leak
-                DetectorKind::KnownValue | DetectorKind::KnownValueEncoded => {
-                    leaks.push(Leak {
-                        target: target.clone(),
-                        detector: h.detector,
-                        fingerprint: h.tombstone.and_then(|t| t.fingerprint),
-                        label: None,
-                    });
-                }
-                DetectorKind::Pattern => leaks.push(Leak {
-                    target: target.clone(),
-                    detector: DetectorKind::Pattern,
-                    fingerprint: None,
-                    label: h.tombstone.map(|t| t.label),
-                }),
-                DetectorKind::Canary => leaks.push(Leak {
-                    target: target.clone(),
-                    detector: DetectorKind::Canary,
-                    fingerprint: None,
-                    label: h.tombstone.map(|t| t.label),
-                }),
-            }
+            leaks.extend(hit_to_leak(target, h));
         }
     }
     leaks
+}
+
+/// The content-free `Leak` a detector hit becomes in `target` — `None` for a
+/// `placeholder_passthrough` mark (the safe form is not a leak). Shared by
+/// [`leak_scan`] and the fixture-registry scan (`fixtures::registry_scan`).
+pub(crate) fn hit_to_leak(target: &ScanTarget, h: Hit) -> Option<Leak> {
+    match h.detector {
+        DetectorKind::PlaceholderPassthrough => None,
+        DetectorKind::KnownValue | DetectorKind::KnownValueEncoded => Some(Leak {
+            target: target.clone(),
+            detector: h.detector,
+            fingerprint: h.tombstone.and_then(|t| t.fingerprint),
+            label: None,
+        }),
+        DetectorKind::Pattern | DetectorKind::Canary => Some(Leak {
+            target: target.clone(),
+            detector: h.detector,
+            fingerprint: None,
+            label: h.tombstone.map(|t| t.label),
+        }),
+    }
 }
