@@ -2,7 +2,7 @@
  "schema": "build-memory-check/2",
  "tool": "check-build-memory.sh",
  "capture_kind": "stand-in",
- "note": "recorded conforming diagnostic set for guard fixtures; not a live validation result",
+ "note": "recorded conforming diagnostic set for guard fixtures; not a live validation result; 2026-11-30 (R8.1, REQ-LH-005): the BUILD_INDEX column-count warning (resolved-by-repair 2026-11-20 in the baseline) dropped from this stand-in",
  "violations": [],
  "warnings": [
   {
@@ -36,14 +36,6 @@
    "obligation": "",
    "evidence": "",
    "message": "LEDGER.md: 142 PHASE LOG entr(y/ies) in older regions exceed 2 KiB (legacy; lines: 201 203 204 206 207)"
-  },
-  {
-   "check": "index",
-   "severity": "warning",
-   "file": "docs/build/BUILD_INDEX.md",
-   "obligation": "",
-   "evidence": "",
-   "message": "BUILD_INDEX.md: 2 row(s) do not have the header's column count \u2014 an unescaped '|' in a cell? (BM-INDEX-01) (first: line 56 (12/11))"
   },
   {
    "check": "index",

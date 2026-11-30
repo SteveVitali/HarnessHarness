@@ -379,6 +379,43 @@
     "message_pattern": "exceeds 5 MB",
     "max_emitted": 4
    }
+  },
+  {
+   "id": "build-index-dup-seq-325a-1",
+   "date": "2026-11-30",
+   "recorded_by": "R8.1 (manifest 346, GUARD-L; REQ-LH-004) — append-only amendment; the standing `legacy` classes and their required-emission rule are unchanged",
+   "kind": "bounded-family-classification",
+   "emission": "version-dependent — never required. The stock validator reports BUILD_INDEX's two `325a` rows (R6.52 at lines 377 and 398) as one duplicate seq value; a second duplicate seq, or a duplicate of any other value, still fails unexplained-diagnostic",
+   "provenance": {
+    "finding": "launch spec §7.8 / GATE-G40 readout item 7 — one of the two stock warnings the reviewed baseline did not explain at Round-8 registration (route HOLD with stock checker; `--no-checker` PASS)",
+    "rows": "docs/build/BUILD_INDEX.md seq 325a: R6.52 on codex/harnessharness-r6.52c-run (PR #423, 2026-11-19) and R6.52 on codex/harnessharness-r6.52-run (PR #422, 2026-11-23) — two append-only landings of one inserted row; BUILD_INDEX rows are protected records and are never deleted or renumbered",
+    "gate": "docs/build/readouts/GATE-G40.md item 7 (PASSED 2026-11-30, \"Accept all; authorize R8.1 only\")"
+   },
+   "family": {
+    "check": "index",
+    "file_pattern": "^docs/build/BUILD_INDEX\\.md$",
+    "message_pattern": "^BUILD_INDEX\\.md: 1 duplicate seq value\\(s\\) \\(BM-INDEX-01\\) \\(first: line \\d+ \\(325a\\)\\)$",
+    "max_emitted": 1
+   }
+  },
+  {
+   "id": "p4c-completion-runroot-size-1",
+   "date": "2026-11-30",
+   "recorded_by": "R8.1 (manifest 346, GUARD-L; REQ-LH-004) — append-only amendment; the standing `legacy` classes and their required-emission rule are unchanged",
+   "kind": "bounded-family-classification",
+   "emission": "version-dependent — never required. The committed P4-C completion run-root tarball (19,934,771 bytes) exceeds the stock validator's 5 MB size diagnostic; every additional >5 MB warning outside this family still fails unexplained-diagnostic",
+   "provenance": {
+    "finding": "launch spec §7.8 / GATE-G40 readout item 7 — the second stock warning the reviewed baseline did not explain at Round-8 registration",
+    "committed_by": "R7.10 (git 71db2afb, committer time 2026-11-28T21:53:04Z) — the P4-C completion window's harvested run-root, authoritative window evidence under GATE-G39, never truncated to fit a size budget",
+    "gate": "docs/build/readouts/GATE-G39.md (PASSED 2026-11-28, \"Run (recommended)\")",
+    "precedent": "fp-p4x-evidence-size-4 / wc4-runroot-size-1 — the same bounded-family disposition for committed harvest artifacts"
+   },
+   "family": {
+    "check": "size",
+    "file_pattern": "^docs/build/reports/compute/harvest/p4-p4c-completion/run-root\\.tar\\.gz$",
+    "message_pattern": "exceeds 5 MB",
+    "max_emitted": 1
+   }
   }
  ]
 }

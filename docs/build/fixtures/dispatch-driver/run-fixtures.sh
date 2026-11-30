@@ -27,13 +27,16 @@ DEFCI="ci-pass-209-e2b24b8.json"
 export GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@local
 export GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@local
 
+# Matches read a here-string, never `printf | grep -q`: under pipefail an
+# early grep exit can SIGPIPE the printf and fail a matching case (R8.1 repair,
+# 2026-11-30 — observed on `no-progress`).
 expect() {  # expect <case> <rc> <expected> <out>
   local name="$1" rc="$2" exp="$3" out="$4"
   if [ "$exp" = "EMIT" ] || [ "$exp" = "VALID" ]; then
-    if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -qF "\"verdict\": \"$exp\""; then
+    if [ "$rc" -eq 0 ] && grep -qF "\"verdict\": \"$exp\"" <<< "$out"; then
       echo "  ✓ $name — $exp"; return 0
     fi
-  elif [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF "\"code\": \"$exp\""; then
+  elif [ "$rc" -eq 1 ] && grep -qF "\"code\": \"$exp\"" <<< "$out"; then
     echo "  ✓ $name — refused with [$exp]"; return 0
   fi
   echo "  ✗ $name — expected $exp, got rc=$rc" >&2
@@ -54,13 +57,25 @@ for case_dir in "$FIXDIR"/cases/*; do
   fi
   # plan mode: scratch input tree + real refs so ancestry checks run
   root=$(mktemp -d "${TMPDIR:-/tmp}/dispatch-${name}.XXXXXX")
-  mkdir -p "$root/docs/build/planning" "$root/docs/build/readouts" "$root/docs/tickets"
-  cp docs/evidence-and-adoption-spec.md "$root/docs/"
+  # 2026-11-30 (R8.1, REQ-LH-005): copy every input guard 1.2.0 reads — the
+  # three frozen specs, their registers/plans and the literal-source notes
+  # (the copy list omitted docs/experiments-spec.md → [missing-input]).
+  mkdir -p "$root/docs/build/planning" "$root/docs/build/readouts" "$root/docs/tickets" \
+           "$root/docs/research" "$root/docs/design"
+  cp docs/evidence-and-adoption-spec.md docs/experiments-spec.md docs/launch-spec.md \
+     "$root/docs/"
   cp docs/tickets/*.md "$root/docs/tickets/"
+  cp docs/research/*.md "$root/docs/research/" 2>/dev/null || true
+  cp docs/design/*.md "$root/docs/design/" 2>/dev/null || true
   cp docs/build/LEDGER.md docs/build/BUILD_INDEX.md "$root/docs/build/"
   cp docs/build/planning/2026-10-30_evidence-coverage.md \
      docs/build/planning/2026-10-30_evidence-coverage.json \
      docs/build/planning/2026-10-30_evidence-legacy-baseline.json \
+     docs/build/planning/2026-11-07_round6-coverage.md \
+     docs/build/planning/2026-11-07_round6-coverage.json \
+     docs/build/planning/2026-11-07_round6-decomposition.md \
+     docs/build/planning/2026-11-30_round8-coverage.md \
+     docs/build/planning/2026-11-30_round8-coverage.json \
      "$root/docs/build/planning/"
   cp docs/build/readouts/*.md "$root/docs/build/readouts/"
   git -C "$root" init -q
@@ -86,9 +101,16 @@ t = t2
 # GATE-G8 — the post-G8 round-5 gate/human rows are stripped). BUILD_INDEX
 # data rows are trimmed to seq <= 169 (R5.1 last landed) so R5.2 is the
 # first unlanded row, exactly as at the recorded 22/22 run.
+# 2026-11-30 (R8.1): the boundary also pins `round` (5 — the live value would
+# make R5.2 an out-of-round row → [old-gate-routing]), `dispatchTarget`
+# (subagent — this driver proves the subagent route only; operator ruling
+# OQ-2 keeps its preflight unchanged while the live ledger reads `headless`)
+# and `buildWorktree` (the sandbox root — no live path in the envelope).
 for key, val in (("nextTicket", "R5.2"), ("lastCompleted", "R5.1"),
                  ("chainTip", "codex/harnessharness-evidence-r5.1"),
-                 ("buildBranchBase", "codex/harnessharness-evidence")):
+                 ("buildBranchBase", "codex/harnessharness-evidence"),
+                 ("round", "5"), ("dispatchTarget", "subagent"),
+                 ("buildWorktree", root)):
     t2, n = re.subn(rf"^{key}:\s+\S+.*$", f"{key}: {val}", t, count=1, flags=re.M)
     assert n == 1, f"{key} cell absent"
     t = t2
