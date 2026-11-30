@@ -127,3 +127,10 @@ rules = ["generic-api-key"]
 paths = ['''^docs/build/reports/2026-11-26-fp-p4c-window\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r4\.json$''', '''^docs/build/reports/2026-11-26-fp-p4c-window-r2-attempt1-native_lane_hold\.json$''', '''^docs/build/reports/2026-11-28-fp-p4c-window-r5c\.json$''']
 regexTarget = "match"
 regexes = ['''^order_key": "[0-9a-f]{64}"$''']
+
+[[allowlists]]
+description = "launch program note 51 (docs-IA design, C2): generic-api-key false positive on English prose — the note quotes the known 'keys, short/unequal' refusal-vocabulary match of the evidence spec while documenting the existing allowlist. Scoped to the note's authoring commit + path; any new hit on this path or another commit still reports"
+condition = "AND"
+commits = ["471e79330607738a4111e661ed289327f471da31"]
+rules = ["generic-api-key"]
+paths = ['''^docs/design/51_docs-ia-moves\.md$''']
