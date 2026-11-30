@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_241 ADRs: 189 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_242 ADRs: 190 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -225,6 +225,7 @@ _241 ADRs: 189 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0455 | Revisit if a second refusal-class leg surfaces needing finer-grained partial-refusal semantics (e.g. a drive armed for k < n turns — the adopted rule treats any `refusal` member as leg-gating), or if a leg-scope `drive_refusal` needs a durable `hh-l1-diff/1` record of its own (today it mints none — it sits outside the REQ-XD-104 diff whitelist by design). |
 | ADR-0456 | Reopen when any of these occurs: a Round-9 supplement is registered (a fourth frozen source, or a generalised source table); an act readout needs a form the Decision 3 grammar cannot express; the operator changes the Round-8 dispatch posture (`dispatchTarget`, or the guard as authority); or R8.6 extends the guard to 1.3.0 (`Guard.path()` and the relocation map). That extension must keep every leg recorded here. |
 | ADR-0457 | Reopen when any of these happens: - A registry row is needed for a value that is not an exact upstream fixture (a variant family or encoded form). That would turn the registry into a pattern and needs a new decision. - A second pattern row needs the JSON-escape boundary, or a scan of recorded output misses a token after an ANSI colour escape. - A Rust caller of `pre_upload_scan` must disposition fixtures. - An upload consumer needs public-target receipts validated in Rust. - A full-history gitleaks run on the launch commit (REQ-LE-003, R8.32) reports a finding in a narrowed class. |
+| ADR-0458 | - `hh completion` (ADR-0167 D2) is implemented. It should be generated from the same `COMMANDS` table, which this ADR then extends. - A command gains a dynamically built verb that the reverse source scan cannot see. The completeness test must then move to a structured dispatch table. - Windows becomes a release target. `current_exe()` symlink semantics and `EXE_SUFFIX` then need executed evidence. - A downstream consumer is found that depends on help being a usage error, or on the `unknown_command` path shape `<noun> <verb>`. |
 
 ## Fired-and-answered triggers (BL-48)
 

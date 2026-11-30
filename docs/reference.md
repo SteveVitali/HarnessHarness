@@ -28,7 +28,8 @@ archives contain `hh`, `hh-kernel`, and `hh-helper`.
 
 ## CLI entry points
 
-For a source checkout, set the kernel path once in your shell:
+For a source checkout, `./target/debug/hh` finds the `hh-kernel` built beside
+it. Setting the kernel path in your shell makes the choice explicit:
 
 ```sh
 export HH_KERNEL_CMD="$PWD/target/debug/hh-kernel"
@@ -36,9 +37,33 @@ export HH_KERNEL_CMD="$PWD/target/debug/hh-kernel"
 ./target/debug/hh version
 ```
 
-`hh` normally launches `hh-kernel serve` as a child process. `--kernel-cmd`
-overrides `HH_KERNEL_CMD`; otherwise the executable is found as `hh-kernel` on
-`PATH`.
+`hh` launches `hh-kernel serve` as a child process. It resolves the kernel in
+this order:
+
+1. `--kernel-cmd <command>`.
+2. `HH_KERNEL_CMD`, when it is set and non-empty.
+3. `hh-kernel` in the directory of the running `hh`, then in the directory of
+   the file a symlinked `hh` resolves to.
+4. The first executable `hh-kernel` on `PATH`.
+
+Steps 1 and 2 are final: a value that does not start is reported as
+`infrastructure_failure` naming its source, never replaced by a discovered
+kernel. A value that names an existing file is started as one program, so a
+path containing a space works; any other value keeps the documented
+whitespace split into a program and arguments. A discovered kernel is always
+one program. When no step finds a kernel, the failure names every step and
+adds a `kernel_search` list. `hh config explain --key kernel_cmd` reports the
+resolution without starting the kernel, and `hh doctor` reports the
+`kernel_resolution` it used. The decision record is
+[ADR-0458](adr/ADR-0458-cli-help-discovery.md).
+
+`hh help`, `hh --help` and `hh -h` print the command list; `hh help <noun>
+[<verb>]`, `hh <noun> --help` and `hh <noun> <verb> ... --help` describe one
+command, including its `hh-embed/1` operations and flags. Help is text on
+standard output with exit code 0, whether or not the output is a terminal;
+`--format json` returns one typed `help` record instead. Help never starts the
+kernel. `hh --version` (or `-V`) prints the CLI version without the kernel;
+`hh version` reports the kernel's facts as well.
 
 | Task | Command shape |
 |---|---|
@@ -66,11 +91,15 @@ wraps a document scaffold and composition layers. This input differs from the
 bare HIR document accepted by `run start` and `definition compile`; passing the
 quickstart fixture directly to `definition validate` is a schema error.
 
-The CLI's current `--help` response is a short usage error, not an exhaustive
-command reference. The [core dispatch](../crates/hh-cli/src/cli.rs) and
-[Lab command mappings](../crates/hh-cli/src/lab.rs) define the exact operands
-and supported flags. Unknown commands and flags return typed invocation
-errors.
+The help text comes from one [command table](../crates/hh-cli/src/help.rs)
+that tests keep equal to the [core dispatch](../crates/hh-cli/src/cli.rs) and
+the [Lab command mappings](../crates/hh-cli/src/lab.rs). Bare `hh` is a
+`usage` invocation error with the command list on standard error. An unknown
+noun (`unknown_command`) and a noun without its verb (`missing_verb`) are
+refused before the kernel starts; other unknown commands and flags also return
+typed invocation errors. With a `human` format, `doctor`, `version` and
+`config explain` add an aligned summary on standard error; the final
+`result:` line on standard output keeps its form.
 
 For automation, use the structured `result.exit_class` string. The process
 exit code is zero for `ok` and uses a defined nonzero band for failures; the
@@ -82,7 +111,7 @@ own outcome and `stop_reason` to determine whether the task succeeded.
 
 | Setting | Default or meaning |
 |---|---|
-| `HH_KERNEL_CMD` | `hh-kernel`; CLI child command |
+| `HH_KERNEL_CMD` | Unset; when non-empty, the CLI child command (else `hh-kernel` beside `hh`, then on `PATH`) |
 | `HH_STORE_ROOT` | `<current-directory>/.hh/store`; durable kernel store |
 | `HH_WORKSPACE_ROOT` | Current directory; workspace bound to `local_host` sessions |
 | `HH_PRINCIPAL` | CLI principal name; falls back to `USER`, then an unknown principal |

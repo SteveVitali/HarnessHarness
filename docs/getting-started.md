@@ -30,8 +30,14 @@ executables:
 | `target/debug/hh` | The command-line client |
 | `target/debug/hh-kernel` | The service that owns the run and its durable state |
 
-`hh doctor` starts the kernel through `HH_KERNEL_CMD` and checks the
-connection. A healthy result includes `"connectivity":"ok"`.
+`hh doctor` starts the kernel and checks the connection. A healthy result
+includes `"connectivity":"ok"` and a `kernel_resolution` member that names the
+kernel it started. The quickstart sets `HH_KERNEL_CMD` explicitly; without it,
+`target/debug/hh` finds the `hh-kernel` built beside it.
+
+`hh help` lists every command, and `hh <noun> --help` or
+`hh <noun> <verb> --help` describes one. Help never starts the kernel, so it
+works before the kernel is built or found.
 
 The rest of the example sends four JSON-RPC requests to `hh-kernel serve`:
 
@@ -66,7 +72,9 @@ from the durable run ID.
 Keep the same repository working directory. The kernel stores the run in
 `.hh/store/`, which is ignored by Git. Restarting the CLI can read that store.
 
-Set the kernel command for subsequent CLI invocations:
+`./target/debug/hh` finds `./target/debug/hh-kernel` beside it, so this step
+is optional. Setting the kernel command makes the choice explicit for
+subsequent CLI invocations:
 
 ```sh
 export HH_KERNEL_CMD="$PWD/target/debug/hh-kernel"
@@ -89,7 +97,7 @@ Three environment variables control where the CLI and kernel operate:
 
 | Variable | Default | Use |
 |---|---|---|
-| `HH_KERNEL_CMD` | `hh-kernel` on `PATH` | Choose the kernel executable the CLI starts |
+| `HH_KERNEL_CMD` | Unset: `hh-kernel` beside `hh`, then on `PATH` | Choose the kernel executable the CLI starts; an explicit value is never replaced by a discovered one |
 | `HH_STORE_ROOT` | `.hh/store` under the kernel's working directory | Choose the durable store |
 | `HH_WORKSPACE_ROOT` | The kernel's working directory | Choose the workspace for `local_host` sessions |
 
@@ -176,6 +184,10 @@ contains these archives, each with `hh`, `hh-kernel`, and `hh-helper`:
 | Linux, x86-64 | `hharness-0.1.0-x86_64-unknown-linux-gnu.tar.gz` |
 | Linux, ARM64 | `hharness-0.1.0-aarch64-unknown-linux-gnu.tar.gz` |
 
+An `hh` built from the current source finds the `hh-kernel` in the same
+directory. The v0.1.0 `hh` does not: with those binaries, put them on your
+`PATH` or set `HH_KERNEL_CMD`.
+
 Download the archive for your system and its release's `SHA256SUMS` file.
 Compare the archive's SHA-256 digest with the matching line in that file,
 then extract it. Put the three executables in a directory on your `PATH` and
@@ -185,8 +197,13 @@ run:
 hh doctor
 ```
 
-The CLI starts `hh-kernel` by name unless `HH_KERNEL_CMD` overrides it. Keep
-the binaries from the same release together.
+The CLI looks for the kernel in this order: `--kernel-cmd`, then a non-empty
+`HH_KERNEL_CMD`, then `hh-kernel` beside `hh` (and beside the file a symlinked
+`hh` points to), then the first `hh-kernel` on `PATH`. A `--kernel-cmd` or
+`HH_KERNEL_CMD` value that does not start is reported; it is never replaced by
+a discovered kernel. `hh config explain --key kernel_cmd` shows the choice
+without starting anything. Keep the binaries from the same release together:
+the kernel refuses a client built from a different schema.
 
 The tutorial's fixture is in the source repository, so clone the repository
 if you want to run those examples with released binaries. Replace
@@ -202,7 +219,7 @@ tracks distribution availability.
 
 | Symptom | What to check |
 |---|---|
-| `hh` cannot start the kernel | Build both packages from the README command; set `HH_KERNEL_CMD` to the resulting `hh-kernel`, or put the released binaries on `PATH`. |
+| `hh` cannot start the kernel | Run `hh config explain --key kernel_cmd`: its `resolution` names the kernel `hh` would start, or every place it looked. Build both packages from the README command, keep `hh-kernel` beside `hh` or on `PATH`, or set `HH_KERNEL_CMD` to it. |
 | The fixture file cannot be read | Run the example from the repository root, where `clients/ts/fixture-definition.json` exists. |
 | A saved run cannot be found | Use its `run_id`, not its `session_id`, and the same `HH_STORE_ROOT` or working directory as the original run. |
 | The local-model command stops before sending a request | Ensure both `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` are exported in the current shell. |

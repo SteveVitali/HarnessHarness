@@ -7,7 +7,9 @@
 //! by transport.
 
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::io::BufReader;
+use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
 use hharness_embed_client_generated::{
@@ -120,20 +122,48 @@ pub struct ProcessBoundary {
 }
 
 impl ProcessBoundary {
-    /// Spawn `kernel_cmd serve` (`--kernel-cmd` / `HH_KERNEL_CMD`, default
-    /// `hh-kernel`) with `HH_STORE_ROOT`/`HH_WORKSPACE_ROOT` in the
-    /// child's environment, then run the typed `hello` negotiation.
-    /// A spawn or negotiation failure is `infrastructure_failure` /
+    /// Spawn `kernel_cmd serve` (an explicit `--kernel-cmd` /
+    /// `HH_KERNEL_CMD` string) with `HH_STORE_ROOT`/`HH_WORKSPACE_ROOT` in
+    /// the child's environment, then run the typed `hello` negotiation.
+    /// A string that names an existing file is spawned as one program (a
+    /// path containing a space works); otherwise ADR-0261 D1's documented
+    /// whitespace split applies (amended by ADR-0458 D5). A spawn or
+    /// negotiation failure is `infrastructure_failure` /
     /// `refused_by_kernel`, never a fallback.
     pub fn spawn(kernel_cmd: &str, env: &[(String, String)]) -> Result<ProcessBoundary, CliError> {
-        let mut cmd = if kernel_cmd.contains(' ') {
+        let cmd = if Path::new(kernel_cmd).is_file() {
+            Command::new(kernel_cmd)
+        } else if kernel_cmd.contains(' ') {
             let mut it = kernel_cmd.split_whitespace();
-            let mut c = Command::new(it.next().unwrap());
+            let Some(program) = it.next() else {
+                return Err(CliError::Transport("empty kernel command".into()));
+            };
+            let mut c = Command::new(program);
             c.args(it);
             c
         } else {
             Command::new(kernel_cmd)
         };
+        Self::connect(cmd, kernel_cmd, env)
+    }
+
+    /// Spawn `program [prefix_args…] serve` — `program` is always one
+    /// program path, never split (every discovered kernel, ADR-0458 D5).
+    pub fn spawn_program(
+        program: &Path,
+        prefix_args: &[OsString],
+        env: &[(String, String)],
+    ) -> Result<ProcessBoundary, CliError> {
+        let mut cmd = Command::new(program);
+        cmd.args(prefix_args);
+        Self::connect(cmd, &program.display().to_string(), env)
+    }
+
+    fn connect(
+        mut cmd: Command,
+        label: &str,
+        env: &[(String, String)],
+    ) -> Result<ProcessBoundary, CliError> {
         let mut child = cmd
             .arg("serve")
             .envs(env.iter().cloned())
@@ -141,7 +171,7 @@ impl ProcessBoundary {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| CliError::Transport(format!("spawn {kernel_cmd}: {e}")))?;
+            .map_err(|e| CliError::Transport(format!("spawn {label}: {e}")))?;
         let stdout = child
             .stdout
             .take()
