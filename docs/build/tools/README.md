@@ -38,7 +38,10 @@ python3 docs/build/tools/supplement_guard.py --root DIR \
 python3 docs/build/tools/supplement_guard.py --no-checker  # structural checks only; baseline noted skipped
 ```
 
-`CHECK_BUILD_MEMORY` may point at an alternate checker script. Exit codes:
+`CHECK_BUILD_MEMORY` may point at an alternate checker script;
+`CHECK_BUILD_MEMORY_TIMEOUT` bounds its run in seconds (default 3600 — the stock
+validator took 20m50s on a loaded host at R8.1; the former fixed 300 s bound
+turned stock mode into a prerequisite error there). Exit codes:
 `0` all checks pass (a `HOLD`/`RETURN PASS` route is a legal verdict),
 `1` at least one error diagnostic, `2` invocation or missing prerequisite —
 a missing prerequisite is never a pass.

@@ -2063,9 +2063,16 @@ def run_stock_checker(root):
     if not script or not os.path.isfile(script):
         return None, ("stock checker not found (set CHECK_BUILD_MEMORY or "
                       "AGENT_SKILLS_ROOT)")
+    # The stock validator over this repository's build memory takes ~20 min on
+    # a loaded host (R8.1, 2026-11-30: 20m50s measured); the former fixed 300 s
+    # bound made stock mode a prerequisite error there. Bounded, overridable.
+    try:
+        limit = int(os.environ.get("CHECK_BUILD_MEMORY_TIMEOUT", "3600"))
+    except ValueError:
+        return None, "CHECK_BUILD_MEMORY_TIMEOUT is not an integer (seconds)"
     try:
         out = subprocess.run(["bash", script, "."], cwd=root, check=False,
-                             capture_output=True, text=True, timeout=300)
+                             capture_output=True, text=True, timeout=limit)
     except Exception as e:  # noqa: BLE001 - report, never crash the guard
         return None, f"stock checker run failed: {e}"
     json_path = None
