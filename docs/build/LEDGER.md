@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.2
-lastCompleted:   R8.1
+nextTicket: R8.3
+lastCompleted:   R8.2
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.1
+chainTip:        claude/harnessharness-r8.2
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-11-30T17:54:34Z
+updatedAt:       2026-11-30T18:50:18Z
 ```
 
 ## OPEN FINDINGS
@@ -1633,3 +1633,4 @@ updatedAt:       2026-11-30T17:54:34Z
 - 2026-11-30 — R8.1 done — branch claude/harnessharness-r8.1 · PR #435 · base claude/harnessharness-r8@9ede9c90 · hh-supplement-guard/1 1.2.0: launch spec + 522-id REQ-L register as third frozen source (alias owner read separately), marker/window/spend legs generalised (GATE-G46, GAP-DX1), act-readout legs, unused{…} dispositioned, inputs.json leg; GATE-G39 restated in GATE DECISIONS; 2 dated baseline amendments; ADR-0456 (AR-01, OQ-2 headless posture, driver unchanged) · **Verify:** dispatch battery 22/22 (base 17/5), supplement battery 105/105 (base aborted at x-paid-body after 26/11); 28/41 new cases fail under guard 1.1.0; guard + stock sidecar at closeout PASS, route DISPATCH — R8.2 (base: FAIL on the 2 unexplained warnings); check-living-docs, check-position/examples/trace/contributing (working tree + --head), check-bm-tools, gen-revisit-triggers --check OK; check-quickstart skipped(disk-headroom) locally, run by CI · **Deferrals:** opened none · closed none · **Deviations:** none; OPEN FINDING: drive-build's `docs/build/LEDGER.md.drive-lock` makes the stock guard FAIL while the loop runs (lock-free checkout: runs/R8.1.md) — operator to resolve before R8.2's boundary; other findings in runs/R8.1.md · chainTip → claude/harnessharness-r8.1 · next → R8.2 (gate status none; the R8.1-only headless --yolo pre-authorization expires at R8.1's landing — no live pre-authorization names R8.2) · ci: pass #435@2d02519 (build·test·fmt·drift macos+ubuntu, cargo-deny, gitleaks 46390806636) · stack: #434 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5[1m]/headless
 - 2026-11-30T17:40:49Z · **R8.2 dispatch authorized (scoped)** — operator verbatim in GATE DECISIONS: "R8.2 only (Recommended)" + "Lockless dispatch (Recommended)". Coordinator close confirmation of R8.1 (orchestrate-build §2.3): CURRENT STATE advanced; BUILD_INDEX row 346 + runs/R8.1.md present; check-build-memory history 9ede9c90..21d0538f 0 violations / 0 warnings; guard 1.2.0 stock PASS, route DISPATCH — R8.2 (71 warnings explained) in the lock-free worktree; ci: pass #435@21d0538 · stack: #434 pass; origin/main b83755e9, chain descends, no merges since #433. R8.2 dispatches via `drive-build.sh --print-prompt` + coordinator-launched headless worker (no drive-lock).
 - 2026-11-30T17:54:34Z · harness-switch — `claude-code/opus-1m/headless` → `claude-code/claude-opus-5-5/subagent` on the operator's words "Why not use sub-agents? going forward I'd prefer sub-agents so I can see progress from Claude Code CLI" (GATE DECISIONS row 2026-11-30T17:54:34Z). The headless R8.2 worker (pid 16190, 17:49:31Z) was stopped at ~4.5 min before any write (no branch, no commit, clean tree); R8.2 redispatches as a sub-agent of the orchestrator session under the unchanged R8.2-only scope.
+- 2026-11-30 — R8.2 done — branch claude/harnessharness-r8.2 · PR #436 · base claude/harnessharness-r8.1@e4ffe145 · record corrections + spend rollup: `scripts/site/hhsite/records.py` (one codec home, REQ-LB-305; shape-only; load hook exit 2; producer helper with byte-prefix pins), `scripts/spend/spend_summary.py` → `reports/spend/2026-11-30-spend-summary.json` (17 per-round lines with basis/envelope/sources, R6 55,984,741–61,464,662 µ$, R7 73,675,643 µ$; PHASE_SPEND dispositions D-1…D-7, ledger untouched; `--check` in the ci-mode: both site step), correction note `reports/2026-11-30-launch-record-corrections.md` RC-1…RC-12 + N-1…N-5, OPEN FINDINGS `hf_` correction (finding closed; counts/sha256 only) · **Verify:** test_records all legs green; spend_summary --check byte-equal; site batteries OK (test_phase4c pre-existing fail on base); check-site 15/15 (+ --head); check-publication OK; build --check clean; check-ci-gating OK; doc-surface checkers both modes OK; hh-secret-scan rc 0; gitleaks no leaks; hf_ grep empty; check-build-memory 0 violations (71 warnings, baseline) + --staged 0/0; fresh-context review 0/2/4/4 all addressed · **Deferrals:** opened none · closed none · **Deviations:** none from the contract; size budget 1,495 source/test lines (1,509 with CI config + README); N-5 finding (P2 ran the walk's drawn tasks, not the frozen members — recorded, not decided) for the operator · chainTip → claude/harnessharness-r8.2 · next → R8.3 (gate status per its contract; the R8.2-only authorization does not cover R8.3 — fresh operator dispatch authorization needed) · ci: pass #436@ce69c86 (build · test · fmt · drift (macos-latest) 46484120807; cargo-deny (licenses · advisories · bans · sources) 46484120807; gitleaks (full history + PR diff) 46484120807; build · test · fmt · drift (ubuntu-latest) 46484120807; Devin Review -) · stack: #435 #434 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
