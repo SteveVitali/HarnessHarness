@@ -20,25 +20,46 @@
 #     publish time);
 #   * workspace dev-deps stay path-only — cargo strips them from the
 #     published manifest, and a versioned dev-dep that isn't packaged yet
-#     breaks the in-flight publish ordering (L4.5 dry-run finding).
+#     breaks the in-flight publish ordering (L4.5 dry-run finding);
+# R8.5 legs (REQ-LD-123/124; ADR-0459):
+#   * [publish-url] `repository` and `homepage` never name `MetaHarness` —
+#     the project is HarnessHarness (Q-L50);
+#   * [licence-link] every publishable crate directory carries
+#     `LICENSE-MIT` and `LICENSE-APACHE` as relative symlinks that resolve
+#     to the root files (cargo then packages the texts — serde precedent).
+#
+# Usage: check-publish-metadata.sh [--root DIR]   (default: this checkout)
+# Env (self-test seam only, never set against the real workspace):
+#   HH_PUBLISH_RECORDED_NOPUBLISH — overrides the recorded publish=false set.
+# Self-test: scripts/ci/test-check-publish-metadata.sh (one mutation per leg).
 set -euo pipefail
-cd "$(dirname "$0")/.."
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) ROOT="${2:?--root needs a directory}"; shift 2 ;;
+    *) echo "check-publish-metadata: unknown arg $1" >&2; exit 2 ;;
+  esac
+done
+cd "$ROOT"
 
 command -v cargo   >/dev/null || { echo "check-publish-metadata: cargo absent" >&2; exit 2; }
 command -v python3 >/dev/null || { echo "check-publish-metadata: python3 absent" >&2; exit 2; }
 
 python3 - <<'PY'
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 
 # ADR-0380 (a)'s recorded publish=false set — kept in sync by the ADR, not
-# by this file; drift in either direction is red.
-RECORDED_NOPUBLISH = {
+# by this file; drift in either direction is red. The env override is the
+# self-test's fixture seam.
+_recorded = os.environ.get("HH_PUBLISH_RECORDED_NOPUBLISH")
+RECORDED_NOPUBLISH = (set(_recorded.split()) if _recorded else {
     "hharness-plugin-fixture",
     "hharness-tracker-fixture",
     "hharness-compact-evict-oldest",
     "hharness-memory-store",
     "hharness-github-issues",
-}
+})
+LICENCES = ("LICENSE-MIT", "LICENSE-APACHE")
 FIELDS = ["description", "license", "repository", "homepage",
           "documentation", "readme", "keywords", "categories"]
 
@@ -53,7 +74,7 @@ except subprocess.CalledProcessError as e:
 ws = set(meta["workspace_members"])
 pkgs = [p for p in meta["packages"] if p["id"] in ws]
 root = open("Cargo.toml").read()
-m = re.search(r'\[workspace\.package\](.*?)\n\[', root, re.S)
+m = re.search(r'\[workspace\.package\](.*?)(?=\n\[|\Z)', root, re.S)
 if not m:
     sys.exit("check-publish-metadata: no [workspace.package] table")
 wsp = m.group(1)
@@ -85,7 +106,25 @@ for p in pkgs:
             bad.append(f"{n}: missing {f}")
     if p.get("keywords") is not None and not (1 <= len(p["keywords"]) <= 5):
         bad.append(f"{n}: keywords count {len(p['keywords'])} outside 1..=5")
+    for f in ("repository", "homepage"):
+        if "metaharness" in (p.get(f) or "").lower():
+            bad.append(f"{n}: [publish-url] {f} {p.get(f)!r} names MetaHarness — "
+                       "the project is HarnessHarness (REQ-LD-123)")
     if n in pub:
+        crate_dir = os.path.dirname(p["manifest_path"])
+        for lic in LICENCES:
+            link = os.path.join(crate_dir, lic)
+            want = os.path.realpath(lic)
+            if not os.path.islink(link):
+                bad.append(f"{n}: [licence-link] {os.path.relpath(link)} is "
+                           + ("not a symlink" if os.path.exists(link) else "missing")
+                           + f" — expected a relative symlink to the root {lic} (REQ-LD-124)")
+            elif os.path.isabs(os.readlink(link)):
+                bad.append(f"{n}: [licence-link] {os.path.relpath(link)} is an "
+                           "absolute symlink — it must be relative")
+            elif os.path.realpath(link) != want or not os.path.isfile(want):
+                bad.append(f"{n}: [licence-link] {os.path.relpath(link)} resolves to "
+                           f"{os.path.realpath(link)}, not the root {lic}")
         for d in p["dependencies"]:
             if not d.get("path") or not d["name"].startswith("hharness"):
                 continue
@@ -109,5 +148,6 @@ if bad:
     sys.exit(1)
 print(f"check-publish-metadata: OK — {len(pub)} publishable crates carry the full "
       f"metadata set at v{ws_version}/rust {ws_rust}; {len(nopub)} publish=false "
-      "(ADR-0380 (a) set)")
+      "(ADR-0380 (a) set); repository/homepage name no MetaHarness; "
+      f"{len(pub)} × {len(LICENCES)} licence links resolve to the root files")
 PY

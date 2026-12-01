@@ -86,7 +86,16 @@ fn retired_schema_hashes() -> &'static [&'static str] {
     // Stage-0 hash retired when S1.25 landed — kept so a Stage-0 client
     // gets `kernel_newer`, not `client_newer`. (The Stage-0 export is
     // reproduced verbatim by the test that pins this value.)
-    &["sha256:83c5b4b415f5b01f2c9ca87d53c9df68a021b6c6e51a7d7be37a544c66b95ce1"]
+    //
+    // v0.1.0 hash retired when the schema moved at R6.38 (#349) — appended
+    // by R8.5 (REQ-LD-120; note 54 F10) so a v0.1.0 client against a later
+    // kernel gets `kernel_newer`, not the mislabelled `client_newer`. The
+    // value is the `current` row of the compat matrix committed at tag
+    // `v0.1.0`.
+    &[
+        "sha256:83c5b4b415f5b01f2c9ca87d53c9df68a021b6c6e51a7d7be37a544c66b95ce1",
+        "sha256:26a5d76ad5ad22af62024a9d9ab6cfe13d24129229221b9023c4eb4abaa7393c",
+    ]
 }
 
 /// The compatibility matrix fixture set (ADR-0178 D8; AC-R-2.11.4-8/-11):
@@ -1574,6 +1583,38 @@ mod tests {
         let mut p = hello();
         p.kernel_floor = Some("0.0.1".into());
         assert!(negotiate(&p, "0.1.0").is_ok());
+    }
+
+    #[test]
+    fn v0_1_0_schema_hash_is_retired_kernel_newer() {
+        // REQ-LD-120 (note 54 F10): the v0.1.0 release client asserts the
+        // hash its compat matrix recorded as `current` at tag `v0.1.0`. A
+        // later kernel must refuse it as `kernel_newer` (the client is the
+        // older side), and the matrix must carry it as a retired row.
+        const V0_1_0: &str =
+            "sha256:26a5d76ad5ad22af62024a9d9ab6cfe13d24129229221b9023c4eb4abaa7393c";
+        assert_ne!(schema_hash(), V0_1_0, "the schema has moved since v0.1.0");
+        let mut p = hello();
+        p.schema_hash = Some(V0_1_0.to_string());
+        match negotiate(&p, "0.2.0") {
+            Err(EmbedError::SchemaMismatch {
+                client,
+                kernel,
+                direction,
+            }) => {
+                assert_eq!(client, V0_1_0);
+                assert_eq!(kernel, schema_hash());
+                assert_eq!(direction, "kernel_newer");
+            }
+            other => panic!("v0.1.0 client must refuse kernel_newer: {other:?}"),
+        }
+        let bytes = compat_matrix_bytes();
+        assert!(
+            bytes.contains(&format!(
+                "\"direction\":\"kernel_newer\",\"negotiate\":\"schema_mismatch\",\"schema_hash\":\"{V0_1_0}\",\"status\":\"retired\""
+            )),
+            "the compat matrix carries the v0.1.0 hash as a retired row: {bytes}"
+        );
     }
 
     #[test]
