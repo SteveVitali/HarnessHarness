@@ -67,9 +67,12 @@ contents, publish set and rollback rules are recorded in
    `SHA256SUMS` before going on.
 6. **Crates (REL-4).** From a clean worktree whose `HEAD` is the tag's
    commit: `bash scripts/publish-order.sh --publish --from-tag v<x.y.z>
-   --confirm <readout> --act REL-4`. It refuses without a signed
-   confirmation entry for the act, publishes crate by crate in topological
-   order, skips crates already at the version, backs off on HTTP 429/5xx,
+   --confirm <readout> --act REL-4`, where `<readout>` is the absolute path
+   of the readout in the records checkout (it gains the REL-4 entry after
+   the tag). It refuses without a signed confirmation entry for the act and
+   stops on any crate not owned by the project. It publishes crate by crate
+   in topological order, skips crates already at the version, backs off on
+   HTTP 429/5xx,
    never uses `--allow-dirty`, and writes a dated per-crate log. Install the
    runner with `cargo install --locked hharness-runner --bin hh-runner`; it
    is published but not re-exported by the `hharness` facade.

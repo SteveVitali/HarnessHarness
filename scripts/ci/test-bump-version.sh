@@ -9,7 +9,9 @@
 #   b) <old> != the workspace version → exit 2, nothing written;
 #   c) a `[dependencies.<n>]` table requirement (not a single-line inline
 #      table) → exit 3 count mismatch, nothing written;
-#   d) malformed versions → exit 2.
+#   d) malformed versions → exit 2;
+#   e) a Cargo.lock change outside the workspace entries (an orphan registry
+#      entry the update drops) → exit 4, the entry named.
 # Offline-only: the fixture has no registry dependencies.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
@@ -80,6 +82,14 @@ diff -r "$F" "$F.orig" >/dev/null || fail "count-mismatch run modified the tree"
 F="$TMP/ok"
 bash "$SCRIPT" --root "$F" 0.2 0.3.0 >/dev/null 2>&1 && rc=0 || rc=$?
 [ "$rc" -eq 2 ] || fail "malformed version did not exit 2 (rc=$rc)"
+
+# ── e) the lock-diff guard: a registry entry changes → refused ──────────────
+F="$TMP/orphan"; mkfix "$F"
+printf '\n[[package]]\nname = "orphan-crate"\nversion = "1.0.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "%s"\n' \
+  "$(printf '0%.0s' $(seq 1 64))" >> "$F/Cargo.lock"
+out="$(bash "$SCRIPT" --root "$F" 0.1.0 0.2.0 2>&1)" && rc=0 || rc=$?
+[ "$rc" -eq 4 ] || fail "a registry lock change did not exit 4 (rc=$rc): $out"
+printf '%s\n' "$out" | grep -q -- '- orphan-crate 1.0.0 registry+' || fail "the registry entry was not named: $out"
 
 if [ "$FAIL" -eq 0 ]; then say "ok — bump, refusals and lock-diff guard behave"; fi
 exit "$FAIL"

@@ -68,8 +68,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Tag runs fail before any build unless ref_name == v<workspace version>.
+      # The ref is passed through env, never interpolated into the script.
       - name: Tag guard
-        run: bash scripts/release-steps.sh tag-guard "${{ github.ref_type }}" "${{ github.ref_name }}"
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: bash scripts/release-steps.sh tag-guard "$REF_TYPE" "$REF_NAME"
+
+      # The release notes are the CHANGELOG section for the workspace version;
+      # checking it here makes the REL-1 dispatch dry run prove the section
+      # exists before any tag is pushed.
+      - name: Release notes present (CHANGELOG section)
+        run: |
+          VER="$(bash scripts/release-steps.sh version)"
+          bash scripts/release-steps.sh notes "$VER" CHANGELOG.md "$RUNNER_TEMP/release-notes.md"
 
       # rust-toolchain.toml pins 1.94 (the declared rust-version — the same
       # toolchain the released bits are tested under); the cross leg adds
@@ -138,7 +150,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Tag guard
-        run: bash scripts/release-steps.sh tag-guard "${{ github.ref_type }}" "${{ github.ref_name }}"
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: bash scripts/release-steps.sh tag-guard "$REF_TYPE" "$REF_NAME"
 
       - name: Release notes (CHANGELOG section, verbatim)
         run: |
@@ -155,12 +170,13 @@ jobs:
       - name: Combined SHA256SUMS + draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           cat release/*.sha256 > release/SHA256SUMS
           cat release/SHA256SUMS
           (cd release && sha256sum -c SHA256SUMS)
-          gh release create "${{ github.ref_name }}" --verify-tag --draft \
-            --title "HarnessHarness ${{ github.ref_name }}" \
+          gh release create "$REF_NAME" --verify-tag --draft \
+            --title "HarnessHarness $REF_NAME" \
             --notes-file release-notes.md \
             release/*.tar.gz release/SHA256SUMS

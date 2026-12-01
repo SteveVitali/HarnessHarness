@@ -22,9 +22,9 @@
 #                          new-crate burst of 5; noted, not refused)
 #        ours-update       200, V absent from versions[], owners ∩ the
 #                          recorded owner set ≠ ∅
-#        already-published 200, V present — only with --resume
-#        VERSION_EXISTS    200, V present, no --resume          → exit 3
-#        TAKEN             200, V absent, not owned by us        → exit 3
+#        already-published 200, V present, owned by us — only with --resume
+#        VERSION_EXISTS    200, V present, owned by us, no --resume → exit 3
+#        TAKEN             200, not owned by us (V present or not)  → exit 3
 #        inconclusive      any other answer                      → exit 3
 #      ANY exit-3 verdict is a STOP-and-ask to the operator — never a silent
 #      rename and never a quiet drop from the publish set.
@@ -41,8 +41,9 @@
 #      readout's `## Confirmations` section holds a signed entry for the act
 #      (`- act <id> · Operator: … · UTC: … · Channel: … · Verbatim: "…" ·
 #      verbatim_sha256: <sha256 of the verbatim words>`; note 54 F20). Then,
-#      in topological order: a crate whose crates.io versions[] already lists
-#      V is skipped (resume-safe); otherwise `cargo publish -p <c> --locked`
+#      in topological order: a crate not owned by the recorded owner set stops
+#      the run (exit 5); one whose versions[] already lists V is skipped
+#      (resume-safe); otherwise `cargo publish -p <c> --locked`
 #      (never --allow-dirty). HTTP 429 → wait the server's "try again after"
 #      time, else 65 s, and retry; HTTP 5xx → re-read versions[] (a publish
 #      may have landed), then retry up to 3× with back-off 10/30/90 s; any
@@ -81,7 +82,10 @@
 #   HH_PUBLISH_EXTRA_ARGS — extra args forwarded to `cargo publish` (e.g.
 #     "--allow-dirty" for a scratch dry-run; refused in --publish mode).
 #   HH_PUBLISH_CARGO / HH_PUBLISH_SLEEP — the --publish self-test's seams for
-#     the `cargo` and `sleep` commands (never set for a real publish).
+#     the `cargo` and `sleep` commands. In --publish mode any seam (these
+#     two or HH_PUBLISH_STUB_FILE) is refused unless HH_PUBLISH_SELFTEST=1.
+#   --confirm takes the readout in the records checkout (an absolute path is
+#     clearest; a relative one is resolved against the caller's directory).
 # Exit: 0 ok · 2 usage/tool/drift/count error · 3 a phase-3 STOP verdict —
 # STOP-and-ask · 4 --publish precondition refused · 5 a crate publish failed.
 set -euo pipefail
@@ -126,6 +130,9 @@ if [ -z "$ROOT" ]; then
   ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 fi
 [ -n "$ROOT" ] || { echo "publish-order: no --root and not inside a git work tree" >&2; exit 2; }
+# --confirm names the readout in the records checkout (it gains the REL-4
+# entry after the tag), so resolve it before moving into the tag worktree.
+case "$CONFIRM" in ""|/*) ;; *) CONFIRM="$PWD/$CONFIRM" ;; esac
 cd "$ROOT"
 command -v cargo   >/dev/null || { echo "publish-order: cargo absent" >&2; exit 2; }
 command -v python3 >/dev/null || { echo "publish-order: python3 absent" >&2; exit 2; }
@@ -224,32 +231,35 @@ WS_VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["v
 
 # crates_io_read <name> → one line `status<TAB>versions,csv<TAB>owners,csv`
 # (stub file or network). Network: crates.io API, ≥ 1 s between requests.
+# An empty column is `-` (tab is IFS whitespace, so `read` would merge an
+# empty field into the next one).
 crates_io_read() {
   local name="$1" body code owners_body
   if [ -n "${HH_PUBLISH_STUB_FILE:-}" ]; then
-    awk -F'\t' -v n="$name" '$1==n{print $2 "\t" $3 "\t" $4; f=1; exit} END{if(!f) print "stub-missing\t\t"}' "$HH_PUBLISH_STUB_FILE"
+    awk -F'\t' -v n="$name" 'function d(x){return x==""?"-":x}
+      $1==n{print $2 "\t" d($3) "\t" d($4); f=1; exit} END{if(!f) print "stub-missing\t-\t-"}' "$HH_PUBLISH_STUB_FILE"
     return
   fi
   body="$(mktemp "${TMPDIR:-/tmp}/hh-publish-body.XXXXXX")"
   code="$(curl -sS -o "$body" -w '%{http_code}' -A "$UA" \
-    "https://crates.io/api/v1/crates/$name" 2>/dev/null || echo curl-error)"
+    "https://crates.io/api/v1/crates/$name" </dev/null 2>/dev/null || echo curl-error)"
   sleep 1.2
   if [ "$code" = 200 ]; then
     owners_body="$(mktemp "${TMPDIR:-/tmp}/hh-publish-owners.XXXXXX")"
     local ocode
     ocode="$(curl -sS -o "$owners_body" -w '%{http_code}' -A "$UA" \
-      "https://crates.io/api/v1/crates/$name/owners" 2>/dev/null || echo curl-error)"
+      "https://crates.io/api/v1/crates/$name/owners" </dev/null 2>/dev/null || echo curl-error)"
     sleep 1.2
-    if [ "$ocode" != 200 ]; then rm -f "$body" "$owners_body"; printf 'owners-%s\t\t\n' "$ocode"; return; fi
-    python3 - "$body" "$owners_body" <<'PYR' || printf 'unparsable\t\t\n'
+    if [ "$ocode" != 200 ]; then rm -f "$body" "$owners_body"; printf 'owners-%s\t-\t-\n' "$ocode"; return; fi
+    python3 - "$body" "$owners_body" <<'PYR' || printf 'unparsable\t-\t-\n'
 import json, sys
 v = ",".join(x["num"] for x in json.load(open(sys.argv[1])).get("versions", []))
 o = ",".join(u["login"] for u in json.load(open(sys.argv[2])).get("users", []))
-print(f"200\t{v}\t{o}")
+print(f"200\t{v or '-'}\t{o or '-'}")
 PYR
     rm -f "$owners_body"
   else
-    printf '%s\t\t\n' "$code"
+    printf '%s\t-\t-\n' "$code"
   fi
   rm -f "$body"
 }
@@ -274,8 +284,11 @@ if [ "$PUBLISH" -eq 1 ]; then
   [ "$TAG_V" = "$WS_VERSION" ] || refuse "tag $FROM_TAG != v<workspace version> (v$WS_VERSION)"
   VERSION="$TAG_V"
   case " ${HH_PUBLISH_EXTRA_ARGS:-} " in *" --allow-dirty "*) refuse "--allow-dirty is never used by --publish" ;; esac
+  if [ -n "${HH_PUBLISH_STUB_FILE:-}${HH_PUBLISH_CARGO:-}${HH_PUBLISH_SLEEP:-}" ] && [ "${HH_PUBLISH_SELFTEST:-}" != 1 ]; then
+    refuse "a self-test seam (HH_PUBLISH_STUB_FILE/CARGO/SLEEP) is set — a real publish reads crates.io and runs cargo"
+  fi
   [ -z "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ] || refuse "the worktree is not clean (git status --porcelain is non-empty)"
-  TAG_SHA="$(git -C "$ROOT" rev-parse -q --verify "$FROM_TAG^{commit}" 2>/dev/null)" || refuse "tag $FROM_TAG not found"
+  TAG_SHA="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$FROM_TAG^{commit}" 2>/dev/null)" || refuse "tag $FROM_TAG not found (refs/tags/$FROM_TAG)"
   HEAD_SHA="$(git -C "$ROOT" rev-parse HEAD)"
   [ "$HEAD_SHA" = "$TAG_SHA" ] || refuse "HEAD $HEAD_SHA is not the tag's peeled commit $TAG_SHA"
   [ -f "$CONFIRM" ] || refuse "confirmation readout $CONFIRM not found"
@@ -304,15 +317,22 @@ PYC
   echo "publish-order: --publish v$VERSION from $FROM_TAG ($TAG_SHA) under act $ACT; log $LOG"
   python3 -c 'import json,sys
 print("\n".join(json.load(open(sys.argv[1]))["publish"]))' "$DERIVE_FILE" > "$DERIVE_FILE.order"
+  DONE=0
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    IFS=$'\t' read -r code vers _ <<<"$(crates_io_read "$name")"
-    if [ "$code" = 200 ] && has_version "$vers" "$VERSION"; then logl "$name" "skip(already-at-$VERSION)"; continue; fi
+    IFS=$'\t' read -r code vers owners <<<"$(crates_io_read "$name")"
+    if [ "$code" = 200 ] && ! ours "$owners"; then
+      logl "$name" "FAILED(TAKEN: owners $owners not in the recorded set)"; exit 5
+    fi
+    if [ "$code" = 200 ] && has_version "$vers" "$VERSION"; then
+      logl "$name" "skip(already-at-$VERSION)"; DONE=$((DONE + 1)); continue
+    fi
     n429=0; n5xx=0
     while :; do
-      out="$("$CARGO" publish -p "$name" --locked ${HH_PUBLISH_EXTRA_ARGS:-} 2>&1)" && rc=0 || rc=$?
-      if [ "$rc" -eq 0 ]; then logl "$name" "published"; break; fi
-      if printf '%s' "$out" | grep -qE '429|Too Many Requests'; then
+      # shellcheck disable=SC2086
+      out="$("$CARGO" publish -p "$name" --locked ${HH_PUBLISH_EXTRA_ARGS:-} </dev/null 2>&1)" && rc=0 || rc=$?
+      if [ "$rc" -eq 0 ]; then logl "$name" "published"; DONE=$((DONE + 1)); break; fi
+      if printf '%s' "$out" | grep -qE 'status 429|429 Too Many Requests'; then
         n429=$((n429 + 1))
         [ "$n429" -le 120 ] || { logl "$name" "FAILED(429 x$n429)"; exit 5; }
         wait_s="$(printf '%s' "$out" | python3 -c '
@@ -322,9 +342,11 @@ t = email.utils.parsedate_to_datetime(m.group(1)).timestamp() if m else None
 print(max(1, int(t - time.time()) + 5) if t else 65)' 2>/dev/null || echo 65)"
         logl "$name" "retry(429; wait ${wait_s}s)"; "$SLEEP" "$wait_s"; continue
       fi
-      if printf '%s' "$out" | grep -qE '(status|HTTP)[^0-9]*5[0-9][0-9]|50[0-9] (Internal|Bad|Service|Gateway)'; then
-        IFS=$'\t' read -r code vers _ <<<"$(crates_io_read "$name")"
-        if [ "$code" = 200 ] && has_version "$vers" "$VERSION"; then logl "$name" "published(after-5xx)"; break; fi
+      if printf '%s' "$out" | grep -qE 'status 5[0-9][0-9]|HTTP 5[0-9][0-9]'; then
+        IFS=$'\t' read -r code vers owners <<<"$(crates_io_read "$name")"
+        if [ "$code" = 200 ] && has_version "$vers" "$VERSION" && ours "$owners"; then
+          logl "$name" "published(after-5xx)"; DONE=$((DONE + 1)); break
+        fi
         n5xx=$((n5xx + 1))
         [ "$n5xx" -le 3 ] || { logl "$name" "FAILED(5xx x3)"; exit 5; }
         set -- 10 30 90; wait_s="${!n5xx}"
@@ -335,6 +357,7 @@ print(max(1, int(t - time.time()) + 5) if t else 65)' 2>/dev/null || echo 65)"
     done
   done < "$DERIVE_FILE.order"
   rm -f "$DERIVE_FILE.order"
+  [ "$DONE" -eq "$N_PUB" ] || { echo "publish-order: FAIL — $DONE of $N_PUB crates accounted for" >&2; exit 5; }
   echo "publish-order: --publish complete — $N_PUB crates at v$VERSION (log $LOG)"
   exit 0
 fi
@@ -359,11 +382,11 @@ print("\n".join(sorted(json.load(open(sys.argv[1]))["publish"])))' "$DERIVE_FILE
     case "$code" in
       404) verdict=free; NFREE=$((NFREE + 1)) ;;
       200)
-        if has_version "$vers" "$VERSION"; then
+        if ! ours "$owners"; then verdict=TAKEN; FAIL="$FAIL $name(TAKEN)"
+        elif has_version "$vers" "$VERSION"; then
           if [ "$RESUME" -eq 1 ]; then verdict=already-published; NALREADY=$((NALREADY + 1))
           else verdict=VERSION_EXISTS; FAIL="$FAIL $name(VERSION_EXISTS)"; fi
-        elif ours "$owners"; then verdict=ours-update; NOURS=$((NOURS + 1))
-        else verdict=TAKEN; FAIL="$FAIL $name(TAKEN)"; fi ;;
+        else verdict=ours-update; NOURS=$((NOURS + 1)); fi ;;
       *)   verdict=inconclusive; FAIL="$FAIL $name($code)" ;;
     esac
     printf '%s  %-38s  %-12s  %s\n' "$ts" "$name" "$code" "$verdict"

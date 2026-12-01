@@ -48,6 +48,12 @@ mut runners     "a dropped target"            's/^            target: x86_64-app
 mut glibc       "glibc limit 2.39"            's/glibc-floor 2\.35/glibc-floor 2.39/'
 mut glibc       "glibc step on every OS"      's/^        if: runner\.os == .Linux.\n//m'
 mut tag-guard   "tag guard removed from dist" 's/^        run: bash scripts\/release-steps\.sh tag-guard .*$/        run: echo no-guard/m'
+mut tag-guard   "release guard after create"  's/(      - name: Tag guard\n        env:\n.*\n.*\n.*tag-guard.*\n\n)(      - name: Release notes \(CHANGELOG section, verbatim\))/$2/s; s/(\n      - name: Combined SHA256SUMS)/\n      - name: Tag guard late\n        env:\n          REF_TYPE: \${{ github.ref_type }}\n          REF_NAME: \${{ github.ref_name }}\n        run: bash scripts\/release-steps.sh tag-guard "\$REF_TYPE" "\$REF_NAME"\n$1/'
+mut tag-guard   "ref interpolated into run"   's/tag-guard "\$REF_TYPE" "\$REF_NAME"/tag-guard "\$REF_TYPE" "\${{ github.ref_name }}"/'
+mut jobs        "release job on every push"   "s/^    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\)\n//m"
+mut jobs        "release job without needs"   's/^    needs: dist\n//m'
+mut jobs        "smoke disabled by if: false" 's/(      - name: Smoke \(hh --help, sibling-discovery hh doctor\)\n)/$1        if: false\n/'
+mut jobs        "title interpolates ref_name" 's/--title "HarnessHarness \$REF_NAME"/--title "HarnessHarness \${{ github.ref_name }}"/'
 mut binaries    "a fourth binary built"       's/--bin hh --bin hh-kernel --bin hh-helper/--bin hh --bin hh-kernel --bin hh-helper --bin hh-runner/'
 mut binaries    "release-steps set drifts"    's/^RELEASE_BINARIES="hh hh-kernel hh-helper"$/RELEASE_BINARIES="hh hh-kernel"/m' steps
 mut binaries    "ADR set drifts"              's/hh hh-kernel hh-helper/hh hh-kernel hh-helper hh-cell-relay/' adr
@@ -56,6 +62,7 @@ mut archive     "stage step removed"          's/release-steps\.sh stage /cp -R 
 mut notes       "inline --notes string"       's/--notes-file release-notes\.md/--notes "E1 build"/'
 mut notes       "a signed claim"              's/- name: Combined SHA256SUMS \+ draft release/- name: Combined SHA256SUMS (signed list) + draft release/'
 mut notes       "notes step removed"          's/release-steps\.sh notes /cat /'
+mut notes       "dist notes check removed"    's/(      - name: Release notes present \(CHANGELOG section\)\n        run: \|\n.*\n)(\s+)bash scripts\/release-steps\.sh notes [^\n]*\n/$1$2true\n/'
 mut draft       "release created public"      's/ --verify-tag --draft / --verify-tag /'
 mut draft       "workflow publishes the draft" 's/--notes-file release-notes\.md/--notes-file release-notes.md --latest/'
 mut smoke       "smoke step removed"          's/release-steps\.sh smoke /true /'

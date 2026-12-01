@@ -51,6 +51,10 @@ cat > "$R/CHANGELOG.md" <<'EOF'
 - Alpha feature (R6.1, #12), gated by GATE-G9.
 - Beta feature with a wrapped
   citation (R8.2).
+- Gamma, grouped under one citation (R8.2):
+  - first nested detail without its own id
+
+  - second nested detail after a blank line
 
 ## [0.1.0] — 2026-10-28
 
@@ -99,6 +103,8 @@ sed 's/^- Alpha feature (R6\.1, #12), gated by GATE-G9\./- Alpha feature without
 expect fail "uncited bullet" "$TMP/uncited.md" "bullet cites no ticket id"
 sed 's/^## \[0\.2\.0\] — 2026-12-01$/## [0.2.0]/' "$TMP/clean.md" > "$TMP/header.md"
 expect fail "header without date" "$TMP/header.md" "is not \`## [0.2.0] — YYYY-MM-DD\`"
+out="$(bash "$CHECK" 2>&1)" && rc=0 || rc=$?
+[ "$rc" -eq 2 ] && say "ok  no arguments → usage (exit 2)" || fail "no-argument run not a usage error (rc=$rc): $out"
 out="$(bash "$CHECK" --root "$R" --changelog "$TMP/clean.md" 9.9.9 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'no `## \[9.9.9\]` section' \
   && say "ok  absent section (rejected)" || fail "absent section not refused: rc=$rc $out"

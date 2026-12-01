@@ -23,7 +23,8 @@ ref (never the working tree, so a release is judged by what is committed):
       (read at REF, default HEAD; or from FILE when given): the header has
       that exact form; every bullet cites at least one ticket id; every
       cited id is a manifest row, is not a skeleton or superseded/dropped
-      row, and passes the landed test at REF. Exit 0 ok, 1 violations,
+      row, and passes the landed test at REF. A top-level bullet's citation
+      covers its indented continuation lines and nested sub-bullets. Exit 0 ok, 1 violations,
       2 usage/IO. `scripts/check-changelog.sh` is the wrapper CI and the
       release runbook call.
 
@@ -161,11 +162,15 @@ def check(root, ref, changelog_file, version):
         ln = lines[i]
         ids = rx.findall(ln)
         cited.update(ids)
-        if re.match(r"^\s*[-*] ", ln):
+        if re.match(r"^[-*] ", ln):
             bullets += 1
-            # a bullet's continuation lines belong to it
+            # a top-level bullet owns its indented continuation lines and
+            # nested sub-bullets (a blank line ends it unless the next line
+            # is still indented)
             j, text_ids = i + 1, list(ids)
-            while j < e and lines[j].strip() and not re.match(r"^\s*[-*] |^#", lines[j]):
+            while j < e and not re.match(r"^([-*] |#)", lines[j]):
+                if not lines[j].strip() and not (j + 1 < e and lines[j + 1][:1] in (" ", "\t")):
+                    break
                 text_ids += rx.findall(lines[j])
                 j += 1
             if not text_ids:

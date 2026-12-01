@@ -25,4 +25,4 @@ while [ $# -gt 0 ]; do
   esac
 done
 command -v python3 >/dev/null || { echo "check-changelog: python3 absent" >&2; exit 2; }
-exec python3 "$HERE/changelog-candidates.py" --check --root "$ROOT" "${ARGS[@]}"
+exec python3 "$HERE/changelog-candidates.py" --check --root "$ROOT" ${ARGS[@]+"${ARGS[@]}"}

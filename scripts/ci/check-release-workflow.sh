@@ -15,14 +15,21 @@
 #                 unknown-linux-gnu, ubuntu-22.04-arm/aarch64-unknown-linux-
 #                 gnu; no ubuntu-latest or ubuntu-24.04 runner anywhere
 #   [glibc]       a Linux-only `release-steps.sh glibc-floor 2.35` step
-#   [tag-guard]   `release-steps.sh tag-guard` in both jobs, before the build
+#   [tag-guard]   `release-steps.sh tag-guard "$REF_TYPE" "$REF_NAME"` in both
+#                 jobs (the ref passed through env, never interpolated into a
+#                 script), before the build and before `gh release create`
+#   [jobs]        the release job runs only on v* tag pushes, after dist; no
+#                 guard/floor/notes/stage/smoke step is disabled by an `if:`
+#                 (only the glibc step's Linux condition is allowed); no
+#                 `${{ github.ref_name }}` inside a run script
 #   [binaries]    the build names exactly the ADR set (`--bin` per binary)
 #                 and release-steps.sh's RELEASE_BINARIES equals the
 #                 ADR-0459 recorded set
 #   [archive]     `release-steps.sh stage`, and RELEASE_FILES is exactly
 #                 LICENSE-MIT LICENSE-APACHE README.md THIRD_PARTY_NOTICES.md
 #                 CHANGELOG.md
-#   [notes]       `release-steps.sh notes` + `--notes-file`; no inline
+#   [notes]       `release-steps.sh notes` in both jobs (the dist check
+#                 makes the REL-1 dry run prove the section) + `--notes-file`; no inline
 #                 `--notes "…"`; the word "signed" nowhere (no signing
 #                 mechanism has an ADR — REQ-LD-135)
 #   [draft]       `gh release create … --draft`; never `--draft=false` or
@@ -92,11 +99,27 @@ awk 'BEGIN{RS="\n      - "} /release-steps\.sh glibc-floor/ && /if: runner\.os =
   || bad glibc "the glibc-floor step is not conditioned on runner.os == 'Linux'"
 
 # [tag-guard]
-[ "$(grep -cE 'release-steps\.sh tag-guard "\$\{\{ github\.ref_type \}\}" "\$\{\{ github\.ref_name \}\}"' <<<"$C" || true)" -ge 2 ] \
-  || bad tag-guard "tag-guard must run in both jobs with ref_type and ref_name"
+[ "$(grep -cE 'release-steps\.sh tag-guard "\$REF_TYPE" "\$REF_NAME"' <<<"$C" || true)" -ge 2 ] \
+  || bad tag-guard "tag-guard must run in both jobs with \"\$REF_TYPE\" \"\$REF_NAME\""
+[ "$(grep -cE '^[[:space:]]+REF_TYPE: \$\{\{ github\.ref_type \}\}$' <<<"$C" || true)" -ge 2 ] \
+  || bad tag-guard "REF_TYPE/REF_NAME must come from github.ref_type/ref_name via env in both jobs"
 tg="$(grep -nE 'release-steps\.sh tag-guard' <<<"$C" | head -1 | cut -d: -f1 || true)"
+tg2="$(grep -nE 'release-steps\.sh tag-guard' <<<"$C" | sed -n 2p | cut -d: -f1 || true)"
 bl="$(grep -nE 'cargo build --release' <<<"$C" | head -1 | cut -d: -f1 || true)"
+gr="$(grep -nE 'gh release create' <<<"$C" | head -1 | cut -d: -f1 || true)"
 [ -n "$tg" ] && [ -n "$bl" ] && [ "$tg" -lt "$bl" ] || bad tag-guard "the dist tag guard must precede the build"
+[ -n "$tg2" ] && [ -n "$gr" ] && [ "$tg2" -lt "$gr" ] || bad tag-guard "the release-job tag guard must precede gh release create"
+
+# [jobs]
+rjob="$(awk '/^  release:/{f=1} f' <<<"$C")"
+grep -qxF "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" <<<"$rjob" \
+  || bad jobs "the release job must run only on v* tag pushes"
+grep -qxF '    needs: dist' <<<"$rjob" || bad jobs "the release job must need dist"
+awk 'BEGIN{RS="\n      - "} /release-steps\.sh (tag-guard|notes|stage|smoke|glibc-floor)/ {
+       n=split($0, L, "\n"); for(i=1;i<=n;i++) if (L[i] ~ /^ *if:/ && L[i] !~ /^ *if: runner\.os == .Linux.$/) {print L[i]; exit 1}
+     }' <<<"$C" >/dev/null || bad jobs "a guard/floor/notes/stage/smoke step carries a disabling if:"
+bad_ref="$(grep -F '${{ github.ref_name }}' <<<"$C" | grep -vE '^[[:space:]]+REF_NAME: \$\{\{ github\.ref_name \}\}$' || true)"
+[ -z "$bad_ref" ] || bad jobs "\${{ github.ref_name }} outside an env REF_NAME: line (script injection surface): $(head -1 <<<"$bad_ref" | sed 's/^ *//')"
 
 # [binaries]
 adrset="$(sed -n 's/^<!-- release-binaries: \(.*\) -->$/\1/p' "$ADR" | head -1)"
@@ -115,7 +138,8 @@ files="$(sed -n 's/^RELEASE_FILES="\(.*\)"$/\1/p' "$STEPS" | norm)"
 has 'release-steps\.sh stage ' || bad archive "no 'release-steps.sh stage' step"
 
 # [notes]
-has 'release-steps\.sh notes ' || bad notes "no 'release-steps.sh notes' step"
+[ "$(grep -cE 'release-steps\.sh notes "\$VER" CHANGELOG\.md' <<<"$C" || true)" -ge 2 ] \
+  || bad notes "release-steps.sh notes must run in both jobs (dist proves the section on the REL-1 dry run)"
 has '--notes-file release-notes\.md' || bad notes "gh release create must pass --notes-file release-notes.md"
 has '--notes "' && bad notes "an inline --notes string (the notes are the CHANGELOG section)" || true
 grep -qiE '(^|[^[:alnum:]_])signed([^[:alnum:]_]|$)' <<<"$Y" && bad notes "the word 'signed' appears — no signing mechanism has an ADR (REQ-LD-135)" || true
@@ -132,4 +156,4 @@ has 'release-steps\.sh smoke ' || bad smoke "no 'release-steps.sh smoke' step"
 grep -qE '^concurrency:' <<<"$C" && grep -qE '^  group: ' <<<"$C" || bad concurrency "no concurrency group"
 
 [ "$fails" -eq 0 ] || { echo "check-release-workflow: $fails violation(s)" >&2; exit 1; }
-say "OK — $(basename "$WF"): triggers, permissions, pins, runners, glibc ≤ 2.35, tag guard, binary set = ADR-0459 ($adrset), archive files, CHANGELOG notes, draft, smokes, concurrency"
+say "OK — $(basename "$WF"): triggers, permissions, pins, runners, glibc ≤ 2.35, tag guard, jobs, binary set = ADR-0459 ($adrset), archive files, CHANGELOG notes, draft, smokes, concurrency"
