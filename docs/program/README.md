@@ -6,10 +6,12 @@
 -->
 # Program records
 
-HarnessHarness was specified through a series of programs. Each one left a
-founding brief, a research ledger, a ratified specification and a
-decomposition hand-off, and the build then ran from that hand-off. This
-directory keeps those records, grouped by program.
+HarnessHarness was specified through a series of programs. The founding
+program left the three reports that produced the canonical specification.
+The evidence-and-adoption and experiments programs each left a founding
+brief, a research ledger, a ratified specification and a decomposition
+hand-off, and the build then ran from that hand-off. This directory keeps
+those records, grouped by program.
 
 The records moved here on 2026-12-01 under
 [ADR-0460](../adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md).

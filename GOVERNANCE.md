@@ -44,9 +44,10 @@ an edit of a landed one.
 
 `docs/program/` holds the frozen records of the founding, evidence and
 adoption, and experiments programs, plus two historical checkpoint
-summaries ([program index](docs/program/README.md)). A program record is
-amended only under its program's own protocol: dated notes plus a manifest
-`## Spec amendments applied` line. The launch-readiness records
+summaries ([program index](docs/program/README.md)). A record changes only
+under its mode: a frozen specification takes dated notes plus a manifest
+`## Spec amendments applied` line, a historical summary takes a new dated
+entry, and the founding reports are frozen as imported. The launch-readiness records
 (`docs/launch-*.md`) are frozen the same way and move into `docs/program/`
 in their own ticket. The accepted research and design notes in
 `docs/research/` and `docs/design/` are frozen too; a correction is a dated
