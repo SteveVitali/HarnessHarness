@@ -70,6 +70,24 @@ _FILENAME_RE = re.compile(r"^(phase-[0-9]+)-(\d{4}-\d{2}-\d{2})(-flip)?\.json$")
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
+def gate_token_re(gate):
+    """REQ-LB-313 (R8.9; note 49 F2): a gate id matched as a *token*, not
+    a substring — ``GATE-G4`` never matches inside ``GATE-G40``,
+    ``GATE-G4X`` or ``GATE-G4.1``, and ``GATE-G3`` never inside
+    ``GATE-G3X``. Separators that may abut a token: anything but a
+    letter, digit or hyphen before it; anything but a letter, digit or a
+    ``.<digit>`` suffix after it (``_GATE-G39__`` in a manifest file
+    name is a token)."""
+    return re.compile(r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9]|\.[0-9])"
+                      % re.escape(gate))
+
+
+def names_gate(text, gate):
+    """True iff ``text`` names ``gate`` as a token (REQ-LB-313)."""
+    return isinstance(text, str) and \
+        gate_token_re(gate).search(text) is not None
+
+
 def record_digest(inputs):
     """sha256 over the canonical inputs list — the same construction as
     packets.inputs_digest (sorted keys, compact separators)."""
@@ -130,7 +148,7 @@ def validate(doc, path, repo_root):
          "phase %r has no publication gate in the manifest" % phase)
     gate_row = doc.get("gate_row")
     named = [g for g in (gates or ())
-             if isinstance(gate_row, str) and g in gate_row]
+             if isinstance(gate_row, str) and names_gate(gate_row, g)]
     need(bool(named),
          "gate_row %r does not name a %s gate %s"
          % (gate_row, phase, gates))
@@ -144,7 +162,7 @@ def validate(doc, path, repo_root):
         if rf.is_file():
             text = rf.read_text(encoding="utf-8", errors="replace")
             for g in named:
-                need(g in text,
+                need(names_gate(text, g),
                      "readout %s does not name %s" % (readout, g))
 
     pages = doc.get("pages")
@@ -378,7 +396,7 @@ def manifest_row_errors(repo_root):
             errors.append("manifest lacks the %s row" % row)
     for gates in PHASE_GATES.values():
         for gate in gates:
-            if not re.search(r"\d+_%s__" % gate, text):
+            if not re.search(r"\d+_%s__" % re.escape(gate), text):
                 errors.append("manifest carries no ticket row for %s"
                               % gate)
     if not (Path(repo_root) / CHECKLIST_REL).is_file():
