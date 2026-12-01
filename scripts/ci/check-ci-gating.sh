@@ -2,7 +2,15 @@
 # check-ci-gating.sh — the step-mode lint for .github/workflows/ci.yml
 # (R4.2a / ADR-0362); plain bash/awk for THIS workflow, not a YAML parser.
 #   check-ci-gating.sh <workflow>    all checks, including the readers scan
-#   check-ci-gating.sh --readers     readers scan only
+#   check-ci-gating.sh --readers [<workflow>]
+#                                    readers scan only — the same scan the
+#                                    full lint runs: the gated scripts are
+#                                    collected from <workflow> (default
+#                                    .github/workflows/ci.yml), so the gated-
+#                                    script allowlist entries are live, not
+#                                    stale (R8.5 repair; GATE DECISIONS
+#                                    2026-11-30T23:56:16Z runs it beside the
+#                                    release-workflow lint)
 # Checks: (1) every step after `id: path` carries a gate or a
 # `# ci-mode: both — ` comment (the last two are checked by the anchor rule);
 # (2) the anchor pair are the job's last two steps, each `if:` exactly the D-B5
@@ -88,10 +96,10 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
   echo "check-ci-gating: readers scan clean ($(grep -c . "$hits" || true) hit(s), $n allowlisted)"
 }
 
+READERS_ONLY=0
 if [ "$WF" = "--readers" ]; then
-  readers_scan
-  [ "$fails" -eq 0 ] || exit 1
-  exit 0
+  READERS_ONLY=1
+  WF="${2:-$(git rev-parse --show-toplevel)/.github/workflows/ci.yml}"
 fi
 [ -f "$WF" ] || { echo "check-ci-gating: no such file: $WF" >&2; exit 2; }
 
@@ -138,13 +146,13 @@ if [ "$PATH_STEP" -gt 0 ]; then
       done <<EOF
 $(grep -oE 'scripts/[A-Za-z0-9._/-]+\.sh' "$b" || true)
 EOF
-    elif grep -qF '# ci-mode: both — ' "$b"; then
+    elif grep -qF '# ci-mode: both — ' "$b" || [ "$READERS_ONLY" -eq 1 ]; then
       :
     else
       fail "step '${nm:-step $i}' has neither a gate nor a '# ci-mode: both — ' comment — $STEP_HINT"
     fi
   done
-  for b in "$TMPD/step$(printf %02d $((NSTEPS - 1)))" "$TMPD/step$(printf %02d $NSTEPS)"; do
+  [ "$READERS_ONLY" -eq 1 ] || for b in "$TMPD/step$(printf %02d $((NSTEPS - 1)))" "$TMPD/step$(printf %02d $NSTEPS)"; do
     [ "$(step_if "$b")" = "$ANCHOR_IF" ] \
       || fail "anchor step '$(step_name "$b")' if: is not exactly the D-B5 anchor expression"
     grep -qi 'anchor' "$b" \
@@ -152,6 +160,11 @@ EOF
   done
 else
   echo "check-ci-gating: no 'id: path' step — step-mode checks skipped" >&2
+fi
+if [ "$READERS_ONLY" -eq 1 ]; then
+  readers_scan
+  [ "$fails" -eq 0 ] || exit 1
+  exit 0
 fi
 
 # check 3: permissions carries actions: read

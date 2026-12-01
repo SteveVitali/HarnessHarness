@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.5
-lastCompleted:   R8.4
+nextTicket: R8.6
+lastCompleted:   R8.5
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.4
+chainTip:        claude/harnessharness-r8.5
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-11-30T22:40:16Z
+updatedAt:       2026-12-01T01:49:14Z
 ```
 
 ## OPEN FINDINGS
@@ -1644,3 +1644,4 @@ updatedAt:       2026-11-30T22:40:16Z
 - 2026-11-30 — R8.4 done — branch claude/harnessharness-r8.4 · PR #438 · base claude/harnessharness-r8.3@994252e6 · CLI help, kernel discovery, minimal human output (REQ-LD-101…110, 112…116; aliases REQ-LD-001…009): kernel-free pre-dispatch (help text/`help` record, `--version`, usage/unknown_command/missing_verb) over one static help table with forward/reverse completeness tests; discovery flag → HH_KERNEL_CMD → beside current_exe (+canonical) → PATH, explicit final; single-program spawn of existing/discovered paths; `config explain` kernel-free + `resolution`; doctor `kernel_resolution`; instrument `kernel_source`; version/doctor `--format`; stderr summaries; docs; ADR-0458 (AR-03) · **Verify:** hharness-cli 123/0 (baseline 95/0); CARGO_TARGET_DIR leg green (fallback built the kernel); mutation runs fail T2/T9/T10/T8; clippy lib+tests clean; fmt clean; doctor smoke ok; doc checkers working tree + --head OK; 17 CI self-tests 0 fail; check-quickstart skipped(disk-headroom), run by CI; fresh-context review 0/3/5 (3+3 fixed) · **Deferrals:** opened none · closed none · **Deviations:** none; own CI red (readers scan on a docs/ URL literal) fixed in c89a8ca4; finding: unparseable flags read by some verbs (runs/R8.4.md) · chainTip → claude/harnessharness-r8.4 · next → R8.5 · ci: pass #438@c89a8ca (build · test · fmt · drift (macos-latest) 46525434122; cargo-deny (licenses · advisories · bans · sources) 46525434122; gitleaks (full history + PR diff) 46525434122; build · test · fmt · drift (ubuntu-latest) 46525434122; Devin Review -) · stack: #437 #436 #435 #434 pass · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-30T22:53:46Z · **R8.4 close confirmed; three operator rulings recorded** — coordinator §2.3: CURRENT STATE R8.4→R8.5, chainTip claude/harnessharness-r8.4; BUILD_INDEX + runs/R8.4.md present; worker ci: pass #438@c89a8ca, final head 97fdcb45 green; guard PASS route DISPATCH — R8.5. External state: origin/main moved b83755e9 → 1a815dc3 (operator merge of Dependabot #432, 2026-11-30T21:31:26Z, `.github/workflows/ci.yml` 1 line); the chain no longer descends from origin/main — a merge into main, not into the chain, so not a blockedOn (§2.3 item 5); #434 reads MERGEABLE/CLEAN. Rulings (GATE DECISIONS 2026-11-30T22:53:46Z): N-5 disclose, no re-fold; R8.21 receipt-visibility note; backup-pre-elide keep local, never push.
 - 2026-11-30T23:56:16Z · **R8.5 paused at open for an operator ruling; ruled.** The worker read guard PASS route DISPATCH — R8.5, raised the AC-21 Stop clause before any code (no R8.5 branch; only commit 85286f0c = pause digest on claude/harnessharness-r8.4), operator ruled "Release-specific linter (Recommended)" (GATE DECISIONS 2026-11-30T23:56:16Z); R8.5 resumes on the same pre-authorization. External state: operator merged chain PRs #434 (23:06:03Z), #435 (23:17:35Z), #436 (23:41:24Z) into main with merge commits → origin/main 32b01e48; #437 auto-retargeted to main; the chain tip differs from origin/main only by the Dependabot #432 ci.yml line — chain-into-main merges in order, not an off-stack merge into the chain, so not a blockedOn.
+- 2026-12-01 — R8.5 done — branch claude/harnessharness-r8.5 · PR #439 · base claude/harnessharness-r8.4@088ce0eb · release tooling + licence (REQ-LD-120, 121, 123…127, 130…132, 135, 139, REQ-LH-041; aliases REQ-LD-022, 024, 025, 028, 029, 040, 041): v0.1.0 schema hash retired (kernel_newer; compat matrix regenerated); repository/homepage → HarnessHarness + results site; 100 per-crate licence symlinks; canonical Apache-2.0 under LIC-1 (commit 27784533 cites GATE-G40); bump-version.sh, changelog-candidates.py + check-changelog.sh; publish-order.sh ownership/version verdicts + confirm-guarded --publish; release.yml ubuntu-22.04 legs, glibc ≤ 2.35, archive licences/notices, tag guard, CHANGELOG notes, draft, smokes; check-release-workflow.sh (AC-21 per ruling 2026-11-30T23:56:16Z) + check-ci-gating --readers repair; MAINTAINING Releasing; ADR-0459 (AR-04) · **Verify:** hharness-embed-schema 15/0 (new test fails without the hash); check-drift ok; 9 self-tests PASS (release lint 32 mutations); ci.yml gating OK; release lint + --readers OK; scratch bump 423/53/55; live stage + smoke on real binaries ok; doc checkers working tree + --head OK; check-quickstart skipped(disk-headroom); fresh-context review 5 should-fix + 12 nits, fixed in 6ca17003 · **Deferrals:** opened none · closed none · **Deviations:** AC-21 release.yml leg met differently per the operator ruling (ADR-0459 §8) · chainTip → claude/harnessharness-r8.5 · next → R8.6 · ci: pass #439@f863494 (build · test · fmt · drift (macos-latest) 46549592438 [rerun of a failed hh-env socket-flake job]; cargo-deny (licenses · advisories · bans · sources) 46549592438; gitleaks (full history + PR diff) 46549592438; build · test · fmt · drift (ubuntu-latest) 46549592438; Devin Review -) · stack: #439 only (#438 merged to main 2026-12-01T00:25:18Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent

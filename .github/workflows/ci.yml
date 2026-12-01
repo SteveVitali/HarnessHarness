@@ -125,14 +125,27 @@ jobs:
           bash scripts/ci/test-check-pages-workflow.sh
           bash scripts/ci/test-gen-revisit-triggers.sh
           bash scripts/ci/test-publish-order.sh
+          # R8.5 (REQ-LD-120…139; ADR-0459): the release tooling's self-tests —
+          # fixture workspaces/repos only; the release-workflow lint's test
+          # reads the committed ADR-0459 (a docs/ read, hence this both-mode step).
+          bash scripts/ci/test-check-publish-metadata.sh
+          bash scripts/ci/test-bump-version.sh
+          bash scripts/ci/test-check-changelog.sh
+          bash scripts/ci/test-release-steps.sh
+          bash scripts/ci/test-check-release-workflow.sh
           # R8.3 (REQ-LE-011): the data-admissions input's globs name
           # tracked docs/ paths, so its cargo-free validation runs here.
           bash scripts/gen-third-party-notices.sh --check-data
 
-      # ci-mode: both — the step-mode lint reads this file and the working tree.
+      # ci-mode: both — the step-mode lint reads this file and the working tree;
+      # the release-workflow lint also reads docs/adr/ADR-0459 (its binary set).
+      # release.yml is tag-triggered, so it is checked by its own linter plus
+      # the readers-only scan (GATE DECISIONS 2026-11-30T23:56:16Z; ADR-0459).
       - name: CI step-mode lint
         run: |
           bash scripts/ci/check-ci-gating.sh .github/workflows/ci.yml
+          bash scripts/ci/check-release-workflow.sh .github/workflows/release.yml
+          bash scripts/ci/check-ci-gating.sh --readers
           bash scripts/ci/check-live-verify-workflow.sh
           bash scripts/ci/check-pages-workflow.sh
 
