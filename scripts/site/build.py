@@ -28,6 +28,11 @@ shell and components (one renderer — CC1).
         print the generated plain sentences of the committed site-data
         verbatim (R8.10, REQ-LB-130) — the one quotation source for docs
         and launch text; it reads site-data, never re-renders
+    python3 scripts/site/build.py --glossary-md [PATH]
+        rewrite only the <!-- glossary:begin/end --> block of
+        docs/glossary.md (or PATH) from scripts/glossary.json (R8.11,
+        REQ-LB-123); --check also lints the glossary and reports the
+        block's drift
 
 Deterministic: no wall clock, no network. Exit 0 green; 1 a check or
 render failed; 2 usage or malformed input (unknown schema, missing
@@ -223,6 +228,10 @@ def main(argv=None):
     ap.add_argument("--readme-findings", action="store_true",
                     help="print the site-data plain sentences verbatim "
                          "for docs/launch text (REQ-LB-130)")
+    ap.add_argument("--glossary-md", nargs="?", metavar="PATH",
+                    const=str(ROOT / "docs" / "glossary.md"),
+                    help="regenerate the glossary block of docs/glossary.md "
+                         "(or PATH) from scripts/glossary.json (REQ-LB-123)")
     ap.add_argument("--inputs-overlay", metavar="FILE",
                     help="internal-only preview of an input-set change "
                          "(hh-site-inputs-overlay/1; REQ-LB-320)")
@@ -245,6 +254,13 @@ def main(argv=None):
             sys.stdout.write(sentences.readme_findings(
                 body, sentences.record_bound(ROOT, inputs, pubs)))
             did = True
+        if args.glossary_md:
+            from hhsite import glossary
+            why = glossary.sync_docs(glossary.load(ROOT), args.glossary_md)
+            if why:
+                raise values.Refusal(why)
+            print("build: glossary block current in %s" % args.glossary_md)
+            did = True
         if args.emit:
             names = run_emit(args.site_data, overlay, preview)
             print("build: emitted %s (%d file(s))"
@@ -252,6 +268,16 @@ def main(argv=None):
             did = True
         if args.check:
             drift = run_check(args.site_data)
+            # R8.11 (REQ-LB-123, REQ-LH-022): one glossary source — it
+            # lints, and docs/glossary.md's generated block equals it
+            from hhsite import glossary
+            gwhy = glossary.sync_docs(
+                glossary.load(ROOT), ROOT / glossary.DOCS_REL, check=True)
+            if gwhy and not gwhy.startswith("n/a{"):
+                drift.append(gwhy)
+            elif gwhy:
+                print("build: glossary block %s — R8.20 lands the page"
+                      % gwhy)
             if drift:
                 print("build: DRIFT — %s" % ", ".join(drift),
                       file=sys.stderr)

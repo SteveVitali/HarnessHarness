@@ -243,7 +243,8 @@ jobs:
       # R8.8 (REQ-LB-018; note 46 F3/F9): the public profile, the
       # publication records (+ the REQ-LH-009 producer-record leg) and
       # every scripts/site/tests/ battery run here too, so a head that
-      # breaks the public build fails CI instead of the deploy.
+      # breaks the public build fails CI instead of the deploy. R8.11
+      # (REQ-LB-138): legs 16–18 and verbatim88 run here in both profiles.
       - name: Results site build + claims/provenance/a11y check
         run: |
           bash scripts/check-site.sh

@@ -69,6 +69,12 @@ main { padding: var(--sp-8) 0 var(--sp-16); }
 .banner { border-bottom: 1px solid var(--rule); background: var(--panel); }
 .banner .shell { padding-top: var(--sp-2); padding-bottom: var(--sp-2); display: flex; gap: var(--sp-4); flex-wrap: wrap; align-items: baseline; }
 .banner .stamp { flex: none; }
+/* R8.11: the one Scope & caveats disclosure (REQ-LB-115) — collapsed
+   in the banner, expanded in print by the details rule below */
+details.scope { flex: 1 1 100%; font-size: 0.8125rem; }
+details.scope > summary { cursor: pointer; color: var(--ink-2); }
+.scope-list, details.scope .terms { margin: var(--sp-2) 0; padding-left: var(--sp-4); }
+details.scope .cap, details.scope .applies { color: var(--ink-3); }
 
 /* hero on graph-paper ground (decorative; never behind data) */
 .hero { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 8px 8px; padding: var(--sp-12) 0 var(--sp-8); }
@@ -186,6 +192,7 @@ figure.fig summary { font: 500 0.8125rem/1.5 var(--mono); color: var(--ink-2); c
   .theme-toggle, .site-nav { display: none; }
   details { display: block; }
   details > * { display: block; }
+  details::details-content { content-visibility: visible; display: block; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 0.75rem/1 var(--mono); color: var(--ink-3); }
 }
 

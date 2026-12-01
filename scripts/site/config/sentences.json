@@ -466,5 +466,34 @@
    "headline": ["single.headline@1", "cmp.headline.none_separated@1", "cmp.headline.some_separated@1"],
    "details": []
   }
- ]
+  ],
+ "labels": {
+  "note": "R8.11 (REQ-LB-009, 115…119; note 47 F10/F11): the page → label-source map of the single Scope & caveats disclosure. A page key is exact, or a prefix ending in '*' (the longest wins). A source is '<input id>#<ptr>' (an unpinned input contributes nothing), 'claims#<ptr>' (the site-data claims body) or 'const:<NAME>' (a sitepages label constant); a list or object expands to its items, object keys sorted. D-10 splits each by the suffix set (lexicon site_required first_pass), D-11 merges. 'applies' names the result block a group's labels apply to ('page' for the whole page); 'summary' sources show in the collapsed summary; 'captions' are registered generator captions.",
+  "summary": ["claims#/labels/card_state", "claims#/labels/evidence_class"],
+  "captions": {"claims#/labels/card_state": "card", "claims#/labels/evidence_class": "evidence"},
+  "groups": {
+   "page": {"applies": "page", "src": ["claims#/labels/always", "claims#/labels/card_state", "claims#/labels/evidence_class", "claims#/labels/results", "const:MODEL_IDENTITY_LABEL"]},
+   "first-pass": {"applies": "page", "src": ["const:FIRST_PASS_LABEL"]},
+   "pipeline": {"applies": "page", "src": ["const:PIPELINE_LABEL"]},
+   "design": {"applies": "page", "src": ["const:OFAT_LABEL", "const:W_LABEL", "const:CATALOG_WINDOW_LABEL"]},
+   "p2-fp": {"applies": "p2-fp", "tag": "P2 first pass", "src": ["p2-fp#/labels"]},
+   "p4-fp": {"applies": "p4-fp", "tag": "P4 first pass", "src": ["p4-fp#/labels"]},
+   "p4c-completion": {"applies": "p4c-confirm-completion", "tag": "P4-C completion", "src": ["p4c-confirm-completion#/claims/labels"]},
+   "p4c": {"applies": "p4c-confirm", "tag": "P4-C 11-26", "src": ["p4c-confirm#/claims/labels"]}
+  },
+  "pages": {
+   "": ["page"],
+   "phase-1/*": ["page"],
+   "method/": ["page"],
+   "spend/": ["page"],
+   "limits/": ["page"],
+   "phase-2/": ["page", "p2-fp", "first-pass"],
+   "phase-2/pilot/": ["page"],
+   "phase-2/quote/": ["page"],
+   "phase-2/fp/*": ["page", "p2-fp", "first-pass", "pipeline", "design"],
+   "phase-2/fp/trial/*": ["page", "first-pass"],
+   "phase-3/": ["page", "first-pass", "pipeline"],
+   "phase-4/": ["page", "p4-fp", "first-pass", "pipeline", "design", "p4c-completion", "p4c"]
+  }
+ }
 }

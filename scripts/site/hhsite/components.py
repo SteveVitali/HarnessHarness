@@ -228,15 +228,17 @@ def absent_block(reason, schema, gate, bars=None, sprite=GLYPH_SPRITE):
 
 
 # ── calibration block (REQ-XF-139 fields; R6.5 fills packet values) ────
-def calibration_block(fields):
+def calibration_block(fields, record=False):
     """Page-footer title block: experiment id, site version, source
     commit, packet-set digest + file count, generator version, evidence
-    class, recompute command."""
+    class, recompute command. ``record`` marks the generator's block a
+    record region (R8.11: outside the labels-once count, REQ-LB-118)."""
     rows = "".join('<div><dt>%s</dt><dd>%s</dd></div>'
                    % (ESC(k), ESC(v)) for k, v in fields)
-    return ('<footer class="calib"><div class="shell">'
+    return ('<footer class="calib"%s><div class="shell">'
             '<span class="calib-title">Calibration block</span>'
-            '<dl>%s</dl></div></footer>' % rows)
+            '<dl>%s</dl></div></footer>'
+            % (' data-region="record"' if record else "", rows))
 
 
 # ── provenance attributes (REQ-XF-121) ─────────────────────────────────

@@ -82,7 +82,11 @@ def _render_p3(l1_rel, l2_rel, l3_rel):
     ins, p3 = _phase3_sd(l1_rel, l2_rel, l3_rel)
     _inputs, _d, bodies = build.emit_bodies()
     sd = {"claims.json": bodies["claims.json"], "phase3.json": p3}
-    return sitepages.phase3_page(sd, _pkts(ins), "0" * 40)
+    # R8.11: rendered as the build writes it — through ``finish`` (the
+    # Scope & caveats disclosure and glossary tooltips; REQ-LB-009)
+    return sitepages.finish(
+        sitepages.phase3_page(sd, _pkts(ins), "0" * 40), "phase-3/", ins,
+        json.loads(bodies["claims.json"])["body"])
 
 
 FIXTURE_PATHS = {

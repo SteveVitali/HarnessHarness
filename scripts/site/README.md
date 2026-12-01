@@ -32,6 +32,13 @@ when their unit is live, the internal-only `--inputs-overlay` preview,
 the declared outbound `reference_links`, and the post-deploy verifier
 `verify-deploy.py` (`hh-site-deploy-verify/1`).
 
+R8.11 (ADR-0464) completes the plain-language layer: one collapsed
+"Scope & caveats" disclosure per live results page (`hhsite/scope.py`,
+from the `labels` map of `config/sentences.json`, D-10/D-11 at display
+time) and the one glossary source `scripts/glossary.json`
+(`hhsite/glossary.py`: token anchors and titles, term lists, `/glossary/`,
+the `docs/glossary.md` block); check-site legs 17 `labels-once`, 18 `gloss`.
+
 ## Layout
 
 - `assets/` — `tokens.css` (both themes, all token roles, 8-slot series
@@ -81,7 +88,8 @@ the declared outbound `reference_links`, and the post-deploy verifier
 
 ```sh
 python3 scripts/site/build.py --emit          # write docs/results/site-data/ (hh-site-data/1)
-python3 scripts/site/build.py --check         # drift leg: rebuild byte-equals committed
+python3 scripts/site/build.py --check         # drift leg: rebuild byte-equals committed (+ glossary lint/block drift)
+python3 scripts/site/build.py --glossary-md   # regenerate docs/glossary.md's glossary block (R8.11)
 python3 scripts/site/build.py --out <dir>     # render the internal profile
 python3 scripts/site/build.py --out <dir> --profile public   # the deployable profile
 python3 scripts/site/build.py --inputs-overlay <file> --out <dir>  # internal-only preview of an input-set change
