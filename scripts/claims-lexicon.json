@@ -153,5 +153,18 @@
         ]
       }
     ]
+  },
+  "plain_note": "R8.10 (REQ-LB-110, REQ-LA-004, REQ-LA-113, REQ-LA-226; ADR-0463; Appendix F F-08): `plain_banned` and `class_words` apply to plain sentences and every hh-site-sentences/1 registry template at load (home headlines and glossary shorts join them with R8.11/R8.12). check-position.sh reads only `banned` and `record_banned` (behaviour unchanged) and the existing lists are not amended; `docs_banned` over the reader set is decided by ADR-0463 and created by R8.19 (REQ-LC-240). Matching is case-insensitive and word-bounded; an entry with `prefix: true` matches a word prefix; `not_preceded_by`/`not_followed_by` exclude a negated or different-sense use. `plain_banned.all`: the equivalence and no-worse forms (REQ-LA-004 / Q-L9), ranking, replication and divergence forms; `plain_banned.external`: test and verdict words for P = external sentences (REQ-LA-113); `plain_banned.near_hf`: REQ-LA-226's forms banned within `window` characters of an HF/leaderboard mention. `class_words` bind decision words to the no-promotion lattice (REQ-LB-111, REQ-LB-132).",
+  "plain_banned": {
+    "all": ["tie", "ties", "tied", "statistically tied", "equivalent", "equivalence", "as good as", "same accuracy", "no worse", "as accurate", "no difference", "equally good", "equally well", "better", "worse", "best", "beats", "outperform", "winner", "ranked", {"phrase": "replicat", "prefix": true}, {"phrase": "diverge", "prefix": true}, "without losing accuracy", "no loss of accuracy", "no accuracy cost"],
+    "surface": ["tie", "ties", "as good as", "same accuracy", "no worse", "as accurate", "equally good", "equally well"],
+    "external": ["significant", "significance", "p-value", "p =", "different from", "gap is", "statistically", "verdict", "tested"],
+    "near_hf": {"anchor_pattern": "\\bHF\\b|leaderboard", "window": 200, "phrases": ["replicates", "replicate", "replicated", "matches HF", "match HF", "explains the gap", "explain the gap", "closes the gap", "close the gap", "HH would score", "HarnessHarness would score"]}
+  },
+  "class_words": {
+    "A": {"A4": [{"phrase": "confirmed", "not_preceded_by": ["not "], "not_followed_by": [" count", " as integrity"]}, {"phrase": "separated", "not_preceded_by": ["not ", "did not "], "not_followed_by": [" neither", " none of"]}, "improves", "improvement", "caused", "because", "explains", "due to", "identifies", "identified as", "as one cause"], "A3": ["separated neither", "separated none of", "did not separate", "not confirmed"], "A1": ["inconclusive"]},
+    "E_confirmatory": ["pre-registered", "held-out"],
+    "V_outside_verified": [{"phrase": "verified", "not_preceded_by": ["not outside-", "not parity-", "not "]}],
+    "P_external": [{"phrase": "reported"}]
   }
 }

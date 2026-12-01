@@ -15,7 +15,9 @@
 #
 # The fifteen legs of spec §9.4: lexicon, conditional, intervals,
 # ranks, availability, provenance, labels, no-third-party, a11y-static,
-# links, budgets, determinism, drift, hygiene, logos (R6.22).
+# links, budgets, determinism, drift, hygiene, logos (R6.22); R8.10
+# adds leg 16 `sentences` and the `verbatim88` provenance sub-check
+# (REQ-XF-135 as amended by ADR-0463 / Appendix F F-09).
 set -euo pipefail
 
 MODE=work
@@ -161,6 +163,7 @@ class ProvParse(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.items = []
+        self.slots = []
         self._stack = []
 
     def handle_starttag(self, tag, attrs):
@@ -175,7 +178,13 @@ class ProvParse(HTMLParser):
         if not self._stack:
             return
         t, a, txt = self._stack.pop()
-        if a.get("data-src"):
+        in_plain = any(st == "p" and "plain" in (sa.get("class") or "")
+                       .split() for st, sa, _ in self._stack)
+        if a.get("data-src") and a.get("data-slot") and in_plain:
+            # R8.10: a plain-sentence slot — its data-src/data-sha are
+            # resolved here, its formatted text by the `sentences` leg
+            self.slots.append((a["data-src"], a.get("data-sha", "")))
+        elif a.get("data-src"):
             self.items.append((a["data-src"], a.get("data-sha", ""),
                                "".join(txt).strip(),
                                "num" in (a.get("class") or "").split(),
@@ -232,6 +241,16 @@ def run_build(args):
         [sys.executable, str(root / "scripts" / "site" / "build.py")] + args,
         cwd=str(root), capture_output=True, text=True)
 
+
+# R8.10 (REQ-LB-112): the sentence registry is linted at load — a bad
+# template fails the `sentences` leg by name, before any build uses it
+from hhsite import sentences as plainsent  # noqa: E402
+try:
+    plainsent.load(root)
+except values.Refusal as e:
+    fail("sentences", "registry lint at load: %s" % e.reason)
+    print("check-site: %d failure(s)" % fails, file=sys.stderr)
+    sys.exit(1)
 
 # rebuild site-data into scratch (the drift comparison set)
 r = run_build(["--emit", "--site-data", str(tmp / "sd-rebuild")])
@@ -733,6 +752,18 @@ for (p, ptr), (obj, s) in sd_vals.items():
 for rel, h in htmls.items():
     pp = ProvParse()
     pp.feed(h)
+    for src, sha in pp.slots:  # R8.10 plain slots: resolve + sha only
+        p, _, ptr = src.partition("#")
+        inp = _inputs.get(p)
+        f = root / p
+        actual = inp.sha256 if inp is not None else (
+            hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file()
+            else None)
+        if actual is None:
+            bad.append("%s: slot data-src %s resolves nowhere" % (rel, src))
+        elif sha != actual:
+            bad.append("%s: slot data-sha %s… != packet %s… (%s)"
+                       % (rel, sha[:12], actual[:12], src))
     for src, sha, text, is_num, fmt, aria in pp.items:
         p, _, ptr = src.partition("#")
         inp = _inputs.get(p)
@@ -1312,6 +1343,241 @@ if bad:
 else:
     ok("logos", "no third-party logo — the permission set is empty and "
        "no logo-shaped mark is present")
+
+# ── leg 16: sentences — every plain sentence recomputed from the packets ─
+# R8.10 (REQ-LB-101…114, 131…135; note 47 F8/F9/F12; ADR-0463): (a)
+# registry + sha; (b) markup-exact recompute from the packets and
+# records, never site-data, naming template and slot; (c) branch, lattice,
+# class words, plain lexicon; (d) coverage; (e) no free text in a plain
+# region; (f) the block's own §8.8 pair; (g) REQ-LA-004 surface forms.
+class PlainParse(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.sections, self.stack, self.slot = [], [], []
+        self.cur = self.plain = None
+        self.region = self.in_tok = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        self.stack.append((tag, a))
+        if tag == "section" and "data-result" in a:
+            self.cur = {"id": a["data-result"], "plains": [], "free": [],
+                        "verbatim": []}
+            self.sections.append(self.cur)
+        if self.cur is None:
+            return
+        if "plain-region" in cls:
+            self.region += 1
+        if tag == "p" and "plain" in cls:
+            self.plain = {"a": a, "text": [], "scan": [], "slots": []}
+            self.cur["plains"].append(self.plain)
+        if self.plain is not None and a.get("data-slot") \
+                and a["data-slot"] not in ("item-tok", "item"):
+            self.slot.append([a["data-slot"], [], len(self.stack)])
+        if tag == "code" and "tok" in cls:
+            self.in_tok += 1
+        if tag == "blockquote" and "verbatim" in cls:
+            self.cur["verbatim"].append(a.get("data-src", ""))
+
+    def handle_endtag(self, tag):
+        if not self.stack:
+            return
+        t, a = self.stack.pop()
+        cls = (a.get("class") or "").split()
+        if self.slot and self.slot[-1][2] == len(self.stack) + 1:
+            name, parts, _ = self.slot.pop()
+            self.plain["slots"].append((name, "".join(parts)))
+        if t == "code" and "tok" in cls and self.in_tok:
+            self.in_tok -= 1
+        if t == "p" and "plain" in cls:
+            self.plain = None
+        if self.cur is not None and "plain-region" in cls:
+            self.region -= 1
+        if t == "section" and "data-result" in a:
+            self.cur = None
+
+    def handle_data(self, d):
+        if self.plain is not None:
+            self.plain["text"].append(d)
+            if not self.in_tok:
+                self.plain["scan"].append(d)
+            for s in self.slot:
+                s[1].append(d)
+        elif self.cur is not None and self.region > 0 and d.strip():
+            self.cur["free"].append(d.strip())
+
+
+SEC_RE = re.compile(r'<section class="result" data-result="([^"]*)">'
+                    r'(.*?)</section>', re.S)
+PLAIN_RE = re.compile(r'<p class="plain" data-role="([^"]*)" data-tpl="'
+                      r'([^"]*)" data-tpl-sha="([^"]*)">(.*?)</p>', re.S)
+SLOT_ATTR_RE = re.compile(r'<(?:span|code) class="(?:slot|tok)" '
+                          r'data-slot="([^"]*)"([^>]*)>')
+bad = []
+n_sent = 0
+all_verbatim = {}
+try:
+    preg = plainsent.load(root)
+except values.Refusal as e:
+    preg = None
+    bad.append("registry: %s" % e.reason)
+p_inputs = {i.id: i for i in _inputs.values()}
+if preg is not None:
+    try:
+        prec = plainsent.publication_records(root, p_inputs, records)
+    except Exception as e:  # noqa: BLE001
+        prec = {}
+        bad.append("publication records unreadable: %s" % e)
+    want_cache = {}
+
+    def recompute(bid):
+        if bid not in want_cache:
+            try:
+                want_cache[bid] = plainsent.render_block(preg, bid, p_inputs,
+                                                         prec)
+            except values.Refusal as e:
+                want_cache[bid] = e
+        return want_cache[bid]
+
+    for rel, h in sorted(htmls.items()):
+        secs = [(m.group(1), m.group(2)) for m in SEC_RE.finditer(h)]
+        inside = sum(len(PLAIN_RE.findall(body)) for _, body in secs)
+        outside = SEC_RE.sub("", h)
+        if 'class="plain' in outside or "data-slot=" in outside:
+            bad.append("%s: a plain sentence, plain region or slot outside "
+                       "any section[data-result]" % rel)
+        if len(re.findall(r'<p class="plain"', h)) != inside:
+            bad.append("%s: a malformed plain sentence element" % rel)
+        # (d) every pinned, recorded block renders exactly once on its page
+        for bid, blk in sorted(preg.blocks.items()):
+            if rel != blk["page"] + "index.html":
+                continue
+            exp = recompute(bid)
+            live = blk["page"].rstrip("/") in published_here \
+                and not isinstance(exp, Exception) and bool(exp)
+            n = sum(1 for b, _ in secs if b == bid)
+            if n != (1 if live else 0):
+                bad.append("%s [%s]: (d) block rendered %d time(s), the "
+                           "pinned inputs give %d" % (rel, bid, n,
+                                                      1 if live else 0))
+        for bid, body in secs:
+            pp = PlainParse()
+            pp.feed('<section data-result="%s">%s</section>' % (bid, body))
+            sec = pp.sections[0]
+            raw = PLAIN_RE.findall(body)
+            all_verbatim.setdefault(rel, set()).update(sec["verbatim"])
+            roles = [x[0] for x in raw]
+            if roles.count("headline") != 1 or roles.count("detail") > 3 \
+                    or (roles and roles[0] != "headline"):
+                bad.append("%s [%s]: (d) %d headline(s), %d detail(s) — "
+                           "one headline and at most three details"
+                           % (rel, bid, roles.count("headline"),
+                              roles.count("detail")))
+            if sec["free"]:
+                bad.append("%s [%s]: (e) free text in a plain region: %r"
+                           % (rel, bid, sec["free"][0][:40]))
+            if bid not in preg.blocks:
+                bad.append("%s: (a) unregistered result block %r"
+                           % (rel, bid))
+                continue
+            want = recompute(bid)
+            if isinstance(want, Exception):
+                bad.append("%s [%s]: (b) recompute refused — %s"
+                           % (rel, bid, want.reason))
+                continue
+            if not want:
+                bad.append("%s [%s]: rendered over an unpinned or fixture "
+                           "input (REQ-LB-134)" % (rel, bid))
+                continue
+            if len(want) != len(raw):
+                bad.append("%s [%s]: (b) %d sentence(s) rendered, the "
+                           "packets give %d" % (rel, bid, len(raw),
+                                                len(want)))
+            for (role, tpl, sha, inner), got, exp in zip(raw, sec["plains"],
+                                                          want):
+                n_sent += 1
+                if tpl not in preg.templates:
+                    bad.append("%s [%s]: (a) unregistered template %r"
+                               % (rel, bid, tpl))
+                    continue
+                if sha != preg.sha(tpl):
+                    bad.append("%s [%s]: (a) %s data-tpl-sha is not the "
+                               "registry's" % (rel, bid, tpl))
+                if tpl != exp.tpl or role != exp.role:
+                    bad.append("%s [%s]: (c) rendered branch %s/%s, the "
+                               "packet selects %s/%s (no-promotion)"
+                               % (rel, bid, tpl, role, exp.tpl, exp.role))
+                    continue
+                if inner != exp.html:
+                    # name the slots whose text, pointer, sha or format
+                    # differ from the recomputation (REQ-LB-103/109)
+                    gs = dict(got["slots"])
+                    ga = dict(SLOT_ATTR_RE.findall(inner))
+                    ea = dict(SLOT_ATTR_RE.findall(exp.html))
+                    named = [n for n, s in exp.slots
+                             if plainsent.norm(gs.get(n, "\0"))
+                             != plainsent.norm(s.text)
+                             or ga.get(n) != ea.get(n)]
+                    if SLOT_ATTR_RE.findall(inner) != \
+                            SLOT_ATTR_RE.findall(exp.html) and not named:
+                        named = ["(a nested item's data-src/data-sha)"]
+                    bad.append("%s [%s]: (b) %s differs from the "
+                               "recomputation — slot(s) %s"
+                               % (rel, bid, tpl,
+                                  ", ".join(named) or "(template text)"))
+                scan = " ".join(got["scan"])
+                for e in plainsent.banned_errors(
+                        preg, scan, external=exp.cls["P"] == "external") \
+                        + plainsent.class_word_errors(preg, exp.cls, scan):
+                    bad.append("%s [%s]: (c) %s — %s" % (rel, bid, tpl, e))
+            if preg.blocks[bid].get("verbatim88"):
+                ipath = p_inputs[preg.blocks[bid]["inputs"]["main"]].path
+                need = {"%s#/claims/%s" % (ipath, st) for st in (
+                    "statement_confirmatory", "statement_exploratory")}
+                if set(sec["verbatim"]) != need:
+                    bad.append("%s [%s]: (f) this block's §8.8 verbatim pair "
+                               "is not beside its plain headline"
+                               % (rel, bid))
+# (g) REQ-LA-004: the equivalence / no-worse forms the existing lists
+# miss are banned on every visible string, not only in plain text
+# (plain_banned.surface; "tied"/"equivalent" stay the conditional leg's)
+if preg is not None:
+    for rel, txt_ in sorted(texts.items()):
+        for e in preg.lexicon.get("plain_banned", {}).get("surface", []):
+            if plainsent._word_hits(e, txt_):
+                bad.append("%s: (g) REQ-LA-004 form %r on a visible string"
+                           % (rel, e))
+if bad:
+    for b in bad[:8]:
+        fail("sentences", b)
+else:
+    ok("sentences", "%d plain sentence(s) recomputed from the packets; "
+       "registry, markup, lattice, coverage, regions and adjacency hold"
+       % n_sent)
+
+# ── verbatim88 (under provenance): the §8.8 pair as blockquote.verbatim ─
+# R8.10 (note 47 F12 (ii)): /phase-4/ carries, for each P4-C input
+# rendered, both §8.8 statements as blockquote.verbatim citing their
+# packet pointers (the provenance text-span rule pins the bytes).
+bad = []
+if "phase-4" in published_here and "phase-4/index.html" in htmls:
+    got = all_verbatim.get("phase-4/index.html", set())
+    for key in ("p4c", "p4c_completion"):
+        cl = (_p4.get(key) or {}).get("claims", {})
+        for st in ("statement_confirmatory", "statement_exploratory"):
+            o = cl.get(st)
+            if isinstance(o, dict) and "src" in o and "%s#%s" % (
+                    o["src"]["path"], o["src"]["ptr"]) not in got:
+                bad.append("phase-4/index.html: §8.8 %s.%s is not a "
+                           "blockquote.verbatim beside its plain headline"
+                           % (key, st))
+if bad:
+    for b in bad[:4]:
+        fail("verbatim88", b)
+else:
+    ok("verbatim88", "the §8.8 two-statement pairs are byte-exact "
+       "blockquotes beside their plain headlines")
 
 # ── summary ────────────────────────────────────────────────────────────
 if fails:

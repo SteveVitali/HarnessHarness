@@ -1676,6 +1676,30 @@ def trials_fp(inputs):
     }
 
 
+# ── plain.json (R8.10; REQ-LB-114) ──────────────────────────────────────
+PLAIN_INPUTS = ("p2-fp", "p3-l1", "p3-l2", "p4-fp", "p4c-confirm",
+                "p4c-confirm-completion")
+
+
+def plain(inputs):
+    """Every input-bound plain sentence as a D-12 ``plain`` derived object
+    (template id and sha, slots with src/fmt/text, class, text) under the
+    drift leg. Record-bound details (a publication-record slot) render at
+    page time and are recomputed by the ``sentences`` leg (ADR-0463
+    decision 3); blocks over a fixture or unpinned input are absent."""
+    from . import sentences
+    by_id = {i.id: i for i in inputs}
+    reg = sentences.load(inputs[0].repo_root)
+    blocks = {}
+    for bid in sorted(reg.blocks):
+        sents = sentences.render_block(reg, bid, by_id, with_records=False)
+        if not sents:
+            continue
+        objs = [derived("D-12", s.srcs(), s.plain_object()) for s in sents]
+        blocks[bid] = {"headline": objs[0], "details": objs[1:]}
+    return {"blocks": blocks}
+
+
 # file name -> (projection, consumed input ids). The envelope records the
 # inputs each file consumed; manifest consumes all.
 FILES = {
@@ -1689,6 +1713,7 @@ FILES = {
     "claims.json": (claims, ("estimators", "record")),
     "tfp.json": (tfp, ("p2-fp",)),
     "phase3.json": (phase3, ("p3-l1", "p3-l2", "p3-l3")),
+    "plain.json": (plain, PLAIN_INPUTS),
     "phase4.json": (phase4, ("p4-fp", "p3-l2", "p4c-confirm",
                              "p4c-confirm-completion")),
     "pilot.json": (pilot, ("p2-pilot",)),

@@ -7,7 +7,13 @@ owed to R6.6 — proven here at test level, never claimed as checker
 legs):
 
   imports     stdlib-only audit + declared min version      (AC-1)
-  registry    D-1…D-8 closed list; code audit; not-computed (AC-2)
+  registry    D-1…D-13 closed list (R8.10: D-9 rel_change, D-10…D-13
+              text transforms — ADR-0463 / F-06); code audit incl.
+              hhsite/sentences.py; not-computed (AC-2; REQ-LB-107/108)
+  derivations D-1…D-8 units + R8.10 integer-exact D-2 goldens (REQ-LB-104
+              / REQ-LA-017: 1 250 ppm tie case, a one-decimal golden
+              fails), D-9 (REQ-LB-107/024), D-10…D-13 (D-11 /phase-4/
+              27 → 17)
   inputs      unknown schema / missing input → exit 2       (AC-3)
   canonical   rebuild byte-equals committed site-data; int
               units; sorted keys; no wall-clock field       (AC-4)
@@ -48,6 +54,7 @@ sys.path.insert(0, str(SITE))
 from hhsite import (components, derive, packets, project,  # noqa: E402
                     sitekeys, values)
 import build  # noqa: E402
+import hhsite.sitepages as sitepages  # noqa: E402
 
 fails = 0
 SD = ROOT / "docs" / "results" / "site-data"
@@ -126,9 +133,14 @@ def leg_imports():
 # ── AC-2: closed derivation registry + code audit ──────────────────────
 def leg_registry():
     if set(derive.DERIVATIONS) != derive.EXPECTED_IDS:
-        fail("registry", "keys %s != D-1…D-8" % sorted(derive.DERIVATIONS))
+        fail("registry", "keys %s != D-1…D-13" % sorted(derive.DERIVATIONS))
     else:
-        ok("registry", "closed list D-1…D-8")
+        ok("registry", "closed list D-1…D-13")
+    if "sentences" not in {p.stem for p in (SITE / "hhsite").glob("*.py")} \
+            or "sentences" in derive.LAYOUT_MODULES \
+            or any(m == "sentences" for m, _ in derive.LAYOUT_FUNCS):
+        fail("code-audit", "hhsite/sentences.py must be scanned, never "
+             "allowlisted (REQ-LB-108)")
     paths = [SITE / "build.py", SITE / "build_mock.py"] \
         + sorted((SITE / "hhsite").glob("*.py"))
     viol = derive.audit_source(paths)
@@ -170,6 +182,103 @@ def leg_derivation_units():
     assert d["D-8"]["fmt_time"](2668051) == "44:28"
     assert d["D-8"]["fmt_time"](3723000) == "1:02:03"
     ok("derivations", "D-1…D-8 unit assertions pass")
+    leg_plain_derivations()
+
+
+def leg_plain_derivations():
+    """R8.10 goldens (note 47 F4/F7; REQ-LB-104/107/108, REQ-LA-017)."""
+    d = derive.DERIVATIONS
+    m = "\u2212"
+    gold = [
+        (d["D-2"]["pct"](580000, 0), "58%"),
+        (d["D-2"]["pct"](470270, 0), "47%"),       # REQ-LA-017 golden
+        (d["D-2"]["pts"](-68863, 0), m + "7"),     # REQ-LA-017 golden
+        (d["D-2"]["pts"](-5405, 0), m + "1"),
+        (d["D-2"]["pct"](1250, 2), "0.13%"),       # tie: float gives 0.12
+        (d["D-2"]["pct"](3350, 2), "0.34%"),
+        (d["D-2"]["pts"](45455, 1), "+4.5"),
+        (d["D-2"]["pts"](0, 0), "0"),
+        (d["D-2"]["rng"](467714, 646419, 0), "47\u201365%"),
+        (d["D-2"]["rng"](-10810, 5406, 1, "pts"), m + "1.1 to +0.5"),
+        (d["D-2"]["rng"](-68863, 59517, 0, "pts"), m + "7 to +6"),
+        (d["D-2"]["p"](843750), "0.84"),
+        (d["D-2"]["p"](1000000), "1"),
+        (d["D-2"]["p"](50000), "0.05"),
+        (d["D-2"]["usd"](57284), "$0.057"),
+        (d["D-2"]["usd"](34167), "$0.034"),
+        (d["D-2"]["usd"](10597576), "$10.60"),
+        (d["D-2"]["usd"](999700), "$1.00"),       # never "$1.000"
+        (d["D-2"]["p"](3000), "< 0.01"),          # never "0.00"
+        (d["D-2"]["plain_decimals"](-68863, 59517), 0),
+        (d["D-2"]["plain_decimals"](-10810, 5406), 1),
+        (d["D-2"]["plain_decimals"](ppm=580000), 0),
+        (d["D-2"]["plain_decimals"](ppm=45455), 1),
+        (d["D-9"]["rel_change"](34167, 57284), "40%"),
+        (d["D-9"]["rel_change"](5, 0), "undefined"),
+        (d["D-10"]["label_split"]("x \u2014 S", ["S"]), ("x", "S")),
+        (d["D-10"]["label_split"]("S", ["S"]), ("", "S")),
+        (d["D-10"]["label_split"]("xS", ["S"]), ("xS", None)),
+        (d["D-12"]["sentence"]("a {x} b", {"x": "1"}), "a 1 b"),
+        (d["D-13"]["token_head"]("unavailable{h_side_verdicts_absent} "
+                                 "\u2014 v5's fold"),
+         "unavailable{h_side_verdicts_absent}"),
+        (d["D-13"]["token_head"]("w4x_unmetered \u2014 honest 0"),
+         "w4x_unmetered"),
+        (d["D-13"]["gloss_key"]("inconclusive{unresolved_cell}"),
+         "inconclusive"),
+    ]
+    bad = [(got, want) for got, want in gold if got != want]
+    # REQ-LA-017 / C-08: the superseded one-decimal goldens must fail
+    if d["D-2"]["pct"](470270, 0) == "47.0%" or \
+            d["D-2"]["pts"](-68863, 0) == m + "6.9":
+        bad.append(("one-decimal golden", "must not hold"))
+    for bad_slots in ({}, {"x": "1", "y": "2"}):
+        try:
+            d["D-12"]["sentence"]("a {x}", bad_slots)
+            bad.append(("D-12 slot mismatch", "not refused"))
+        except ValueError:
+            pass
+    # D-11 — the F10 golden: the 27 /phase-4/ label items → 17 entries;
+    # the containment merge never crosses a negation boundary
+    items = _phase4_label_items()
+    merged = d["D-11"]["label_merge"](items, [sitepages.FIRST_PASS_LABEL])
+    if len(items) != 27 or len(merged) != 17:
+        bad.append(("D-11 /phase-4/", "%d → %d" % (len(items),
+                                                    len(merged))))
+    if {s for e in merged for s in e["sources"]} != {s for _, s in items}:
+        bad.append(("D-11", "a label source was dropped"))
+    neg = d["D-11"]["label_merge"]([("parity verified", "a"),
+                                    ("not parity verified", "b")])
+    if len(neg) != 2:
+        bad.append(("D-11", "negation-flip merge"))
+    if bad:
+        fail("plain-derivations", "; ".join("%r != %r" % b for b in bad))
+    else:
+        ok("plain-derivations", "integer-exact D-2, D-9, D-10…D-13 "
+           "goldens (1 250 ppm tie, /phase-4/ 27 → 17 labels)")
+
+
+def _phase4_label_items():
+    """The 27 /phase-4/ label sources (note 47 F10): claims.json labels,
+    P4-FP /labels/*, five site constants, both P4-C /claims/labels/*."""
+    c = json.loads((ROOT / "docs/results/site-data/claims.json")
+                   .read_text())["body"]["labels"]
+    rep = ROOT / "docs/build/reports"
+    load = lambda f: json.loads((rep / f).read_text())  # noqa: E731
+    p4 = load("2026-11-20-fp-w4x-results-p4-fp-frozen.json")["labels"]
+    cl = [load(f)["claims"]["labels"] for f in (
+        "2026-11-28-fp-p4c-confirmation-completion.json",
+        "2026-11-26-fp-p4c-confirmation.json")]
+    return [*[(x, "always/%d" % i) for i, x in enumerate(c["always"])],
+            (c["card_state"], "card_state"),
+            (c["evidence_class"], "evidence_class"),
+            *[(x, "results/%d" % i) for i, x in enumerate(c["results"])],
+            *[(p4[k], "p4-fp/%s" % k) for k in sorted(p4)],
+            *[(getattr(sitepages, n), "const:%s" % n) for n in (
+                "FIRST_PASS_LABEL", "PIPELINE_LABEL", "OFAT_LABEL",
+                "W_LABEL", "CATALOG_WINDOW_LABEL")],
+            *[(d[k], "p4c%d/%s" % (i, k)) for i, d in enumerate(cl)
+              for k in sorted(d)]]
 
 
 # ── AC-3: inputs — unknown schema / missing input → exit 2 ─────────────
@@ -234,6 +343,9 @@ def _resolve_value(inp_map, obj):
 
 def _walk_values(node):
     if isinstance(node, dict):
+        if "derived" in node:
+            return  # a registered derivation's output (R8.10: D-12 plain
+            # objects are recomputed by check-site's sentences leg)
         if "src" in node and (
                 "v" in node or "text" in node
                 or ("lo" in node and "hi" in node)):

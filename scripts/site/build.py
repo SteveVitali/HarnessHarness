@@ -24,6 +24,10 @@ shell and components (one renderer — CC1).
         in memory; every page carries the INTERNAL PREVIEW marker that
         the public scan refuses; refused with --profile public, --check
         and an --emit into the committed site-data directory
+    python3 scripts/site/build.py --readme-findings
+        print the generated plain sentences of the committed site-data
+        verbatim (R8.10, REQ-LB-130) — the one quotation source for docs
+        and launch text; it reads site-data, never re-renders
 
 Deterministic: no wall clock, no network. Exit 0 green; 1 a check or
 render failed; 2 usage or malformed input (unknown schema, missing
@@ -216,6 +220,9 @@ def main(argv=None):
                     choices=("internal", "public"),
                     help="render profile: internal (all input content) or "
                          "public (publication-record-gated)")
+    ap.add_argument("--readme-findings", action="store_true",
+                    help="print the site-data plain sentences verbatim "
+                         "for docs/launch text (REQ-LB-130)")
     ap.add_argument("--inputs-overlay", metavar="FILE",
                     help="internal-only preview of an input-set change "
                          "(hh-site-inputs-overlay/1; REQ-LB-320)")
@@ -229,6 +236,15 @@ def main(argv=None):
                 raise values.Refusal(why)
             overlay, preview = load_overlay(args.inputs_overlay)
         did = False
+        if args.readme_findings:
+            from hhsite import sentences
+            body = json.loads((Path(args.site_data) / "plain.json")
+                              .read_text())["body"]
+            inputs, _, _ = emit_bodies()
+            pubs = load_publications(inputs)
+            sys.stdout.write(sentences.readme_findings(
+                body, sentences.record_bound(ROOT, inputs, pubs)))
+            did = True
         if args.emit:
             names = run_emit(args.site_data, overlay, preview)
             print("build: emitted %s (%d file(s))"

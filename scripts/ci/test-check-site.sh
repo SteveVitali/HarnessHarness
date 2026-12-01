@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g) and R8.9's (r89-a)–(r89-f2) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2) and R8.10's (b2-*) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -175,9 +175,9 @@ D=$(seed mut-r88d)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = """'<p class="prose">%s</p>' % _span(cl["statement_confirmatory"]),"""
-assert t.count(old) == 1
-open(p, "w").write(t.replace(old, """'<p class="prose"><span%s>Confirmed on 37 held-out tasks.</span></p>' % prov_attrs(cl["statement_confirmatory"]["src"]),"""))
+old = """ESC(cl["statement_confirmatory"]["text"])),"""
+assert t.count(old) == 1  # R8.10: the pair renders as blockquote.verbatim
+open(p, "w").write(t.replace(old, """ESC("Confirmed on 37 held-out tasks.")),"""))
 PY
 expect_leg "provenance" "(r88-d) generator-side §8.8 paraphrase" "$D"
 
@@ -187,9 +187,11 @@ D=$(seed mut-r88e)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = """'<p class="prose">%s</p>' % _span(cl["statement_exploratory"]),"""
-assert t.count(old) == 1
-open(p, "w").write(t.replace(old, '"",'))
+old = """               '<blockquote class="verbatim"%s>%s</blockquote>'
+               % (prov_attrs(cl["statement_exploratory"]["src"]),
+                  ESC(cl["statement_exploratory"]["text"]))))"""
+assert t.count(old) == 1  # R8.10: the pair renders as blockquote.verbatim
+open(p, "w").write(t.replace(old, '               ""))'))
 PY
 expect_leg "provenance" "(r88-e) §8.8 statement dropped" "$D"
 
@@ -239,9 +241,9 @@ D=$(seed mut-r88d-pub pub-real)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = """'<p class="prose">%s</p>' % _span(cl["statement_confirmatory"]),"""
-assert t.count(old) == 1
-open(p, "w").write(t.replace(old, """'<p class="prose"><span%s>Confirmed on 37 held-out tasks.</span></p>' % prov_attrs(cl["statement_confirmatory"]["src"]),"""))
+old = """ESC(cl["statement_confirmatory"]["text"])),"""
+assert t.count(old) == 1  # R8.10: the pair renders as blockquote.verbatim
+open(p, "w").write(t.replace(old, """ESC("Confirmed on 37 held-out tasks.")),"""))
 PY
 expect_leg "provenance" "(r88-d, public) §8.8 paraphrase on the published page" --profile public "$D"
 
@@ -649,6 +651,103 @@ if [ -f "$site_dir/archive/phase-1-2026-11-08/index.html" ] \
 else
   bad "changelog/archive fixture wrong (site: $site_dir)"
 fi
+
+# R8.10 (REQ-LB-109/112, REQ-LB-101/102/105/106/111; note 47 F9 B2-M1…M12):
+# the `sentences` leg and the `verbatim88` sub-check. Page mutations edit
+# a caller-built tree (SITE_DIR), so only content legs see them.
+plain_site() {  # $1 = seed dir, $2 = name → built tree path
+  local s="$TMP/site-$2"
+  python3 "$1/scripts/site/build.py" --out "$s" >/dev/null
+  printf '%s' "$s"
+}
+pmut() {  # $1 = file, $2 = old, $3 = new (python literal replace, once)
+  python3 - "$1" "$2" "$3" <<'PY'
+import sys
+p, old, new = sys.argv[1:4]
+t = open(p).read()
+assert t.count(old) >= 1, (p, old)
+open(p, "w").write(t.replace(old, new, 1))
+PY
+}
+D=$(seed mut-b2)
+S=$(plain_site "$D" clean)
+expect ok "(b2) seeded tree, caller-built site" "$D" "$S"
+# M1 — a numeral edited inside a plain sentence
+S=$(plain_site "$D" m1)
+pmut "$S/phase-2/index.html" 'data-pfmt="pct@0">62%' 'data-pfmt="pct@0">64%'
+expect_leg "sentences" "(b2-m1) numeral edited in a plain sentence" "$D" "$S"
+# M2 — two slot values swapped
+S=$(plain_site "$D" m2)
+pmut "$S/phase-2/index.html" '>62%</span> for Pi' '>@@%</span> for Pi'
+pmut "$S/phase-2/index.html" '>60%</span> for Claude Code' '>62%</span> for Claude Code'
+pmut "$S/phase-2/index.html" '>@@%</span> for Pi' '>60%</span> for Pi'
+expect_leg "sentences" "(b2-m2) two slot values swapped" "$D" "$S"
+# M3 — the separated branch stamped on P2 (no-promotion / branch fidelity)
+S=$(plain_site "$D" m3)
+SHA=$(python3 -c "import sys; sys.path.insert(0, '$D/scripts/site'); from hhsite import sentences as s; r = s.load('$D'); print(r.sha('cmp.headline.some_separated@1'))")
+pmut "$S/phase-2/index.html" 'data-tpl="cmp.headline.none_separated@1" data-tpl-sha="' "data-tpl=\"cmp.headline.some_separated@1\" data-tpl-sha=\"$SHA\" data-was=\""
+expect_leg "sentences" "(b2-m3) separated branch on P2" "$D" "$S"
+# M5 — "$0.000" rendered for the unmetered Pi arm
+S=$(plain_site "$D" m5)
+pmut "$S/phase-2/index.html" 'model spend only; ' 'model spend only; $0.000 for '
+expect_leg "sentences" "(b2-m5) \$0.000 for an unmetered arm" "$D" "$S"
+# M6 — a level rendered on P2's level-less θ interval
+S=$(plain_site "$D" m6)
+pmut "$S/phase-2/index.html" 'data-pfmt="ivphrase">finite-manifest interval' 'data-pfmt="ivphrase">95% finite-manifest credible interval'
+expect_leg "sentences" "(b2-m6) 95% level on P2 θ" "$D" "$S"
+# M7 — the degenerate P2 Δ bound rendered as an interval
+S=$(plain_site "$D" m7)
+pmut "$S/phase-2/index.html" ' (no interval is recorded for these differences)' '; Pi +4 to +4 points (all-planned bound)'
+expect_leg "sentences" "(b2-m7) degenerate Δ rendered as an interval" "$D" "$S"
+# M12 — free generator text inside a plain region
+S=$(plain_site "$D" m12)
+pmut "$S/phase-3/index.html" '<div class="plain-region"><p class="plain"' '<div class="plain-region">In short, all good. <p class="plain"'
+expect_leg "sentences" "(b2-m12) free text in a plain region" "$D" "$S"
+# (d) coverage — a second headline in one result block
+S=$(plain_site "$D" cov)
+pmut "$S/phase-4/index.html" 'data-role="detail" data-tpl="p4c.exploration@1"' 'data-role="headline" data-tpl="p4c.exploration@1"'
+expect_leg "sentences" "(b2-d) two headlines in one result block" "$D" "$S"
+# M8 — the §8.8 exploratory statement paraphrased out of its blockquote
+S=$(plain_site "$D" m8)
+pmut "$S/phase-4/index.html" '<blockquote class="verbatim"' '<blockquote class="paraphrase"'
+expect_leg "verbatim88" "(b2-m8) §8.8 statement no longer a verbatim blockquote" "$D" "$S"
+# a plain slot's pointer retargeted (REQ-LB-103) — markup-exact compare
+S=$(plain_site "$D" ptr)
+pmut "$S/phase-2/index.html" 'data-slot="T" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json#/tranche/tasks"' 'data-slot="T" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json#/tranche/k"'
+expect_leg "sentences" "(b2-ptr) plain slot pointer retargeted" "$D" "$S"
+# a plain slot's data-sha altered — provenance resolves it
+S=$(plain_site "$D" sha)
+pmut "$S/phase-2/index.html" 'data-slot="k" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json#/tranche/k" data-sha="1b0' 'data-slot="k" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json#/tranche/k" data-sha="ff0'
+expect_leg "provenance" "(b2-sha) plain slot data-sha altered" "$D" "$S"
+# (f) the completion block cites the executed fold's §8.8 statement
+S=$(plain_site "$D" adj)
+pmut "$S/phase-4/index.html" 'class="verbatim" data-src="docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json#/claims/statement_confirmatory"' 'class="verbatim" data-src="docs/build/reports/2026-11-26-fp-p4c-confirmation.json#/claims/statement_confirmatory"'
+expect_leg "sentences" "(b2-f) §8.8 pair of another block" "$D" "$S"
+# (g) REQ-LA-004: a no-worse form on a non-plain visible string
+S=$(plain_site "$D" surf)
+pmut "$S/phase-2/index.html" '<h2>Arms</h2>' '<h2>Arms — as good as each other</h2>'
+expect_leg "sentences" "(b2-g) REQ-LA-004 form on a page string" "$D" "$S"
+# a data-slot outside a plain sentence never escapes the provenance compare
+S=$(plain_site "$D" slot)
+pmut "$S/phase-2/index.html" '<span class="num" data-src="' '<span class="num" data-slot="x" data-src="'
+expect_leg "sentences" "(b2-slot) data-slot on a non-plain value" "$D" "$S"
+# REQ-LB-134 — a block rendered over an input the config marks a fixture
+D2=$(seed mut-b2-134)
+S=$(plain_site "$D2" u134)
+python3 - "$D2/scripts/site/config/inputs.json" <<'PY'
+import json, sys
+p = sys.argv[1]; c = json.load(open(p))
+for i in c["inputs"]:
+    if i["id"] == "p3-l1":
+        i["fixture"] = True
+open(p, "w").write(json.dumps(c, indent=2) + "\n")
+PY
+expect_leg "sentences" "(b2-134) plain block over a fixture/unpinned input" "$D2" "$S"
+# M4 — "tie" inserted into a registry template fails the registry at load
+D=$(seed mut-b2-m4)
+pmut "$D/scripts/site/config/sentences.json" 'was withheld ({v}).' 'was a tie ({v}).'
+S="$TMP/site-m4"; cp -R "$(plain_site "$(seed mut-b2-m4src)" m4src)" "$S"
+expect_leg "sentences" "(b2-m4) plain_banned 'tie' in a template" "$D" "$S"
 
 # validator: a record without a gate readout reference is rejected (AC-9.6-6)
 D=$(pub_seed noreadout one)

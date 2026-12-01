@@ -1,0 +1,636 @@
+#!/usr/bin/env python3
+"""test_sentences.py — R8.10 plain-language battery (launch spec §3.2;
+note 47 F5–F9, F12, F16; ADR-0463), run in CI with every site battery.
+Legs: schema (REQ-LB-101/135) · goldens (REQ-LB-113; frozen data in
+golden/sentences.json) · packets (REQ-LA-007/008/009/014/015, REQ-LB-133/
+137) · lint (REQ-LB-112, M4, @short) · phrases (REQ-LA-004/113/226) ·
+lattice (REQ-LB-111/132, M3) · absence (REQ-LB-105/106, M5–M7) ·
+unpinned (REQ-LB-134) · sitedata (REQ-LB-114) · export (REQ-LB-130).
+"""
+import copy
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parent.parent
+ROOT = SITE.parent.parent
+sys.path.insert(0, str(SITE))
+
+from hhsite import packets, publication, sentences as S  # noqa: E402
+from hhsite.values import Refusal  # noqa: E402
+
+M = "−"
+fails = []
+
+
+def ok(name, msg=""):
+    print("test_sentences: ok [%s] %s" % (name, msg))
+
+
+def fail(name, msg):
+    fails.append(name)
+    print("test_sentences: FAIL [%s] %s" % (name, msg), file=sys.stderr)
+
+
+class Fake(object):
+    """An Input-shaped fixture packet (in-memory; never a site input)."""
+
+    def __init__(self, iid, doc, schema, fixture=False):
+        raw = json.dumps(doc, sort_keys=True).encode()
+        self.id, self.doc, self.schema, self.fixture = iid, doc, schema, \
+            fixture
+        self.path = "scripts/site/tests/test_sentences.py#fixture/%s" % iid
+        self.sha256 = hashlib.sha256(raw).hexdigest()
+
+
+REG = S.load(ROOT)
+_, _INP = packets.load_inputs(SITE / "config" / "inputs.json", ROOT)
+INPUTS = {i.id: i for i in _INP}
+_RECS, _ = publication.load_dir(ROOT)
+RECORDS = S.publication_records(ROOT, INPUTS, _RECS)
+
+
+def docs_of(main, **roles):
+    d = {"main": {"doc": main.doc, "path": main.path, "sha256": main.sha256,
+                  "fixture": main.fixture, "schema": main.schema}}
+    for r, inp in roles.items():
+        d[r] = inp if isinstance(inp, dict) else {
+            "doc": inp.doc, "path": inp.path, "sha256": inp.sha256,
+            "fixture": inp.fixture, "schema": inp.schema}
+    return d
+
+
+def render(tid, main, params=None, reg=REG, **roles):
+    return S.render_template(reg, tid, docs_of(main, **roles), params).text
+
+
+def committed(name):
+    return json.loads((ROOT / name).read_text())
+
+
+# ── the goldens (REQ-LB-113) — frozen data files ───────────────────────
+GOLD = json.loads((SITE / "tests" / "golden" / "sentences.json").read_text())
+GOLD_BLOCKS = GOLD["blocks"]
+FIX = json.loads((SITE / "fixtures" / "sentences.json").read_text())
+EXT, GAP = FIX["ext"], FIX["gap"]
+
+
+def _p2_variant(**member_edits):
+    d = copy.deepcopy(INPUTS["p2-fp"].doc)
+    for m in d["family"]["members"]:
+        m.update(member_edits.get(m["member"], {}))
+    return Fake("p2-variant", d, "hh-comparative-results/1")
+
+
+def _completion_variant(rejected):
+    d = copy.deepcopy(INPUTS["p4c-confirm-completion"].doc)
+    mb = d["estimand"]["contrast"]["members"][0]
+    mb.update(holm_rejected_at_alpha=rejected, adjusted_p_ppm=12000,
+              delta_ppm=95000, disposition="confirmed",
+              fm_interval={"kind": "credible", "level_ppm": 950000,
+                           "lo_ppm": 31000, "hi_ppm": 158000})
+    return Fake("p4c-variant", d, "hh-p4-c-confirmation/1")
+
+
+R = "docs/build/reports/"
+FIXTURE_GOLDENS = [  # (template, fixture, schema, params): "f:" a committed
+    # file, "x:" a fixtures/sentences.json key, "v:" a VARIANTS maker
+    ("l1.not_pass@1", "f:scripts/site/fixtures/phase3-l1-fail.json",
+     "hh-l1-conformance/1", None),
+    ("l2.inconclusive@1", "f:scripts/site/fixtures/phase3-l2.json",
+     "hh-fp-l2/1", None),
+    ("l2.equivalent@1", "f:scripts/site/fixtures/phase3-l2-equivalent.json",
+     "hh-fp-l2/1", None),
+    ("l2.withheld@1", "f:scripts/site/fixtures/phase3-l2-withheld-l1.json",
+     "hh-fp-l2/1", None),
+    ("l2.unavailable@1", "v:l2", "hh-fp-l2/1", None),
+    ("cmp.headline.some_separated@1", "v:p2", "hh-comparative-results/1",
+     None),
+    ("p4c.confirmed@1", "v:p4c", "hh-p4-c-confirmation/1", None),
+    ("act.withheld@1", "f:%s2026-11-26-fp-p4-activation-refold.json" % R,
+     "hh-p4-activation-refold/1", {"i": 0}),
+    ("spend.total@1", "f:%sspend/2026-11-30-spend-summary.json" % R,
+     "hh-spend-summary/1", None),
+    ("spend.absent@1", "x:spend_absent", "hh-spend-summary/1", None),
+    ("p1.replay@1", "f:%s2026-11-07-p1-surface-xcheck.json" % R,
+     "hh-surface-xcheck/1", None),
+    ("ext.p2@1", "x:ext", "hh-external-reference/1", {"i": 0}),
+    ("gap.summary@1", "x:gap", "hh-gap-analysis/1", None),
+    ("gap.cause.diagnosed@1", "x:gap", "hh-gap-analysis/1", {"i": 0}),
+    ("gap.cause.candidate@1", "x:gap", "hh-gap-analysis/1", {"i": 1}),
+] + [("dx.%s@1" % o, "x:dx_%s" % o, "hh-gap-dx-results/1", None)
+     for o in ("positive", "negative", "inconclusive", "pending", "declined")]
+VARIANTS = {
+    "l2": lambda: dict(INPUTS["p3-l2"].doc, kl_report=dict(
+        INPUTS["p3-l2"].doc["kl_report"], h_scored_n=12)),
+    "p2": lambda: _p2_variant(pi={"adjusted_ppm": 10000}).doc,
+    "p4c": lambda: _completion_variant(True).doc}
+
+
+def fixture(ref, schema):
+    kind, _, arg = ref.partition(":")
+    doc = committed(arg) if kind == "f" else (
+        FIX[arg] if kind == "x" else VARIANTS[arg]())
+    return Fake(arg.rsplit("/", 1)[-1], doc, schema)
+
+
+
+def leg_schema():
+    doc = REG.doc
+    bad = []
+    if doc.get("schema") != "hh-site-sentences/1":
+        bad.append("schema")
+    text = json.dumps(doc["templates"])
+    m = re.search(r"\b(eval|exec)\s*\(|lambda|__|\bimport\b", text)
+    if m:
+        bad.append("code-shaped token %r in the registry" % m.group(0))
+
+    def walk_preds(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("when",):
+                    errs = []
+                    S.check_pred_shape(v, where, errs)
+                    bad.extend(errs)
+                walk_preds(v, where)
+        elif isinstance(o, list):
+            for v in o:
+                walk_preds(v, where)
+    walk_preds(doc["templates"], "templates")
+    kinds = {t["kind"] for t in doc["templates"]}
+    if kinds != {"K%d" % i for i in range(1, 12)}:
+        bad.append("kinds %s != K1–K11" % sorted(kinds))
+    if bad:
+        fail("schema", "; ".join(bad))
+    else:
+        ok("schema", "%d templates over K1–K11; closed predicate language; "
+           "no eval/code" % len(doc["templates"]))
+    # REQ-LB-135: an operator outside the closed list fails the lint
+    d = copy.deepcopy(doc)
+    d["templates"][0]["when"] = {"eval": ["/x", "1"]}
+    expect_lint_fail("schema-eval", d)
+
+
+def leg_goldens():
+    n = 0
+    for bid, want in GOLD_BLOCKS.items():
+        got = [s.text for s in S.render_block(REG, bid, INPUTS, RECORDS)]
+        if got != want:
+            fail("goldens", "%s: %r" % (bid, [g for g, w in
+                                              zip(got, want + [""] * 9)
+                                              if g != w][:1]))
+        n += len(got)
+    rendered = {s.tpl for bid in GOLD_BLOCKS
+                for s in S.render_block(REG, bid, INPUTS, RECORDS)}
+    for tid, ref, schema, params in FIXTURE_GOLDENS:
+        want = GOLD["templates"][tid]
+        rendered.add(tid)
+        try:
+            got = render(tid, fixture(ref, schema), params)
+        except Refusal as e:
+            fail("goldens", "%s refused: %s" % (tid, e.reason))
+            continue
+        if got != want:
+            fail("goldens", "%s: %r" % (tid, got))
+        n += 1
+    # ext.p4c names the native-port distinction (REQ-LB-131)
+    ext4 = copy.deepcopy(EXT)
+    ext4["rows"][0]["hh_arm_kind"] = "native_port"
+    got = render("ext.p4c@1", Fake("ext4", ext4, "hh-external-reference/1"),
+                 {"i": 0})
+    rendered.add("ext.p4c@1")
+    if not got.endswith("HarnessHarness's arm here is its native HIR port, "
+                        "not the original harness."):
+        fail("goldens", "ext.p4c@1: %r" % got)
+    missing = set(REG.templates) - rendered - {"act.admitted@1"}
+    act = copy.deepcopy(committed(
+        "docs/build/reports/2026-11-26-fp-p4-activation-refold.json"))
+    act["levels"][0]["disposition"] = "admitted{active_predicted}"
+    got = render("act.admitted@1", Fake("act", act,
+                                        "hh-p4-activation-refold/1"),
+                 {"i": 0})
+    if got != GOLD["templates"]["act.admitted@1"]:
+        fail("goldens", "act.admitted@1: %r" % got)
+    if missing:
+        fail("goldens", "templates without a golden: %s" % sorted(missing))
+    if "goldens" not in fails:
+        ok("goldens", "%d sentence(s) byte-exact: every template from the "
+           "committed packets or a fixture" % (n + 2))
+
+
+def leg_packets():
+    """Generated-sentence tests against packet fields."""
+    comp = INPUTS["p4c-confirm-completion"].doc
+    ex = INPUTS["p4c-confirm"].doc
+    p2 = INPUTS["p2-fp"].doc
+    l2 = INPUTS["p3-l2"].doc
+    blk = {b: [s.text for s in S.render_block(REG, b, INPUTS, RECORDS)]
+           for b in GOLD_BLOCKS}
+    bad = []
+    # REQ-LA-007: 3 of 370 re-executed under GATE-G39 (record 2026-11-28);
+    # the executed record bounded Δ̂ to −1.1 … +0.5 (bound_ppm)
+    amended = blk["p4c-confirm-completion"][1]
+    bnd = ex["estimand"]["contrast"]["members"][0]["bound_ppm"]
+    for frag in ("%d of %d" % (ex["population"]["unresolved"],
+                               ex["population"]["slots"]),
+                 "GATE-G39", "2026-11-28",
+                 "%s1.1 to +0.5 points" % M):
+        if frag not in amended:
+            bad.append("REQ-LA-007: %r not in the amended sentence" % frag)
+    if (bnd["lo_ppm"], bnd["hi_ppm"]) != (-10810, 5406):
+        bad.append("REQ-LA-007: bound_ppm moved")
+    # REQ-LA-008: 40% lower, $0.034 vs $0.057, the packet's cost label,
+    # "approximate per-slot snapshots", no accuracy co-claim
+    cost = blk["p4c-confirm-completion"][3]
+    rows = {r["arm"]: r for r in comp["claims"]["cost"]["rows"]}
+    for frag in ("40% lower", "$0.034 vs $0.057",
+                 "approximate per-slot snapshots",
+                 comp["claims"]["cost"]["label"]):
+        if frag not in cost:
+            bad.append("REQ-LA-008: %r missing" % frag)
+    if (rows["V1"]["per_executed_slot_micros"],
+            rows["baseline"]["per_executed_slot_micros"]) != (34167, 57284):
+        bad.append("REQ-LA-008: packet values moved")
+    for co in ("same accuracy", "no worse", "as accurate",
+               "without losing accuracy"):
+        if co in cost:
+            bad.append("REQ-LA-008: accuracy co-claim %r" % co)
+    # REQ-LA-014: integrity counts and form from /review
+    integ = blk["p2-fp"][3]
+    rv = p2["review"]
+    for frag in ("%d automated integrity flags" % rv["flagged"],
+                 "%d were cleared" % rv["cleared"], rv["disposition"],
+                 "%d were confirmed" % rv["confirmed"],
+                 "the confirmed count is a minimum"):
+        if frag not in integ:
+            bad.append("REQ-LA-014: %r missing" % frag)
+    # REQ-LA-015: P3 statements; h_scored_n from the packet
+    if not blk["p3-l1"][0].startswith(
+            "L1 precondition gate passed — not parity evidence"):
+        bad.append("REQ-LA-015: L1 statement form")
+    if "grading failed on all %d trials" % l2["kl_report"]["launched_n"] \
+            not in blk["p3-l2"][0] or "%d of" % l2["kl_report"][
+                "h_scored_n"] not in blk["p3-l2"][0]:
+        bad.append("REQ-LA-015: L2 sentence vs /kl_report/h_scored_n")
+    # REQ-LB-137 / REQ-LA-004: the registered P2 Holm sentence
+    reg_sent = ("the pre-registered Holm test separated neither Pi nor "
+                "Claude Code from mini-swe-agent (adjusted p = 1 for both); "
+                "this does not show that they perform alike")
+    if reg_sent not in blk["p2-fp"][0]:
+        bad.append("REQ-LB-137: registered sentence absent")
+    # REQ-LA-009 (pinned part): no P4/P4-C sentence calls the control
+    # "mini-swe-agent" alone; until the levels record is pinned the
+    # control is "the baseline" (F14; DF-R8.10-1)
+    for b in ("p4c-confirm-completion", "p4c-confirm", "p4-fp"):
+        for s in blk[b]:
+            if "mini-swe-agent" in s and "2.4.6" not in s:
+                bad.append("REQ-LA-009: %s names the control "
+                           "mini-swe-agent alone" % b)
+    # REQ-LB-133: K7 reads rollup fields only — no slot arithmetic
+    for tid in ("spend.total@1", "spend.absent@1"):
+        for n_, sp in REG.templates[tid]["slots"].items():
+            if sp["fmt"] not in ("usd", "txt", "list", "absent_words",
+                                 "tok"):
+                bad.append("REQ-LB-133: %s slot %s fmt %s"
+                           % (tid, n_, sp["fmt"]))
+            if sp.get("ptr", "/totals").split("/")[1] not in (
+                    "totals",) and sp["fmt"] != "list":
+                bad.append("REQ-LB-133: %s slot %s reads outside /totals"
+                           % (tid, n_))
+    if bad:
+        fail("packets", "; ".join(bad))
+    else:
+        ok("packets", "REQ-LA-007/008/009/014/015, REQ-LB-133/137 sentence "
+           "tests against packet fields")
+
+
+def expect_lint_fail(name, doc, lex=None):
+    try:
+        S.load(ROOT, registry_doc=doc, lexicon_doc=lex)
+    except Refusal as e:
+        return e.reason
+    fail(name, "a bad registry loaded")
+    return None
+
+
+def _with_string(tid, string):
+    d = copy.deepcopy(REG.doc)
+    t = next(x for x in d["templates"] if x["id"] == tid)
+    t["string"] = string
+    return d
+
+
+def leg_lint():
+    base = REG.templates["l2.withheld@1"]["string"]
+    cases = {
+        "unknown slot": _with_string("l2.withheld@1",
+                                     base.replace("{v}", "{nope}")),
+        "M4 plain_banned 'tie'": _with_string(
+            "l2.withheld@1", base.replace("was withheld", "was a tie")),
+        "literal numeral": _with_string(
+            "l2.withheld@1", base.replace("was withheld",
+                                          "was withheld at N = 50")),
+        "class word above class": _with_string(
+            "l2.withheld@1", base.replace("was withheld", "was confirmed")),
+    }
+    d = copy.deepcopy(REG.doc)
+    t = next(x for x in d["templates"] if x["id"] == "p4c.exploration@1")
+    t["restates"][0]["phrase"] = "not in the string"
+    cases["restates label absent"] = d
+    d = copy.deepcopy(REG.doc)
+    t = next(x for x in d["templates"] if x["id"] == "l2.withheld@1")
+    t["short"] = "x" * 231
+    cases["@short over 230"] = d
+    d = copy.deepcopy(REG.doc)
+    d["interval_phrases"]["fm"]["without_level"] = \
+        "95% finite-manifest interval"
+    cases["M6 literal level"] = d
+    for name, doc in cases.items():
+        if expect_lint_fail("lint", doc) is None:
+            fail("lint", "%s loaded" % name)
+    # REQ-LB-135: a slot-level predicate outside the closed language
+    d = copy.deepcopy(REG.doc)
+    t_ = next(x for x in d["templates"] if x["id"] == "cmp.detail.intervals@1")
+    t_["slots"]["div"]["when"] = {"eval": ["/x", 1]}
+    if expect_lint_fail("lint", d) is None:
+        fail("lint", "slot-level eval predicate loaded")
+    try:
+        S.pred(S._Ctx(docs_of(INPUTS["p2-fp"])), {"regex": ["/x", "y"]})
+        fail("lint", "an unknown operator evaluated")
+    except Refusal:
+        pass
+    # the reserved @short slot (R8.12 adds entries): a valid one loads
+    d = copy.deepcopy(REG.doc)
+    t = next(x for x in d["templates"] if x["id"] == "l2.withheld@1")
+    t["short"] = "L2 withheld ({v})."
+    try:
+        S.load(ROOT, registry_doc=d)
+    except Refusal as e:
+        fail("lint", "a valid @short refused: %s" % e.reason)
+    if "lint" not in fails:
+        ok("lint", "%d bad templates fail at load (incl. M4); a valid "
+           "@short loads" % len(cases))
+
+
+REQ_LA_004 = ["tie(d)", "statistically tied", "equivalent", "as good as",
+              "same accuracy", "no worse", "as accurate", "no difference"]
+REQ_LA_113 = ["significant", "significance", "p-value", "p =",
+              "statistically", "verdict", "different from", "gap is",
+              "tested"]
+REQ_LA_226 = ["replicates", "matches HF", "explains the gap",
+              "closes the gap", "HH would score"]
+
+
+def leg_phrases():
+    """One mutation per banned phrase — each fails at load."""
+    n = 0
+    base = REG.templates["l2.withheld@1"]["string"]
+    for ph in REQ_LA_004:
+        for form in (["tie", "tied"] if ph == "tie(d)" else [ph]):
+            doc = _with_string("l2.withheld@1",
+                               base.replace("was withheld",
+                                            "was withheld; %s" % form))
+            if expect_lint_fail("phrases", doc) is None:
+                fail("phrases", "REQ-LA-004 %r passed" % form)
+            n += 1
+    ext = REG.templates["ext.p2@1"]["string"]
+    for ph in REQ_LA_113:
+        doc = _with_string("ext.p2@1", ext.replace(
+            "HarnessHarness measured", "a %s HarnessHarness measured" % ph))
+        if expect_lint_fail("phrases", doc) is None:
+            fail("phrases", "REQ-LA-113 %r passed" % ph)
+        n += 1
+    for ph in REQ_LA_226:
+        for tid in ("ext.p2@1", "gap.summary@1", "dx.positive@1"):
+            s = REG.templates[tid]["string"]
+            doc = _with_string(tid, s.replace("HF", "HF (%s)" % ph, 1))
+            why = expect_lint_fail("phrases", doc)
+            if why is None or "near_hf" not in why:
+                fail("phrases", "REQ-LA-226 %r not caught by near_hf in %s"
+                     % (ph, tid))
+            n += 1
+    # the same phrases in a rendered plain text are caught at render
+    errs = S.banned_errors(REG, "the HF leaderboard result replicates ours")
+    if not errs:
+        fail("phrases", "near-HF scan missed a rendered phrase")
+    if "phrases" not in fails:
+        ok("phrases", "%d per-phrase mutations fail (REQ-LA-004/113/226)"
+           % n)
+
+
+def leg_lattice():
+    bad = []
+    if not (S.a_le("A0", "A3") and S.a_le("A2", "A4")
+            and not S.a_le("A3", "A4") and not S.a_le("A4", "A3")
+            and not S.a_le("A2", "A1")):
+        bad.append("A order")
+    p2 = docs_of(INPUTS["p2-fp"])
+    ctx = S._Ctx(p2)
+    if S.ceiling(REG, ctx, "/family/members") != "A3":
+        bad.append("P2 family ceiling != A3")
+    p4 = S._Ctx(docs_of(INPUTS["p4-fp"]))
+    if S.ceiling(REG, p4, "/family/members/0/disposition") != "A0":
+        bad.append("unavailable member ceiling != A0")
+    ex = S._Ctx(docs_of(INPUTS["p4c-confirm"]))
+    if S.ceiling(REG, ex, "/dispositions/0/disposition") != "A1":
+        bad.append("inconclusive ceiling != A1")
+    # M3: the separated branch rendered on P2 exceeds its ceiling
+    try:
+        S.render_template(REG, "cmp.headline.some_separated@1", p2,
+                          check_branch=False)
+        bad.append("M3: some_separated rendered on P2")
+    except Refusal as e:
+        if "no-promotion" not in e.reason:
+            bad.append("M3 refused for the wrong reason: %s" % e.reason)
+    # class words: an A4 word in an A2 sentence; E words need confirmatory
+    cls = {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"}
+    for text, why in (("V1 was confirmed", "A4 word"),
+                      ("on held-out tasks", "E word"),
+                      ("parity verified", "V word"),
+                      ("this was caused by serving", "causal verb"),
+                      ("the HF board reported 70%", "P word")):
+        if not S.class_word_errors(REG, cls, text):
+            bad.append("class word missed: %s" % why)
+    for text in ("not confirmed", "the confirmed count is a minimum",
+                 "not parity-verified", "separated neither A nor B"):
+        if S.class_word_errors(REG, dict(cls, A="A3"), text):
+            bad.append("class word false positive: %r" % text)
+    # REQ-LB-132: a candidate cause with a causal verb fails at load
+    doc = _with_string("gap.cause.candidate@1",
+                       "{cap} ({tk}) explains the result because it is a "
+                       "candidate.")
+    if expect_lint_fail("lattice", doc) is None:
+        bad.append("REQ-LB-132 causal verb in a candidate cause loaded")
+    # an external template with P = hh fails at render
+    try:
+        d = copy.deepcopy(REG.doc)
+        next(x for x in d["templates"] if x["id"] == "ext.p2@1")[
+            "class"]["P"] = "hh"
+        r2 = S.Registry(d, REG.lexicon, REG.names)
+        S.render_template(r2, "ext.p2@1", docs_of(
+            Fake("ext", EXT, "hh-external-reference/1")), {"i": 0})
+        bad.append("P axis mismatch rendered")
+    except Refusal:
+        pass
+    if bad:
+        fail("lattice", "; ".join(bad))
+    else:
+        ok("lattice", "A×E×V×P order, ceilings, M3 no-promotion, class "
+           "words (REQ-LB-111/132)")
+
+
+def leg_absence():
+    bad = []
+    p2 = INPUTS["p2-fp"]
+    # M5: an unmetered arm never renders a numeral — with the list's
+    # partition removed the slot's own absence predicate still holds
+    d = copy.deepcopy(REG.doc)
+    t = next(x for x in d["templates"] if x["id"] == "cmp.detail.cost@1")
+    t["slots"]["cost"]["parts"][0].pop("unless")
+    r2 = S.Registry(d, REG.lexicon, REG.names)
+    txt = S.render_template(r2, "cmp.detail.cost@1", docs_of(p2)).text
+    if "$0.000" in txt or "$0.00 " in txt or "was not metered" not in txt:
+        bad.append("M5: %r" % txt)
+    # M6: P2's fm interval has no level_ppm — never "95%"
+    iv = S.render_template(REG, "cmp.detail.intervals@1", docs_of(p2)).text
+    if "95%" in iv or "finite-manifest interval" not in iv:
+        bad.append("M6: %r" % iv)
+    try:
+        S.iv_phrase(REG, {"kind": "credible", "lo_ppm": 1, "hi_ppm": 5})
+        bad.append("M6: a credible phrase without a level rendered")
+    except Refusal:
+        pass
+    # M7: a degenerate P2 Δ bound never renders as an interval
+    for arm in ("pi", "claude-code", "mini-swe-agent"):
+        ivd = p2.doc["harnesses"][arm]["delta_vs_ref"]["interval"]
+        try:
+            S.iv_phrase(REG, ivd)
+            bad.append("M7: %s Δ interval rendered" % arm)
+        except Refusal:
+            pass
+    if "(no interval is recorded for these differences)" not in iv:
+        bad.append("M7: degenerate clause absent")
+    # unavailable member's worst-case p never renders as "p = 1"
+    single = S.render_template(REG, "single.headline@1",
+                               docs_of(INPUTS["p4-fp"])).text
+    if "p =" in single:
+        bad.append("unavailable member rendered a p-value")
+    if bad:
+        fail("absence", "; ".join(bad))
+    else:
+        ok("absence", "M5 unmetered, M6 level-absent, M7 degenerate Δ, "
+           "unavailable p (REQ-LB-105/106)")
+
+
+def leg_unpinned():
+    bad = []
+    partial = {k: v for k, v in INPUTS.items() if k != "p4c-confirm"}
+    if S.render_block(REG, "p4c-confirm", partial, RECORDS) is not None:
+        bad.append("an unpinned input rendered")
+    no_rec = S.render_block(REG, "p4c-confirm-completion", INPUTS, {})
+    if any(s.tpl == "p4c.amended@1" for s in no_rec):
+        bad.append("a record-bound detail rendered without its record")
+    fx = dict(INPUTS)
+    fx["p2-fp"] = Fake("p2-fp", INPUTS["p2-fp"].doc,
+                       "hh-comparative-results/1", fixture=True)
+    if S.render_block(REG, "p2-fp", fx) is not None:
+        bad.append("a fixture input rendered plain sentences")
+    blocked = {t for b in REG.blocks.values()
+               for t in b["headline"] + [x for a in b["details"] for x in a]}
+    for t in REG.templates.values():
+        if t["kind"] in ("K6", "K7", "K8", "K9", "K10", "K11") \
+                and t["id"] in blocked:
+            bad.append("%s renders before its input is pinned" % t["id"])
+    # V is the lowest over every role read: a fixture 'orig' refuses
+    roles = dict(INPUTS)
+    roles["p4c-confirm"] = Fake("p4c-confirm", INPUTS["p4c-confirm"].doc,
+                                "hh-p4-c-confirmation/1", fixture=True)
+    try:
+        got = S.render_block(REG, "p4c-confirm-completion", roles, RECORDS)
+        if any(s.tpl == "p4c.amended@1" for s in got):
+            bad.append("a fixture role rendered as recorded execution")
+    except Refusal:
+        pass
+    # equal per-trial spend: the cost detail is omitted, never "0% higher"
+    eq = copy.deepcopy(INPUTS["p4c-confirm-completion"].doc)
+    for r in eq["claims"]["cost"]["rows"]:
+        r["per_executed_slot_micros"] = 50000
+    eqi = dict(INPUTS)
+    eqi["p4c-confirm-completion"] = Fake("p4c-confirm-completion", eq,
+                                         "hh-p4-c-confirmation/1")
+    if any(s.tpl == "p4c.cost@1" for s in S.render_block(
+            REG, "p4c-confirm-completion", eqi, RECORDS)):
+        bad.append("equal spend rendered a direction")
+    if bad:
+        fail("unpinned", "; ".join(bad))
+    else:
+        ok("unpinned", "unpinned inputs/records and fixtures render nothing "
+           "(REQ-LB-134)")
+
+
+def leg_sitedata():
+    body = json.loads((ROOT / "docs/results/site-data/plain.json")
+                      .read_text())["body"]
+    bad = []
+    for bid in GOLD_BLOCKS:
+        got = body["blocks"].get(bid)
+        want = S.render_block(REG, bid, INPUTS, with_records=False)
+        objs = [got["headline"], *got["details"]] if got else []
+        if len(objs) != len(want):
+            bad.append("%s: %d objects, %d sentences" % (bid, len(objs),
+                                                         len(want)))
+            continue
+        for o, s in zip(objs, want):
+            v = o["value"]
+            if o["derived"] != "D-12" or set(v) != {
+                    "class", "role", "slots", "text", "tpl", "tpl_sha"}:
+                bad.append("%s: object shape %s" % (bid, sorted(v)))
+            elif v["tpl_sha"] != REG.sha(v["tpl"]) or v["text"] != s.text:
+                bad.append("%s: %s sha/text drift" % (bid, v["tpl"]))
+            elif any(set(sl) != {"fmt", "name", "src", "text"}
+                     for sl in v["slots"]):
+                bad.append("%s: slot shape" % bid)
+    if bad:
+        fail("sitedata", "; ".join(bad))
+    else:
+        ok("sitedata", "plain.json carries every input-bound sentence as a "
+           "D-12 plain object (REQ-LB-114)")
+
+
+def leg_export():
+    out = subprocess.run([sys.executable, str(SITE / "build.py"),
+                          "--readme-findings"], capture_output=True,
+                         text=True, check=False)
+    body = json.loads((ROOT / "docs/results/site-data/plain.json")
+                      .read_text())["body"]
+    texts = [o["value"]["text"] for b in body["blocks"].values()
+             for o in [b["headline"], *b["details"]]]
+    amended = GOLD["blocks"]["p4c-confirm-completion"][1]
+    if out.returncode != 0 or any(t not in out.stdout for t in texts) \
+            or amended not in out.stdout:
+        fail("export", "rc=%d" % out.returncode)
+    else:
+        ok("export", "--readme-findings quotes %d site-data sentences and "
+           "the record-bound detail verbatim (REQ-LB-130)" % len(texts))
+
+
+def main():
+    leg_schema()
+    leg_goldens()
+    leg_packets()
+    leg_lint()
+    leg_phrases()
+    leg_lattice()
+    leg_absence()
+    leg_unpinned()
+    leg_sitedata()
+    leg_export()
+    print("test_sentences: %s" % ("FAIL" if fails else "OK"))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

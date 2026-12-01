@@ -24,7 +24,7 @@ import subprocess
 from pathlib import Path
 
 from . import (components, derive, origins, pages, publication, raster,
-               sitekeys, tokparse)
+               sentences, sitekeys, tokparse)
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
                          stamp)
@@ -2258,6 +2258,36 @@ def _holm_table(fam):
             '</thead><tbody>%s</tbody></table>' % (head, rows))
 
 
+_PLAIN_REG = {}
+
+
+def _plain(pkts, block_id, publications=(), verbatim=""):
+    """R8.10 (REQ-LB-101/102/134): the block's plain sentences as one
+    ``<section data-result>``; nothing over an unpinned/fixture input."""
+    root = Path(__file__).resolve().parents[3]
+    if root not in _PLAIN_REG:
+        _PLAIN_REG[root] = sentences.load(root)
+    inputs = {i.id: i for i in pkts["inputs"]}
+    records = sentences.publication_records(root, inputs, publications)
+    sents = sentences.render_block(_PLAIN_REG[root], block_id, inputs,
+                                   records)
+    if not sents:
+        return ""
+    return sentences.block_html(block_id, sents, verbatim)
+
+
+def _verbatim88(cl):
+    """The §8.8 pair byte-exact beside the plain headline (F-10; F12)."""
+    return ('<p class="meta">As recorded (§8.8 two-statement form, '
+            'verbatim):</p>%s%s'
+            % ('<blockquote class="verbatim"%s>%s</blockquote>'
+               % (prov_attrs(cl["statement_confirmatory"]["src"]),
+                  ESC(cl["statement_confirmatory"]["text"])),
+               '<blockquote class="verbatim"%s>%s</blockquote>'
+               % (prov_attrs(cl["statement_exploratory"]["src"]),
+                  ESC(cl["statement_exploratory"]["text"]))))
+
+
 def phase2_page(sd, pkts, commit):
     """`/phase-2/` — the minimal overview (REQ-LB-003, R8.8; note 46
     F10): per arm θ with its interval, pass^k / pass@k, the Holm family
@@ -2318,6 +2348,7 @@ def phase2_page(sd, pkts, commit):
         '<p class="meta">%s</p>' % _tree_cell(member(p,
                                                      "expected_precision")),
         _pkt_cite(pkts, ("p2-fp",)),
+        _plain(pkts, "p2-fp"),
         "<h2>Arms</h2>", notes, arm_tbl,
         "<h2>Family</h2>", _holm_table(p["family"]),
         "<h2>Integrity</h2>", integ,
@@ -2390,6 +2421,7 @@ def phase3_page(sd, pkts, commit):
            _span(p["served_n"])),
         '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
         _pkt_cite(pkts, ("p3-l1", "p3-l2", "p3-l3")),
+        _plain(pkts, "p3-l1"), _plain(pkts, "p3-l2"),
         "<h2>L1 — conformance report</h2>",
         '<p class="meta">%s</p>' % ESC(l1["label"]["text"]),
         '<dl class="card">'
@@ -2499,7 +2531,7 @@ def _p4c_bound_cell(b):
 def _p4c_section(p, pkts, key="p4c",
                  heading="Second pass — P4-C held-out confirmation",
                  cite=("p4c-confirm",), note=None, transcripts=None,
-                 dating=None):
+                 dating=None, publications=()):
     """The phase-4 second pass — the GATE-G38-authorized
     hh-p4-c-confirmation/1 fold rendered verbatim (R7.7): the §8.8
     two-statement claims, the typed dispositions, resolved/unresolved
@@ -2634,8 +2666,8 @@ def _p4c_section(p, pkts, key="p4c",
         "<h3>Claims — §8.8 two-statement form verbatim</h3>",
         '<p class="meta">claims form %s · estimand use %s</p>'
         % (_span(cl["form"]), _span(c["estimand"]["use_as"])),
-        '<p class="prose">%s</p>' % _span(cl["statement_confirmatory"]),
-        '<p class="prose">%s</p>' % _span(cl["statement_exploratory"]),
+        _plain(pkts, cite[0], publications, _verbatim88(cl))
+        or _verbatim88(cl),
         _tree_table(cl["labels"], "mandatory labels (verbatim)"),
         "<h3>Family</h3>",
         '<p class="meta">family %s · method %s · α %s · note %s</p>'
@@ -2738,7 +2770,8 @@ def _p4c_completion_section(p, pkts, publications=()):
                     "landed on the public HF dataset "
                     "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)",
         dating=_publication_dating(publications, pkts,
-                                   "p4c-confirm-completion"))
+                                   "p4c-confirm-completion"),
+        publications=publications)
 
 
 def phase4_page(sd, pkts, commit, publications=()):
@@ -2793,8 +2826,10 @@ def phase4_page(sd, pkts, commit, publications=()):
             heading=("History — the executed 11-26 P4-C fold"
                      if p.get("p4c_completion") else
                      "Second pass — P4-C held-out confirmation"),
-            dating=_publication_dating(publications, pkts, "p4c-confirm")),
+            dating=_publication_dating(publications, pkts, "p4c-confirm"),
+            publications=publications),
         "<h2>First pass — fp-w4x capability demonstration</h2>",
+        _plain(pkts, "p4-fp"),
         '<p class="meta">the exploratory first pass below is context, '
         'not the confirmatory result — the held-out confirmation is '
         'the second pass above</p>',
