@@ -24,6 +24,11 @@ legs):
   labels      REQ-XD-092 labels; mutation (i)               (AC-12)
   calibration block complete; digest+count recomputed       (AC-13)
   dispositions typed tiles same structure; unmet{s1_failed} (AC-14)
+  units       R8.8 REQ-LB-017: every *_ppm member projects as ppm and
+              µ$ members as micros_usd, over all projected keys (F22)
+  keyshape    R8.8 F19 / REQ-LB-338: every site-data leaf is a
+              value/text/absent/derived key with src, or a declared
+              structural scalar; a key outside the shape fails
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
@@ -40,7 +45,8 @@ SITE = Path(__file__).resolve().parent.parent
 ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
-from hhsite import components, derive, packets, project, values  # noqa: E402
+from hhsite import (components, derive, packets, project,  # noqa: E402
+                    sitekeys, values)
 import build  # noqa: E402
 
 fails = 0
@@ -405,6 +411,94 @@ def leg_figures():
        "descriptive Pareto caption, full anatomy; no bars")
 
 
+def _bodies():
+    return {n: json.loads(t)["body"]
+            for n, t in build.emit_bodies()[2].items()}
+
+
+def leg_units():
+    """REQ-LB-017 (note 46 F22): unit inference over every projected key
+    — a *_ppm integer is never a count; a micros (µ$) member is
+    micros_usd; micro-hours stay counts. Fails on the pre-R8.8 _tree
+    (every integer 'count')."""
+    n0 = fails
+    seen = {"ppm": 0, "micros_usd": 0}
+
+    def walk(o):
+        if isinstance(o, dict):
+            if "unit" in o and isinstance(o.get("src"), dict):
+                key = o["src"]["ptr"].rsplit("/", 1)[-1]
+                want = project.tree_unit(o["src"]["ptr"])
+                if want != "count" and o["unit"] != want:
+                    fail("units", "%s#%s: unit %r, want %r"
+                         % (o["src"]["path"], o["src"]["ptr"], o["unit"],
+                            want))
+                if key.endswith("_hours_micros") and o["unit"] != "count":
+                    fail("units", "micro-hours projected as %r" % o["unit"])
+                seen[want] = seen.get(want, 0) + 1
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    for body in _bodies().values():
+        walk(body)
+    for k, want in (("/a/alpha_ppm", "ppm"), ("/x/cost/per_trial/micros",
+                    "micros_usd"), ("/g/instance_hours_micros", "count"),
+                    ("/c/flagged", "count"), ("/p/0", "count")):
+        if project.tree_unit(k) != want:
+            fail("units", "tree_unit(%s) != %s" % (k, want))
+    if fails == n0:
+        ok("units", "%d ppm + %d µ$ keys carry real units"
+           % (seen["ppm"], seen["micros_usd"]))
+
+
+def leg_keyshape():
+    """F19 key shape (split review SR-04): the committed bodies hold only
+    shape keys or declared structural scalars; mutations fail."""
+    n0 = fails
+    bodies = _bodies()
+    for name, body in sorted(bodies.items()):
+        for e in sitekeys.shape_errors(name, body)[:3]:
+            fail("keyshape", e)
+    src = {"path": "p", "ptr": "/x", "sha256": "0" * 64}
+    good = (({"src": src, "unit": "ppm", "v": 5}, "value"),
+            ({"src": src, "text": "t"}, "text"),
+            ({"state": "not_computed", "reason": "r"}, "absent"),
+            ({"absent_state": "refused", "x": 1}, "absent"),
+            ({"derived": "D-3", "inputs": [src], "value": [1]}, "derived"))
+    for o, k in good:
+        if sitekeys.kind_of(o) != k:
+            fail("keyshape", "%r not a %s key" % (o, k))
+    bad = ({"unit": "ppm", "v": 5}, {"src": src, "text": 3},
+           {"src": dict(src, sha256="x"), "text": "t"},
+           {"src": src, "unit": "count", "v": "5"},
+           {"state": ""}, {"src": src, "text": "t", "extra": 1})
+    for o in bad:
+        if sitekeys.kind_of(o) is not None:
+            fail("keyshape", "%r accepted as a key" % o)
+    mut = json.loads(json.dumps(bodies["tfp.json"]))
+    mut["harnesses"][0]["theta"]["raw_number"] = 640000
+    if not sitekeys.shape_errors("tfp.json", mut):
+        fail("keyshape", "a bare scalar key outside the shape passed")
+    try:
+        sitekeys.read_key(bodies["tfp.json"], "/harnesses/0/id")
+        fail("keyshape", "read_key returned a non-key scalar")
+    except values.Refusal:
+        pass
+    try:
+        sitekeys.read_key(bodies["tfp.json"], "/harnesses/0/no_such")
+        fail("keyshape", "read_key returned a missing member")
+    except sitekeys.KeyAbsent:
+        pass
+    if sitekeys.kind_of(sitekeys.read_key(
+            bodies["tfp.json"], "/harnesses/0/theta/point")) != "value":
+        fail("keyshape", "read_key did not return the θ value key")
+    if fails == n0:
+        ok("keyshape", "%d site-data bodies in the F19 shape; %d mutations "
+           "refused" % (len(bodies), len(bad) + 2))
+
+
 def main():
     if len(sys.argv) > 1:
         print("test_sitedata: usage: test_sitedata.py", file=sys.stderr)
@@ -420,6 +514,8 @@ def main():
         leg_absents()
         leg_formatter()
         leg_figures()
+        leg_units()
+        leg_keyshape()
     print("test_sitedata: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

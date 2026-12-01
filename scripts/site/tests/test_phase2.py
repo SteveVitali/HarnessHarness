@@ -12,7 +12,8 @@ check-site.sh's — proven here at generator/test level):
   js-audit    shipped JS carries no arithmetic on values            (AC-3)
   frontier    monograms+direct labels, no series token, D-5 caption (AC-4)
   goldens     band fragment + frontier SVG byte-equal committed     (AC-2/4)
-  public      fp paths render publication-pending, no values        (AC-5)
+  public      frozen p2-fp + record: /phase-2/ + fp pages live; the
+              fixture-backed pages stay publication-pending (R8.8)
   conditional a dropped-'descriptive' band label fails the leg      (AC-2)
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
@@ -246,18 +247,39 @@ def leg_pages(tmp):
 
 
 def leg_public(tmp):
+    """REQ-LB-001/003 (R8.8 inverts the pre-R8.8 leg — note 46 F10/F26):
+    with p2-fp frozen and a phase-2 record pinning the set, the public
+    profile renders /phase-2/ and the first-pass pages from the packet
+    (no absent block, p2-fp provenance); the fixture-backed pilot, quote
+    and trial pages stay internal-only (publication-pending). On the
+    844f199d gate this leg fails: every page below was gate-pending."""
     texts, _b = _page(tmp, profile="public")
-    for rel in ("phase-2/fp/index.html",
-                "phase-2/fp/frontier/index.html"):
+    p2 = json.loads((SITE / "config" / "inputs.json").read_text())
+    path = next(e["path"] for e in p2["inputs"] if e["id"] == "p2-fp")
+    n0 = fails
+    for rel in ("phase-2/index.html", "phase-2/fp/index.html",
+                "phase-2/fp/frontier/index.html",
+                "phase-2/fp/noise/index.html",
+                "phase-2/fp/tasks/index.html"):
+        h = texts.get(rel, "")
+        if "publication gate pending" in h or 'class="absent"' in h:
+            fail("public", "%s not rendered from the frozen packet" % rel)
+        if 'data-src="%s#' % path not in h:
+            fail("public", "%s carries no p2-fp provenance" % rel)
+        if "fixture ·" in h or "Hermes Agent" in h:
+            fail("public", "%s carries fixture values" % rel)
+    for rel in ("phase-2/pilot/index.html", "phase-2/quote/index.html",
+                "phase-2/fp/trial/index.html"):
         h = texts.get(rel, "")
         if "publication gate pending" not in h:
-            fail("public", "%s not publication-pending" % rel)
-        if "640000" in h or "Hermes Agent" in h \
-                or "fixture ·" in h:
-            fail("public", "%s carries fixture values" % rel)
-    else:
-        ok("public", "fixture pages refused — publication pending, no "
-           "values")
+            fail("public", "fixture page %s not publication-pending" % rel)
+    ov = texts.get("phase-2/index.html", "")
+    for want in ("θ (interval)", "pass^k", "pass@k", "<h2>Family</h2>",
+                 "<h2>Integrity</h2>"):
+        if want not in ov:
+            fail("public", "/phase-2/ overview lacks %r" % want)
+    if fails == n0:
+        ok("public", "frozen-packet pages live; fixture pages refused")
 
 
 def leg_goldens(tmp):

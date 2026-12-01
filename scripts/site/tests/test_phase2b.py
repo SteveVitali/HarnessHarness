@@ -19,6 +19,7 @@ Legs map to the ticket ACs (checker legs live in check-site.sh):
 
 Exit 0 green, 1 a leg failed.
 """
+import html
 import json
 import re
 import sys
@@ -43,6 +44,13 @@ def fail(n, m):
     global fails
     fails += 1
     print("test_phase2b: FAIL [%s] %s" % (n, m), file=sys.stderr)
+
+
+def _disp(body):
+    """A site-data body's packet disposition as the page renders it
+    (escaped text) — the packet's own typed token, never a list of
+    expected spellings."""
+    return html.escape(body["packet_disposition"]["text"], quote=True)
 
 
 def _page(tmp, profile="internal"):
@@ -76,8 +84,10 @@ def main():
         elif tfpb2.get("verbatim_structure"):
             # The executed-W4 packet: landed values beside typed
             # not_run/unavailable markers, rendered verbatim.
-            if not no or ("not_run{" not in no
-                          and "unavailable{" not in no):
+            # R8.8: the packet's own disposition text, verbatim — the
+            # pre-R8.8 marker list matched only the calibration block's
+            # 'unavailable{no .git}' source commit (note 46 F11)
+            if not no or _disp(tfpb2) not in no:
                 fail("noise", "W4 verbatim noise page lacks the typed "
                      "dispositions")
             elif 'class="absent-token"' not in no:
@@ -215,10 +225,7 @@ def main():
                 fail("trials", "noindex absent")
             if sitepages.CANARY not in tr or sitepages.CANARY not in fr:
                 fail("trials", "canary absent")
-            if not any(m in fr for m in
-                       ("withheld{", "not_run{", "unavailable{",
-                        "refused{")) \
-                    or "huggingface.co" in fr:
+            if _disp(tfi) not in fr or "huggingface.co" in fr:
                 fail("trials", "typed-disposition trial index wrong")
             else:
                 ok("trials", "noindex + canary + typed disposition, no "
@@ -288,9 +295,8 @@ def main():
                 ok("fp-grid", "withheld fp pages carry the typed "
                    "disposition")
         elif tfp.get("verbatim_structure"):
-            if not any(m in fg and m in tr
-                       for m in ("withheld{", "not_run{",
-                                 "unavailable{", "refused{")):
+            if _disp(tfp) not in fg or _disp(
+                    json.loads(bodies["trials-fp.json"])["body"]) not in tr:
                 fail("fp-grid", "verbatim fp pages lack the typed "
                      "disposition")
             else:

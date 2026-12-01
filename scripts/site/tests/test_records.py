@@ -502,6 +502,54 @@ def leg_terms():
                "mutation refused: %s" % name)
 
 
+def leg_producer_records():
+    """REQ-LH-009 producer-record leg (R8.8 contributor; split review
+    SR-07): every committed producer record lives under
+    docs/build/reports/ and inputs.json names none before its landing
+    commit pins it in a publication record. R8.2's records pass
+    retroactively; each mutation fails the leg by name."""
+    n0 = fails
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"],
+                         capture_output=True, check=True).stdout
+    rels = [r for r in out.decode().split("\0")
+            if r.endswith((".json", ".md"))]
+    files = [(r, (ROOT / r).read_bytes()) for r in rels
+             if (ROOT / r).is_file()]
+    cfg = json.loads((ROOT / "scripts/site/config/inputs.json").read_text())
+    named = {e["path"] for e in cfg["inputs"]}
+    errs, found = records.producer_record_errors(files, named, set())
+    want = {"docs/build/reports/spend/2026-11-30-spend-summary.json",
+            "docs/build/reports/2026-11-30-launch-record-corrections.md"}
+    if errs:
+        fail("producer-records", "committed tree: %s" % errs[0])
+    if not want <= set(found):
+        fail("producer-records", "R8.2's records not recognised: %s"
+             % sorted(want - set(found)))
+    spend = "docs/build/reports/spend/2026-11-30-spend-summary.json"
+    body = dict(files)[spend]
+    note = dict(files)[
+        "docs/build/reports/2026-11-30-launch-record-corrections.md"]
+    cases = (
+        ("named before landing", files, named | {spend}, set(), True),
+        ("named and pinned (the landing commit)", files, named | {spend},
+         {spend}, False),
+        ("record outside docs/build/reports/",
+         [("docs/results/spend-summary.json", body)], set(), set(), True),
+        ("corrections note outside docs/build/reports/",
+         [("docs/2026-12-01-launch-record-corrections.md", note)], set(),
+         set(), True),
+        ("validator fixture", [("scripts/site/fixtures/records/x.json",
+                                body)], set(), set(), False))
+    for label, fs, nm, pn, bad in cases:
+        e, _f = records.producer_record_errors(fs, nm, pn)
+        if bool(e) != bad:
+            fail("producer-records", "%s: %s" % (label, e or "accepted"))
+    if fails == n0:
+        ok("producer-records", "%d producer record(s) under %s; %d "
+           "mutation(s) decided" % (len(found), records.PRODUCER_ROOT,
+                                     len(cases)))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="trec-")
     mod = _load_producer()
@@ -515,6 +563,7 @@ def main():
     leg_dispositions(mod)
     leg_corrections()
     leg_terms()
+    leg_producer_records()
     if fails:
         print("test_records: %d failure(s)" % fails, file=sys.stderr)
         return 1

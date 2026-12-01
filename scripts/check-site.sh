@@ -69,7 +69,7 @@ root = Path(sys.argv[1]).resolve()
 profile = sys.argv[2]
 site_arg = sys.argv[3] or ""
 sys.path.insert(0, str(root / "scripts" / "site"))
-from hhsite import components, packets, publication, values  # noqa: E402
+from hhsite import components, packets, publication, sitekeys, values  # noqa: E402
 import hhsite.sitepages as sp  # noqa: E402
 
 fails = 0
@@ -173,7 +173,8 @@ class ProvParse(HTMLParser):
         if a.get("data-src"):
             self.items.append((a["data-src"], a.get("data-sha", ""),
                                "".join(txt).strip(),
-                               "num" in (a.get("class") or "").split()))
+                               "num" in (a.get("class") or "").split(),
+                               a.get("data-fmt"), a.get("aria-label")))
         if self._stack:
             self._stack[-1][2].extend(txt)
 
@@ -474,20 +475,26 @@ try:
         root / "scripts" / "site" / "config" / "inputs.json", root)
     published_here = {"phase-1"} if profile == "internal" \
         else {d["phase"] for _r, d in records}
-    # the internal profile renders a phase when its declared input set
-    # is present — the same gate the renderer applies (X-07); the
-    # public profile still needs the pinning publication record.
+    # R8.8 (REQ-LB-001/002): which phases MUST render live is derived
+    # from the records and the declared inputs here — never from the
+    # renderer's own gate (sitepages.phases_live), so a renderer that
+    # wrongly withholds a record-pinned phase fails this leg. Internal:
+    # a phase whose input set is declared; public: a phase a committed
+    # record pins whose input set is declared.
     _have = {i.id for i in _pub_inp}
-    _input_sets = {"phase-2": {"p2-fp", "p2-pilot", "p2-quote",
-                             "p2-index"},
-                   "phase-3": {"p3-l1", "p3-l2", "p3-l3"},
-                   "phase-4": {"p4-fp", "p3-l2", "p4c-confirm"}}
-    if profile == "internal":
-        published_here |= {ph for ph, ids in _input_sets.items()
-                           if ids <= _have}
+    for ph, need in sp.PHASE_INPUT_SETS.items():
+        if not need <= _have:
+            published_here.discard(ph)
+        elif profile == "internal":
+            published_here.add(ph)
+    # a phase-2 record over a p2-fp that is not frozen can never render
+    # publicly (a fixture never does) — its own failure, not a pass
+    _p2 = next((i for i in _pub_inp if i.id == "p2-fp"), None)
+    _p2_unfrozen = profile == "public" and "phase-2" in published_here \
+        and not getattr(_p2, "frozen", False)
 except Exception:  # noqa: BLE001
     published_here = set()
-    _input_sets = {}
+    _p2_unfrozen = False
 
 bad = []
 if ev:
@@ -558,6 +565,36 @@ if ev:
                     and "publication gate pending" in htmls[rel]:
                 bad.append("%s pinned by a record but renders "
                            "gate-pending" % rel)
+    if _p2_unfrozen:
+        bad.append("a phase-2 record pins the set but p2-fp is not "
+                   "frozen — the public phase-2 pages cannot render")
+    # REQ-LB-002 (R8.8; note 46 F10): a phase rendered live may not
+    # show ANY absent block on its overview or first-pass pages — not
+    # only the 'publication gate pending' string (the 844f199d /phase-2/
+    # carried URL_MAP's generic absent block and stayed green).
+    for ph in sorted(p for p in published_here if p != "phase-1"):
+        rels = ["%s/index.html" % ph]
+        if ph == "phase-2":
+            rels += ["%sindex.html" % u for u in sp.P2_FROZEN_PATHS[1:]]
+        for rel in rels:
+            h = htmls.get(rel)
+            if h is None:
+                bad.append("%s (%s live) not rendered" % (rel, ph))
+            elif 'class="absent"' in h or "publication gate pending" in h:
+                bad.append("%s renders an absent block although %s is "
+                           "live in this profile" % (rel, ph))
+    # REQ-LB-006 (R8.8; note 46 F12): /method/ is phase-1-gated, but each
+    # section renders from its own phase's input — a section may cite a
+    # phase-N packet only when phase N renders live in this profile.
+    if "method/index.html" in htmls:
+        _phase_of = {i.path: i.phase for i in _pub_inp}
+        for m_ in re.finditer(r'data-src="([^"#]+)#',
+                              htmls["method/index.html"]):
+            ph = _phase_of.get(m_.group(1))
+            if ph and ph not in published_here:
+                bad.append("method/index.html cites %s (%s) although %s "
+                           "is not live" % (m_.group(1), ph, ph))
+                break
     # skeleton digits (mutation r): an absent state never carries one
     for rel, h in htmls.items():
         for body in components._skeleton_bodies(h):
@@ -632,7 +669,7 @@ for (p, ptr), (obj, s) in sd_vals.items():
 for rel, h in htmls.items():
     pp = ProvParse()
     pp.feed(h)
-    for src, sha, text, is_num in pp.items:
+    for src, sha, text, is_num, fmt, aria in pp.items:
         p, _, ptr = src.partition("#")
         inp = _inputs.get(p)
         f = root / p
@@ -648,18 +685,68 @@ for rel, h in htmls.items():
                        % (rel, sha[:12], actual[:12], src))
             continue
         obj = sd_vals.get((p, ptr))
+        if obj is None and inp is None and \
+                p.startswith("docs/results/publication/"):
+            # R8.8 (REQ-LA-006): a metadata span citing a publication
+            # record displays that record's member verbatim
+            try:
+                node = json.loads(f.read_text())
+                for tok in [t for t in ptr.split("/") if t]:
+                    node = node[int(tok)] if isinstance(node, list) \
+                        else node[tok]
+            except (ValueError, KeyError, IndexError, TypeError):
+                bad.append("%s: data-src %s misses in its record"
+                           % (rel, src))
+                continue
+            if text != str(node):
+                bad.append("%s: %r is not record value %r (%s)"
+                           % (rel, text[:40], str(node)[:40], src))
+            continue
         if obj is None:
             continue  # provenance may cite a packet member not in site-data
         o = obj[0]
-        if "text" in o:
-            want = o["text"]
-        else:
-            want = sp._fmt_value(o)
-        # value positions are marked class="num"; other spans may cite
-        # provenance loosely beside composite display text
+        try:
+            want = sitekeys.expected_display(o, fmt, sp._fmt_value)
+        except values.Refusal as e:
+            bad.append("%s: %s (%s#%s)" % (rel, e, p, ptr))
+            continue
+        # value positions are marked class="num": the display carries
+        # the D-1/D-2 value (or its registered transform). R8.8
+        # (REQ-LB-019; note 46 F4/F5): a text span — a data-src element
+        # without class="num" over a site-data text object — displays
+        # that text byte-for-byte or its registered transform; other
+        # spans may cite a value loosely beside composite display text.
+        if fmt in sitekeys.LABEL_PRESENTATIONS:
+            text = (aria or "").strip()
         if is_num and want and want != "—" and want not in text:
             bad.append("%s: displayed %r does not carry packet value %r "
                        "(%s#%s)" % (rel, text[:40], want, p, ptr))
+        # (byte-for-byte after HTML unescape and an outer-whitespace
+        # strip — the parser strips element text; ADR-0461)
+        elif not is_num and ("text" in o or fmt) \
+                and text != want.strip():
+            bad.append("%s: text span %r is not its site-data text %r "
+                       "byte-for-byte (%s#%s)"
+                       % (rel, text[:40], want[:40], p, ptr))
+# REQ-LB-019 (R8.8; note 46 F5): the §8.8 two-statement claims are
+# present verbatim on /phase-4/ — each statement as a text span citing
+# its packet pointer (the text-span rule above then pins it byte-for-
+# byte), so a generator-side paraphrase or a dropped statement fails
+# provenance, not only determinism.
+_p4 = sd_docs.get("phase4.json", {}).get("body", {})
+if "phase-4" in published_here and "phase-4/index.html" in htmls:
+    pp4 = ProvParse()
+    pp4.feed(htmls["phase-4/index.html"])
+    cited = {it[0] for it in pp4.items}
+    for key in ("p4c", "p4c_completion"):
+        cl = (_p4.get(key) or {}).get("claims", {})
+        for st in ("statement_confirmatory", "statement_exploratory"):
+            o = cl.get(st)
+            if isinstance(o, dict) and "src" in o and \
+                    "%s#%s" % (o["src"]["path"], o["src"]["ptr"]) \
+                    not in cited:
+                bad.append("phase-4/index.html: §8.8 %s.%s not rendered "
+                           "verbatim with provenance" % (key, st))
 if bad:
     for b in bad[:8]:
         fail("provenance", b)
@@ -940,7 +1027,13 @@ for rel, h in htmls.items():
         if u.startswith(("#", "data:", "mailto:")):
             continue
         if u.startswith("https://github.com/") and "/blob/" in u:
-            p = u.split("/blob/", 1)[1].split("/", 1)[1]
+            seg, _s, p = u.split("/blob/", 1)[1].partition("/")
+            # REQ-LB-005 (R8.8; note 46 F11): the commit segment is 7–40
+            # lowercase hex — 'unavailable{no .git}' never passes again
+            if not sp.COMMIT_RE.match(seg):
+                bad.append("%s: repository link commit segment %r is not "
+                           "7–40 lowercase hex" % (rel, seg[:40]))
+                continue
             if not (root / p).exists():
                 bad.append("%s: repository link names absent path %s"
                            % (rel, p))
@@ -1045,6 +1138,7 @@ else:
 
 # ── leg 14: hygiene — no local paths, fixtures in public, secrets ──────
 bad = []
+ESCAPED_MARKUP = re.compile(r"&lt;/?(span|b|svg|a|code)\b")
 SECRET_RES = [
     r"ghp_[A-Za-z0-9]{20,}", r"gho_[A-Za-z0-9]{20,}",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"AKIA[0-9A-Z]{16}",
@@ -1085,6 +1179,12 @@ for where, t in scan.items():
         if not DATASET_ORIGINS and host in t:
             bad.append("%s: private dataset host %r referenced"
                        % (where, host))
+    # R8.8 (REQ-LB-011; note 46 F16): escaped tag markup in a rendered
+    # page is markup passed into an escaping parameter
+    if where.endswith(".html"):
+        for m in ESCAPED_MARKUP.finditer(t):
+            bad.append("%s: escaped markup %r in visible text"
+                       % (where, m.group(0)))
 if bad:
     for b in bad[:8]:
         fail("hygiene", b)

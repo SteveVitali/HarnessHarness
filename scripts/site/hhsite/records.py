@@ -14,6 +14,7 @@ producer's ``{path, sha256}``, inputs pinned with a recompute class
 (``prefix_ref``/``read_prefix`` for append-only inputs), no home path.
 """
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -475,7 +476,8 @@ def validate_terms_record(doc):
         errs.append("$.recorded_at: not a UTC timestamp")
     terms = doc["terms"]
     if not (isinstance(terms, list) and terms):
-        return errs + ["$.terms: empty"]
+        errs.append("$.terms: empty")
+        return errs
     seen = []
     for i, t in enumerate(terms):
         w = "$.terms[%d]" % i
@@ -504,8 +506,10 @@ def validate_terms_record(doc):
         if not (isinstance(rets, list) and rets):
             errs.append("%s.retrievals: empty" % w)
             continue
+        prev = None
         for j, r in enumerate(rets):
             rw = "%s.retrievals[%d]" % (w, j)
+            before, prev = prev, r
             e = _keys(r, rw, ("by", "from", "observed", "to"))
             if e:
                 errs.extend(e)
@@ -515,8 +519,8 @@ def validate_terms_record(doc):
             if not all(isinstance(r[k], str) and _UTC.match(r[k])
                        for k in ("from", "to")) or r["from"] > r["to"]:
                 errs.append("%s: from/to not ordered UTC timestamps" % rw)
-            if j and isinstance(rets[j - 1], dict) and \
-                    str(rets[j - 1].get("to", "")) > str(r["from"]):
+            if isinstance(before, dict) and \
+                    str(before.get("to", "")) > str(r["from"]):
                 errs.append("%s: retrievals out of order (append-only)" % rw)
         last = rets[-1]
         if isinstance(last, dict) and last.get("observed") != t["date_text"]:
@@ -528,3 +532,56 @@ def validate_terms_record(doc):
             errs.append("$.terms: required entry %r missing (REQ-LE-017)"
                         % need)
     return errs
+
+
+# ── REQ-LH-009 producer records (R8.8 contributor; CAP8.1 owns) ───────
+# Producer records — the external reference, the gap extract/analysis,
+# the spend rollup, the dataset scans and the corrections note — land as
+# build records under docs/build/reports/ before their publication batch
+# and are not site inputs until the landing commit (R8.23/R8.38) adds
+# them to inputs.json together with the publication record that pins
+# them (split review SR-07). R8.16/R8.21 append their schemas here.
+PRODUCER_ROOT = "docs/build/reports/"
+PRODUCER_SCHEMAS = frozenset({SPEND_SCHEMA})
+PRODUCER_NOTE_SUFFIXES = ("-launch-record-corrections.md",)
+# validator fixtures carry producer schemas by design — never records
+PRODUCER_FIXTURE_ROOTS = ("scripts/site/fixtures/",)
+_SCHEMA_KEY = re.compile(rb'"schema"\s*:\s*"([^"]+)"')
+
+
+def is_producer_record(rel, data):
+    """True when the repo file ``rel`` (bytes ``data``) is a producer
+    record: a JSON record whose top-level schema is a producer schema, or
+    the corrections note by its name."""
+    if rel.endswith(PRODUCER_NOTE_SUFFIXES):
+        return True
+    if not rel.endswith(".json") or not any(
+            s.encode() in data for s in PRODUCER_SCHEMAS):
+        return False
+    try:
+        doc = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return False
+    return isinstance(doc, dict) and doc.get("schema") in PRODUCER_SCHEMAS
+
+
+def producer_record_errors(files, named_paths, pinned_paths):
+    """REQ-LH-009's leg. ``files``: (repo-relative path, bytes) of every
+    committed file; ``named_paths``: the paths inputs.json names;
+    ``pinned_paths``: the paths any publication record pins. Returns
+    (violations, producer record paths found)."""
+    errs, found = [], []
+    for rel, data in files:
+        if rel.startswith(PRODUCER_FIXTURE_ROOTS) or \
+                not is_producer_record(rel, data):
+            continue
+        found.append(rel)
+        if not rel.startswith(PRODUCER_ROOT):
+            errs.append("producer record %s lives outside %s" %
+                        (rel, PRODUCER_ROOT))
+    for rel in sorted(set(found) & set(named_paths)):
+        if rel not in pinned_paths:
+            errs.append("inputs.json names producer record %s before its "
+                        "landing commit (no publication record pins it)"
+                        % rel)
+    return errs, sorted(found)

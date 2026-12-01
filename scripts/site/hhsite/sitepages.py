@@ -17,11 +17,14 @@ with no numbers (REQ-XF-128/129/142).
 """
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
-from . import components, derive, pages, raster, tokparse
+from . import (components, derive, pages, publication, raster,
+               sitekeys, tokparse)
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
                          stamp)
@@ -56,23 +59,45 @@ def tree_sha256(out_dir):
     return build_mock.tree_sha256(out_dir)
 
 
-def source_commit(root):
-    """The build's source commit from .git — deterministic per checkout,
-    never a wall clock (the REQ-XF-017 'build time' alias binds here)."""
-    git = Path(root) / ".git"
-    try:
-        head = (git / "HEAD").read_text().strip()
-        if head.startswith("ref:"):
-            ref = head.split(None, 1)[1]
-            f = git / ref
-            if f.is_file():
-                return f.read_text().strip()[:12]
-            for line in (git / "packed-refs").read_text().splitlines():
-                if line.endswith(ref):
-                    return line.split()[0][:12]
-        return head[:12]
-    except OSError:
-        return "unavailable{no .git}"
+REPO_BLOB = "https://github.com/SteveVitali/HarnessHarness/blob/"
+# REQ-LB-004/005: a commit is 7–40 lowercase hex; the links leg requires
+# the same shape in every blob URL (one definition — check-site imports it)
+COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
+COMMIT_ABSENT = "unavailable{no repository commit}"
+
+
+def source_commit(root, env=None):
+    """The build's source commit — deterministic per checkout, never a
+    wall clock (the REQ-XF-017 'build time' alias binds here).
+
+    REQ-LB-004 (R8.8; note 46 F11): resolved at the *repository root* —
+    ``git rev-parse HEAD`` when ``root/.git`` exists (a directory or a
+    worktree's ``gitdir:`` file), then ``GITHUB_SHA``, else ``None`` — a
+    typed absent that renders :data:`COMMIT_ABSENT` and no repository
+    link. Returns the 12-hex short form."""
+    root = Path(root)
+    if (root / ".git").exists():
+        try:
+            r = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                               capture_output=True, text=True, timeout=60)
+            sha = r.stdout.strip()
+            if r.returncode == 0 and COMMIT_RE.match(sha):
+                return sha[:12]
+        except (OSError, subprocess.SubprocessError):
+            pass
+    sha = (os.environ if env is None else env).get("GITHUB_SHA", "")
+    sha = sha.strip()
+    if COMMIT_RE.match(sha):
+        return sha[:12]
+    return None
+
+
+def blob_href(commit, path):
+    """A repository blob link at the source commit — ``None`` when the
+    commit is a typed absent (REQ-LB-004: no link, never a fake one)."""
+    if commit is None:
+        return None
+    return "%s%s/%s" % (REPO_BLOB, commit, path)
 
 
 def _is_absent(o):
@@ -133,15 +158,23 @@ def _receipt(inp, commit):
     return {"sha256": "…" + inp["sha256"][-8:],
             "schema": inp["schema"],
             "date": "",
-            "href": "https://github.com/SteveVitali/HarnessHarness/blob/"
-                    "%s/%s" % (commit, inp["path"])}
+            "href": blob_href(commit, inp["path"])}
+
+
+def _repo_link(commit, path):
+    """``<code>path</code>`` linked at the source commit, or plain when
+    the commit is a typed absent (REQ-LB-004)."""
+    href = blob_href(commit, path)
+    if href is None:
+        return "<code>%s</code>" % ESC(path)
+    return '<a href="%s"><code>%s</code> ↗</a>' % (ESC(href), ESC(path))
 
 
 def _calib(digest, count, commit):
     return [
         ("experiment id", EXPERIMENT_ID),
         ("site version", SITE_VERSION),
-        ("source commit", commit),
+        ("source commit", commit or COMMIT_ABSENT),
         ("packet-set digest", "%s · %d file(s)" % (digest, count)),
         ("generator", "%s %s · stdlib only" % (GENERATOR,
                                                GENERATOR_VERSION)),
@@ -213,7 +246,91 @@ def _pub_absent_page(claims, title, path, schema, gate, section, calib):
 
 
 # ── page builders ──────────────────────────────────────────────────────
-def home_page(sd, pkts, commit, published=None):
+def _key(body, ptr):
+    """An F19 site-data key (sitekeys.read_key) or, when the packet shape
+    lacks it, a typed absent — never a gap and never a non-key value.
+    R8.8's own renders (/phase-2/, the phase readings) read through it."""
+    try:
+        return sitekeys.read_key(body, ptr)
+    except sitekeys.KeyAbsent:
+        return {"state": "not_computed",
+                "reason": "member %s absent from this packet shape" % ptr}
+
+
+def _phase_readings(sd, pkts, commit, live):
+    """REQ-LB-010 (R8.8; note 46 F15): one reading per live phase 2–4,
+    from the site-data its page already renders (tfp / phase3 / phase4)
+    — the disposition verbatim, every number with its provenance."""
+    out = []
+    if live.get("phase-2"):
+        t = json.loads(sd["tfp.json"])["body"]
+        arms = t.get("harnesses") or t.get("rows") or []
+        detail = " · ".join(
+            "%s θ %s" % (ESC(r["id"]), _tree_cell(_key(r, "/theta/point")))
+            for r in arms)
+        out.append(_tile("Phase 2 — first pass",
+                         _tree_cell(_key(t, "/packet_disposition")), detail,
+                         stamp("inconclusive", "first pass"),
+                         _receipt(pkts["p2-fp"], commit)))
+    if live.get("phase-3"):
+        t = json.loads(sd["phase3.json"])["body"]
+        verdict = _key(t, "/verdict")
+        out.append(_tile("Phase 3 — HIR parity (L2)",
+                         _tree_cell(verdict),
+                         "claim %s · %s" % (_tree_cell(_key(t, "/claim")),
+                                            _tree_cell(_key(t, "/label"))),
+                         _verdict_stamp(verdict["text"])
+                         if "text" in verdict else "",
+                         _receipt(pkts["p3-l2"], commit)))
+    if live.get("phase-4"):
+        t = json.loads(sd["phase4.json"])["body"]
+        c = t.get("p4c_completion") or t["p4c"]
+        key = "p4c-confirm-completion" if t.get("p4c_completion") \
+            else "p4c-confirm"
+        for n in range(len(c["dispositions"])):
+            mem = _key(c, "/dispositions/%d/member" % n)
+            disp = _key(c, "/dispositions/%d/disposition" % n)
+            out.append(_tile(
+                "Phase 4 — P4-C held-out confirmation (%s)"
+                % mem.get("text", "member"),
+                _tree_cell(disp),
+                _tree_cell(_key(c, "/claims/statement_confirmatory")),
+                _verdict_stamp(disp["text"]) if "text" in disp else "",
+                _receipt(pkts[key], commit)))
+    return out
+
+
+CHANNELS = (("P1 · execution-surface replay", "phase-1", "phase-1/"),
+            ("P2 · comparative", "phase-2", "phase-2/"),
+            ("P3 · HIR parity", "phase-3", "phase-3/"),
+            ("P4 · sweeps", "phase-4", "phase-4/"))
+_GATE_TOKEN = re.compile(r"\bGATE-G[0-9]+\b")
+
+
+def _channel_state(ph, href, live, heads, ids, public):
+    """REQ-LB-026 (R8.8; note 46 F10): a P2–P4 home channel's stamp and
+    detail derive from the declared inputs and the committed records —
+    never constants. Live → the head record's gate (or 'no publication
+    record' internally); not live → the URL map's awaited gate, or
+    'publication gate pending' in public."""
+    if not live.get(ph):
+        if public:
+            return stamp("withheld", "Not yet published"), \
+                "publication gate pending"
+        gate = next(a[2] for u, _t, a, _s in pages.URL_MAP if u == href)
+        return stamp("absent", "Not yet available"), \
+            "awaits the %s gate" % gate
+    label = "first pass"
+    if ph == "phase-4" and "p4c-confirm" in ids:
+        label = "first pass + P4-C confirm"
+    head = heads.get(ph)
+    gate = _GATE_TOKEN.search(head[1].get("gate_row", "")) if head else None
+    detail = ("published — %s" % gate.group(0)) if gate else \
+        "internal — no publication record"
+    return stamp("inconclusive", label), detail
+
+
+def home_page(sd, pkts, commit, published=None, live=None, heads=None):
     """published=None → internal profile (all input-carrying content);
     a set → public profile (a phase's readings only when its record pins
     the input set — every other channel is 'not yet published')."""
@@ -224,6 +341,10 @@ def home_page(sd, pkts, commit, published=None):
     study = p1["dispositions"]["study"]
     xconf = p1["confounds"]
     p1_pub = published is None or "phase-1" in published
+    public = published is not None
+    live = live or {}
+    heads = heads or {}
+    ids = {i.id for i in pkts["inputs"]}
 
     body = ['<div class="hero"><h1 class="display-1">A harness lab that '
             'keeps its receipts.</h1>'
@@ -233,37 +354,17 @@ def home_page(sd, pkts, commit, published=None):
             'committed record you can open.</p></div>']
 
     body.append('<h2>Channels</h2><div class="cols">')
-    chans = [
-        ("P1 · execution-surface replay", "phase-1",
-         stamp("verified", "recorded · internal"),
-         "TB-core 0.1.1 · oracle · $0", "phase-1/"),
-        ("P2 · comparative", "phase-2",
-         stamp("absent", "Not yet available"),
-         "awaits the FP-S gate", "phase-2/"),
-        ("P3 · HIR parity", "phase-3",
-         stamp("absent", "Not yet available"),
-         "awaits the G-L1 gate", "phase-3/"),
-        ("P4 · sweeps", "phase-4",
-         stamp("absent", "Not yet available"),
-         "awaits FP-RESULTS", "phase-4/")]
-    for name, ph, state, detail, href in chans:
-        if published is not None and ph not in published:
-            state = stamp("withheld", "Not yet published")
-            detail = "publication gate pending"
-        elif published is not None and ph != "phase-1":
-            # a published first-pass phase: the page renders — the
-            # executed-W4 fold's landed values and typed verdicts
-            # verbatim under GATE-G31's decided scope (the R6.50
-            # withheld pins are superseded, never rewritten). Phase 4's
-            # head record is GATE-G38's second-pass publication
-            # ({p4-fp, p4c-confirm}; R7.7).
-            if ph == "phase-4":
-                state = stamp("inconclusive",
-                              "first pass + P4-C confirm")
-                detail = "published — GATE-G38"
+    for name, ph, href in CHANNELS:
+        if ph == "phase-1":
+            if public and ph not in published:
+                state, detail = stamp("withheld", "Not yet published"), \
+                    "publication gate pending"
             else:
-                state = stamp("inconclusive", "first pass — landed W4")
-                detail = "published — GATE-G31"
+                state, detail = stamp("verified", "recorded · internal"), \
+                    "TB-core 0.1.1 · oracle · $0"
+        else:
+            state, detail = _channel_state(ph, href, live, heads, ids,
+                                           public)
         body.append('<section class="card span-3 tile"><h3>%s</h3>'
                     '<p>%s</p><p class="micro">%s</p>'
                     '<p class="small"><a href="%s">open →</a></p></section>'
@@ -309,11 +410,17 @@ def home_page(sd, pkts, commit, published=None):
                 "(oracle arms) · s3/s4 met, s1 unmet"),
             stamp("failed", study["study"]["text"]), rec_s))
         for c in xconf:
+            # REQ-LB-010 (R8.8; note 46 F15): confounds sharing a task
+            # carry their slot ref — two slots, never a "duplicate"
+            slot = c.get("slot_ref") or {}
             body.append(_tile(
                 "Confound — %s" % c["task_id"]["text"],
                 '<span%s>%s</span>' % (prov_attrs(c["kind"]["src"]),
                                        ESC(c["kind"]["text"])),
-                ESC("records-in cross-check confound — never a verdict"),
+                "%s · slot %s" % (
+                    ESC("records-in cross-check confound — never a "
+                        "verdict"),
+                    _span(slot) if "text" in slot else _tree_cell(slot)),
                 stamp("inconclusive", c["disposition"]["text"]), rec_x))
         body.append(_tile(
             "Spend — phase 1",
@@ -321,6 +428,7 @@ def home_page(sd, pkts, commit, published=None):
             ESC("inference $0.00 (structured) · compute "
                 "unrecorded{pre_schema}"),
             stamp("absent", "unrecorded{pre_schema}"), rec_t3))
+    body.extend(_phase_readings(sd, pkts, commit, live))
     body.append('</div><h2>What we don\'t claim</h2>'
                 '<ul class="dont-claim">%s</ul>'
                 % "".join('<li class="prose">%s — <a href="limits/">'
@@ -344,11 +452,9 @@ def phase1_page(sd, pkts, commit):
 
     body = ['<h1 class="display-2">Phase 1 — execution-surface replay '
             'record</h1>',
-            '<p class="prose">The committed record is '
-            '<a href="https://github.com/SteveVitali/HarnessHarness/blob/'
-            '%s/%s"><code>%s</code> ↗</a> — an internal record, not '
-            'outside-verified.</p>'
-            % (commit, p1["record"]["path"], ESC(p1["record"]["path"])),
+            '<p class="prose">The committed record is %s — an internal '
+            'record, not outside-verified.</p>'
+            % _repo_link(commit, p1["record"]["path"]),
             '<h2>Honest bounds — verbatim from the record</h2>',
             _bounds_ol(p1["bounds"])]
 
@@ -380,10 +486,11 @@ def phase1_page(sd, pkts, commit):
     ])
     fig1 = figure(
         "fig-t3", "Tranche 3 — task-pair agreement",
+        # R8.8 (REQ-LB-011; note 46 F16): plain text — figure() escapes
+        # its subtitle, so a stamp() here rendered as escaped markup
         "%s · %s · %s — bound 1: %s"
         % (t3["endpoint"]["text"], t3["verdict"]["label"],
-           stamp("verified", t3["verdict"]["text"]),
-           p1["bounds"][0]["text"]["text"]),
+           t3["verdict"]["text"], p1["bounds"][0]["text"]["text"]),
         chart, rec_t3,
         [("estimand", "per-task resolved/unresolved directional agreement"),
          ("N × k", "30 × 1 (R=1)"),
@@ -483,12 +590,11 @@ def phase1_page(sd, pkts, commit):
         for lad in est["descriptive_bounds"]:
             est_rows.append(
                 ("descriptive bound — %s" % lad["label"]["text"],
-                 '<span%s>%s</span>' % (
-                     prov_attrs(lad["label"]["src"]),
-                     ESC("n=%s · %s · %s" % (
-                         _fmt_value(lad["n"]),
-                         lad["estimator"]["text"],
-                         lad["inference"]["text"])))))
+                 # R8.8 (REQ-LB-019): each displayed member cites itself
+                 # — the label text sits in the row name
+                 "n=%s · %s · %s" % (_span(lad["n"]),
+                                     _span(lad["estimator"]),
+                                     _span(lad["inference"]))))
             for brow in lad["bounds"]:
                 est_rows.append(
                     ("  eta %s — delta / minus / plus (ppm)"
@@ -577,43 +683,75 @@ def phase1_page(sd, pkts, commit):
                                     commit))
 
 
-def method_page(sd, pkts, commit):
+def _method_values(v):
+    """One filled method section's body (REQ-LB-006): every cell is a
+    projected key with its provenance or its typed marker."""
+    if "departures" in v:
+        dep = ['<li class="prose"><b>%s</b> — %s</li>'
+               % (ESC(d["id"]["text"]), _span(d["detail"]))
+               for d in v["departures"]]
+        dep.extend('<li class="prose"><b>%s</b> — %s</li>'
+                   % (_span(r["class"]), _span(r["repair"]))
+                   for r in v["repairs"])
+        return '<ul>%s</ul>' % "".join(dep)
+    if "egress_profile" in v:
+        rows = _val_table([
+            ("egress profile", _span(v["egress_profile"])),
+            ("slots admitted", _span(v["egress_admitted"])),
+            ("slots with no egress", _span(v["egress_none"])),
+        ])
+        return '%s<p class="small">%s</p>' % (
+            rows, _span(v["admission_mechanism"]))
+    if "prereg" in v:
+        return ('<p class="meta">references from the P4-C confirmation '
+                'packet (recorded %s) — the frozen prereg itself is not a '
+                'site input</p>%s%s'
+                % (_span(v["recorded_at"]),
+                   _tree_table(v["prereg"], "pre-registration"),
+                   _tree_table(v["input_manifest"], "frozen inputs")))
+    if "result" in v:
+        return _tree_table(v, "L1 conformance — precondition gate")
+    if "arms" in v:
+        return "".join(_tree_table(a["integrity"], "%s — integrity scan"
+                                   % a["arm"]) for a in v["arms"])
+    if "p2_completion" in v:
+        return "".join(_tree_table(a["completion"], "phase 2 — %s "
+                                   "completion" % a["arm"])
+                       for a in v["p2_completion"])
+    if "p4c_population" in v:
+        return _tree_table(v["p4c_population"], "phase 4 — P4-C population")
+    return _tree_table(v)
+
+
+def method_page(sd, pkts, commit, live=None, public=False):
+    """`/method/` — each section renders from its pinned input or its
+    designed absent state; in the public profile a section whose phase
+    is not live (no pinning record) renders gated (REQ-LB-006)."""
     claims = json.loads(sd["claims.json"])["body"]
     m = json.loads(sd["method.json"])["body"]
+    live = live or {}
     body = ['<h1 class="display-2">Method</h1>',
             '<p class="prose">Pre-registration, parity status, egress '
             'policy, scan coverage, missingness, discordances and '
             'repairs — one hub; each section renders what its packet '
             'carries or its designed absent state.</p><div class="cols">']
     for s in m["sections"]:
-        if _is_absent(s.get("state")):
-            body.append('<section class="card span-6"><h2>%s</h2>%s'
-                        '</section>'
-                        % (ESC(s["name"]),
-                           absent_block(s["state"]["reason"],
-                                        s["state"]["awaits"],
-                                        s["state"]["gate"],
-                                        bars=("w-wide", "w-mid"))))
-        elif "values" in s:
-            if "departures" in s["values"]:
-                dep = ['<li class="prose"><b>%s</b> — %s</li>'
-                       % (ESC(d["id"]["text"]), _span(d["detail"]))
-                       for d in s["values"]["departures"]]
-                dep.extend('<li class="prose"><b>%s</b> — %s</li>'
-                           % (_span(r["class"]), _span(r["repair"]))
-                           for r in s["values"]["repairs"])
-                items = "".join(dep)
-                inner = '<ul>%s</ul>' % items
-            else:
-                rows = _val_table([
-                    ("egress profile", _span(s["values"]["egress_profile"])),
-                    ("slots admitted", _span(s["values"]["egress_admitted"])),
-                    ("slots with no egress", _span(s["values"]["egress_none"])),
-                ])
-                inner = '%s<p class="small">%s</p>' % (
-                    rows, _span(s["values"]["admission_mechanism"]))
-            body.append('<section class="card span-6"><h2>%s</h2>%s'
-                        '</section>' % (ESC(s["name"]), inner))
+        ph = s.get("phase", "phase-1")
+        gated = public and ph != "phase-1" and not live.get(ph)
+        if gated:
+            inner = absent_block("not published — gated on the %s record"
+                                 % ph, "hh-site-publication/1",
+                                 "the %s publication gate" % ph,
+                                 bars=("w-wide", "w-mid"))
+        elif _is_absent(s.get("state")):
+            inner = absent_block(s["state"]["reason"],
+                                 s["state"]["awaits"],
+                                 s["state"]["gate"],
+                                 bars=("w-wide", "w-mid"))
+        else:
+            inner = _method_values(s["values"])
+        body.append('<section class="card span-6"><h2>%s</h2>%s'
+                    '</section>' % (ESC(s["name"]), inner))
     body.append('</div>')
     return pages.shell("Method", "method/", "".join(body),
                        _labels(claims, results=True), "method",
@@ -626,8 +764,9 @@ def spend_page(sd, pkts, commit):
     sp = json.loads(sd["spend.json"])["body"]
     rows = []
     for e in sp["entries"]:
-        rows.append(("<b>%s</b> — model" % e["name"], _span(e["usd"])))
-        rows.append(("<b>%s</b> — exposure" % e["name"],
+        # R8.8 (REQ-LB-011): _val_table escapes its keys — plain text
+        rows.append(("%s — model" % e["name"], _span(e["usd"])))
+        rows.append(("%s — exposure" % e["name"],
                      _span(e["exposure_micros"])
                      if not _is_absent(e["exposure_micros"])
                      else _absent_span(e["exposure_micros"])))
@@ -812,10 +951,20 @@ def data_page(sd, pkts, commit):
 # label strings are never copied onto a page.
 BAND_LABEL = ("observed-leader group · descriptive · 95% interval of "
               "difference covers 0 · leader selected from the same data")
-P2_FP_PATHS = ("phase-2/fp/", "phase-2/fp/frontier/", "phase-2/fp/noise/",
-               "phase-2/fp/tasks/", "phase-2/fp/trial/",
-               "phase-2/pilot/", "phase-2/quote/")
-FIXTURE_PAGES = {"phase-2/fp/index.html", "phase-2/fp/frontier/index.html"}
+# REQ-LB-001 (R8.8; note 46 F10): the frozen-packet phase-2 pages render
+# from p2-fp — publicly once p2-fp is frozen and a phase-2 record pins the
+# set; the fixture-backed pages stay internal-only until R8.23's landing
+# commit drops their inputs from the phase-2 set.
+P2_FROZEN_PATHS = ("phase-2/", "phase-2/fp/", "phase-2/fp/frontier/",
+                   "phase-2/fp/noise/", "phase-2/fp/tasks/")
+P2_FIXTURE_PATHS = ("phase-2/fp/trial/", "phase-2/pilot/", "phase-2/quote/")
+P2_FP_PATHS = (*P2_FROZEN_PATHS, *P2_FIXTURE_PATHS)
+P2_FIXTURE_IDS = frozenset({"p2-pilot", "p2-quote", "p2-index"})
+# the input set each phase's pages render from (the availability leg
+# imports this — one definition, CC1)
+PHASE_INPUT_SETS = {"phase-2": frozenset({"p2-fp"}),
+                    "phase-3": frozenset({"p3-l1", "p3-l2", "p3-l3"}),
+                    "phase-4": frozenset({"p4-fp", "p3-l2", "p4c-confirm"})}
 POP_CHOICES = (("joint", "joint"), ("raw", "raw"),
                ("errors_zero", "errors=0"))
 COST_CHOICES = (("model_spend_only", "model only"),
@@ -1215,17 +1364,20 @@ def _canary_note():
             'Terminal-Bench task-derived content.</p>' % CANARY)
 
 
-def _pip(kind, title=""):
+def _pip(kind, title="", src=None):
     """One grid pip (design/39 F11): filled resolved, hollow unresolved,
     hatched infra, dashed withheld, pennant integrity flag; agree/discord
-    marks on the phase-1 HH columns."""
+    marks on the phase-1 HH columns. ``src`` (R8.8, REQ-LB-019): the pip
+    displays a site-data text as its label — it carries the provenance
+    itself under the registered ``label`` presentation."""
     cls = {"resolved": "pip p-resolved", "unresolved": "pip p-unresolved",
            "infra": "pip p-infra", "withheld": "pip p-withheld",
            "agree": "pip p-agree", "discordant": "pip p-discordant",
            "inconclusive": "pip p-inconclusive",
            "unrostered": "pip p-unrostered"}.get(kind, "pip")
-    return ('<span class="%s" title="%s" aria-label="%s"></span>'
-            % (cls, ESC(title or kind), ESC(title or kind)))
+    prov = (' data-fmt="label"%s' % prov_attrs(src)) if src else ""
+    return ('<span class="%s" title="%s" aria-label="%s"%s></span>'
+            % (cls, ESC(title or kind), ESC(title or kind), prov))
 
 
 # ── /phase-2/fp/noise/ (REQ-XF-112) ────────────────────────────────────
@@ -1506,8 +1658,7 @@ def p1_tasks_page(sd, pkts, commit):
     for c in p1["tasks"]:
         def pip(v):
             return _pip("resolved" if v["text"] == "resolved"
-                        else "unresolved",
-                        "%s" % v["text"])
+                        else "unresolved", v["text"], v["src"])
         marks = []
         if c["confound"]["value"]:
             marks.append('<span class="micro">confound</span>')
@@ -1525,13 +1676,12 @@ def p1_tasks_page(sd, pkts, commit):
         rows.append(
             '<tr><td class="name"><a href="../trial/%s/">%s</a><br>'
             '<span class="micro">%s</span></td>'
-            '<td class="num">%s<span%s></span></td>'
-            '<td class="num">%s<span%s></span></td>'
+            '<td class="num">%s</td>'
+            '<td class="num">%s</td>'
             '<td class="num">%s</td><td class="num">%s</td>'
             '<td class="num">%s</td></tr>'
             % (ESC(tid), ESC(tid), ESC(c["stratum"]["text"]),
-               pip(c["o_verdict"]), prov_attrs(c["o_verdict"]["src"]),
-               pip(c["h_verdict"]), prov_attrs(c["h_verdict"]["src"]),
+               pip(c["o_verdict"]), pip(c["h_verdict"]),
                hh_a, hh_b, " ".join(marks)))
     table = ('<table class="data grid"><thead><tr><th>task</th>'
              '<th class="num">tb O — t3</th>'
@@ -1909,23 +2059,7 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
     claims = json.loads(sd["claims.json"])["body"]
     p = json.loads(sd["tfp.json"])["body"]
 
-    fam = p["family"]
-    fam_rows = "".join(
-        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
-        % (_tree_cell(m.get("member")),
-           _tree_cell(m.get("status") or m.get("disposition")),
-           _ppm_cell(m.get("raw_p_ppm", m.get("raw_ppm"))),
-           _ppm_cell(m.get("adjusted_ppm")))
-        for m in fam.get("members", []))
-    fam_tbl = ('<table class="data"><thead><tr><th>member</th>'
-               '<th>status</th><th>raw p</th><th>adjusted p</th></tr>'
-               '</thead><tbody>%s</tbody></table>' % fam_rows)
-    fam_head = ('<p class="meta">family %s · method %s · α %s · '
-                'reference %s</p>'
-                % (_tree_cell(fam.get("id")),
-                   _tree_cell(fam.get("method")),
-                   _ppm_cell(fam.get("alpha_ppm")),
-                   _tree_cell(fam.get("reference"))))
+    fam_html = _holm_table(p["family"])
 
     arm_sections = []
     for r in p["harnesses"]:
@@ -1960,7 +2094,7 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
         '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
         '<p class="meta">%s</p>' % ESC(p["executed_evidence"]["text"]),
         _pkt_cite(pkts, ("p2-fp",)),
-        "<h2>Family</h2>", fam_head, fam_tbl,
+        "<h2>Family</h2>", fam_html,
         '<h2>Exploratory family</h2>',
         '<p class="meta">%s · %s</p>'
         % (_tree_cell(p["exploratory_family"].get("id")),
@@ -1981,6 +2115,98 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
                        calib=_calib(pkts["_digest"], len(pkts["inputs"]),
                                     commit),
                        noindex="/trial/" in path)
+
+
+def _holm_table(fam):
+    """The confirmatory family's member rows — member, status, raw and
+    adjusted p (one renderer for /phase-2/, /phase-2/fp/ and /phase-4/)."""
+    rows = "".join(
+        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+        % (_tree_cell(m.get("member")),
+           _tree_cell(m.get("status") or m.get("disposition")),
+           _ppm_cell(m.get("raw_p_ppm", m.get("raw_ppm"))),
+           _ppm_cell(m.get("adjusted_ppm")))
+        for m in fam.get("members", []))
+    head = ('<p class="meta">family %s · method %s · α %s · reference %s'
+            '</p>' % (_tree_cell(fam.get("id")),
+                      _tree_cell(fam.get("method")),
+                      _ppm_cell(fam.get("alpha_ppm") or fam.get("alpha")),
+                      _tree_cell(fam.get("reference"))))
+    return ('%s<table class="data"><thead><tr><th>member</th>'
+            '<th>status</th><th>raw p</th><th>adjusted p</th></tr>'
+            '</thead><tbody>%s</tbody></table>' % (head, rows))
+
+
+def phase2_page(sd, pkts, commit):
+    """`/phase-2/` — the minimal overview (REQ-LB-003, R8.8; note 46
+    F10): per arm θ with its interval, pass^k / pass@k, the Holm family
+    and the integrity panel, every number from ``tfp.json`` with its
+    provenance; the full designed overview is R8.14's (REQ-LB-204)."""
+    claims = json.loads(sd["claims.json"])["body"]
+    p = json.loads(sd["tfp.json"])["body"]
+    # the frozen packet projects verbatim `harnesses`; a declared
+    # fixture projects computed `rows` — a member one shape lacks is a
+    # typed absent, never a gap (X-07)
+    arm_rows = p.get("harnesses") or p.get("rows") or []
+
+    def member(o, *keys):
+        """A container (integrity) directly; every key via _key (F19)."""
+        node = o
+        for k in keys:
+            node = node.get(k) if isinstance(node, dict) else None
+        if isinstance(node, dict) and sitekeys.kind_of(node) is None \
+                and "src" not in node:
+            return node  # a container; a malformed key refuses in _key
+        return _key(o, "/" + "/".join(keys))
+
+    arms = []
+    for r in arm_rows:
+        disp = member(r, "disposition")
+        arms.append(
+            '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
+            '</tr>' % (ESC(r["id"]),
+                       _verdict_stamp(disp["text"]) if "text" in disp
+                       else _tree_cell(disp),
+                       _tree_cell(member(r, "theta", "point")),
+                       _ppm_cell(member(r, "pass_at", "all_ppm"),
+                                 percent=True),
+                       _ppm_cell(member(r, "pass_at", "any_ppm"),
+                                 percent=True)))
+    arm_tbl = ('<table class="data"><thead><tr><th>arm</th>'
+               '<th>disposition</th><th>θ (interval)</th>'
+               '<th>pass^k</th><th>pass@k</th></tr></thead><tbody>%s'
+               '</tbody></table>' % "".join(arms))
+    first = arm_rows[0] if arm_rows else {}
+    notes = "".join('<p class="meta">%s</p>' % _tree_cell(member(first, *k))
+                    for k in (("theta", "label"), ("pass_at", "label")))
+    integ = "".join(
+        '<div class="arm-card"><h3>%s</h3>%s</div>'
+        % (ESC(r["id"]), _tree_table(member(r, "integrity")))
+        for r in arm_rows)
+    plabels = [p["labels"][k]["text"] for k in sorted(p["labels"])]
+    labels = _labels(claims, results=True)
+    labels.extend('<span class="micro">%s</span>' % ESC(x)
+                  for x in [*plabels, FIRST_PASS_LABEL])
+    body = [
+        '<h1 class="display-2">Phase 2 — comparative overview</h1>',
+        '<p class="meta">claim <code>%s</code> · packet disposition %s · '
+        'metric %s</p>'
+        % (_tree_cell(member(p, "claim")),
+           _tree_cell(member(p, "packet_disposition")),
+           _span(p["metric"])),
+        '<p class="meta">%s</p>' % _tree_cell(member(p,
+                                                     "expected_precision")),
+        _pkt_cite(pkts, ("p2-fp",)),
+        "<h2>Arms</h2>", notes, arm_tbl,
+        "<h2>Family</h2>", _holm_table(p["family"]),
+        "<h2>Integrity</h2>", integ,
+        '<p class="small">first pass: <a href="fp/">tranche</a> · '
+        '<a href="fp/frontier/">frontier</a> · <a href="fp/noise/">noise'
+        '</a> · <a href="fp/tasks/">per-task grid</a></p>']
+    return pages.shell("Phase 2 — comparative overview", "phase-2/",
+                       "".join(body), labels, "phase-2",
+                       calib=_calib(pkts["_digest"], len(pkts["inputs"]),
+                                    commit))
 
 
 def _fp_trials_withheld_page(sd, pkts, commit):
@@ -2104,31 +2330,24 @@ def phase3_page(sd, pkts, commit):
                                     commit))
 
 
-def _prob_str(ppm):
-    """Integer ppm → a 0–1 probability display at the packet's own
-    precision (50000 → '0.05', 45455 → '0.045455', 1000000 → '1')."""
-    if ppm % 1000000 == 0:
-        return str(ppm // 1000000)
-    return ("%.6f" % (ppm / 1000000.0)).rstrip("0").rstrip(".")
-
-
 def _ppm_cell(o, percent=False, sign=False):
-    """A projected *_ppm member at human units — probabilities as
-    decimals, rates/deltas as percent (D-2) — with the packet's raw ppm
-    annotated (the provenance leg needs the raw value in the displayed
-    text). A typed marker or absent member stays the packet's own
-    token, never a numeral."""
-    if isinstance(o, dict) and isinstance(o.get("v"), (int, float)):
-        v = o["v"]
-        txt = (derive.DERIVATIONS["D-2"]["fmt"](v, 0, "ppm")
-               if percent else _prob_str(v))
-        raw = str(v)
-        if sign and v > 0:
+    """A *_ppm member at human units (REQ-LB-017, R8.8; note 46 F22):
+    projected with unit ``ppm``, a rate/delta displays its D-2 percent
+    (the provenance leg compares exactly that) and a probability (p, α)
+    displays through the registered ``probability`` transform
+    (``data-fmt``, REQ-LB-019) — the raw-ppm annotation is gone. A
+    typed marker or absent member stays the packet's own token."""
+    if isinstance(o, dict) and o.get("unit") == "ppm" \
+            and isinstance(o.get("v"), (int, float)):
+        if percent:
+            txt, fmt = _fmt_value(o), ""
+        else:
+            txt = sitekeys.PRESENTATIONS["probability"](o)
+            fmt = ' data-fmt="probability"'
+        if sign and o["v"] > 0:
             txt = "+" + txt
-            raw = "+" + raw
-        txt = "%s <span class=\"micro\">(%s ppm)</span>" % (txt, raw)
-        return '<span class="num"%s>%s</span>' % (
-            prov_attrs(o.get("src")), txt)
+        return '<span class="num"%s%s>%s</span>' % (
+            fmt, prov_attrs(o.get("src")), ESC(txt))
     return _tree_cell(o)
 
 
@@ -2158,7 +2377,8 @@ def _p4c_bound_cell(b):
 
 def _p4c_section(p, pkts, key="p4c",
                  heading="Second pass — P4-C held-out confirmation",
-                 cite=("p4c-confirm",), note=None, transcripts=None):
+                 cite=("p4c-confirm",), note=None, transcripts=None,
+                 dating=None):
     """The phase-4 second pass — the GATE-G38-authorized
     hh-p4-c-confirmation/1 fold rendered verbatim (R7.7): the §8.8
     two-statement claims, the typed dispositions, resolved/unresolved
@@ -2278,7 +2498,12 @@ def _p4c_section(p, pkts, key="p4c",
 
     return "".join([
         "<h2>%s</h2>" % ESC(heading),
-        '<p class="meta">%s · schema %s · recorded %s · ticket %s</p>'
+        "" if dating is None else '<p class="meta">%s</p>' % dating,
+        # REQ-LB-007 (R8.8; note 46 F13): the packet's own recorded_at /
+        # ticket are shown as labelled verbatim packet fields — never
+        # rewritten, never presented as the fold's publication date
+        '<p class="meta">%s · schema %s · packet field <code>recorded_at'
+        '</code> %s · packet field <code>ticket</code> %s (verbatim)</p>'
         % (_span(c["packet_disposition"]), _span(c["schema"]),
            _span(c["recorded_at"]), _span(c["ticket"])),
         _pkt_cite(pkts, cite),
@@ -2345,45 +2570,62 @@ def _p4c_section(p, pkts, key="p4c",
     ])
 
 
-def _p4c_completion_section(p, pkts):
-    """The GATE-G39 completion-window amended fold — post-hoc labelled,
-    rendered through the same verbatim path as the executed packet."""
+def _publication_dating(publications, pkts, input_id):
+    """The first committed publication record that pins ``input_id`` —
+    its recorded_at, file and gate (REQ-LB-007: the completion fold's
+    dating comes from its publication record, not the packet). A typed
+    absent when no record pins it (e.g. an internal test build)."""
+    path = pkts.get(input_id, {}).get("path")
+    pinning = sorted(
+        (doc.get("recorded_at", ""), rel, doc)
+        for rel, doc in publications
+        if any(isinstance(i, dict) and i.get("path") == path
+               for i in doc.get("inputs", [])))
+    if not path or not pinning:
+        return _absent_span({"state": "not_yet_available",
+                             "reason": "no publication record pins %s"
+                                       % input_id})
+    at, rel, doc = pinning[0]
+    gate = _GATE_TOKEN.search(doc.get("gate_row", ""))
+    # REQ-LA-006 (R8.8): the date span cites its record — the provenance
+    # leg resolves #/recorded_at in that record and compares the text
+    rec = Path(__file__).resolve().parents[3] / rel
+    src = {"path": rel, "ptr": "/recorded_at",
+           "sha256": hashlib.sha256(rec.read_bytes()).hexdigest()}
+    return ("published <span%s>%s</span> — publication record "
+            "<code>%s</code>%s"
+            % (prov_attrs(src), ESC(at), ESC(rel.rsplit("/", 1)[-1]),
+               (" · %s" % ESC(gate.group(0))) if gate else ""))
+
+
+def _p4c_completion_section(p, pkts, publications=()):
+    """The GATE-G39 completion-window amended fold — the page's lead
+    result (REQ-LB-007, R8.8), labelled post-hoc and dated by its
+    publication record, rendered through the same verbatim path as the
+    executed packet (which follows it as history)."""
     if not p.get("p4c_completion"):
         return ""
     return _p4c_section(
         p, pkts, key="p4c_completion",
-        heading="Amended fold — completion window (post-hoc)",
+        heading="P4-C held-out confirmation — GATE-G39 completion fold "
+                "(post-hoc amended fold)",
         cite=("p4c-confirm-completion",),
-        note="post-hoc: GATE-G39 completion window re-executed the 3 "
-             "unresolved slots — 370/370 recorded; the executed "
-             "packet above is never rewritten",
+        note="post-hoc: the GATE-G39 completion window re-executed the 3 "
+             "unresolved slots — 370/370 recorded; the executed 11-26 "
+             "fold below is history and is never rewritten",
         transcripts="transcripts — the sanitized p4c run-root archive "
                     "landed on the public HF dataset "
-                    "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)")
+                    "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)",
+        dating=_publication_dating(publications, pkts,
+                                   "p4c-confirm-completion"))
 
 
-def phase4_page(sd, pkts, commit):
+def phase4_page(sd, pkts, commit, publications=()):
     claims = json.loads(sd["claims.json"])["body"]
     p = json.loads(sd["phase4.json"])["body"]
     fixture = bool(p.get("fixture"))
 
-    fam = p["family"]
-    fam_rows = "".join(
-        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
-        % (_tree_cell(m.get("member")),
-           _tree_cell(m.get("status") or m.get("disposition")),
-           _ppm_cell(m.get("raw_p_ppm", m.get("raw_ppm"))),
-           _ppm_cell(m.get("adjusted_ppm")))
-        for m in fam.get("members", []))
-    fam_tbl = ('<table class="data"><thead><tr><th>member</th>'
-               '<th>status</th><th>raw p</th><th>adjusted p</th></tr>'
-               '</thead><tbody>%s</tbody></table>' % fam_rows)
-    fam_head = ('<p class="meta">family %s · method %s · α %s · '
-                'reference %s</p>'
-                % (_tree_cell(fam.get("id")),
-                   _tree_cell(fam.get("method")),
-                   _ppm_cell(fam.get("alpha_ppm")),
-                   _tree_cell(fam.get("reference"))))
+    fam_html = _holm_table(p["family"])
 
     arm_sections = []
     for r in p["harnesses"]:
@@ -2424,13 +2666,18 @@ def phase4_page(sd, pkts, commit):
         _pkt_cite(pkts, ("p4-fp", "p3-l2", "p4c-confirm",
                          "p4c-confirm-completion")),
         _baseline_block(p),
-        _p4c_section(p, pkts),
-        _p4c_completion_section(p, pkts),
+        _p4c_completion_section(p, pkts, publications),
+        _p4c_section(
+            p, pkts,
+            heading=("History — the executed 11-26 P4-C fold"
+                     if p.get("p4c_completion") else
+                     "Second pass — P4-C held-out confirmation"),
+            dating=_publication_dating(publications, pkts, "p4c-confirm")),
         "<h2>First pass — fp-w4x capability demonstration</h2>",
         '<p class="meta">the exploratory first pass below is context, '
         'not the confirmatory result — the held-out confirmation is '
         'the second pass above</p>',
-        "<h2>Family</h2>", fam_head, fam_tbl,
+        "<h2>Family</h2>", fam_html,
         '<h2>Exploratory family</h2>',
         '<p class="meta">%s · %s</p>'
         % (_tree_cell(p["exploratory_family"].get("id")),
@@ -2504,6 +2751,26 @@ def _public_scan(html, where):
                       % (hit, where))
 
 
+def phases_live(inputs, publications, public):
+    """{phase: renders-live} for phases 2–4 — one gate for the pages,
+    the home channels and the availability leg (REQ-LB-001/026). A phase
+    is live when its input set is declared and, in the public profile,
+    a committed record pins it (phase 2 additionally needs a *frozen*
+    p2-fp: a fixture-labelled packet never renders publicly)."""
+    by_id = {i.id: i for i in inputs}
+    have = set(by_id)
+    published = {doc["phase"] for _rel, doc in publications}
+    out = {}
+    for ph, need in PHASE_INPUT_SETS.items():
+        ok = need <= have
+        if public:
+            ok = ok and ph in published
+            if ph == "phase-2":
+                ok = ok and getattr(by_id.get("p2-fp"), "frozen", False)
+        out[ph] = bool(ok)
+    return out
+
+
 def build(out_dir, inputs, digest, bodies, profile="internal",
           publications=()):
     """Render the site into out_dir: assets, rasterized glyph/OG,
@@ -2518,23 +2785,21 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
     published = {doc["phase"] for _rel, doc in publications} if public \
         else None
     p1_live = not public or (published and "phase-1" in published)
-    # The seal (X-07): the fp pages render only the declared fixture in
-    # the internal profile — never in public (REQ-XF-142), and only when
-    # the fixture input is present.
-    fp_live = (not public) and "p2-fp" in {i.id for i in inputs}
-    # All phase-2 fixture inputs share the fp gate — pilot, quote, the
-    # receipt index and the trial tree are fixture-labelled too (X-07).
-    p2_live = fp_live and {"p2-pilot", "p2-quote",
-                         "p2-index"} <= {i.id for i in inputs}
-    # Phase-3/4 share the same shape: internal renders when the inputs
-    # are declared (fixtures at stage (a), frozen records at stage (b));
-    # the public profile renders a phase only when a committed
-    # hh-site-publication/1 record pins its exact input set — GATE-G31's
-    # decided scope (REQ-XF-129, R6.50).
-    p3_live = (not public or "phase-3" in published) \
-        and {"p3-l1", "p3-l2", "p3-l3"} <= {i.id for i in inputs}
-    p4_live = (not public or "phase-4" in published) \
-        and {"p4-fp", "p3-l2", "p4c-confirm"} <= {i.id for i in inputs}
+    live = phases_live(inputs, publications, public)
+    ids = {i.id for i in inputs}
+    # REQ-LB-001: the frozen-packet phase-2 pages (overview + first
+    # pass) render from p2-fp — internal whenever it is declared, public
+    # only when it is frozen and a phase-2 record pins the set (the
+    # pre-R8.8 build hard-coded the public gate off — note 46 F10).
+    fp_live = live["phase-2"]
+    # The fixture-backed pilot, quote, receipt index and trial tree are
+    # fixture-labelled (X-07): internal only, never in public (REQ-XF-142).
+    p2_live = (not public) and fp_live and P2_FIXTURE_IDS <= ids
+    # Phase-3/4: internal renders when the inputs are declared; public
+    # renders a phase only when a committed hh-site-publication/1 record
+    # pins its exact input set — GATE-G31's decided scope (REQ-XF-129).
+    p3_live = live["phase-3"]
+    p4_live = live["phase-4"]
     p1_tasks_live = (not public) or (published
                                    and "phase-1" in published)
 
@@ -2555,13 +2820,14 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         (out / "site-data" / name).write_text(text_)
     (out / "robots.txt").write_text(ROBOTS_TXT)
 
-    commit = source_commit(site_root.parent)
+    commit = source_commit(site_root.parent.parent)
     pkts = {i.id: {"path": i.path, "schema": i.schema,
                    "sha256": i.sha256} for i in inputs}
     pkts["inputs"] = inputs
     pkts["_digest"] = digest
     calib = lambda: _calib(digest, len(inputs), commit)
     claims = json.loads(bodies["claims.json"])["body"]
+    heads = publication.chain_heads(publications)
 
     written = []
 
@@ -2580,15 +2846,18 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         written.append(str(target.relative_to(out)))
 
     real = {
-        "": lambda: home_page(bodies, pkts, commit, published=published),
+        "": lambda: home_page(bodies, pkts, commit, published=published,
+                              live=live, heads=heads),
         "phase-1/": lambda: phase1_page(bodies, pkts, commit),
-        "method/": lambda: method_page(bodies, pkts, commit),
+        "method/": lambda: method_page(bodies, pkts, commit, live=live,
+                                       public=public),
         "spend/": lambda: spend_page(bodies, pkts, commit),
         "limits/": lambda: limits_page(bodies, pkts, commit),
         "changelog/": lambda: changelog_page(bodies, pkts, commit,
                                              publications),
         "data/": lambda: data_page(bodies, pkts, commit),
         "about/": lambda: about_page(bodies, pkts, commit),
+        "phase-2/": lambda: phase2_page(bodies, pkts, commit),
         "phase-2/fp/": lambda: leaderboard_page(bodies, pkts, commit),
         "phase-2/fp/frontier/": lambda: frontier_page(bodies, pkts,
                                                      commit),
@@ -2600,7 +2869,8 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "phase-2/quote/": lambda: quote_page(bodies, pkts, commit),
         "phase-1/tasks/": lambda: p1_tasks_page(bodies, pkts, commit),
         "phase-3/": lambda: phase3_page(bodies, pkts, commit),
-        "phase-4/": lambda: phase4_page(bodies, pkts, commit),
+        "phase-4/": lambda: phase4_page(bodies, pkts, commit,
+                                        publications=publications),
     }
     for path, title, absent, section in pages.URL_MAP:
         if path == "specimen/":
@@ -2611,7 +2881,8 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
                     "not_yet_available", "hh-site-data/1", "GATE-G22")
                 emit(path, _pub_absent_page(claims, title, path, schema,
                                             gate, section, calib()))
-            elif path in P2_FP_PATHS and not p2_live:
+            elif path in P2_FROZEN_PATHS and not fp_live or \
+                    path in P2_FIXTURE_PATHS and not p2_live:
                 if public:
                     reason, schema, gate = absent or (
                         "not_yet_available", "hh-comparative-results/1",

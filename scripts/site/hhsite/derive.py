@@ -175,7 +175,11 @@ LAYOUT_FUNCS = frozenset({
     # 2026-11-28: ppm -> probability/percent display text — pure
     # formatting, recorded here like the SVG coordinate math, not a
     # derivation (the packet's raw ppm stays annotated beside it).
-    ("sitepages", "_prob_str"), ("sitepages", "_ppm_cell"),
+    ("sitepages", "_ppm_cell"),
+    # R8.8: the probability display moved to the registered presentation
+    # transforms (sitekeys.PRESENTATIONS — REQ-LB-019); the provenance
+    # leg recomputes it, so it stays formatting, not a derivation.
+    ("sitekeys", "prob_str"),
 })
 # The auditor's own public API — scanned differently (it formats violation
 # strings; it never transforms packet values). Not a derivation.

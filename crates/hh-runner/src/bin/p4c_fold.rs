@@ -18,6 +18,9 @@
 //!   descriptive-only cost, the exchangeability record, and the
 //!   terminal-state member CAP7.1 consumes.
 //!
+//! The manifest's `ticket=` and `recorded_at=` keys stamp the packet
+//! (REQ-LB-008, R8.8); a manifest without them refuses.
+//!
 //! `HH_FP_P4C_FOLD_INPUTS` names the manifest
 //! (`scripts/fp-p4c-fold-inputs.txt` by default). Deterministic —
 //! same inputs, byte-identical outputs. No network, no clock, $0.
@@ -133,12 +136,26 @@ fn emit(repo: &Path, inputs: &BTreeMap<String, String>) {
     let manifest = fp_p4c_fold::input_manifest(&manifest_entries);
 
     let earlier_refs: Vec<(&str, &Json)> = earlier.iter().map(|(r, j)| (*r, j)).collect();
+    // REQ-LB-008 (R8.8): the packet's ticket/recorded_at are emission
+    // parameters from the inputs manifest — never module constants.
+    let stamp = fp_p4c_fold::FoldStamp::new(
+        inputs
+            .get("ticket")
+            .map(String::as_str)
+            .unwrap_or_else(|| panic!("inputs manifest names no ticket=")),
+        inputs
+            .get("recorded_at")
+            .map(String::as_str)
+            .unwrap_or_else(|| panic!("inputs manifest names no recorded_at=")),
+    )
+    .unwrap_or_else(|e| panic!("fold stamp: {e}"));
     let packet = fp_p4c_fold::run_fold_c(
         &prereg,
         Some(&selection),
         Some(&window),
         &earlier_refs,
         &manifest,
+        stamp,
     )
     .unwrap_or_else(|e| panic!("fold: {e}"));
 

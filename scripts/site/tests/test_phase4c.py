@@ -21,11 +21,17 @@ generator/test level):
              not-the-pre-registered-target                       (AC-2)
   cost       descriptive cost rows carry the packet's own
              descriptive-only label and verbatim µ$ values (REQ-XD-224)
-  gate       the committed phase-4 publication record pins
-             {p4-fp, p3-l2, p4c-confirm} under GATE-G38; a gate_row
-             that names only GATE-G31 fails validation       (AC-1/AC-3)
+  gate       a phase-4 record names GATE-G38; the chain head pins the
+             current phase-4 input set (R8.8: the GATE-G39 head adds
+             p4c-confirm-completion); a gate_row that names only
+             GATE-G31 fails validation                   (AC-1/AC-3)
   public     the public profile renders the pinned page — the second
              pass live under GATE-G38, never 'gate pending'      (AC-1)
+  order      R8.8 REQ-LB-007/REQ-LA-006: /phase-4/ leads with the
+             GATE-G39 completion fold labelled post-hoc, dated by the
+             publication record that pins it; the executed 11-26 fold
+             follows as history; the packet's recorded_at/ticket show as
+             labelled verbatim packet fields (golden: the lead header)
   mutations  rewriting the verbatim confirmatory statement trips the
              provenance leg; a bare-'leader' label (dropping the
              packet's exact explanatory wording) trips the banned
@@ -162,13 +168,18 @@ def leg_gate():
     p4 = [(rel, r) for rel, r in recs if r.get("phase") == "phase-4"]
     if not any("GATE-G38" in r.get("gate_row", "") for _r, r in p4):
         fail("gate", "no phase-4 record names GATE-G38")
-    rel, head = p4[-1]
-    want = {"docs/build/reports/"
-            "2026-11-20-fp-w4x-results-p4-fp-frozen.json",
-            "docs/build/reports/"
-            "2026-11-26-fp-p4c-confirmation.json"}
+    # R8.8 (note 46 F9): the head is the chain head, never list order,
+    # and its pins equal the *current* phase-4 input set read from
+    # inputs.json — an invariant, not a living pin of one record
+    # (BM-TEST-01); the 2026-11-28 GATE-G39 head adds the completion.
+    rel, head = publication.chain_heads(p4)["phase-4"]
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    want = {e["path"] for e in cfg["inputs"] if e["phase"] == "phase-4"}
     if {i["path"] for i in head["inputs"]} != want:
-        fail("gate", "head record inputs != {p4-fp, p4c-confirm}")
+        fail("gate", "head record %s inputs != the current phase-4 "
+             "input set %s" % (rel, sorted(want)))
+    if any(rel == r for r in publication.superseded_rels(p4)):
+        fail("gate", "head record %s is superseded" % rel)
     if publication.validate(head, rel, ROOT):
         fail("gate", "head record fails validation")
     # a gate_row naming only GATE-G31 while citing the G38 readout is
@@ -179,7 +190,8 @@ def leg_gate():
     if not publication.validate(mut, rel, ROOT):
         fail("gate", "GATE-G31-only gate_row accepted for the second "
              "pass")
-    ok("gate", "head record pins p4c-confirm under GATE-G38")
+    ok("gate", "chain head %s pins the current phase-4 input set"
+       % rel.rsplit("/", 1)[-1])
 
 
 def leg_public(tmp):
@@ -196,6 +208,56 @@ def leg_public(tmp):
     if "fixture ·" in t or "fixture-labelled" in t:
         fail("public", "fixture content on the public page")
     ok("public", "second pass live under GATE-G38 in the public build")
+
+
+GOLDEN_HEAD = SITE / "tests" / "golden" / "phase4-completion-head.html"
+
+
+def leg_order(tmp):
+    """REQ-LB-007 / REQ-LA-006 (note 46 F13): order + label legs on the
+    public build, and a golden of the lead section's metadata lines (each
+    span resolves to its record — the provenance leg pins the text)."""
+    import re
+    n0 = fails
+    h = (Path(tmp) / "site-public" / "phase-4" / "index.html").read_text()
+    heads = re.findall(r"<h2>([^<]*)</h2>", h)
+    comp = next((i for i, t in enumerate(heads) if "GATE-G39" in t), -1)
+    hist = next((i for i, t in enumerate(heads)
+                 if t.startswith("History — the executed 11-26")), -1)
+    first = next((i for i, t in enumerate(heads)
+                  if t.startswith("First pass")), -1)
+    if not (0 <= comp < hist < first):
+        fail("order", "section order %r — want completion < executed "
+             "history < first pass" % heads[:4])
+    if comp >= 0 and "post-hoc" not in heads[comp]:
+        fail("order", "completion heading not labelled post-hoc")
+    recs, _e = publication.load_dir(ROOT)
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    cpath = next(e["path"] for e in cfg["inputs"]
+                 if e["id"] == "p4c-confirm-completion")
+    pin = sorted((d["recorded_at"], rel) for rel, d in recs
+                 if any(i["path"] == cpath for i in d["inputs"]))
+    if not pin or not re.search(
+            r'published <span data-src="%s#/recorded_at" data-sha="[0-9a-f]'
+            r'{64}">%s</span> — publication record <code>%s</code>'
+            % (re.escape(pin[0][1]), re.escape(pin[0][0]),
+               re.escape(pin[0][1].rsplit("/", 1)[-1])), h):
+        fail("order", "completion dating does not come from its "
+             "publication record %r" % (pin[:1],))
+    comp_pkt = json.loads((ROOT / cpath).read_text())
+    if "packet field <code>recorded_at</code>" not in h or \
+            comp_pkt["recorded_at"] not in h or comp_pkt["ticket"] not in h:
+        fail("order", "packet recorded_at/ticket not shown as labelled "
+             "verbatim packet fields")
+    m = re.search(r'<h2>[^<]*GATE-G39[^<]*</h2>(?:<p class="meta">.*?</p>)'
+                  r'{2}', h, re.S)
+    frag = m.group(0) if m else ""
+    if not GOLDEN_HEAD.is_file() or \
+            GOLDEN_HEAD.read_text().rstrip("\n") != frag:
+        fail("order", "lead header drifted from %s" % GOLDEN_HEAD.name)
+    if fails == n0:
+        ok("order", "completion first (post-hoc, dated %s by its record), "
+           "executed fold as history, packet fields verbatim" % pin[0][0])
 
 
 def leg_mutations(tmp):
@@ -222,11 +284,13 @@ def leg_mutations(tmp):
         PKT["claims"]["statement_confirmatory"],
         "Confirmed on 37 held-out tasks.")
     rc, out = check(mut)
-    if rc == 0:
-        fail("mutations", "fabricated confirmation did not trip "
-             "check-site")
+    # R8.8 (REQ-LB-019; note 46 F5): asserted by leg name — the text-span
+    # rule makes provenance fire, not only determinism
+    if rc == 0 or "FAIL [provenance]" not in out:
+        fail("mutations", "fabricated confirmation did not trip the "
+             "provenance leg")
     else:
-        ok("mutations", "fabricated statement fails check-site")
+        ok("mutations", "fabricated statement fails [provenance]")
     # (b) degrade the packet's exact selection-labelled wording to a
     # bare 'leader' claim — the banned-lexicon leg blanks only the
     # exact packet string.
@@ -234,10 +298,11 @@ def leg_mutations(tmp):
         "leader selected from the same data",
         "the leader is confirmed")
     rc, out = check(mut)
-    if rc == 0:
-        fail("mutations", "bare-'leader' claim did not trip check-site")
+    if rc == 0 or "FAIL [lexicon]" not in out:
+        fail("mutations", "bare-'leader' claim did not trip the lexicon "
+             "leg")
     else:
-        ok("mutations", "bare-'leader' wording fails check-site")
+        ok("mutations", "bare-'leader' wording fails [lexicon]")
 
 
 def main():
@@ -249,6 +314,7 @@ def main():
     leg_cost(tmp)
     leg_gate()
     leg_public(tmp)
+    leg_order(tmp)
     leg_mutations(tmp)
     if fails:
         print("test_phase4c: %d failure(s)" % fails, file=sys.stderr)

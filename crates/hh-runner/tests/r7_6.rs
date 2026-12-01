@@ -63,6 +63,11 @@ fn manifest() -> Json {
     input_manifest(&refs)
 }
 
+/// The frozen packet's stamp (its inputs manifest names the same).
+fn frozen_stamp() -> FoldStamp<'static> {
+    FoldStamp::new(TICKET, RECORDED_AT).unwrap()
+}
+
 fn folded() -> Json {
     let prereg = load_repo(PREREG);
     let selection = load_repo(SELECTION);
@@ -75,6 +80,7 @@ fn folded() -> Json {
         Some(&window),
         &earlier_refs,
         &manifest(),
+        frozen_stamp(),
     )
     .unwrap_or_else(|e| panic!("fold: {e}"))
 }
@@ -347,13 +353,13 @@ fn ac2_withheld_and_unexecuted_are_typed() {
     if let Json::Obj(o) = &mut w {
         o.insert("disposition".into(), Json::str("withheld{no_candidate}"));
     }
-    let pkt = run_fold_c(&w, None, None, &[], &manifest()).unwrap();
+    let pkt = run_fold_c(&w, None, None, &[], &manifest(), frozen_stamp()).unwrap();
     assert_eq!(
         pkt.get("packet_disposition").and_then(Json::as_str),
         Some("withheld{no_candidate}")
     );
     // An unexecuted confirmation is unmet, never null.
-    let pkt = run_fold_c(&prereg, None, None, &[], &manifest()).unwrap();
+    let pkt = run_fold_c(&prereg, None, None, &[], &manifest(), frozen_stamp()).unwrap();
     let disp = pkt
         .get("packet_disposition")
         .and_then(Json::as_str)
@@ -490,4 +496,62 @@ fn ac3_claims_surface_is_clean() {
         }
     }
     let _ = BTreeSet::<String>::new();
+}
+
+/// REQ-LB-008 (R8.8; note 46 F13): `ticket`/`recorded_at` are emission
+/// parameters — a fold stamped for a later ticket carries that stamp and
+/// nothing else changes; the frozen stamp still recomputes the committed
+/// packet; a malformed stamp refuses; both inputs manifests name a stamp.
+#[test]
+fn r8_8_fold_stamp_is_an_emission_parameter() {
+    let prereg = load_repo(PREREG);
+    let selection = load_repo(SELECTION);
+    let window = load_repo(WINDOW);
+    let earlier: Vec<(&str, Json)> = EARLIER.iter().map(|r| (*r, load_repo(r))).collect();
+    let earlier_refs: Vec<(&str, &Json)> = earlier.iter().map(|(r, j)| (*r, j)).collect();
+    let later = FoldStamp::new("999_R9.9", "2027-01-02").unwrap();
+    let pkt = run_fold_c(
+        &prereg,
+        Some(&selection),
+        Some(&window),
+        &earlier_refs,
+        &manifest(),
+        later,
+    )
+    .unwrap();
+    assert_eq!(pkt.get("ticket").and_then(Json::as_str), Some("999_R9.9"));
+    assert_eq!(
+        pkt.get("recorded_at").and_then(Json::as_str),
+        Some("2027-01-02")
+    );
+    let frozen = folded().to_canonical_string();
+    let restamped = pkt
+        .to_canonical_string()
+        .replace("\"999_R9.9\"", &format!("\"{TICKET}\""))
+        .replace("\"2027-01-02\"", &format!("\"{RECORDED_AT}\""));
+    assert_eq!(restamped, frozen, "the stamp is the only difference");
+    let unexecuted = run_fold_c(&prereg, None, None, &[], &manifest(), later).unwrap();
+    assert_eq!(
+        unexecuted.get("ticket").and_then(Json::as_str),
+        Some("999_R9.9")
+    );
+    for (t, d) in [
+        ("", "2026-11-26"),
+        ("a b", "2026-11-26"),
+        ("333_R7.6", "2026-11"),
+        ("333_R7.6", "26-11-2026"),
+    ] {
+        assert!(FoldStamp::new(t, d).is_err(), "{t:?}/{d:?} accepted");
+    }
+    for m in [
+        "scripts/fp-p4c-fold-inputs.txt",
+        "scripts/fp-p4c-completion-fold-inputs.txt",
+    ] {
+        let text = std::fs::read_to_string(repo_root().join(m)).unwrap();
+        assert!(
+            text.lines().any(|l| l.starts_with("ticket="))
+                && text.lines().any(|l| l.starts_with("recorded_at=")),
+            "{m} names no stamp"
+        );
+    }
 }

@@ -118,12 +118,7 @@ def load_publications(inputs, repo_root=ROOT):
     records, errors = publication.load_dir(repo_root)
     for e in errors:
         raise values.Refusal("publication record — %s" % e)
-    superseded = set()
-    for _rel, doc in records:
-        sup = doc.get("supersedes")
-        if isinstance(sup, str):
-            superseded.add(sup if "/" in sup
-                           else "%s/%s" % (publication.PUB_DIR_REL, sup))
+    superseded = publication.superseded_rels(records)
     for rel, doc in records:
         if rel in superseded:
             continue
