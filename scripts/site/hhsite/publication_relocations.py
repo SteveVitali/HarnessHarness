@@ -18,12 +18,21 @@ def _need(condition, message):
         raise ValueError("publication relocation: " + message)
 
 
+def is_canonical_relpath(rel):
+    """A non-empty POSIX path relative to the repository root, in canonical
+    form, never escaping it. Shared with the docs relocation resolver
+    (docs/build/tools/relocation.py, hh-docs-relocation/1; CC1)."""
+    if not (isinstance(rel, str) and rel and "\\" not in rel):
+        return False
+    parts = PurePosixPath(rel)
+    return (not parts.is_absolute() and ".." not in parts.parts
+            and str(parts) == rel)
+
+
 def _file(root, rel):
     _need(isinstance(rel, str) and rel and "\\" not in rel,
           "invalid relative path")
-    parts = PurePosixPath(rel)
-    _need(not parts.is_absolute() and ".." not in parts.parts
-          and str(parts) == rel, "non-canonical relative path")
+    _need(is_canonical_relpath(rel), "non-canonical relative path")
     root = Path(root).resolve()
     path = root / rel
     _need(path.resolve().is_relative_to(root), "path escapes repository")

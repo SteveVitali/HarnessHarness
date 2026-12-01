@@ -119,6 +119,7 @@ jobs:
           bash scripts/ci/test-check-contributing.sh
           bash scripts/ci/test-check-position.sh
           bash scripts/ci/test-check-trace.sh
+          bash scripts/ci/test-check-relocations.sh
           bash scripts/ci/test-check-site.sh
           python3 scripts/site/tests/test_publication_relocations.py
           python3 scripts/site/tests/test_records.py
@@ -211,6 +212,17 @@ jobs:
         run: |
           bash scripts/check-trace.sh
           bash scripts/check-trace.sh --head
+
+      # ci-mode: both — reads committed docs/program relocation records and
+      # stubs (the hh-docs-relocation/1 map, the moved records, the redirect
+      # stubs, the docs/README.md mode map and living links); a docs-only head
+      # that drifts a moved byte, a stub or a living link must not take the
+      # fast path green (R8.6, REQ-LC-113; ADR-0460).
+      - name: Relocated records static check
+        run: |
+          bash scripts/check-relocations.sh
+          bash scripts/check-relocations.sh --head
+          python3 scripts/gen-redirect-stubs.py --check
 
       # ci-mode: both — reads committed packets under docs/build/reports and
       # the generated docs/results/site-data layer; a docs-only head that

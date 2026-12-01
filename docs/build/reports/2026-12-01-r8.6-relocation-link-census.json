@@ -1,0 +1,4259 @@
+{
+ "census": [
+  {
+   "broken": 0,
+   "bytes": 107371,
+   "from": "docs/1_harness_engineering_frontier_report.md",
+   "links": [],
+   "mode": "frozen",
+   "relative_links": 0,
+   "resolve": 0,
+   "sha256": "353bc2daf1196bc13735d2081ea1da81b6c2f42c9ba1ab938329b3eaf8566510",
+   "to": "docs/program/founding/1_harness_engineering_frontier_report.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 200967,
+   "from": "docs/2_Harness_Engineering_Genealogy_Anatomy_2026_Frontier_v2.md",
+   "links": [],
+   "mode": "frozen",
+   "relative_links": 0,
+   "resolve": 0,
+   "sha256": "cec0bafee88c99a6134162b1b87ba344e235642ae7cbd22c06dedf6289cd6ff5",
+   "to": "docs/program/founding/2_Harness_Engineering_Genealogy_Anatomy_2026_Frontier_v2.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 56626,
+   "from": "docs/3_MetaHarness_Meta_Plan_and_Research_Ledger.md",
+   "links": [],
+   "mode": "frozen",
+   "relative_links": 0,
+   "resolve": 0,
+   "sha256": "aad3583fb71884a538c27a09454c1687e02e95d60087dedab9f780eb24e1b1cd",
+   "to": "docs/program/founding/3_MetaHarness_Meta_Plan_and_Research_Ledger.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 1,
+   "bytes": 15969,
+   "from": "docs/brief.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 9,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 141,
+     "new": "docs/program/evidence-adoption/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "ok",
+     "line": 203,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 3,
+   "resolve": 2,
+   "sha256": "fbc2daa2ce3078f57d36b772dfc4293d81408b93794201a0a819fd69766d04e8",
+   "to": "docs/program/evidence-adoption/brief.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 32,
+   "bytes": 71623,
+   "from": "docs/research-ledger.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 11,
+     "new": "docs/program/evidence-adoption/brief.md",
+     "old": "docs/brief.md",
+     "target": "brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 11,
+     "new": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+     "old": "docs/OUTLINE_TRACE.md",
+     "target": "OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 12,
+     "new": "docs/program/evidence-adoption/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "broken",
+     "line": 13,
+     "new": "docs/program/evidence-adoption/build/LEDGER.md",
+     "old": "docs/build/LEDGER.md",
+     "target": "build/LEDGER.md"
+    },
+    {
+     "class": "broken",
+     "line": 81,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 82,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 83,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 89,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 90,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 96,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 97,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 103,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 104,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 105,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 106,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 112,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 113,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 114,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 120,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 121,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 122,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 128,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 129,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 130,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 136,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 137,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 143,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 144,
+     "new": "docs/program/evidence-adoption/design/22_independent-spec-review.md",
+     "old": "docs/design/22_independent-spec-review.md",
+     "target": "design/22_independent-spec-review.md#delta-rereview"
+    },
+    {
+     "class": "ok",
+     "line": 144,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#appendix-e"
+    },
+    {
+     "class": "ok",
+     "line": 145,
+     "new": "docs/program/evidence-adoption/decomposition-prompt.md",
+     "old": "docs/decomposition-prompt.md",
+     "target": "decomposition-prompt.md"
+    },
+    {
+     "class": "broken",
+     "line": 230,
+     "new": "docs/program/evidence-adoption/status.md",
+     "old": "docs/status.md",
+     "target": "status.md"
+    },
+    {
+     "class": "broken",
+     "line": 231,
+     "new": "docs/program/evidence-adoption/architecture.md",
+     "old": "docs/architecture.md",
+     "target": "architecture.md"
+    },
+    {
+     "class": "broken",
+     "line": 231,
+     "new": "docs/program/evidence-adoption/reference.md",
+     "old": "docs/reference.md",
+     "target": "reference.md"
+    },
+    {
+     "class": "broken",
+     "line": 232,
+     "new": "docs/program/crates/AGENTS.md",
+     "old": "crates/AGENTS.md",
+     "target": "../crates/AGENTS.md"
+    },
+    {
+     "class": "broken",
+     "line": 232,
+     "new": "docs/program/spec/CANONICAL_SPEC.md",
+     "old": "spec/CANONICAL_SPEC.md",
+     "target": "../spec/CANONICAL_SPEC.md"
+    },
+    {
+     "class": "broken",
+     "line": 233,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md"
+    },
+    {
+     "class": "broken",
+     "line": 234,
+     "new": "docs/program/evidence-adoption/build/README.md",
+     "old": "docs/build/README.md",
+     "target": "build/README.md"
+    },
+    {
+     "class": "ok",
+     "line": 311,
+     "new": "docs/program/evidence-adoption/protocol-resource-review.md",
+     "old": "docs/protocol-resource-review.md",
+     "target": "protocol-resource-review.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 38,
+   "resolve": 6,
+   "sha256": "796421dc1385db5fcf24f1c0d47b02d2bff72250e9f1a912ed5d3a4e8a9e8f1a",
+   "to": "docs/program/evidence-adoption/research-ledger.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 270,
+   "bytes": 27718,
+   "from": "docs/OUTLINE_TRACE.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/evidence-adoption/brief.md",
+     "old": "docs/brief.md",
+     "target": "brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s1"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-1"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "ok",
+     "line": 18,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "broken",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s1"
+    },
+    {
+     "class": "ok",
+     "line": 19,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-1"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s1"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s5"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-1"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-5-2"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "ok",
+     "line": 20,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-1"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s1"
+    },
+    {
+     "class": "ok",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-1"
+    },
+    {
+     "class": "ok",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "ok",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-2"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s2"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s5"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-2-1"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-5-1"
+    },
+    {
+     "class": "ok",
+     "line": 22,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s2"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-2-1"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s6"
+    },
+    {
+     "class": "ok",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-1"
+    },
+    {
+     "class": "ok",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-2"
+    },
+    {
+     "class": "ok",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 24,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "ok",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-1"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s4"
+    },
+    {
+     "class": "ok",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-1"
+    },
+    {
+     "class": "ok",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-3"
+    },
+    {
+     "class": "ok",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-4"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s2"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s3"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s4"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-2-3"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-3-1"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-1"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-2"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-3"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-4"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s3"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s4"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-3-2"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-4-4"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-3"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s5"
+    },
+    {
+     "class": "ok",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-5-2"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 30,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-1"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s1"
+    },
+    {
+     "class": "ok",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-1"
+    },
+    {
+     "class": "ok",
+     "line": 31,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-2"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s3"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s6"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-3-1"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-1"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "ok",
+     "line": 32,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-3"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s6"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-1"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-2"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-3"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-1-2"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s7"
+    },
+    {
+     "class": "ok",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-1"
+    },
+    {
+     "class": "ok",
+     "line": 34,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-7-2"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-1"
+    },
+    {
+     "class": "ok",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-2"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s8"
+    },
+    {
+     "class": "ok",
+     "line": 36,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-8-2"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s2"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s6"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-2-1"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-2-3"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-6-3"
+    },
+    {
+     "class": "ok",
+     "line": 37,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-1"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s0"
+    },
+    {
+     "class": "ok",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-1"
+    },
+    {
+     "class": "ok",
+     "line": 38,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-2"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 39,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-2"
+    },
+    {
+     "class": "broken",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 40,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-2"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#s9"
+    },
+    {
+     "class": "ok",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-2"
+    },
+    {
+     "class": "ok",
+     "line": 41,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#ac-9-3"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 381,
+   "resolve": 111,
+   "sha256": "55c451b6b3e951477254f85d0316d1ba597cad0d8fae73ce849bb0375e7e82e1",
+   "to": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 54,
+   "bytes": 229074,
+   "from": "docs/evidence-and-adoption-spec.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/evidence-adoption/spec-ratification-review.md",
+     "old": "docs/spec-ratification-review.md",
+     "target": "spec-ratification-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 4,
+     "new": "docs/program/evidence-adoption/design/22_independent-spec-review.md",
+     "old": "docs/design/22_independent-spec-review.md",
+     "target": "design/22_independent-spec-review.md#delta-rereview"
+    },
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/evidence-adoption/decomposition-prompt.md",
+     "old": "docs/decomposition-prompt.md",
+     "target": "decomposition-prompt.md"
+    },
+    {
+     "class": "ok",
+     "line": 6,
+     "new": "docs/program/evidence-adoption/brief.md",
+     "old": "docs/brief.md",
+     "target": "brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 6,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 6,
+     "new": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+     "old": "docs/OUTLINE_TRACE.md",
+     "target": "OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/CANONICAL_SPEC.md",
+     "old": "spec/CANONICAL_SPEC.md",
+     "target": "../spec/CANONICAL_SPEC.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/sections/05a-runtime-durability.md",
+     "old": "spec/sections/05a-runtime-durability.md",
+     "target": "../spec/sections/05a-runtime-durability.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/sections/05h-measurement-evolution.md",
+     "old": "spec/sections/05h-measurement-evolution.md",
+     "target": "../spec/sections/05h-measurement-evolution.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/sections/06-laboratory.md",
+     "old": "spec/sections/06-laboratory.md",
+     "target": "../spec/sections/06-laboratory.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/sections/08-cross-cutting-contracts.md",
+     "old": "spec/sections/08-cross-cutting-contracts.md",
+     "target": "../spec/sections/08-cross-cutting-contracts.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/spec/sections/10-evaluation-reproducibility-plan.md",
+     "old": "spec/sections/10-evaluation-reproducibility-plan.md",
+     "target": "../spec/sections/10-evaluation-reproducibility-plan.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/GOVERNANCE.md",
+     "old": "GOVERNANCE.md",
+     "target": "../GOVERNANCE.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/CONTRIBUTING.md",
+     "old": "CONTRIBUTING.md",
+     "target": "../CONTRIBUTING.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md"
+    },
+    {
+     "class": "broken",
+     "line": 692,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 716,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 736,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 754,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 776,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 798,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 822,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 846,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 874,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 902,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 928,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 956,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 988,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 1016,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1044,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 1068,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 1092,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 1116,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 1142,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 1164,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 1190,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1245,
+     "new": "docs/program/evidence-adoption/research/01_capability-inventory.md",
+     "old": "docs/research/01_capability-inventory.md",
+     "target": "research/01_capability-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 1246,
+     "new": "docs/program/evidence-adoption/research/02_evidence-audit.md",
+     "old": "docs/research/02_evidence-audit.md",
+     "target": "research/02_evidence-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 1247,
+     "new": "docs/program/evidence-adoption/research/03_newcomer-journey.md",
+     "old": "docs/research/03_newcomer-journey.md",
+     "target": "research/03_newcomer-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 1248,
+     "new": "docs/program/evidence-adoption/research/04_audiences-and-jobs.md",
+     "old": "docs/research/04_audiences-and-jobs.md",
+     "target": "research/04_audiences-and-jobs.md"
+    },
+    {
+     "class": "broken",
+     "line": 1249,
+     "new": "docs/program/evidence-adoption/research/05_ecosystem-and-benchmarks.md",
+     "old": "docs/research/05_ecosystem-and-benchmarks.md",
+     "target": "research/05_ecosystem-and-benchmarks.md"
+    },
+    {
+     "class": "broken",
+     "line": 1250,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 1251,
+     "new": "docs/program/evidence-adoption/design/08_feasibility-and-scope.md",
+     "old": "docs/design/08_feasibility-and-scope.md",
+     "target": "design/08_feasibility-and-scope.md"
+    },
+    {
+     "class": "broken",
+     "line": 1252,
+     "new": "docs/program/evidence-adoption/design/09_measurement-standard.md",
+     "old": "docs/design/09_measurement-standard.md",
+     "target": "design/09_measurement-standard.md"
+    },
+    {
+     "class": "broken",
+     "line": 1253,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 1254,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 1255,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 1256,
+     "new": "docs/program/evidence-adoption/design/07_execution-seams.md",
+     "old": "docs/design/07_execution-seams.md",
+     "target": "design/07_execution-seams.md"
+    },
+    {
+     "class": "broken",
+     "line": 1257,
+     "new": "docs/program/evidence-adoption/design/12_feasibility-findings.md",
+     "old": "docs/design/12_feasibility-findings.md",
+     "target": "design/12_feasibility-findings.md"
+    },
+    {
+     "class": "broken",
+     "line": 1258,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1259,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 1260,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 1261,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 1262,
+     "new": "docs/program/evidence-adoption/design/17_reader-journey.md",
+     "old": "docs/design/17_reader-journey.md",
+     "target": "design/17_reader-journey.md"
+    },
+    {
+     "class": "broken",
+     "line": 1263,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 1264,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 1265,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1266,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "broken",
+     "line": 1295,
+     "new": "docs/program/evidence-adoption/design/22_independent-spec-review.md",
+     "old": "docs/design/22_independent-spec-review.md",
+     "target": "design/22_independent-spec-review.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 59,
+   "resolve": 5,
+   "sha256": "8f540171dd38711ad563459d1721277b84100b66a207379668f0efe6db8b208f",
+   "to": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 4,
+   "bytes": 17779,
+   "from": "docs/decomposition-prompt.md",
+   "links": [
+    {
+     "class": "broken",
+     "line": 15,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md#build-memory-tools"
+    },
+    {
+     "class": "ok",
+     "line": 23,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/22_independent-spec-review.md",
+     "old": "docs/design/22_independent-spec-review.md",
+     "target": "design/22_independent-spec-review.md#delta-rereview"
+    },
+    {
+     "class": "ok",
+     "line": 26,
+     "new": "docs/program/evidence-adoption/spec-ratification-review.md",
+     "old": "docs/spec-ratification-review.md",
+     "target": "spec-ratification-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/brief.md",
+     "old": "docs/brief.md",
+     "target": "brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+     "old": "docs/OUTLINE_TRACE.md",
+     "target": "OUTLINE_TRACE.md"
+    },
+    {
+     "class": "ok",
+     "line": 28,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#appendix-c"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "ok",
+     "line": 55,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#appendix-d"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 11,
+   "resolve": 7,
+   "sha256": "bbfb72b22c1dee80924ec40562605c9d57238b1ea4a61c6dc6a53692143725ca",
+   "to": "docs/program/evidence-adoption/decomposition-prompt.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 3,
+   "bytes": 7161,
+   "from": "docs/spec-ratification-review.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 3,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 3,
+     "new": "docs/program/evidence-adoption/design/22_independent-spec-review.md",
+     "old": "docs/design/22_independent-spec-review.md",
+     "target": "design/22_independent-spec-review.md#delta-rereview"
+    },
+    {
+     "class": "ok",
+     "line": 3,
+     "new": "docs/program/evidence-adoption/decomposition-prompt.md",
+     "old": "docs/decomposition-prompt.md",
+     "target": "decomposition-prompt.md"
+    },
+    {
+     "class": "ok",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md#appendix-e"
+    },
+    {
+     "class": "ok",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/21_synthesis-readiness.md",
+     "old": "docs/design/21_synthesis-readiness.md",
+     "target": "design/21_synthesis-readiness.md"
+    },
+    {
+     "class": "broken",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/design/23_parity-method-review.md",
+     "old": "docs/design/23_parity-method-review.md",
+     "target": "design/23_parity-method-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 35,
+     "new": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+     "old": "docs/OUTLINE_TRACE.md",
+     "target": "OUTLINE_TRACE.md"
+    }
+   ],
+   "mode": "historical",
+   "relative_links": 8,
+   "resolve": 5,
+   "sha256": "37604b3913b5f7c257d7fb6bbdc4fb6744756744801696de2dd55310c4543e99",
+   "to": "docs/program/evidence-adoption/spec-ratification-review.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 11,
+   "bytes": 13350,
+   "from": "docs/protocol-resource-review.md",
+   "links": [
+    {
+     "class": "broken",
+     "line": 9,
+     "new": "docs/program/evidence-adoption/design/06_demo-and-study-portfolio.md",
+     "old": "docs/design/06_demo-and-study-portfolio.md",
+     "target": "design/06_demo-and-study-portfolio.md"
+    },
+    {
+     "class": "broken",
+     "line": 11,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/evidence-adoption/design/14_integration-design.md",
+     "old": "docs/design/14_integration-design.md",
+     "target": "design/14_integration-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/evidence-adoption/design/11_operational-proof-protocols.md",
+     "old": "docs/design/11_operational-proof-protocols.md",
+     "target": "design/11_operational-proof-protocols.md"
+    },
+    {
+     "class": "broken",
+     "line": 27,
+     "new": "docs/program/evidence-adoption/design/15_examples-and-maintenance.md",
+     "old": "docs/design/15_examples-and-maintenance.md",
+     "target": "design/15_examples-and-maintenance.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/13_receipt-contract.md",
+     "old": "docs/design/13_receipt-contract.md",
+     "target": "design/13_receipt-contract.md"
+    },
+    {
+     "class": "broken",
+     "line": 29,
+     "new": "docs/program/evidence-adoption/design/16_replication-and-artifacts.md",
+     "old": "docs/design/16_replication-and-artifacts.md",
+     "target": "design/16_replication-and-artifacts.md"
+    },
+    {
+     "class": "broken",
+     "line": 33,
+     "new": "docs/program/evidence-adoption/design/10_compaction-protocol.md",
+     "old": "docs/design/10_compaction-protocol.md",
+     "target": "design/10_compaction-protocol.md"
+    },
+    {
+     "class": "broken",
+     "line": 54,
+     "new": "docs/program/evidence-adoption/design/19_distribution-and-adoption.md",
+     "old": "docs/design/19_distribution-and-adoption.md",
+     "target": "design/19_distribution-and-adoption.md"
+    },
+    {
+     "class": "broken",
+     "line": 56,
+     "new": "docs/program/evidence-adoption/design/18_contribution-path.md",
+     "old": "docs/design/18_contribution-path.md",
+     "target": "design/18_contribution-path.md"
+    },
+    {
+     "class": "broken",
+     "line": 58,
+     "new": "docs/program/evidence-adoption/design/20_build-handoff-design.md",
+     "old": "docs/design/20_build-handoff-design.md",
+     "target": "design/20_build-handoff-design.md"
+    },
+    {
+     "class": "ok",
+     "line": 64,
+     "new": "docs/program/evidence-adoption/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 64,
+     "new": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+     "old": "docs/OUTLINE_TRACE.md",
+     "target": "OUTLINE_TRACE.md"
+    }
+   ],
+   "mode": "historical",
+   "relative_links": 13,
+   "resolve": 2,
+   "sha256": "e57f805a002e3623c6ca07b898b5895cebaf3650c44f8e4378201b1ca0dccc92",
+   "to": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 15977,
+   "from": "docs/experiments-brief.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/experiments/experiments-research-ledger.md",
+     "old": "docs/experiments-research-ledger.md",
+     "target": "experiments-research-ledger.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 1,
+   "resolve": 1,
+   "sha256": "3882b2112f084e96bbdb86e6f00091bac885c192676213e772e906bafd5f9b06",
+   "to": "docs/program/experiments/experiments-brief.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 28,
+   "bytes": 456139,
+   "from": "docs/experiments-spec.md",
+   "links": [
+    {
+     "class": "broken",
+     "line": 5,
+     "new": "docs/program/experiments/design/41_spec-review.md",
+     "old": "docs/design/41_spec-review.md",
+     "target": "design/41_spec-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 11,
+     "new": "docs/program/experiments/design/42_spec-delta-review.md",
+     "old": "docs/design/42_spec-delta-review.md",
+     "target": "design/42_spec-delta-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 17,
+     "new": "docs/program/experiments/experiments-brief.md",
+     "old": "docs/experiments-brief.md",
+     "target": "experiments-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 17,
+     "new": "docs/program/experiments/experiments-research-ledger.md",
+     "old": "docs/experiments-research-ledger.md",
+     "target": "experiments-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 17,
+     "new": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+     "old": "docs/experiments-OUTLINE_TRACE.md",
+     "target": "experiments-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 17,
+     "new": "docs/program/experiments/design/41_spec-review.md",
+     "old": "docs/design/41_spec-review.md",
+     "target": "design/41_spec-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 17,
+     "new": "docs/program/experiments/design/42_spec-delta-review.md",
+     "old": "docs/design/42_spec-delta-review.md",
+     "target": "design/42_spec-delta-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/spec/CANONICAL_SPEC.md",
+     "old": "spec/CANONICAL_SPEC.md",
+     "target": "../spec/CANONICAL_SPEC.md"
+    },
+    {
+     "class": "broken",
+     "line": 18,
+     "new": "docs/program/experiments/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 25,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md"
+    },
+    {
+     "class": "broken",
+     "line": 2918,
+     "new": "docs/program/experiments/research/24_executed-record-audit.md",
+     "old": "docs/research/24_executed-record-audit.md",
+     "target": "research/24_executed-record-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 2919,
+     "new": "docs/program/experiments/research/25_tb21-harbor.md",
+     "old": "docs/research/25_tb21-harbor.md",
+     "target": "research/25_tb21-harbor.md"
+    },
+    {
+     "class": "broken",
+     "line": 2920,
+     "new": "docs/program/experiments/research/26_ollama-glm.md",
+     "old": "docs/research/26_ollama-glm.md",
+     "target": "research/26_ollama-glm.md"
+    },
+    {
+     "class": "broken",
+     "line": 2921,
+     "new": "docs/program/experiments/research/27_harness-survey.md",
+     "old": "docs/research/27_harness-survey.md",
+     "target": "research/27_harness-survey.md"
+    },
+    {
+     "class": "broken",
+     "line": 2922,
+     "new": "docs/program/experiments/research/28_reference-harness-anatomy.md",
+     "old": "docs/research/28_reference-harness-anatomy.md",
+     "target": "research/28_reference-harness-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 2923,
+     "new": "docs/program/experiments/research/29_reference-sites.md",
+     "old": "docs/research/29_reference-sites.md",
+     "target": "research/29_reference-sites.md"
+    },
+    {
+     "class": "broken",
+     "line": 2924,
+     "new": "docs/program/experiments/design/30_methodology-record.md",
+     "old": "docs/design/30_methodology-record.md",
+     "target": "design/30_methodology-record.md"
+    },
+    {
+     "class": "broken",
+     "line": 2925,
+     "new": "docs/program/experiments/design/31_experiment-runner.md",
+     "old": "docs/design/31_experiment-runner.md",
+     "target": "design/31_experiment-runner.md"
+    },
+    {
+     "class": "broken",
+     "line": 2926,
+     "new": "docs/program/experiments/design/32_compute-backend.md",
+     "old": "docs/design/32_compute-backend.md",
+     "target": "design/32_compute-backend.md"
+    },
+    {
+     "class": "broken",
+     "line": 2927,
+     "new": "docs/program/experiments/design/33_model-mediation.md",
+     "old": "docs/design/33_model-mediation.md",
+     "target": "design/33_model-mediation.md"
+    },
+    {
+     "class": "broken",
+     "line": 2928,
+     "new": "docs/program/experiments/design/34_harness-hosting.md",
+     "old": "docs/design/34_harness-hosting.md",
+     "target": "design/34_harness-hosting.md"
+    },
+    {
+     "class": "broken",
+     "line": 2929,
+     "new": "docs/program/experiments/design/35_comparative-method.md",
+     "old": "docs/design/35_comparative-method.md",
+     "target": "design/35_comparative-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 2930,
+     "new": "docs/program/experiments/design/36_hir-parity-method.md",
+     "old": "docs/design/36_hir-parity-method.md",
+     "target": "design/36_hir-parity-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 2931,
+     "new": "docs/program/experiments/design/37_sweep-method.md",
+     "old": "docs/design/37_sweep-method.md",
+     "target": "design/37_sweep-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 2932,
+     "new": "docs/program/experiments/design/38_hir-native-gaps.md",
+     "old": "docs/design/38_hir-native-gaps.md",
+     "target": "design/38_hir-native-gaps.md"
+    },
+    {
+     "class": "broken",
+     "line": 2933,
+     "new": "docs/program/experiments/design/39_results-site.md",
+     "old": "docs/design/39_results-site.md",
+     "target": "design/39_results-site.md"
+    },
+    {
+     "class": "broken",
+     "line": 2934,
+     "new": "docs/program/experiments/design/40_program-plan.md",
+     "old": "docs/design/40_program-plan.md",
+     "target": "design/40_program-plan.md"
+    },
+    {
+     "class": "broken",
+     "line": 2935,
+     "new": "docs/program/experiments/design/41_spec-review.md",
+     "old": "docs/design/41_spec-review.md",
+     "target": "design/41_spec-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 2936,
+     "new": "docs/program/experiments/design/42_spec-delta-review.md",
+     "old": "docs/design/42_spec-delta-review.md",
+     "target": "design/42_spec-delta-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 2938,
+     "new": "docs/program/experiments/experiments-brief.md",
+     "old": "docs/experiments-brief.md",
+     "target": "experiments-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 2938,
+     "new": "docs/program/experiments/experiments-research-ledger.md",
+     "old": "docs/experiments-research-ledger.md",
+     "target": "experiments-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 2938,
+     "new": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+     "old": "docs/experiments-OUTLINE_TRACE.md",
+     "target": "experiments-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 3007,
+     "new": "docs/program/experiments/design/41_spec-review.md",
+     "old": "docs/design/41_spec-review.md",
+     "target": "design/41_spec-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 3009,
+     "new": "docs/program/experiments/design/42_spec-delta-review.md",
+     "old": "docs/design/42_spec-delta-review.md",
+     "target": "design/42_spec-delta-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 3098,
+     "new": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+     "old": "docs/experiments-OUTLINE_TRACE.md",
+     "target": "experiments-OUTLINE_TRACE.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 35,
+   "resolve": 7,
+   "sha256": "1879824c5fe556424ed01b083bd4edb8853f41a7c0db1cd68c6cd7f1ed62aebd",
+   "to": "docs/program/experiments/experiments-spec.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 21,
+   "bytes": 50729,
+   "from": "docs/experiments-research-ledger.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 10,
+     "new": "docs/program/experiments/experiments-brief.md",
+     "old": "docs/experiments-brief.md",
+     "target": "experiments-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 10,
+     "new": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+     "old": "docs/experiments-OUTLINE_TRACE.md",
+     "target": "experiments-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 11,
+     "new": "docs/program/experiments/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/experiments/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/experiments/build/LEDGER.md",
+     "old": "docs/build/LEDGER.md",
+     "target": "build/LEDGER.md"
+    },
+    {
+     "class": "broken",
+     "line": 84,
+     "new": "docs/program/experiments/research/24_executed-record-audit.md",
+     "old": "docs/research/24_executed-record-audit.md",
+     "target": "research/24_executed-record-audit.md"
+    },
+    {
+     "class": "broken",
+     "line": 85,
+     "new": "docs/program/experiments/design/30_methodology-record.md",
+     "old": "docs/design/30_methodology-record.md",
+     "target": "design/30_methodology-record.md"
+    },
+    {
+     "class": "broken",
+     "line": 91,
+     "new": "docs/program/experiments/research/25_tb21-harbor.md",
+     "old": "docs/research/25_tb21-harbor.md",
+     "target": "research/25_tb21-harbor.md"
+    },
+    {
+     "class": "broken",
+     "line": 92,
+     "new": "docs/program/experiments/design/31_experiment-runner.md",
+     "old": "docs/design/31_experiment-runner.md",
+     "target": "design/31_experiment-runner.md"
+    },
+    {
+     "class": "broken",
+     "line": 93,
+     "new": "docs/program/experiments/design/32_compute-backend.md",
+     "old": "docs/design/32_compute-backend.md",
+     "target": "design/32_compute-backend.md"
+    },
+    {
+     "class": "broken",
+     "line": 99,
+     "new": "docs/program/experiments/research/26_ollama-glm.md",
+     "old": "docs/research/26_ollama-glm.md",
+     "target": "research/26_ollama-glm.md"
+    },
+    {
+     "class": "broken",
+     "line": 100,
+     "new": "docs/program/experiments/design/33_model-mediation.md",
+     "old": "docs/design/33_model-mediation.md",
+     "target": "design/33_model-mediation.md"
+    },
+    {
+     "class": "broken",
+     "line": 101,
+     "new": "docs/program/experiments/research/27_harness-survey.md",
+     "old": "docs/research/27_harness-survey.md",
+     "target": "research/27_harness-survey.md"
+    },
+    {
+     "class": "broken",
+     "line": 102,
+     "new": "docs/program/experiments/design/34_harness-hosting.md",
+     "old": "docs/design/34_harness-hosting.md",
+     "target": "design/34_harness-hosting.md"
+    },
+    {
+     "class": "broken",
+     "line": 108,
+     "new": "docs/program/experiments/design/35_comparative-method.md",
+     "old": "docs/design/35_comparative-method.md",
+     "target": "design/35_comparative-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 109,
+     "new": "docs/program/experiments/design/36_hir-parity-method.md",
+     "old": "docs/design/36_hir-parity-method.md",
+     "target": "design/36_hir-parity-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 110,
+     "new": "docs/program/experiments/design/37_sweep-method.md",
+     "old": "docs/design/37_sweep-method.md",
+     "target": "design/37_sweep-method.md"
+    },
+    {
+     "class": "broken",
+     "line": 116,
+     "new": "docs/program/experiments/research/28_reference-harness-anatomy.md",
+     "old": "docs/research/28_reference-harness-anatomy.md",
+     "target": "research/28_reference-harness-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 117,
+     "new": "docs/program/experiments/design/38_hir-native-gaps.md",
+     "old": "docs/design/38_hir-native-gaps.md",
+     "target": "design/38_hir-native-gaps.md"
+    },
+    {
+     "class": "broken",
+     "line": 123,
+     "new": "docs/program/experiments/research/29_reference-sites.md",
+     "old": "docs/research/29_reference-sites.md",
+     "target": "research/29_reference-sites.md"
+    },
+    {
+     "class": "broken",
+     "line": 124,
+     "new": "docs/program/experiments/design/39_results-site.md",
+     "old": "docs/design/39_results-site.md",
+     "target": "design/39_results-site.md"
+    },
+    {
+     "class": "broken",
+     "line": 130,
+     "new": "docs/program/experiments/design/40_program-plan.md",
+     "old": "docs/design/40_program-plan.md",
+     "target": "design/40_program-plan.md"
+    },
+    {
+     "class": "ok",
+     "line": 136,
+     "new": "docs/program/experiments/experiments-spec.md",
+     "old": "docs/experiments-spec.md",
+     "target": "experiments-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 137,
+     "new": "docs/program/experiments/design/41_spec-review.md",
+     "old": "docs/design/41_spec-review.md",
+     "target": "design/41_spec-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 138,
+     "new": "docs/program/experiments/experiments-decomposition-prompt.md",
+     "old": "docs/experiments-decomposition-prompt.md",
+     "target": "experiments-decomposition-prompt.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 25,
+   "resolve": 4,
+   "sha256": "a79ed088fe1153c6261a6e39b894637c782c3bbf8a5f572acebc4a60ae3dfda8",
+   "to": "docs/program/experiments/experiments-research-ledger.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 4659,
+   "from": "docs/experiments-OUTLINE_TRACE.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 3,
+     "new": "docs/program/experiments/experiments-brief.md",
+     "old": "docs/experiments-brief.md",
+     "target": "experiments-brief.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 1,
+   "resolve": 1,
+   "sha256": "210adebfda872db3bc5512eee556232069074735aca3e46a67689921f0ea0547",
+   "to": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 5925,
+   "from": "docs/experiments-decomposition-prompt.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/experiments/experiments-spec.md",
+     "old": "docs/experiments-spec.md",
+     "target": "experiments-spec.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/experiments/experiments-research-ledger.md",
+     "old": "docs/experiments-research-ledger.md",
+     "target": "experiments-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/experiments/experiments-brief.md",
+     "old": "docs/experiments-brief.md",
+     "target": "experiments-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/experiments/experiments-OUTLINE_TRACE.md",
+     "old": "docs/experiments-OUTLINE_TRACE.md",
+     "target": "experiments-OUTLINE_TRACE.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 4,
+   "resolve": 4,
+   "sha256": "fd7fe273d559ec1eef544d812b57e2ee6352e80c8651fc32644a64299e1edfa5",
+   "to": "docs/program/experiments/experiments-decomposition-prompt.md",
+   "wrong_target": 0
+  }
+ ],
+ "files": 15,
+ "schema": "hh-docs-relocation-census/1",
+ "totals": {
+  "broken": 424,
+  "distinct_missing_targets": 62,
+  "relative_links": 579,
+  "resolve": 155,
+  "wrong_target": 0
+ },
+ "tree": "844f199d"
+}

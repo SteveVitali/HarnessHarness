@@ -1,6 +1,6 @@
 # docs/build/tools — the retained supplemental coverage/routing guard
 
-`hh-supplement-guard/1` (tool version 1.2.0), landed by R5.1 under the GATE-G8
+`hh-supplement-guard/1` (tool version 1.3.0), landed by R5.1 under the GATE-G8
 bounded bootstrap authorization and extended to the Round-6 experiments
 supplement by R6.1 (GUARD-X) under GATE-G20's scoped bootstrap authorization
 (REQ-XH-001/002/003/004/008/024/025/026, AR-31). It is the guard the
@@ -14,6 +14,22 @@ the Round-6 REQ-X register's checks and counts stay byte-for-byte in force
 beside the Round-8 REQ-L register. From R8.2 on, every Round-8 dispatch
 boundary (headless `drive-build`, operator ruling OQ-2) shows `verdict PASS`
 with `route: DISPATCH — <id>` before and after.
+
+## Relocation (guard 1.3.0, R8.6)
+
+Since R8.6 (2026-12-01; ADR-0460, REQ-LC-105/008) every guard read goes
+through `Guard.path()`, which resolves a logical path through the committed
+`hh-docs-relocation/1` map `docs/program/relocations.jsonl` with
+`relocation.py`, the one stdlib resolver (also used by
+`check_round6_coverage.py` `P`, both fixture runners, `scripts/gen-redirect-stubs.py`
+and `scripts/check-relocations.sh`). Register values, `SPEC6`, `spec_rel` and the
+`input_digests` keys stay logical, so a moved record is hashed at its new path;
+a missing or wrong map entry fails `frozen-source` (the stub or the wrong record
+is hashed), and a malformed map is the fatal `relocation-map` code. With the
+empty map R8.6 commits, the guard's diagnostics, route, counts and digests equal
+1.2.0's. `relocation.py census` recomputes the per-file outbound-link census
+ADR-0460 records. `record_policy/history.policy` declares the map and the moved
+records `append-only` for the external `check-history.sh`.
 
 ## Properties
 
@@ -92,6 +108,13 @@ diagnostic in `cases/<name>/expected.txt` (or `PASS`; an optional
 `route.txt` names a substring the `route:` line must carry). `checker-green.json`
 is a stand-in `build-memory-check/2` record of the conforming diagnostic set —
 a fixture, not a live validation result.
+
+Since R8.6 (2026-12-01) both runners also copy the relocation map and every
+moved record to its new path (`relocation.py copy-moved`); the cases
+`x-relocation-{missing-entry,wrong-target,malformed}` must be rejected with
+`frozen-source`, `frozen-source` and `relocation-map`, `x-relocation-moved-pass`
+must pass, and the dispatch-driver case `relocation-moved` must EMIT (fixture
+helper `supplement-guard/relocate.py`; stand-in stubs, never generator output).
 
 Since R8.1 (2026-11-30) the runner copies every input guard 1.2.0 reads and
 applies a fixture-only **era synthesis** (`era.py`) so a case replays the

@@ -49,6 +49,10 @@ for case_dir in "$FIXDIR"/cases/*; do
      docs/build/planning/2026-11-30_round8-coverage.json \
      "$root/docs/build/planning/"
   cp docs/build/readouts/*.md "$root/docs/build/readouts/"
+  # 2026-12-01 (R8.6, REQ-LC-106/107; ADR-0460): copy the relocation map and
+  # every moved record to its new path (the old paths above then hold stubs);
+  # register values and digest keys stay logical (relocation.py, CC1).
+  python3 docs/build/tools/relocation.py copy-moved . "$root"
   case "$name" in
     x-*|round6-*) python3 "$FIXDIR/era.py" "$root" 6 ;;
     g39-*) python3 "$FIXDIR/era.py" "$root" 7 ;;
