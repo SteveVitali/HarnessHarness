@@ -1,0 +1,32 @@
+{
+ "commit": "01aebdfd5b2264b95e1777b6f7526e2602fa4b24",
+ "generated_paths": [
+  "crates/hh-embed-client-generated/src/generated.rs"
+ ],
+ "headline": false,
+ "method": "git ls-tree *.rs at commit; physical lines (newline count); classes by header then path",
+ "recorded_at": "2026-12-01T19:45:13Z",
+ "schema": "hh-line-census/1",
+ "split": {
+  "generated": {
+   "files": 1,
+   "lines": 8306
+  },
+  "other": {
+   "files": 2,
+   "lines": 138
+  },
+  "src": {
+   "files": 822,
+   "lines": 580282
+  },
+  "tests": {
+   "files": 437,
+   "lines": 303326
+  }
+ },
+ "totals": {
+  "files": 1262,
+  "lines": 892052
+ }
+}

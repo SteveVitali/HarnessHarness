@@ -255,6 +255,15 @@ jobs:
           for t in scripts/site/tests/test_*.py; do python3 "$t"; done
           python3 scripts/spend/spend_summary.py --check
 
+      # ci-mode: both — reads committed docs/launch, docs/results and README
+      # (R8.12, REQ-LE-116/122: register == spec Appendix B; one claims-trace
+      # mutation per leg over a seed of the committed packets and records).
+      - name: Claims register + claims-trace self-test
+        run: |
+          python3 scripts/claims/register.py --check
+          python3 scripts/claims/tests/test_claims.py
+          bash scripts/ci/test-check-claims-trace.sh
+
       # ci-mode: both — validates committed hh-compute-receipt/1 and
       # hh-compute-decl/1 files; a docs-only head that drifts a receipt or
       # declaration must not take the fast path green.
