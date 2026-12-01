@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# test-check-claims-trace.sh — R8.12 (REQ-LE-121…123; note 56 F6 item 8): a
+# clean seed passes and writes a record that any input change invalidates;
+# one mutation per leg fails on its named leg; exit codes 0/1/2 hold.
+set -euo pipefail
+
+ROOT=$(git rev-parse --show-toplevel)
+CHK="$ROOT/scripts/check-claims-trace.sh"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+fails=0
+say() { echo "test-check-claims-trace: $*"; }
+bad() { echo "test-check-claims-trace: FAIL — $*" >&2; fails=$((fails + 1)); }
+
+seed() {  # $1 = dir name → a committed seed with a clean kit fixture
+  local d="$TMP/$1"
+  mkdir -p "$d/docs/build/reports" "$d/docs/launch"
+  cp -R "$ROOT/scripts" "$d/"
+  find "$d/scripts" -name __pycache__ -prune -exec rm -rf {} +
+  cp -R "$ROOT/docs/results" "$ROOT/docs/program" "$d/docs/"
+  cp -R "$ROOT/docs/build/readouts" "$d/docs/build/"
+  rm -f "$d/docs/results/README.md"  # only the kit fixture is a surface
+  python3 - "$ROOT" "$d" <<'PY'
+import json, shutil, sys
+from pathlib import Path
+root, d = Path(sys.argv[1]), Path(sys.argv[2])
+paths = {i["path"] for i in json.loads(
+    (root / "scripts/site/config/inputs.json").read_text())["inputs"]}
+reg = json.loads((root / "scripts/claims/register.json").read_text())
+paths |= {s["path"] for r in reg["claims"] for s in r["sources"]}
+paths |= {r["record"] for r in reg["nr"]}
+for f in (root / "docs/results/publication").glob("*.json"):
+    paths |= {i["path"] for i in json.loads(f.read_text()).get("inputs", [])}
+for p in sorted(paths):
+    if "*" not in p and (root / p).is_file():
+        (d / p).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / p, d / p)
+PY
+  local fx
+  fx=$(python3 "$d/scripts/site/build.py" --readme-findings)
+  { printf '# Readme fixture\n\n<!-- findings:begin -->\n%s\n<!-- findings:end -->\n\n' "$fx"
+    printf '<!-- result:p3-l1:begin -->\n%s\n<!-- result:p3-l1:end -->\n' \
+      "$(grep -F '<!-- p3-l1 · ' <<<"$fx")"; } > "$d/README.md"
+  cp "$ROOT/scripts/ci/fixtures/claims-trace/kit.md" "$d/docs/launch/"
+  cp "$ROOT/scripts/ci/fixtures/claims-trace/"*.txt "$d/"
+  git -C "$d" init -q >/dev/null
+  git -C "$d" config user.email t@t; git -C "$d" config user.name t
+  git -C "$d" add -A >/dev/null 2>&1
+  git -C "$d" commit -qm seed >/dev/null 2>&1
+  printf '%s' "$d"
+}
+
+run() {  # $1 = seed; rest = extra args
+  local d="$1"; shift
+  bash "$CHK" --no-site --surface "hn-title=$d/title.txt" \
+    --surface "x=$d/thread.txt" ${@+"$@"} "$d"
+}
+
+expect_leg() {  # $1 = leg, $2 = label, $3 = seed, rest = extra args
+  local leg="$1" label="$2" d="$3"; shift 3
+  local out rc=0
+  out=$(run "$d" ${@+"$@"} 2>&1) || rc=$?
+  if [ "$rc" -ne 1 ]; then bad "$label: expected rc 1 [$leg], got $rc: $(tail -3 <<<"$out")"; return; fi
+  grep -q "FAIL \[$leg\]" <<<"$out" && say "ok  $label → $leg" \
+    || bad "$label: leg $leg absent: $(grep FAIL <<<"$out" | head -3)"
+}
+
+edit() {  # $1 = file, $2 = a python expression over s (must change it)
+  python3 -c 'import sys; p, e = sys.argv[1:]; s = open(p, encoding="utf-8").read()
+t = eval(e); assert t != s, "no-op"; open(p, "w", encoding="utf-8").write(t)' "$1" "$2"
+}
+
+D=$(seed good)
+out=$(run "$D" 2>&1) && say "ok  clean seed passes" || bad "clean seed: $out"
+grep -q "claims-trace: OK" <<<"$out" || bad "clean seed summary: $(tail -2 <<<"$out")"
+REC=$(ls "$D"/docs/build/reports/launch/*-claims-trace-*.json 2>/dev/null | head -1)
+python3 - "$REC" <<'PY' && say "ok  record schema (hh-claims-trace/1)" || bad "record schema"
+import json, re, sys
+r = json.loads(open(sys.argv[1]).read())
+assert r["schema"] == "hh-claims-trace/1" and r["verdict"] == "pass" and \
+    re.match(r"^[0-9a-f]{40}$", r["commit"]) and r["complete"] is False
+assert len(r["legs"]) == 11 and not any(r["legs"].values())
+assert {s["kind"] for s in r["surfaces"]} >= {"kit", "readme", "x"} and all(
+    re.match(r"^[0-9a-f]{64}$", s["sha256"]) for s in r["surfaces"])
+assert r["rows"] and all(x["verdict"] == "ok" for x in r["rows"]) and {
+    "surface", "paragraph", "token", "bound", "sources"} <= set(r["rows"][0])
+assert sys.argv[1].endswith("-claims-trace-%s.json" % r["commit"][:8])
+PY
+out=$(bash "$CHK" --head --no-site --surface "hn-title=$D/title.txt" --surface "x=$D/thread.txt" "$D" 2>&1) \
+  && say "ok  clean seed passes --head" || bad "--head: $out"
+out=$(bash "$CHK" --render "x=$D/thread.txt" 2>&1)
+! grep -q "cl:" <<<"$out" && grep -q "render #1 — 156 characters, 156 weighted" \
+  <<<"$out" && say "ok  --render strips markers and counts" || bad "--render: $out"
+rc=0; bash "$CHK" --bogus >/dev/null 2>&1 || rc=$?
+[ "$rc" -eq 2 ] && say "ok  usage → 2" || bad "usage rc=$rc"
+
+# REQ-LE-123: the record is invalidated by a later change to each input class
+bash "$CHK" --verify-record "$REC" "$D" >/dev/null && say "ok  record verifies valid" \
+  || bad "fresh record reads invalid"
+for f in docs/launch/kit.md README.md scripts/claims-lexicon.json \
+         docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json \
+         docs/results/publication/phase-4-2026-11-28.json \
+         scripts/site/config/sentences.json scripts/claims/register.json \
+         +docs/launch/new.md +docs/results/publication/phase-1-2026-11-10.json; do
+  printf ' ' >> "$D/${f#+}"
+  rc=0; bash "$CHK" --verify-record "$REC" "$D" >/dev/null 2>&1 || rc=$?
+  [ "$rc" -eq 1 ] && say "ok  record invalid after changing $f" \
+    || bad "record still valid after changing $f (rc=$rc)"
+  if [ "${f#+}" = "$f" ]; then git -C "$D" checkout -q -- "$f"; else rm "$D/${f#+}"; fi
+done
+
+# one mutation per leg (F6 item 8), each on its named leg
+M=$(seed untraced); edit "$M/docs/launch/kit.md" 's + "\nWe ran 150 trials.\n"'
+expect_leg untraced "unmarked numeral" "$M"
+M=$(seed nr); rm "$M/docs/build/reports/launch/"*-line-census.json
+expect_leg untraced "NR numeral without its record (REQ-LE-111)" "$M"
+M=$(seed recompute); edit "$M/docs/launch/kit.md" 's.replace("1,262 files", "1,263 files")'
+expect_leg recompute "NR value off by one" "$M"
+M=$(seed wrong); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged. <!-- cl:CL-13 -->")'
+expect_leg recompute "40% bound to the wrong claim (REQ-LE-119)" "$M"
+M=$(seed head); edit "$M/docs/launch/kit.md" 's.replace("The Rust sources span", "# The Rust sources span")'
+expect_leg may-state "line census as a headline (Q-L64)" "$M"
+M=$(seed kitcl); edit "$M/docs/launch/kit.md" 's + "\n" + open(p.replace("docs/launch/kit.md", "README.md")).read().split("<!-- result:p3-l1:begin -->")[1].split("  <!--")[0].lstrip("\n- ") + " <!-- cl:CL-10 -->\n"'
+expect_leg may-state "CL-10 (no K row) in the kit" "$M"
+M=$(seed gen); edit "$M/docs/launch/kit.md" 's + "\n<!-- findings:begin -->" + open(p.replace("docs/launch/kit.md", "README.md")).read().split("<!-- findings:begin -->")[1].split("<!-- findings:end -->")[0] + "<!-- findings:end -->\n"'
+expect_leg may-state "generated block carrying non-kit claims in the kit" "$M"
+M=$(seed may); edit "$M/docs/launch/kit.md" 's + "\nTwo knobs were withheld before spending. <!-- cl:CL-16 -->\n"'
+expect_leg may-state "CL-16 cited before its pin" "$M"
+M=$(seed unpinned); edit "$M/scripts/claims/register.json" 's.replace("5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f", "0" * 64)'
+expect_leg unpinned "register pin != the head-record pin" "$M"
+M=$(seed pin2); edit "$M/scripts/claims/register.json" 's.replace("2026-11-28-fp-p4c-confirmation-completion.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f", "2026-11-26-fp-p4-activation-refold.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"730f04d81bbbb9b24f8965b5f1936ceb76027c8feacdf5e2ae42b37f0b136308")'
+expect_leg unpinned "source not pinned by any head record (REQ-LA-013)" "$M"
+M=$(seed caveat); edit "$M/docs/launch/kit.md" 's.replace("A small first pass, planned with\nnear-zero power; ", "")'
+expect_leg caveat "short caveat missing" "$M"
+M=$(seed cc); edit "$M/docs/launch/kit.md" 's.replace("[the about page](/about/#claude-code)", "the about page")'
+expect_leg caveat "Claude Code without its disclosure (REQ-LE-112)" "$M"
+M=$(seed ext); edit "$M/docs/launch/kit.md" 's + "\nThe HF board reported 70% for mini-swe-agent. <!-- cl:CL-19 -->\n"'
+expect_leg external-label "HF figure without its label" "$M"
+M=$(seed lex); edit "$M/docs/launch/kit.md" 's + "\nThe three harnesses are statistically tied.\n"'
+expect_leg lexicon "inserted 'statistically tied'" "$M"
+M=$(seed hf); edit "$M/docs/launch/kit.md" 's + "\nA planted hf_ fixture token was leaked in a log.\n"'
+expect_leg lexicon "'leaked' near hf_ (REQ-LE-113)" "$M"
+M=$(seed curse); edit "$M/docs/launch/kit.md" 's + "\nThe winner\x27s curse struck again.\n"'
+expect_leg lexicon "the winner's curse" "$M"
+M=$(seed better); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged; V1 is better. <!-- cl:CL-15 -->")'
+expect_leg lexicon "plain_banned 'better' in a marked sentence" "$M"
+M=$(seed tail); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged. In short, V1 costs less. <!-- cl:CL-15 -->")'
+expect_leg quote "appended paraphrase inside a marked span" "$M"
+M=$(seed quote); edit "$M/docs/launch/kit.md" 's.replace("this does not show that they\nperform alike", "so they perform about the same")'
+expect_leg quote "paraphrased registered sentence (REQ-LB-130)" "$M"
+M=$(seed title); printf '%081d\n' 0 | tr 0 a > "$M/title.txt"
+expect_leg length "81-character HN title" "$M"
+M=$(seed body); python3 -c "print('word ' * 301)" > "$M/thread.txt"
+expect_leg length "301-word HN body" "$M" --surface "hn-body=$M/thread.txt"
+M=$(seed cmt); printf 'Runs are recorded. <!-- 99%% better -->\n' > "$M/thread.txt"
+expect_leg marker "hidden comment in an operator text" "$M"
+M=$(seed orphan); edit "$M/docs/launch/kit.md" 's + "\n<!-- cl:CL-13 -->\n"'
+expect_leg marker "orphan marker" "$M"
+M=$(seed post); python3 -c "print('a' * 281)" > "$M/thread.txt"
+expect_leg length "281-weighted-character X post" "$M"
+M=$(seed marker); edit "$M/docs/launch/kit.md" 's.replace("<!-- cl:CL-13 -->", "<!-- cl:CL-99 -->")'
+expect_leg marker "marker naming CL-99" "$M"
+M=$(seed drift); edit "$M/README.md" 's.replace("success rates were 58%", "success rates were 59%", 1)'
+expect_leg drift "edited generated findings block" "$M"
+M=$(seed rdrift); edit "$M/README.md" 's.replace("<!-- result:p3-l1:end -->", "- extra line\n<!-- result:p3-l1:end -->")'
+expect_leg drift "edited generated result block" "$M"
+M=$(seed p95); edit "$M/docs/launch/kit.md" 's.replace("(adjusted p = 1 for both)", "(adjusted p = 1 for both; 95% interval)")'
+expect_leg recompute "'95%' on a P2 claim" "$M"
+
+if [ "$fails" -ne 0 ]; then
+  echo "test-check-claims-trace: FAIL ($fails)" >&2
+  exit 1
+fi
+echo "test-check-claims-trace: OK"

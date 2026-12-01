@@ -5,7 +5,8 @@ Legs: schema (REQ-LB-101/135) · goldens (REQ-LB-113; frozen data in
 golden/sentences.json) · packets (REQ-LA-007/008/009/014/015, REQ-LB-133/
 137) · lint (REQ-LB-112, M4, @short) · phrases (REQ-LA-004/113/226) ·
 lattice (REQ-LB-111/132, M3) · absence (REQ-LB-105/106, M5–M7) ·
-unpinned (REQ-LB-134) · sitedata (REQ-LB-114) · export (REQ-LB-130).
+unpinned (REQ-LB-134) · sitedata (REQ-LB-114) · export (REQ-LB-130) ·
+shorts (REQ-LE-114; R8.12).
 """
 import copy
 import hashlib
@@ -617,6 +618,38 @@ def leg_export():
            "the record-bound detail verbatim (REQ-LB-130)" % len(texts))
 
 
+def leg_shorts():
+    """R8.12 (REQ-LE-114): each @short renders byte-exact to its golden,
+    ≤ short_max_weighted, with no numeral its full form lacks."""
+    num, cap, got = re.compile(r"[0-9]+(?:[.,][0-9]+)*"), \
+        REG.doc["short_max_weighted"], {}
+    for bid in GOLD_BLOCKS:
+        full = {s.tpl: s.text for s in S.render_block(REG, bid, INPUTS,
+                                                      RECORDS)}
+        got.update((s.tpl, (s.text, full[s.tpl])) for s in S.render_block(
+            REG, bid, INPUTS, RECORDS, form="short"))
+    for tid, kind in (("ext.p2@1", "original"), ("ext.p4c@1", "native_port")):
+        e = copy.deepcopy(EXT)
+        e["rows"][0]["hh_arm_kind"] = kind
+        m = Fake("ext", e, "hh-external-reference/1")
+        got[tid] = (S.render_template(REG, tid, docs_of(m), {"i": 0},
+                                      form="short").text, render(tid, m,
+                                                                 {"i": 0}))
+    if not sorted(got) == sorted(GOLD["shorts"]) == sorted(
+            t for t, v in REG.templates.items() if v.get("short")):
+        fail("shorts", "short set %s != goldens" % sorted(got))
+    for tid, (short, full) in got.items():
+        if short != GOLD["shorts"].get(tid) or S.weighted_len(short) > cap \
+                or not set(num.findall(short)) <= set(num.findall(full)):
+            fail("shorts", "%s: %r" % (tid, short))
+    bad = copy.deepcopy(REG.doc)
+    [x for x in bad["templates"] if x.get("short")][0]["short"] += " x" * 120
+    expect_lint_fail("shorts", bad)
+    if "shorts" not in fails:
+        ok("shorts", "%d @short variant(s) byte-exact, ≤ %d weighted, no "
+           "new numeral" % (len(got), cap))
+
+
 def main():
     leg_schema()
     leg_goldens()
@@ -628,6 +661,7 @@ def main():
     leg_unpinned()
     leg_sitedata()
     leg_export()
+    leg_shorts()
     print("test_sentences: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

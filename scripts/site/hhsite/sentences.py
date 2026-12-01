@@ -885,11 +885,13 @@ def binds_of(ctx, spec):
     return out
 
 
-def render_template(reg, tid, docs, params=None, check_branch=True):
+def render_template(reg, tid, docs, params=None, check_branch=True,
+                    form="string"):
     """Render one template over role-named docs → Sentence. Raises
     Refusal on a lattice violation, a banned phrase or a restates
-    binding the packet does not carry."""
-    t = reg.templates[tid]
+    binding the packet does not carry. ``form`` "short" renders the
+    registered @short variant (REQ-LE-114; R8.12) from the same slots."""
+    t = dict(reg.templates[tid], string=reg.templates[tid][form])
     ctx = _Ctx(docs, params or {})
     binds_of(ctx, t.get("bind"))
     if check_branch and "when" in t and not pred(ctx, t["when"]):
@@ -930,7 +932,7 @@ def render_template(reg, tid, docs, params=None, check_branch=True):
     for n in _SLOT.findall(t["string"]):
         sl[n] = slot(reg, ctx, t["slots"][n], sl)
     for n, spec in t["slots"].items():  # plural after its target
-        if spec["fmt"] == "plural":
+        if spec["fmt"] == "plural" and n in sl:
             sl[n] = slot(reg, ctx, spec, sl)
     whole = _fill(t["string"], sl, ctx)
     scan = derive.DERIVATIONS["D-12"]["sentence"](
@@ -990,10 +992,13 @@ def select(reg, alts, docs, params=None):
     return live[0] if live else None
 
 
-def render_block(reg, block_id, inputs, records=None, with_records=True):
+def render_block(reg, block_id, inputs, records=None, with_records=True,
+                 form="string"):
     """The block's headline + details (≤ 3), or None when an input is
     unpinned or a fixture (the plain layer reads recorded inputs only).
-    ``with_records`` False skips record-bound details (site-data)."""
+    ``with_records`` False skips record-bound details (site-data);
+    ``form`` "short" yields the selected templates' @short variants
+    only (R8.12)."""
     b = reg.blocks[block_id]
     docs = _docs(b, inputs, records)
     if docs is None or docs["main"]["fixture"]:
@@ -1001,15 +1006,16 @@ def render_block(reg, block_id, inputs, records=None, with_records=True):
     head = select(reg, b["headline"], docs)
     if head is None:
         raise Refusal("block %s: no headline branch holds" % block_id)
-    out = [render_template(reg, head, docs)]
+    out = [head]
     for alts in b.get("details", []):
         if not with_records and any(reg.templates[t].get("needs")
                                     for t in alts):
             continue
         tid = select(reg, alts, docs)
         if tid is not None:
-            out.append(render_template(reg, tid, docs))
-    return out
+            out.append(tid)
+    return [render_template(reg, tid, docs, form=form) for tid in out
+            if reg.templates[tid].get(form) is not None]
 
 
 def block_html(block_id, sents, verbatim="", record=""):
