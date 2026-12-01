@@ -21,6 +21,23 @@ pub struct SecretPattern {
     pub charset: CharClass,
     /// The minimum body length after the prefix.
     pub min_len: usize,
+    /// The left-boundary rule a match must satisfy before its prefix.
+    pub boundary: Boundary,
+}
+
+/// The left-boundary rule — what may precede a pattern's prefix.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Boundary {
+    /// The prefix must not continue an identifier: the byte before it is
+    /// absent or not `[A-Za-z0-9_]` (`Xsk-…` is not a token).
+    Identifier,
+    /// [`Boundary::Identifier`], **or** the byte before the prefix ends a
+    /// JSON string escape — a single-letter escape `\b \f \n \r \t`, or
+    /// the last hex digit of a `\uXXXX` escape — so a token that starts a
+    /// line inside an escaped JSON string (`"…\nhf_…"`) still matches.
+    /// Any backslash run before the escape letter counts (double-encoded
+    /// JSON writes `\\n`): a scanner prefers the false positive to the miss.
+    IdentifierOrJsonEscape,
 }
 
 /// The byte-class a token body must satisfy.
@@ -53,12 +70,8 @@ impl SecretPattern {
             while end < bytes.len() && self.charset.admits(bytes[end]) {
                 end += 1;
             }
-            if end - body_start >= self.min_len {
-                // The prefix must not be part of a longer identifier
-                // (`Xsk-…` is not a token).
-                if start == 0 || !is_ident_char(bytes[start - 1]) {
-                    spans.push((start, end));
-                }
+            if end - body_start >= self.min_len && self.boundary.admits(bytes, start) {
+                spans.push((start, end));
             }
             from = body_start.max(start + 1);
         }
@@ -76,6 +89,33 @@ impl CharClass {
     }
 }
 
+impl Boundary {
+    /// Whether a prefix starting at byte `start` of `bytes` sits on this
+    /// boundary.
+    fn admits(self, bytes: &[u8], start: usize) -> bool {
+        if start == 0 || !is_ident_char(bytes[start - 1]) {
+            return true;
+        }
+        match self {
+            Boundary::Identifier => false,
+            Boundary::IdentifierOrJsonEscape => ends_json_escape(bytes, start),
+        }
+    }
+}
+
+/// Whether the bytes just before `start` end a JSON string escape:
+/// `\\[bfnrt]`, or `\\u` + four hex digits.
+fn ends_json_escape(bytes: &[u8], start: usize) -> bool {
+    let before = &bytes[..start];
+    if let [.., b'\\', b'b' | b'f' | b'n' | b'r' | b't'] = before {
+        return true;
+    }
+    if let [.., b'\\', b'u', h0, h1, h2, h3] = before {
+        return [h0, h1, h2, h3].iter().all(|h| h.is_ascii_hexdigit());
+    }
+    false
+}
+
 fn is_ident_char(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
 }
@@ -89,54 +129,68 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         prefix: "AIza",
         charset: CharClass::Token,
         min_len: 35,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "aws_access_key",
         prefix: "AKIA",
         charset: CharClass::UpperAlnum,
         min_len: 16,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "github_token",
         prefix: "ghp_",
         charset: CharClass::Token,
         min_len: 20,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "github_oauth",
         prefix: "gho_",
         charset: CharClass::Token,
         min_len: 20,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "github_pat",
         prefix: "github_pat_",
         charset: CharClass::Token,
         min_len: 20,
+        boundary: Boundary::Identifier,
     },
+    // hf_token — registered 2026-11-28 (the p4c archive repair; R7.10).
+    // Amended 2026-11-30 (R8.3; REQ-LE-006; ADR-0457): the left boundary
+    // also admits the end of a JSON string escape. Note 55 F2: 5 of the 34
+    // `hf_` occurrences in an escaped JSON record followed `\n` and were
+    // missed. Pin: `json_escape_before_hf_prefix_pin_2026_11_30`.
     SecretPattern {
         name: "hf_token",
         prefix: "hf_",
         charset: CharClass::Token,
         min_len: 20,
+        boundary: Boundary::IdentifierOrJsonEscape,
     },
     SecretPattern {
         name: "openai_key",
         prefix: "sk-",
         charset: CharClass::Token,
         min_len: 20,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "pem_private_key",
         prefix: "-----BEGIN ",
         charset: CharClass::Literal,
         min_len: 0,
+        boundary: Boundary::Identifier,
     },
     SecretPattern {
         name: "slack_token",
         prefix: "xox",
         charset: CharClass::Token,
         min_len: 12,
+        boundary: Boundary::Identifier,
     },
 ];
 
@@ -172,5 +226,67 @@ mod tests {
         assert!(pat
             .find_all("xhf_abcdefghij0123456789abcdefghijklmnopqrst")
             .is_empty());
+    }
+
+    /// A synthetic `hf_` token body (built at run time — never a literal
+    /// token in the source; RI-10).
+    fn synthetic_hf() -> String {
+        format!("hf_{}", "Synth0Fixture1Value2For3Pin4Only5")
+    }
+
+    #[test]
+    fn json_escape_before_hf_prefix_pin_2026_11_30() {
+        // 2026-11-30 regression pin (REQ-LE-006; note 55 F2): inside an
+        // escaped JSON string a token that starts a line follows `\n`, an
+        // identifier byte, so the identifier boundary missed 5 of the 34
+        // `hf_` occurrences in the p4c record. Synthetic value, same shape.
+        let pat = REGISTERED_PATTERNS
+            .iter()
+            .find(|p| p.name == "hf_token")
+            .expect("hf_token row registered");
+        let tok = synthetic_hf();
+        // The last case (`\\"`) is a control: `"` was already a boundary.
+        for esc in [
+            "\\n", "\\t", "\\r", "\\b", "\\f", "\\u000a", "\\\\n", "\\\"",
+        ] {
+            let text = format!("{{\"stdout\": \"line one{esc}{tok} tail\"}}");
+            let hits = pat.find_all(&text);
+            assert_eq!(hits.len(), 1, "escape {esc:?} must leave a boundary");
+            let (s, e) = hits[0];
+            assert_eq!(
+                &text[s..e],
+                tok,
+                "escape {esc:?}: the span is the token only"
+            );
+        }
+        // The identifier boundary still holds where no escape ends:
+        // `xhf_…`, `nhf_…` (a bare `n`), `\uZZZZhf_…` (not hex), and a
+        // prefix glued to a word.
+        for glued in ["x", "n", "\\uZZZZ", "word"] {
+            assert!(
+                pat.find_all(&format!("a {glued}{tok} b")).is_empty(),
+                "{glued:?} glued to the prefix is not a boundary"
+            );
+        }
+    }
+
+    #[test]
+    fn json_escape_boundary_is_scoped_to_its_dated_rows() {
+        // Every other row keeps the identifier boundary until its own dated
+        // amendment (ADR-0457): `\n` + a GitHub-token shape stays unmatched.
+        for p in REGISTERED_PATTERNS {
+            let want = if p.name == "hf_token" {
+                Boundary::IdentifierOrJsonEscape
+            } else {
+                Boundary::Identifier
+            };
+            assert_eq!(p.boundary, want, "{}", p.name);
+        }
+        let gh = REGISTERED_PATTERNS
+            .iter()
+            .find(|p| p.name == "github_token")
+            .unwrap();
+        let text = format!("a\\n{}{} b", "ghp_", "Synth0Fixture1Value2For3");
+        assert!(gh.find_all(&text).is_empty());
     }
 }

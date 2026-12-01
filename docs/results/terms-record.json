@@ -1,0 +1,154 @@
+{
+  "schema": "hh-terms-record/1",
+  "recorded_at": "2026-11-30T19:20:07Z",
+  "requirement": "REQ-LE-017 (launch spec §6.1); owner R8.3; consumer: the site's About page (R8.15)",
+  "source": "docs/research/55_security-legal-preflight.md (F8, F10, F11; sources S7, S9, S10)",
+  "disclaimer": "Readings of published terms for a public benchmark write-up; not legal advice.",
+  "re_read_rule": "Before launch, re-read every entry. A changed effective or updated date (or, for an undated page, a changed binding condition) is a material update: append a retrieval with what was observed, update the entry's date and reading, and re-review the About page that cites it. A retrieval is appended, never rewritten.",
+  "terms": [
+    {
+      "id": "anthropic-commercial-terms",
+      "party": "Anthropic",
+      "document": "Commercial Terms of Service",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "date_kind": "effective",
+      "date": "2025-06-17",
+      "date_text": "Effective Jun 17, 2025",
+      "reading": "Governs Claude Code (the binary's licence points to these terms). §D.4 bars competing-product use, resale, reverse engineering and duplication; no clause on benchmarking or publishing evaluation results was found (note 55 F8).",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:41:20Z",
+          "to": "2026-11-29T19:44:28Z",
+          "by": "launch research row E1 (note 55, source S7)",
+          "observed": "Effective Jun 17, 2025"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "Effective Jun 17, 2025"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-consumer-terms",
+      "party": "Anthropic",
+      "document": "Consumer Terms of Service",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "date_kind": "effective",
+      "date": "2025-10-08",
+      "date_text": "Effective Oct 8, 2025",
+      "reading": "Bars automated or non-human access except through an Anthropic API key; no benchmarking or publishing clause was found (note 55 F8).",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:41:20Z",
+          "to": "2026-11-29T19:44:28Z",
+          "by": "launch research row E1 (note 55, source S7)",
+          "observed": "Effective Oct 8, 2025"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "Effective Oct 8, 2025"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-aup",
+      "party": "Anthropic",
+      "document": "Usage Policy (AUP)",
+      "url": "https://www.anthropic.com/legal/aup",
+      "date_kind": "effective",
+      "date": "2026-11-12",
+      "date_text": "Effective Nov 12, 2026",
+      "reading": "No benchmarking clause was found; this version is newer than the 2026-11-06 Q-X26 reading (note 55 F8).",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:41:20Z",
+          "to": "2026-11-29T19:44:28Z",
+          "by": "launch research row E1 (note 55, source S7)",
+          "observed": "Effective Nov 12, 2026"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "Effective Nov 12, 2026"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-legal",
+      "party": "Anthropic",
+      "document": "Claude Code — Legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance.md",
+      "date_kind": "undated",
+      "date": null,
+      "date_text": "undated (no effective or updated date on the page)",
+      "reading": "The binary must be run unmodified as published by Anthropic; names may be used in plain text only, with no logo and nothing that suggests Anthropic built, endorses or is partnered with the project (note 55 F8). The page is undated: each re-read compares these two conditions instead of a date.",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:41:20Z",
+          "to": "2026-11-29T19:44:28Z",
+          "by": "launch research row E1 (note 55, source S7)",
+          "observed": "no date recorded (note 55 cites the page without one)"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "undated (no effective or updated date on the page)"
+        }
+      ]
+    },
+    {
+      "id": "ollama-terms",
+      "party": "Ollama",
+      "document": "Terms of Service",
+      "url": "https://ollama.com/terms",
+      "date_kind": "last_updated",
+      "date": "2026-08",
+      "date_text": "Last updated: August 2026",
+      "reading": "Restricts competing products, reverse engineering and automated access without permission; grants the user ownership of outputs; no benchmarking or publishing clause. The project's reading, which is the operator's, is that use of the documented API with an API key is permitted automated access (note 55 F10).",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:50:55Z",
+          "to": "2026-11-29T19:51:03Z",
+          "by": "launch research row E1 (note 55, source S9)",
+          "observed": "Last updated: August 2026"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "Last updated: August 2026"
+        }
+      ]
+    },
+    {
+      "id": "hf-terms",
+      "party": "Hugging Face",
+      "document": "Terms of Service",
+      "url": "https://huggingface.co/terms-of-service",
+      "date_kind": "effective",
+      "date": "2022-09-15",
+      "date_text": "Effective Date: September 15, 2022",
+      "reading": "The uploader warrants the right to post content; a public repository grants users a licence through Hugging Face's services; no benchmarking clause; Hugging Face's marks stay its own (note 55 F11).",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:50:55Z",
+          "to": "2026-11-29T19:51:17Z",
+          "by": "launch research row E1 (note 55, source S10; F11)",
+          "observed": "Effective Date: September 15, 2022"
+        },
+        {
+          "from": "2026-11-30T19:19:01Z",
+          "to": "2026-11-30T19:19:23Z",
+          "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "Effective Date: September 15, 2022"
+        }
+      ]
+    }
+  ]
+}

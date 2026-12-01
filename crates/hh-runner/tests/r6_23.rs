@@ -670,10 +670,20 @@ fn ac3_upload_receipt_admission_provided_and_codec() {
             "/tmp/rb"
         ]
     );
+    // `hh-archive-upload/2` (R8.3; REQ-LE-018): an upload member carries
+    // its prescan outcome.
     let files = vec![Json::obj([
         ("path", Json::str("w1/f.bin")),
         ("sha256", Json::str(sha64('a'))),
         ("bytes", Json::Int(3)),
+        (
+            "prescan",
+            Json::obj([
+                ("outcome", Json::str("clean")),
+                ("detector_counts", Json::obj([])),
+                ("dispositions", Json::Arr(vec![])),
+            ]),
+        ),
     ])];
     let receipt = upload_receipt(
         "upload",

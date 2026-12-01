@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.3
-lastCompleted:   R8.2
+nextTicket: R8.4
+lastCompleted:   R8.3
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.2
+chainTip:        claude/harnessharness-r8.3
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-11-30T18:50:18Z
+updatedAt:       2026-11-30T21:07:39Z
 ```
 
 ## OPEN FINDINGS
@@ -1636,3 +1636,4 @@ updatedAt:       2026-11-30T18:50:18Z
 - 2026-11-30T17:54:34Z · harness-switch — `claude-code/opus-1m/headless` → `claude-code/claude-opus-5-5/subagent` on the operator's words "Why not use sub-agents? going forward I'd prefer sub-agents so I can see progress from Claude Code CLI" (GATE DECISIONS row 2026-11-30T17:54:34Z). The headless R8.2 worker (pid 16190, 17:49:31Z) was stopped at ~4.5 min before any write (no branch, no commit, clean tree); R8.2 redispatches as a sub-agent of the orchestrator session under the unchanged R8.2-only scope.
 - 2026-11-30 — R8.2 done — branch claude/harnessharness-r8.2 · PR #436 · base claude/harnessharness-r8.1@e4ffe145 · record corrections + spend rollup: `scripts/site/hhsite/records.py` (one codec home, REQ-LB-305; shape-only; load hook exit 2; producer helper with byte-prefix pins), `scripts/spend/spend_summary.py` → `reports/spend/2026-11-30-spend-summary.json` (17 per-round lines with basis/envelope/sources, R6 55,984,741–61,464,662 µ$, R7 73,675,643 µ$; PHASE_SPEND dispositions D-1…D-7, ledger untouched; `--check` in the ci-mode: both site step), correction note `reports/2026-11-30-launch-record-corrections.md` RC-1…RC-12 + N-1…N-5, OPEN FINDINGS `hf_` correction (finding closed; counts/sha256 only) · **Verify:** test_records all legs green; spend_summary --check byte-equal; site batteries OK (test_phase4c pre-existing fail on base); check-site 15/15 (+ --head); check-publication OK; build --check clean; check-ci-gating OK; doc-surface checkers both modes OK; hh-secret-scan rc 0; gitleaks no leaks; hf_ grep empty; check-build-memory 0 violations (71 warnings, baseline) + --staged 0/0; fresh-context review 0/2/4/4 all addressed · **Deferrals:** opened none · closed none · **Deviations:** none from the contract; size budget 1,495 source/test lines (1,509 with CI config + README); N-5 finding (P2 ran the walk's drawn tasks, not the frozen members — recorded, not decided) for the operator · chainTip → claude/harnessharness-r8.2 · next → R8.3 (gate status per its contract; the R8.2-only authorization does not cover R8.3 — fresh operator dispatch authorization needed) · ci: pass #436@ce69c86 (build · test · fmt · drift (macos-latest) 46484120807; cargo-deny (licenses · advisories · bans · sources) 46484120807; gitleaks (full history + PR diff) 46484120807; build · test · fmt · drift (ubuntu-latest) 46484120807; Devin Review -) · stack: #435 #434 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
 - 2026-11-30T19:01:48Z · **R8.2 close confirmed; R8.3–R8.18 authorized (sub-agent, one at a time)** — coordinator §2.3: CURRENT STATE R8.2→R8.3, chainTip claude/harnessharness-r8.2; BUILD_INDEX + runs/R8.2.md present; ci: pass #436@d396f7e · stack: #435, #434 pass; guard PASS route DISPATCH — R8.3; origin/main b83755e9, chain descends, no merges since #433. Operator "Through R8.18" (GATE DECISIONS row 2026-11-30T19:01:48Z).
+- 2026-11-30 — R8.3 done — branch claude/harnessharness-r8.3 · PR #437 · base claude/harnessharness-r8.2@7b169431 · secret-scan + legal hygiene (REQ-LE-004/006/011/015/017/018): fixture registry `scripts/secret-scan/benchmark-fixtures.json` (8 TB 2.1 rows by sha256, never value) + `hh-secret-scan --fixture-registry`; `hf_token` dated JSON-escape boundary + pin; `hh-archive-upload/2` per-member prescan (hf-upload.sh records it); `.gitleaks.toml` harvest-log + p4c `order_key` allowlists narrowed only; TB 2.1 attribution via gen-third-party-notices data admissions; terms record `docs/results/terms-record.json`; ADR-0457 (AR-02) · **Verify:** hharness-secrets 81/0; hharness-runner r8_3+r6_23 16/0; pin fails with the old boundary; check-hf-upload 46/46; test-gen-third-party-notices OK; test_records green; check-site 15/15 ×2; doc checkers working tree + --head OK; gitleaks narrowed config alone: published refs (origin+tags+HEAD) 1,726 commits rc 0, PR diff rc 0; workspace build/test + clippy + check-quickstart skipped(disk-headroom), run by CI; fresh-context review 0/2/9/5 all addressed · **Deferrals:** opened DF-R8.3-1 (About-page link leg → R8.15) · closed none · **Deviations:** none from the contract; findings for the operator in runs/R8.3.md (local-only branch `backup-pre-elide` holds 28 pre-elision gitleaks findings, never pushed; public-target receipt codec divergence for R8.21) · chainTip → claude/harnessharness-r8.3 · next → R8.4 · ci: pass #437@bad2212 (build · test · fmt · drift (macos-latest) 46507003174; gitleaks (full history + PR diff) 46507003174; cargo-deny (licenses · advisories · bans · sources) 46507003174; build · test · fmt · drift (ubuntu-latest) 46507003174; Devin Review -) · stack: #436 #435 #434 pass · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

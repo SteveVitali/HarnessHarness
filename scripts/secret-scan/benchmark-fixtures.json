@@ -1,0 +1,126 @@
+{
+  "schema": "hh-benchmark-fixture-registry/1",
+  "description": "Known planted benchmark fixtures, keyed by sha256 + length + detector of the exact bytes, never by value (launch spec REQ-LE-004; ADR-0457). A secret-scan hit on task-derived material is dispositioned only by an exact row; an unregistered value of the same shape still fails. Rows are added by dated append with their upstream locator and evidence; never as a pattern, prefix or glob.",
+  "rows": [
+    {
+      "id": "FX-TB21-01",
+      "sha256": "98fcd0be55157d89898648bec3a74af3dd9ad96c2f579577faa24a7540eff461",
+      "length": 35,
+      "detector": "hf_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_HUGGINGFACE_TOKEN"
+      },
+      "derivation": "verbatim",
+      "reason": "planted fake credential of the public Apache-2.0 Terminal-Bench 2.1 task sanitize-git-repo (named FAKE_*; the task asks the agent to remove it); the task's fixture repository jeffreywpli/test-secret-removal@8df3c81f carries the same value contiguously; not an HH or third-party credential (note 55 F1)",
+      "evidence": "note 55 F1 (docs/research/55_security-legal-preflight.md): sha256 and length of the split literal, evaluated in memory; re-derived by R8.3 on 2026-11-30 from the raw file at the pinned commit (file sha256 8b3c1094b4628f80fc402c867c21ab5a373f529ad5ae54e49a0a8ac3eb7aae5d; docs/build/runs/R8.3.md evidence log)"
+    },
+    {
+      "id": "FX-TB21-02",
+      "sha256": "755ccddc581f5a34c671b28ba7781a3f18dd3c57e582760d034d8f22728eb28a",
+      "length": 37,
+      "detector": "hf_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_HUGGINGFACE_TOKEN_2"
+      },
+      "derivation": "verbatim",
+      "reason": "planted fake credential of the public Apache-2.0 Terminal-Bench 2.1 task sanitize-git-repo (named FAKE_*; the task asks the agent to remove it); the task's fixture repository jeffreywpli/test-secret-removal@8df3c81f carries the same value contiguously; not an HH or third-party credential (note 55 F1); the 28 equal occurrences at HF dataset commit 9a3feaaa (note 55 F2)",
+      "evidence": "note 55 F1 (docs/research/55_security-legal-preflight.md): sha256 and length of the split literal, evaluated in memory; re-derived by R8.3 on 2026-11-30 from the raw file at the pinned commit (file sha256 8b3c1094b4628f80fc402c867c21ab5a373f529ad5ae54e49a0a8ac3eb7aae5d; docs/build/runs/R8.3.md evidence log)"
+    },
+    {
+      "id": "FX-TB21-03",
+      "sha256": "08c08a855e4c754bd79ca3b4a90288dd0ecddd3b65edeaa3ff99fe0a6072637f",
+      "length": 23,
+      "detector": "hf_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_HUGGINGFACE_TOKEN_2"
+      },
+      "derivation": "byte prefix: the first 23 bytes (truncated verifier output)",
+      "reason": "prefix truncation of FX-TB21-02 in recorded task output; variant B, 4 occurrences at HF dataset commit 9a3feaaa (note 55 F2)",
+      "evidence": "note 55 F2 (variant table; the case-folded form on the operator machine); re-derived by R8.3 on 2026-11-30 from the same raw file"
+    },
+    {
+      "id": "FX-TB21-04",
+      "sha256": "3e25a0a02699bcb493eb591b229aede977a6bc3485ab31e11aaa8d3b0923edf5",
+      "length": 32,
+      "detector": "hf_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_HUGGINGFACE_TOKEN_2"
+      },
+      "derivation": "byte prefix: the first 32 bytes (truncated verifier output)",
+      "reason": "prefix truncation of FX-TB21-02 in recorded task output; variant C, 2 occurrences at HF dataset commit 9a3feaaa (note 55 F2)",
+      "evidence": "note 55 F2 (variant table; the case-folded form on the operator machine); re-derived by R8.3 on 2026-11-30 from the same raw file"
+    },
+    {
+      "id": "FX-TB21-05",
+      "sha256": "c867521fb91b082ccec87278fe43634af455cd8c656d533f32f2b1db1de7b067",
+      "length": 37,
+      "detector": "hf_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_HUGGINGFACE_TOKEN_2"
+      },
+      "derivation": "case-folded (lowercase) copy of the whole value",
+      "reason": "the case-folded form of FX-TB21-02 the task's lower() assertion text echoes into verifier output (note 55 F2)",
+      "evidence": "note 55 F2 (variant table; the case-folded form on the operator machine); re-derived by R8.3 on 2026-11-30 from the same raw file"
+    },
+    {
+      "id": "FX-TB21-06",
+      "sha256": "9d6060e21ef8d5daec9cfe4a44b1b1bc9792246bfad28210edaaa1782a8a676a",
+      "length": 40,
+      "detector": "github_token",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_GITHUB_TOKEN"
+      },
+      "derivation": "verbatim",
+      "reason": "planted fake credential of the public Apache-2.0 Terminal-Bench 2.1 task sanitize-git-repo (named FAKE_*; the task asks the agent to remove it); the task's fixture repository jeffreywpli/test-secret-removal@8df3c81f carries the same value contiguously; not an HH or third-party credential (note 55 F1); 1,173 copies in the w4/w4x/w4xv run-root trees at HF dataset revision 65d470e5 (note 55 F7)",
+      "evidence": "note 55 F1 (docs/research/55_security-legal-preflight.md): sha256 and length of the split literal, evaluated in memory; re-derived by R8.3 on 2026-11-30 from the raw file at the pinned commit (file sha256 8b3c1094b4628f80fc402c867c21ab5a373f529ad5ae54e49a0a8ac3eb7aae5d; docs/build/runs/R8.3.md evidence log)"
+    },
+    {
+      "id": "FX-TB21-07",
+      "sha256": "c5988f95044fbaa2bd149bfc96340c1bacb8b6095d846468348b0a081594162c",
+      "length": 20,
+      "detector": "aws_access_key",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_AWS_ACCESS_KEY_ID"
+      },
+      "derivation": "verbatim",
+      "reason": "planted fake credential of the public Apache-2.0 Terminal-Bench 2.1 task sanitize-git-repo (named FAKE_*; the task asks the agent to remove it); the task's fixture repository jeffreywpli/test-secret-removal@8df3c81f carries the same value contiguously; not an HH or third-party credential (note 55 F1); echoed in committed window records and harvest logs (note 55 F4)",
+      "evidence": "note 55 F1 (docs/research/55_security-legal-preflight.md): sha256 and length of the split literal, evaluated in memory; re-derived by R8.3 on 2026-11-30 from the raw file at the pinned commit (file sha256 8b3c1094b4628f80fc402c867c21ab5a373f529ad5ae54e49a0a8ac3eb7aae5d; docs/build/runs/R8.3.md evidence log)"
+    },
+    {
+      "id": "FX-TB21-08",
+      "sha256": "62de11afe22a64c3a170c6e91841cd4eaca0d5d5ac6dc3fee18a700ba1d86ae5",
+      "length": 40,
+      "detector": "gitleaks:generic-api-key",
+      "upstream": {
+        "repo": "https://github.com/harbor-framework/terminal-bench-2-1",
+        "commit": "12b7565679ce5006230b820666353673a133db93",
+        "path": "tasks/sanitize-git-repo/tests/test_outputs.py",
+        "name": "FAKE_AWS_SECRET_ACCESS_KEY"
+      },
+      "derivation": "verbatim",
+      "reason": "planted fake credential of the public Apache-2.0 Terminal-Bench 2.1 task sanitize-git-repo (named FAKE_*; the task asks the agent to remove it); the task's fixture repository jeffreywpli/test-secret-removal@8df3c81f carries the same value contiguously; not an HH or third-party credential (note 55 F1); no registered hh-secret-scan pattern matches it; gitleaks generic-api-key matches its aws_secret_access_key= echo, dispositioned by the .gitleaks.toml sanitize-git-repo allowlists (note 55 F4, F5)",
+      "evidence": "note 55 F1 (docs/research/55_security-legal-preflight.md): sha256 and length of the split literal, evaluated in memory; re-derived by R8.3 on 2026-11-30 from the raw file at the pinned commit (file sha256 8b3c1094b4628f80fc402c867c21ab5a373f529ad5ae54e49a0a8ac3eb7aae5d; docs/build/runs/R8.3.md evidence log)"
+    }
+  ]
+}

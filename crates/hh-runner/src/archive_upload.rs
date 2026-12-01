@@ -10,9 +10,11 @@
 
 use std::collections::BTreeMap;
 
+use hharness_secrets::fixtures::is_row_id as is_fixture_row_id;
 use hharness_secrets::mask::{MaskEntry, MaskSet};
 use hharness_secrets::redact::{detect, DetectorKind, DetectorSet, Leak, ScanTarget};
 use hharness_secrets::types::SecretFingerprint;
+use hharness_secrets::REGISTERED_PATTERNS;
 use hharness_wire::json::Json;
 use hharness_wire::sha256::sha256_hex;
 
@@ -27,8 +29,14 @@ pub const UPLOAD_TOOL_PACKAGE: &str = "huggingface_hub";
 pub const UPLOAD_TOOL_VERSION: &str = "2.4.0";
 /// The admission record the receipts cite.
 pub const UPLOAD_TOOL_ADR: &str = "ADR-0437";
-/// The upload receipt's schema.
-pub const UPLOAD_RECEIPT_SCHEMA: &str = "hh-archive-upload/1";
+/// The upload receipt's schema — `/2` adds the per-member `prescan`
+/// outcome (launch spec REQ-LE-018; ADR-0457) and admits the producer's
+/// provenance members (`recorded_at`, `ticket`, `phase`, `recipe`) that
+/// `scripts/hf-upload.sh` has always written. Committed `/1` receipts are
+/// frozen historical records; the codec validates `/2` only.
+pub const UPLOAD_RECEIPT_SCHEMA: &str = "hh-archive-upload/2";
+/// The prescan outcome closed sum a receipt member carries.
+pub const PRESCAN_OUTCOMES: &[&str] = &["clean", "dispositioned", "skipped(binary)"];
 /// The remediation rotation row's schema (the HUMAN act).
 pub const ROTATION_ROW_SCHEMA: &str = "hh-human-act/1";
 /// The operator purge record's schema.
@@ -102,11 +110,12 @@ pub fn download_argv(repo: &str, path_in_repo: &str, local_dir: &str) -> Vec<Str
     ]
 }
 
-/// `hh-archive-upload/1` — `{schema, kind, window, dataset{repo,
+/// `hh-archive-upload/2` — `{schema, kind, window, dataset{repo,
 /// revision, visibility}, tool{…admission…}, provided{HF_WRITE_TOKEN:
-/// yes|no}, files[{path, sha256, bytes}], commands[], verification}` —
-/// the receipt the upload act commits; secret presence is `provided`
-/// only (REQ-XH-023/X-05).
+/// yes|no}, files[{path, sha256, bytes, prescan}], commands[],
+/// verification}` — the receipt the upload act commits; secret presence
+/// is `provided` only (REQ-XH-023/X-05). An `upload` receipt's members
+/// each carry `prescan` (see [`validate_prescan`]); the caller builds it.
 pub fn upload_receipt(
     kind: &str,
     window: &str,
@@ -147,7 +156,9 @@ pub fn upload_receipt(
 
 /// The closed upload-receipt codec — unknown members and wrong shapes
 /// refuse; `visibility` is `private`-only (the dataset stays private
-/// until a publication gate — REQ-XH-105's flip is not this row's).
+/// until a publication gate — REQ-XH-105's flip is not this row's); every
+/// member of an `upload` receipt carries a valid `prescan` outcome
+/// (REQ-LE-018) — a member without one refuses the receipt.
 pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
     let m = doc
         .as_obj()
@@ -163,6 +174,10 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
             "files",
             "commands",
             "verification",
+            "recorded_at",
+            "ticket",
+            "phase",
+            "recipe",
         ]
         .contains(&k.as_str())
         {
@@ -170,12 +185,12 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
         }
     }
     if m.get("schema").and_then(Json::as_str) != Some(UPLOAD_RECEIPT_SCHEMA) {
-        return Err(ue("schema", "schema is not hh-archive-upload/1"));
+        return Err(ue("schema", "schema is not hh-archive-upload/2"));
     }
-    match m.get("kind").and_then(Json::as_str) {
-        Some("upload") | Some("verify") | Some("remediate") => {}
+    let kind = match m.get("kind").and_then(Json::as_str) {
+        Some(k @ ("upload" | "verify" | "remediate")) => k,
         _ => return Err(ue("kind", "kind not upload|verify|remediate")),
-    }
+    };
     let ds = m
         .get("dataset")
         .and_then(Json::as_obj)
@@ -228,13 +243,24 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
             .as_obj()
             .ok_or_else(|| ue("files", format!("files[{fi}] must be an object")))?;
         for k in fm.keys() {
-            if !["path", "sha256", "bytes"].contains(&k.as_str()) {
+            if !["path", "sha256", "bytes", "prescan"].contains(&k.as_str()) {
                 return Err(ue("files", format!("files[{fi}] unknown member {k}")));
             }
         }
         let sha = fm.get("sha256").and_then(Json::as_str).unwrap_or_default();
-        if !(sha.len() == 64 && sha.bytes().all(|b| b.is_ascii_hexdigit())) {
+        if !is_hex64(sha) {
             return Err(ue("files", format!("files[{fi}].sha256 must be 64-hex")));
+        }
+        match fm.get("prescan") {
+            Some(p) => validate_prescan(p)
+                .map_err(|e| ue("prescan", format!("files[{fi}].prescan: {}", e.detail)))?,
+            None if kind == "upload" => {
+                return Err(ue(
+                    "prescan",
+                    format!("files[{fi}] has no prescan outcome (REQ-LE-018)"),
+                ))
+            }
+            None => {}
         }
     }
     if let Some(v) = m.get("verification").and_then(Json::as_str) {
@@ -246,6 +272,103 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
         }
     }
     Ok(())
+}
+
+fn is_hex64(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// `prescan{outcome, detector_counts, dispositions, registry_sha256}` — one
+/// member's pre-upload scan outcome (REQ-LE-018; ADR-0457): `clean` (no hits),
+/// `dispositioned` (registry rows cover every registered-pattern hit; the
+/// registry pinned by sha256) or `skipped(binary)` (no counts; never clean).
+pub fn validate_prescan(p: &Json) -> Result<(), UploadError> {
+    let m = p
+        .as_obj()
+        .ok_or_else(|| ue("prescan", "prescan must be an object"))?;
+    for k in m.keys() {
+        if ![
+            "outcome",
+            "detector_counts",
+            "dispositions",
+            "registry_sha256",
+        ]
+        .contains(&k.as_str())
+        {
+            return Err(ue("prescan", format!("unknown member {k}")));
+        }
+    }
+    let outcome = m
+        .get("outcome")
+        .and_then(Json::as_str)
+        .filter(|o| PRESCAN_OUTCOMES.contains(o))
+        .ok_or_else(|| ue("prescan", "outcome not clean|dispositioned|skipped(binary)"))?;
+    if outcome == "skipped(binary)" {
+        return match m.len() {
+            1 => Ok(()),
+            _ => Err(ue("prescan", "skipped(binary) carries no counts")),
+        };
+    }
+    let counts = m
+        .get("detector_counts")
+        .and_then(Json::as_obj)
+        .ok_or_else(|| ue("prescan", "detector_counts object required"))?;
+    let mut hits: i64 = 0;
+    for (det, n) in counts {
+        // Only a registered-pattern hit can be a fixture (ADR-0457): a
+        // known-value, encoded or canary hit refuses the upload, so it can
+        // never be counted here as dispositioned.
+        let registered = det
+            .strip_prefix("pattern:")
+            .is_some_and(|name| REGISTERED_PATTERNS.iter().any(|p| p.name == name));
+        match n.as_int() {
+            Some(n) if n >= 0 && registered => hits += n,
+            _ => {
+                return Err(ue(
+                    "prescan",
+                    format!("detector_counts[{det}] must be pattern:<registered name> → count ≥ 0"),
+                ))
+            }
+        }
+    }
+    let disp = m
+        .get("dispositions")
+        .and_then(Json::as_arr)
+        .ok_or_else(|| ue("prescan", "dispositions array required"))?;
+    let mut cited: i64 = 0;
+    for d in disp {
+        let dm = d
+            .as_obj()
+            .ok_or_else(|| ue("prescan", "a disposition must be an object"))?;
+        let row_ok = dm.len() == 2
+            && dm
+                .get("row")
+                .and_then(Json::as_str)
+                .is_some_and(is_fixture_row_id);
+        match (row_ok, dm.get("count").and_then(Json::as_int)) {
+            (true, Some(n)) if n >= 1 => cited += n,
+            _ => return Err(ue("prescan", "a disposition is {row: FX-…, count ≥ 1}")),
+        }
+    }
+    match outcome {
+        "clean" if hits == 0 && disp.is_empty() && !m.contains_key("registry_sha256") => Ok(()),
+        "clean" => Err(ue("prescan", "clean carries no hits or dispositions")),
+        _ if disp.is_empty() || cited != hits => Err(ue(
+            "prescan",
+            "dispositioned needs registry rows covering every hit",
+        )),
+        _ if !m
+            .get("registry_sha256")
+            .and_then(Json::as_str)
+            .is_some_and(is_hex64) =>
+        {
+            Err(ue(
+                "prescan",
+                "dispositioned needs registry_sha256 (64-hex)",
+            ))
+        }
+        _ => Ok(()),
+    }
 }
 
 // ── REQ-XH-103 — the pre-upload scan (three tiers) ──────────────────────

@@ -92,6 +92,7 @@ pub mod encoded;
 pub mod env;
 pub mod errors;
 pub mod events;
+pub mod fixtures;
 pub mod mask;
 pub mod metrics;
 pub mod patterns;
@@ -120,12 +121,16 @@ pub use env::{
     KERNEL_NONINHERITABLE,
 };
 pub use errors::{BrokerError, CodecError, Refused, RefusedCode};
+pub use fixtures::{
+    registry_scan, FixtureDisposition, FixtureRegistry, FixtureRow, RegistryScan,
+    FIXTURE_REGISTRY_SCHEMA,
+};
 pub use mask::{MaskEntry, MaskSet};
 pub use metrics::{
     registered_metrics, SECRET_VALUE_IN_ENVIRONMENT, SECRET_VALUE_IN_LEDGER,
     SECRET_VALUE_IN_MODEL_CONTEXT, SECRET_VALUE_IN_REPORT,
 };
-pub use patterns::{SecretPattern, REGISTERED_PATTERNS};
+pub use patterns::{Boundary, SecretPattern, REGISTERED_PATTERNS};
 pub use redact::{
     detect, leak_scan, redact, Canary, DetectorKind, DetectorSet, Hit, Leak, RedactionTombstone,
     ScanTarget,

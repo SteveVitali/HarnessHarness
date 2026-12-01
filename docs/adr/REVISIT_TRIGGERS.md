@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_240 ADRs: 188 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_241 ADRs: 189 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -224,6 +224,7 @@ _240 ADRs: 188 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0454 | Any proposal to extend the pass beyond the §8.x cluster (e.g., pulling §7.8 or §5.5 ids back into scope), to run further rounds after the O-3 closure record lands, or to treat the O-3 signature as effective before the pass's honest terminal state — then this ADR's scope must be re-ruled explicitly. |
 | ADR-0455 | Revisit if a second refusal-class leg surfaces needing finer-grained partial-refusal semantics (e.g. a drive armed for k < n turns — the adopted rule treats any `refusal` member as leg-gating), or if a leg-scope `drive_refusal` needs a durable `hh-l1-diff/1` record of its own (today it mints none — it sits outside the REQ-XD-104 diff whitelist by design). |
 | ADR-0456 | Reopen when any of these occurs: a Round-9 supplement is registered (a fourth frozen source, or a generalised source table); an act readout needs a form the Decision 3 grammar cannot express; the operator changes the Round-8 dispatch posture (`dispatchTarget`, or the guard as authority); or R8.6 extends the guard to 1.3.0 (`Guard.path()` and the relocation map). That extension must keep every leg recorded here. |
+| ADR-0457 | Reopen when any of these happens: - A registry row is needed for a value that is not an exact upstream fixture (a variant family or encoded form). That would turn the registry into a pattern and needs a new decision. - A second pattern row needs the JSON-escape boundary, or a scan of recorded output misses a token after an ANSI colour escape. - A Rust caller of `pre_upload_scan` must disposition fixtures. - An upload consumer needs public-target receipts validated in Rust. - A full-history gitleaks run on the launch commit (REQ-LE-003, R8.32) reports a finding in a narrowed class. |
 
 ## Fired-and-answered triggers (BL-48)
 

@@ -449,6 +449,59 @@ def leg_corrections():
            "no token-shaped value and no home-directory path in the note")
 
 
+TERMS = "docs/results/terms-record.json"
+
+
+def leg_terms():
+    """R8.3 (REQ-LE-017): the committed terms record validates through
+    the one codec home, and each named mutation refuses. Asserts the
+    codec's invariants (shape, required entries, retrieval order, the
+    latest retrieval matching the entry) — never the record's current
+    dates."""
+    doc = json.loads((ROOT / TERMS).read_text())
+    expect("terms", records.validate(doc) == [],
+           "committed %s validates (%s)" % (TERMS, records.TERMS_SCHEMA))
+    expect("terms", records.TERMS_SCHEMA in records.SCHEMAS,
+           "hh-terms-record/1 registered")
+    ids = [t["id"] for t in doc["terms"]]
+    expect("terms", all(i in ids for i in records.TERMS_REQUIRED_IDS),
+           "every REQ-LE-017 entry present")
+
+    def mutated(fn):
+        d = copy.deepcopy(doc)
+        fn(d)
+        return records.validate(d)
+
+    cases = [
+        ("drop a required entry", "required entry",
+         lambda d: d.update(terms=[t for t in d["terms"] if t["id"]
+                                   != records.TERMS_REQUIRED_IDS[0]])),
+        ("http url", "https URL",
+         lambda d: d["terms"][0].update(url="http://example.test/terms")),
+        ("unknown member", "unknown member",
+         lambda d: d["terms"][0].update(extra="x")),
+        ("no retrievals", "retrievals: empty",
+         lambda d: d["terms"][0].update(retrievals=[])),
+        ("material update not absorbed", "material update",
+         lambda d: d["terms"][0]["retrievals"].append(dict(
+             d["terms"][0]["retrievals"][-1], observed="Effective Jan 1, 2027",
+             **{"from": "2027-01-02T00:00:00Z", "to": "2027-01-02T00:00:01Z"}))),
+        ("retrieval rewritten out of order", "out of order",
+         lambda d: d["terms"][0]["retrievals"].insert(0, dict(
+             d["terms"][0]["retrievals"][-1],
+             **{"from": "2099-01-01T00:00:00Z", "to": "2099-01-01T00:00:01Z"}))),
+        ("undated with a date", "null exactly when undated",
+         lambda d: d["terms"][0].update(date_kind="undated",
+                                        date="2026-01-01")),
+        ("bad recorded_at", "UTC timestamp",
+         lambda d: d.update(recorded_at="2026-11-30")),
+    ]
+    for name, needle, fn in cases:
+        errs = mutated(fn)
+        expect("terms", any(needle in e for e in errs),
+               "mutation refused: %s" % name)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="trec-")
     mod = _load_producer()
@@ -461,6 +514,7 @@ def main():
     leg_locator(mod)
     leg_dispositions(mod)
     leg_corrections()
+    leg_terms()
     if fails:
         print("test_records: %d failure(s)" % fails, file=sys.stderr)
         return 1
