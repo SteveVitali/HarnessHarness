@@ -1,0 +1,190 @@
+{
+ "note": "R8.10: in-memory fixture packets for templates whose records are contracts (K8 hh-external-reference/1, K9 hh-gap-analysis/1, K11 the GAP-DX1 results record — DF-R8.10-3); never site inputs.",
+ "ext": {
+  "label": "external reference — different serving setup, 3 attempts, HF's harness versions; not an HH measurement",
+  "release": {
+   "id": "r-fixture",
+   "date": "2026-11-01"
+  },
+  "rows": [
+   {
+    "harness_name": "mini-swe-agent",
+    "effort": "high",
+    "rate_ppm": 700000,
+    "tasks": 10,
+    "interval": {
+     "kind": "fm",
+     "lo_ppm": 600000,
+     "hi_ppm": 780000
+    },
+    "hf_version": "2.4.6",
+    "hh_version": "2.4.6",
+    "hh_theta_ppm": 580000,
+    "hh_interval": {
+     "kind": "fm",
+     "lo_ppm": 467714,
+     "hi_ppm": 646419
+    },
+    "hh_arm_kind": "original"
+   }
+  ]
+ },
+ "gap": {
+  "label": "fixture gap analysis",
+  "causes": [
+   {
+    "caption": "Agent network access",
+    "status_class": "diagnosed",
+    "status_token": "diagnosed{gap_dx1}",
+    "diagnostic": "GAP-DX1"
+   },
+   {
+    "caption": "Serving setup",
+    "status_class": "candidate",
+    "status_token": "candidate{untested}"
+   }
+  ]
+ },
+ "spend_absent": {
+  "totals": {
+   "program": {
+    "state": "not_yet_available"
+   }
+  }
+ },
+ "dx_positive": {
+  "family": {
+   "id": "GAP-DX1"
+  },
+  "tasks": 3,
+  "harness": "mini-swe-agent",
+  "k": 8,
+  "arms": {
+   "A": {
+    "rate_ppm": 250000
+   },
+   "B": {
+    "rate_ppm": 625000
+   }
+  },
+  "delta_ppm": 375000,
+  "delta_interval": {
+   "kind": "credible",
+   "level_ppm": 950000,
+   "lo_ppm": 120000,
+   "hi_ppm": 610000
+  },
+  "test": {
+   "p_ppm": 21000
+  },
+  "outcome": "separated"
+ },
+ "dx_negative": {
+  "family": {
+   "id": "GAP-DX1"
+  },
+  "tasks": 3,
+  "harness": "mini-swe-agent",
+  "k": 8,
+  "arms": {
+   "A": {
+    "rate_ppm": 250000
+   },
+   "B": {
+    "rate_ppm": 625000
+   }
+  },
+  "delta_ppm": 25000,
+  "delta_interval": {
+   "kind": "credible",
+   "level_ppm": 950000,
+   "lo_ppm": -90000,
+   "hi_ppm": 140000
+  },
+  "test": {
+   "p_ppm": 410000
+  },
+  "outcome": "not_separated"
+ },
+ "dx_inconclusive": {
+  "family": {
+   "id": "GAP-DX1"
+  },
+  "tasks": 3,
+  "harness": "mini-swe-agent",
+  "k": 8,
+  "arms": {
+   "A": {
+    "rate_ppm": 250000
+   },
+   "B": {
+    "rate_ppm": 625000
+   }
+  },
+  "delta_ppm": 375000,
+  "delta_interval": {
+   "kind": "credible",
+   "level_ppm": 950000,
+   "lo_ppm": 120000,
+   "hi_ppm": 610000
+  },
+  "test": {
+   "p_ppm": 21000
+  },
+  "outcome": "inconclusive{subject_loss}"
+ },
+ "dx_pending": {
+  "family": {
+   "id": "GAP-DX1"
+  },
+  "tasks": 3,
+  "harness": "mini-swe-agent",
+  "k": 8,
+  "arms": {
+   "A": {
+    "rate_ppm": 250000
+   },
+   "B": {
+    "rate_ppm": 625000
+   }
+  },
+  "delta_ppm": 375000,
+  "delta_interval": {
+   "kind": "credible",
+   "level_ppm": 950000,
+   "lo_ppm": 120000,
+   "hi_ppm": 610000
+  },
+  "test": {
+   "p_ppm": 21000
+  },
+  "outcome": "pending{GATE-G46}"
+ },
+ "dx_declined": {
+  "family": {
+   "id": "GAP-DX1"
+  },
+  "tasks": 3,
+  "harness": "mini-swe-agent",
+  "k": 8,
+  "arms": {
+   "A": {
+    "rate_ppm": 250000
+   },
+   "B": {
+    "rate_ppm": 625000
+   }
+  },
+  "delta_ppm": 375000,
+  "delta_interval": {
+   "kind": "credible",
+   "level_ppm": 950000,
+   "lo_ppm": 120000,
+   "hi_ppm": 610000
+  },
+  "test": {
+   "p_ppm": 21000
+  },
+  "outcome": "declined{GATE-G46}"
+ }
+}

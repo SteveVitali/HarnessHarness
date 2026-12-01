@@ -1,8 +1,9 @@
-"""derive — the closed derivation registry D-1…D-8 (REQ-XF-118).
+"""derive — the closed derivation registry D-1…D-13 (REQ-XF-118; R8.10
+adds D-9 and the text transforms D-10…D-13 — ADR-0463, F-06).
 
 The generator implements no statistic. The only transforms a packet value
-may take on the way to a page are the eight registered derivations below,
-each unit-tested. A view whose estimator is absent from its packet shows
+may take on the way to a page are the registered derivations below, each
+unit-tested. A view whose estimator is absent from its packet shows
 "not computed (<reason>)" — never a gap, never a fabricated number.
 
 The code audit (``audit_source``) scans the generator modules' AST for
@@ -146,20 +147,213 @@ def _fmt_interval(v, lo, hi, unit, packet_digits=None):
     return _fmt(v, (hi - lo) / 2, unit, packet_digits)
 
 
+# ── D-2 (R8.10, REQ-LB-104): integer-exact plain numerals — _fmt's rule,
+# half away from zero on integers (note 47 F4); _fmt's callers unchanged.
+MINUS = "−"
+EN_DASH = "–"
+
+
+def _rha(num, den):  # integer num/den, half away from zero (den > 0)
+    q, r = divmod(abs(num), den)
+    if 2 * r >= den:
+        q += 1
+    return -q if num < 0 else q
+
+
+def _digits(q, d):  # |q| scaled by 10**d → decimal string
+    q = abs(q)
+    if d <= 0:
+        return "%d" % q
+    s = "%0*d" % (d + 1, q)
+    return s[:-d] + "." + s[-d:]
+
+
+def _plain_decimals(lo=None, hi=None, ppm=None, cap=1):
+    """Governing decimals for a percent/points display: the D-2 rule over
+    an interval's half-width (lo/hi in ppm), capped at one decimal; with
+    no interval, 0 when ``ppm`` is an exact whole percent, else the cap
+    (note 47 F3 — the governing-interval rule)."""
+    if lo is not None and hi is not None and hi != lo:
+        return _decimals(abs(hi - lo) / 20000.0, cap)
+    if ppm is not None and ppm % 10000 == 0:
+        return 0
+    return cap
+
+
+def _plain_pct(ppm, d):
+    """ppm → "47%" at d decimals (half away from zero)."""
+    q = _rha(ppm * 10 ** d, 10000)
+    return "%s%s%%" % (MINUS if q < 0 else "", _digits(q, d))
+
+
+def _plain_pts(ppm, d):
+    """A signed difference in points: "+4", "−1", "0"."""
+    q = _rha(ppm * 10 ** d, 10000)
+    if q == 0:
+        return _digits(0, d)
+    return "%s%s" % ("+" if q > 0 else MINUS, _digits(q, d))
+
+
+def _plain_rng(lo, hi, d, unit="pct"):
+    """An interval: "47–65%" for same-sign percentages, "−7 to +6" for a
+    signed or zero-crossing range (lo/hi ppm, d decimals)."""
+    if unit == "pct" and lo >= 0:
+        return "%s%s%s" % (_plain_pct(lo, d)[:-1], EN_DASH,
+                           _plain_pct(hi, d))
+    if unit == "pct":
+        return "%s to %s" % (_plain_pct(lo, d), _plain_pct(hi, d))
+    return "%s to %s" % (_plain_pts(lo, d), _plain_pts(hi, d))
+
+
+def _plain_p(ppm):
+    """A p-value from ppm: the whole number when exact ("1"), else two
+    decimals half away from zero ("0.84"); a non-zero p that rounds to
+    0.00 renders "< 0.01", never "0.00"."""
+    if ppm % 1000000 == 0:
+        return "%d" % (ppm // 1000000)
+    q = _rha(ppm * 100, 1000000)
+    return _digits(q, 2) if q else "< 0.01"
+
+
+def _plain_usd(micros):
+    """US dollars from integer micro-USD: 3 decimals below $1, 2 at or
+    above, half away from zero on the integer ("$0.057", "$10.60")."""
+    m = abs(micros)
+    s = ("$" + _digits(_rha(m, 1000), 3)) if _rha(m, 1000) < 1000 \
+        else ("$" + _digits(_rha(m, 10000), 2))
+    return (MINUS + s) if micros < 0 else s
+
+
+# ── D-9 relative change (R8.10, REQ-LB-107 / REQ-LB-024) ───────────────
+def _rel_change(a, b):
+    """(b − a) / b as an integer percent, half away from zero; magnitude
+    only — the caller picks "lower"/"higher" from the sign. Descriptive,
+    no interval. b = 0 → the typed "undefined"."""
+    if b == 0:
+        return "undefined"
+    return "%d%%" % abs(_rha((b - a) * 100, abs(b)))
+
+
+# ── D-10…D-13 text transforms (R8.10, REQ-LB-108) — no packet arithmetic
+_SEP = " — "
+_PRE = ("; ", _SEP, ": ")
+_POST = (";", " —", ",", ".")
+
+
+def _label_split(text, suffixes):
+    """D-10: (head, suffix) iff text == S or ends with " — " + S for a
+    registered suffix S; else (text, None). Never edits bytes."""
+    for s in suffixes:
+        if text == s:
+            return ("", s)
+        if text.endswith(_SEP + s):
+            return (text[:len(text) - len(_SEP + s)], s)
+    return (text, None)
+
+
+def _bounded_in(t, u):  # t in u at a clause boundary (F10 step 4)
+    i = u.find(t)
+    while i >= 0:
+        j = i + len(t)
+        pre = i == 0 or any(u[:i].endswith(p) for p in _PRE)
+        post = j == len(u) or any(u[j:].startswith(p) for p in _POST)
+        if pre and post:
+            return True
+        i = u.find(t, i + 1)
+    return False
+
+
+def _label_merge(items, suffixes=()):
+    """D-11: the F10 algorithm over ordered (text, source) items — D-10
+    split, exact de-dup, clause-boundary containment merge, first-
+    appearance order. Returns [{text, sources, xform}]."""
+    comps, order = {}, []
+    for text, source in items:
+        head, suf = _label_split(text, suffixes)
+        parts = [(head, "D-10:head" if suf else "none")] if head else []
+        if suf:
+            parts.append((suf, "D-10:suffix"))
+        for c, xf in parts:
+            if c not in comps:
+                comps[c] = {"text": c, "sources": [], "xform": xf}
+                order.append(c)
+            if source not in comps[c]["sources"]:
+                comps[c]["sources"].append(source)
+    kept = []
+    rank = {c: i for i, c in enumerate(order)}
+    for c in sorted(order, key=lambda x: (-len(x), rank[x])):
+        host = next((k for k in kept if _bounded_in(c, k)), None)
+        if host is None:
+            kept.append(c)
+        else:
+            comps[host]["sources"].extend(
+                s for s in comps[c]["sources"]
+                if s not in comps[host]["sources"])
+    return [comps[c] for c in order if c in kept]
+
+
+def _sentence(string, slots):
+    """D-12: fill a registered template string's {slot} tokens with
+    already-formatted slot texts. Every slot must be filled and every
+    filled slot used — no other text and no arithmetic."""
+    import re
+    names = re.findall(r"\{([^{}]+)\}", string)
+    missing = sorted(set(names) - set(slots))
+    extra = sorted(set(slots) - set(names))
+    if missing or extra:
+        raise ValueError("slot mismatch: missing %s, unused %s"
+                         % (missing, extra))
+    return re.sub(r"\{([^{}]+)\}", lambda m: slots[m.group(1)], string)
+
+
+_BARE_TOKENS = ("not_computed", "not_yet_available", "refused", "undefined",
+                "w4x_unmetered", "estimator_undefined")
+
+
+def _token_head(text):
+    """D-13: the leading typed token of a verbatim string — a brace token
+    ``name{…}`` or a registered bare token — else None. Display bytes are
+    never changed."""
+    import re
+    if not isinstance(text, str):
+        return None
+    m = re.match(r"[a-z_]+\{[^}]*\}", text)
+    if m:
+        return m.group(0)
+    for b in _BARE_TOKENS:
+        if text == b or text.startswith(b + " ") or \
+                text.startswith(b + _SEP):
+            return b
+    return None
+
+
+def _gloss_key(token):
+    """D-13: a token's glossary key — the name before its brace."""
+    return token.split("{", 1)[0] if token else None
+
+
 DERIVATIONS = {
     "D-1": {"ppm_to_percent": _ppm_to_percent, "to_micros": _to_micros,
             "usd_str": _usd_str},
-    "D-2": {"fmt": _fmt, "fmt_interval": _fmt_interval},
+    "D-2": {"fmt": _fmt, "fmt_interval": _fmt_interval,
+            "pct": _plain_pct, "pts": _plain_pts, "rng": _plain_rng,
+            "p": _plain_p, "usd": _plain_usd,
+            "plain_decimals": _plain_decimals},
     "D-3": {"order": _order},
     "D-4": {"counts": _disposition_counts},
     "D-5": {"pareto": _pareto_members},
     "D-6": {"ratio": _ratio},
     "D-7": {"member": _member},
     "D-8": {"fmt_time": _fmt_time},
+    "D-9": {"rel_change": _rel_change},
+    "D-10": {"label_split": _label_split},
+    "D-11": {"label_merge": _label_merge},
+    "D-12": {"sentence": _sentence},
+    "D-13": {"token_head": _token_head, "gloss_key": _gloss_key},
 }
 DERIVATION_FUNCS = frozenset(
     f.__name__ for d in DERIVATIONS.values() for f in d.values())
-EXPECTED_IDS = frozenset("D-%d" % i for i in range(1, 9))
+EXPECTED_IDS = frozenset("D-%d" % i for i in range(1, 14))
 
 # ── the code audit (AC-9.3-2) ──────────────────────────────────────────
 # Modules whose arithmetic is layout/markup only — landed at R6.4 and
@@ -222,7 +416,7 @@ def _arith_risky(node):
 
 
 def audit_source(paths):
-    """Scan generator modules for arithmetic outside D-1…D-8. Returns a
+    """Scan generator modules for arithmetic outside D-1…D-13. Returns a
     list of violation strings; empty is clean.
     Scanned: every module not in LAYOUT_MODULES and not a test module;
     inside a scanned module, functions in LAYOUT_FUNCS are skipped
@@ -257,7 +451,7 @@ def audit_source(paths):
                         or _arith_risky(child)
                     if risky and not allowed:
                         violations.append(
-                            "%s:%s %s — arithmetic outside D-1…D-8"
+                            "%s:%s %s — arithmetic outside D-1…D-13"
                             % (mod, funcname or "<module>", child.lineno))
                     visit(child, funcname)
                 elif isinstance(child, ast.Call):
@@ -266,7 +460,7 @@ def audit_source(paths):
                         else (f.attr if isinstance(f, ast.Attribute) else "")
                     if name in _AGG_FUNCS and not allowed:
                         violations.append(
-                            "%s:%s %s — aggregate %s() outside D-1…D-8"
+                            "%s:%s %s — aggregate %s() outside D-1…D-13"
                             % (mod, funcname or "<module>", child.lineno,
                                name))
                     visit(child, funcname)

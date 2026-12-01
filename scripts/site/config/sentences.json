@@ -1,0 +1,470 @@
+{
+ "schema": "hh-site-sentences/1",
+ "note": "R8.10 (launch spec §3.2; note 47 F6–F9; ADR-0463): the single source of plain-sentence wording (REQ-LB-101). Slots resolve by JSON pointer into a named input ('main', other roles by '<role>#') or the publication record pinning an input ('pub#'); formats are registered derivations only (D-2 plain functions, D-4, D-9, D-12, D-13). Branch predicates use the closed language eq, ne, ge, lt, all, any, is_absent, startswith, count_eq (REQ-LB-135) — no eval. Every template declares its class in A×E×V×P and per-clause A classes with their class_src pointer (REQ-LB-111). Literal template text carries no numeral; a packet phrase in it is bound by 'restates' (REQ-LB-103). A template may carry a registered '@short' variant in 'short' (≤ short_max_weighted weighted characters; entries land with R8.12 — REQ-LE-114). K6–K11 have no pinned site input yet: their templates are registered and golden-tested from fixtures and render nothing until an input pins them (REQ-LB-134).",
+ "short_max_weighted": 230,
+ "absent_phrases": {
+  "not_computed": "was not computed",
+  "not_yet_available": "is not yet available",
+  "refused": "was refused",
+  "undefined": "is undefined",
+  "estimator_undefined": "is undefined",
+  "withheld": "was withheld",
+  "unavailable": "is unavailable",
+  "unrecorded": "was not recorded",
+  "w4x_unmetered": "was not metered",
+  "pending": "is pending",
+  "not_applicable": "does not apply",
+  "inconclusive": "was inconclusive",
+  "unmeasured": "was not measured",
+  "declined": "was declined"
+ },
+ "interval_phrases": {
+  "credible": "{L}% credible interval",
+  "fm": {"with_level": "{L}% finite-manifest credible interval", "without_level": "finite-manifest interval"},
+  "task_bootstrap": "{L}% task-bootstrap interval",
+  "all_planned_bound": "all-planned bound",
+  "paired_cell_all_planned_bound": "all-planned bound"
+ },
+ "class_rules": {
+  "A": [{"when": {"startswith": ["", "inconclusive"]}, "A": "A1"}, {"when": {"eq": ["", "inconclusive"]}, "A": "A1"}, {"when": {"is_absent": ""}, "A": "A0"}, {"when": {"any": [{"all": [{"eq": ["status", "computed"]}, {"lt": ["adjusted_ppm", {"ptr": "/family/alpha_ppm"}]}]}, {"eq": ["separated", true]}, {"eq": ["holm_rejected_at_alpha", true]}, {"eq": ["rejected_at_alpha", true]}, {"startswith": ["disposition", "confirmed"]}, {"startswith": ["", "confirmed"]}, {"startswith": ["", "diagnosed"]}, {"startswith": ["", "separated"]}]}, "A": "A4"}, {"when": {"any": [{"eq": ["separated", false]}, {"eq": ["holm_rejected_at_alpha", false]}, {"eq": ["rejected_at_alpha", false]}, {"startswith": ["disposition", "not confirmed"]}, {"startswith": ["", "not confirmed"]}, {"eq": ["", "equivalent"]}, {"startswith": ["", "not_separated"]}, {"ge": ["adjusted_ppm", {"ptr": "/family/alpha_ppm"}]}]}, "A": "A3"}],
+  "A_default": "A2",
+  "E": {"family_ptr": "/family/id", "confirmatory_families": ["P2-FP", "P4-FP", "P4-C1", "GAP-DX1"]},
+  "V": "fixture for a fixture-labelled input, else recorded execution (internal; not outside-verified)",
+  "P": "external iff the main input's schema is hh-external-reference/1"
+ },
+ "templates": [
+  {
+   "id": "cmp.headline.none_separated@1",
+   "kind": "K1",
+   "role": "headline",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "when": {"all": [{"count_eq": [{"over": "/family/members", "pred": {"ne": ["status", "computed"]}}, 0]}, {"count_eq": [{"over": "/family/members", "pred": {"all": [{"eq": ["status", "computed"]}, {"lt": ["adjusted_ppm", {"ptr": "/family/alpha_ppm"}]}]}}, 0]}]},
+   "string": "On {T} held-out {tasks} with {k} {attempts} each, success rates were {rates}; the pre-registered Holm test {holm} (adjusted p = {ps}); this does not show that they perform alike.",
+   "slots": {"T": {"fmt": "n", "ptr": "/tranche/tasks"}, "k": {"fmt": "n", "ptr": "/tranche/k"}, "rates": {"fmt": "list", "keys": ["/family/reference", "/family/members/*/member"], "item": "{v} for {name}", "slots": {"v": {"fmt": "pct", "ptr": "/harnesses/{key}/theta/ppm", "gov": "/harnesses/{key}/theta/interval"}, "name": {"fmt": "name", "key": true}}, "absent": "{name}'s rate {words} ({tok})"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "holm": {"fmt": "list", "keys": ["/family/members/*/member"], "item": "{name}", "slots": {"name": {"fmt": "name", "key": true}}, "ref": {"fmt": "name", "ptr": "/family/reference"}, "forms": {"1": "did not separate {items} from {ref}", "2": "separated neither {a} nor {b} from {ref}", "n": "separated none of {items} from {ref}"}}, "ps": {"fmt": "list", "over": "/family/members", "item": "{v}", "slots": {"v": {"fmt": "p", "ptr": "adjusted_ppm"}}, "same": {"2": "{v} for both", "n": "{v} for all"}}},
+   "class": {"A": "A3", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/tranche/tasks"}, {"A": "A3", "src": "/family/members"}]
+  },
+  {
+   "id": "cmp.headline.some_separated@1",
+   "kind": "K1",
+   "role": "headline",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "when": {"any": {"over": "/family/members", "pred": {"all": [{"eq": ["status", "computed"]}, {"lt": ["adjusted_ppm", {"ptr": "/family/alpha_ppm"}]}]}}},
+   "string": "On {T} held-out {tasks} with {k} {attempts} each, success rates were {rates}; {seps} by the pre-registered Holm test (Holm-adjusted p below {alpha}, family {fam}).",
+   "slots": {"T": {"fmt": "n", "ptr": "/tranche/tasks"}, "k": {"fmt": "n", "ptr": "/tranche/k"}, "rates": {"fmt": "list", "keys": ["/family/reference", "/family/members/*/member"], "item": "{v} for {name}", "slots": {"v": {"fmt": "pct", "ptr": "/harnesses/{key}/theta/ppm", "gov": "/harnesses/{key}/theta/interval"}, "name": {"fmt": "name", "key": true}}, "absent": "{name}'s rate {words} ({tok})"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "seps": {"fmt": "list", "over": "/family/members", "where": {"all": [{"eq": ["status", "computed"]}, {"lt": ["adjusted_ppm", {"ptr": "/family/alpha_ppm"}]}]}, "item": "{name}", "slots": {"name": {"fmt": "name", "ptr": "member"}}, "tail": " {be} separated from the reference"}, "alpha": {"fmt": "p", "ptr": "/family/alpha_ppm"}, "fam": {"fmt": "txt", "ptr": "/family/id"}},
+   "class": {"A": "A4", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A4", "src": "/family/members", "some": true}]
+  },
+  {
+   "id": "cmp.detail.intervals@1",
+   "kind": "K1",
+   "role": "detail",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "bind": {"ref": "/family/reference"},
+   "string": "Intervals: {ivs}; differences against {ref} were {ds}{div}.",
+   "slots": {"ivs": {"fmt": "list", "keys": ["/family/reference", "/family/members/*/member"], "item": "{name} {r} ({ph})", "slots": {"name": {"fmt": "name", "key": true}, "r": {"fmt": "rng", "ptr": "/harnesses/{key}/theta/interval"}, "ph": {"fmt": "ivphrase", "ptr": "/harnesses/{key}/theta/interval"}}}, "ref": {"fmt": "name", "ptr": "/family/reference"}, "ds": {"fmt": "list", "keys": ["/family/members/*/member"], "item": "{d} {pt} for {name}", "slots": {"d": {"fmt": "pts", "ptr": "/harnesses/{key}/delta_vs_ref/ppm", "gov": "/harnesses/{ref}/theta/interval"}, "pt": {"fmt": "plural", "of": "d", "one": "point", "many": "points"}, "name": {"fmt": "name", "key": true}}, "absent": "{name}'s difference {words} ({tok})"}, "div": {"fmt": "cond", "when": {"all": {"keys": ["/family/members/*/member"], "pred": {"is_absent": "/harnesses/{key}/delta_vs_ref/interval"}}}, "then": {"fmt": "lit", "text": " (no interval is recorded for these differences)"}, "else": {"fmt": "list", "keys": ["/family/members/*/member"], "prefix": "; ", "item": "{name} {r} points ({ph})", "slots": {"name": {"fmt": "name", "key": true}, "r": {"fmt": "rng", "unit": "pts", "ptr": "/harnesses/{key}/delta_vs_ref/interval"}, "ph": {"fmt": "ivphrase", "ptr": "/harnesses/{key}/delta_vs_ref/interval"}}}}},
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/harnesses/{ref}/theta/ppm"}]
+  },
+  {
+   "id": "cmp.detail.cost@1",
+   "kind": "K1",
+   "role": "detail",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "bind": {"ref": "/family/reference"},
+   "string": "{cost}.",
+   "slots": {"cost": {"fmt": "parts", "sep": "; ", "parts": [{"fmt": "list", "keys": ["/family/reference", "/family/members/*/member"], "unless": {"is_absent": "/harnesses/{key}/cost/per_trial"}, "prefix": "Model spend per attempt was ", "suffix": ", model spend only", "item": "{t} for {name} ({s} per solved task)", "slots": {"t": {"fmt": "usd", "ptr": "/harnesses/{key}/cost/per_trial/micros", "absent_if": {"is_absent": "/harnesses/{key}/cost/per_trial"}, "absent_ptr": "/harnesses/{key}/cost/per_trial"}, "name": {"fmt": "name", "key": true}, "s": {"fmt": "usd", "ptr": "/harnesses/{key}/cost/per_solve/micros", "absent_ptr": "/harnesses/{key}/cost/per_solve"}}, "absent": "{t} for {name} (per solved task {words}; {tok})"}, {"fmt": "list", "keys": ["/family/reference", "/family/members/*/member"], "where": {"is_absent": "/harnesses/{key}/cost/per_trial"}, "item": "{name}", "slots": {"name": {"fmt": "name", "key": true}}, "tail": " {be} not metered ({tok})", "tok_ptr": "/harnesses/{key}/cost/per_trial/basis"}]}},
+   "restates": [{"phrase": "model spend only", "ptr": "/harnesses/{ref}/cost/per_trial/label"}],
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/harnesses/{ref}/cost/per_trial/micros"}]
+  },
+  {
+   "id": "cmp.detail.integrity@1",
+   "kind": "K1",
+   "role": "detail",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "string": "{f} automated integrity {flags} {be1} raised and {c} {be2} cleared in operator review ({disp}); {x} {be} confirmed as integrity violations (the confirmed count is a minimum).",
+   "slots": {"f": {"fmt": "n", "ptr": "/review/flagged"}, "c": {"fmt": "n", "ptr": "/review/cleared"}, "flags": {"fmt": "plural", "of": "f", "one": "flag", "many": "flags"}, "be1": {"fmt": "word", "when": {"eq": ["/review/flagged", 1]}, "then": "was", "else": "were"}, "be2": {"fmt": "word", "when": {"eq": ["/review/cleared", 1]}, "then": "was", "else": "were"}, "disp": {"fmt": "txt", "ptr": "/review/disposition"}, "x": {"fmt": "n", "ptr": "/review/confirmed"}, "be": {"fmt": "word", "when": {"eq": ["/review/confirmed", 1]}, "then": "was", "else": "were"}},
+   "restates": [{"phrase": "the confirmed count is a minimum", "ptr": "/review/label"}],
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/review/flagged"}]
+  },
+  {
+   "id": "l1.pass@1",
+   "kind": "K2",
+   "role": "headline",
+   "inputs": {"main": "hh-l1-conformance/1"},
+   "when": {"eq": ["/result", "pass"]},
+   "string": "L1 precondition gate passed — not parity evidence: the request-level conformance check returned {res} on all {nseq} recorded sequences from a {T}-task development corpus.",
+   "slots": {"res": {"fmt": "txt", "ptr": "/result"}, "nseq": {"fmt": "dcount", "over": "/legs/*/l1_1/result", "value": "pass"}, "T": {"fmt": "n", "ptr": "/coverage/census_tasks"}},
+   "restates": [{"phrase": "L1 precondition gate", "ptr": "/label"}, {"phrase": "not parity evidence", "ptr": "/label"}],
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/result"}]
+  },
+  {
+   "id": "l1.not_pass@1",
+   "kind": "K2",
+   "role": "headline",
+   "inputs": {"main": "hh-l1-conformance/1"},
+   "when": {"ne": ["/result", "pass"]},
+   "string": "The request-level conformance gate (L1) did not pass ({res}), so the verdict-level parity test was not run.",
+   "slots": {"res": {"fmt": "tok", "ptr": "/result"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/result"}]
+  },
+  {
+   "id": "l2.unavailable_none_scored@1",
+   "kind": "K3",
+   "role": "headline",
+   "inputs": {"main": "hh-fp-l2/1"},
+   "when": {"all": [{"startswith": ["/verdict", "unavailable"]}, {"eq": ["/kl_report/h_scored_n", 0]}]},
+   "string": "L2 unavailable: the native side's grading failed on all {L} trials ({h} of {L} scored; {v}), so no parity measurement exists.",
+   "slots": {"L": {"fmt": "n", "ptr": "/kl_report/launched_n"}, "h": {"fmt": "n", "ptr": "/kl_report/h_scored_n"}, "v": {"fmt": "tok", "ptr": "/verdict"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/verdict"}]
+  },
+  {
+   "id": "l2.unavailable@1",
+   "kind": "K3",
+   "role": "headline",
+   "inputs": {"main": "hh-fp-l2/1"},
+   "when": {"all": [{"startswith": ["/verdict", "unavailable"]}, {"ne": ["/kl_report/h_scored_n", 0]}]},
+   "string": "L2 unavailable ({v}): the native side has {h} scored trials of {L} launched, so no parity measurement exists.",
+   "slots": {"L": {"fmt": "n", "ptr": "/kl_report/launched_n"}, "h": {"fmt": "n", "ptr": "/kl_report/h_scored_n"}, "v": {"fmt": "tok", "ptr": "/verdict"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/verdict"}]
+  },
+  {
+   "id": "l2.inconclusive@1",
+   "kind": "K3",
+   "role": "headline",
+   "inputs": {"main": "hh-fp-l2/1"},
+   "when": {"startswith": ["/verdict", "inconclusive"]},
+   "string": "The verdict-level parity test (L2) was inconclusive at N = {N}, ε = ±{eps} ({v}).",
+   "slots": {"N": {"fmt": "n", "ptr": "/kl_report/planned_n"}, "eps": {"fmt": "p", "ptr": "/epsilon_ppm"}, "v": {"fmt": "tok", "ptr": "/verdict"}},
+   "class": {"A": "A1", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A1", "src": "/verdict"}]
+  },
+  {
+   "id": "l2.equivalent@1",
+   "kind": "K3",
+   "role": "headline",
+   "inputs": {"main": "hh-fp-l2/1"},
+   "when": {"eq": ["/verdict", "equivalent"]},
+   "string": "L2 KL verdict {v} (ε = ±{eps}, N = {N}): a gross-infidelity screen, not parity-verified.",
+   "slots": {"N": {"fmt": "n", "ptr": "/kl_report/planned_n"}, "eps": {"fmt": "p", "ptr": "/epsilon_ppm"}, "v": {"fmt": "tok", "ptr": "/verdict"}},
+   "restates": [{"phrase": "gross-infidelity screen", "ptr": "/label"}, {"phrase": "not parity-verified", "ptr": "/label"}],
+   "class": {"A": "A3", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A3", "src": "/verdict"}]
+  },
+  {
+   "id": "l2.withheld@1",
+   "kind": "K3",
+   "role": "headline",
+   "inputs": {"main": "hh-fp-l2/1"},
+   "when": {"startswith": ["/verdict", "withheld"]},
+   "string": "The verdict-level parity test (L2) was withheld ({v}).",
+   "slots": {"v": {"fmt": "tok", "ptr": "/verdict"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/verdict"}]
+  },
+  {
+   "id": "single.headline@1",
+   "kind": "K4",
+   "role": "headline",
+   "inputs": {"main": "hh-comparative-results/1"},
+   "bind": {"m": "/family/members/0/member"},
+   "when": {"all": [{"count_eq": ["/family/members", 1]}, {"ne": ["/family/members/0/status", "computed"]}]},
+   "string": "On {T} held-out {tasks} with {k} {attempts} each, {arm} ({served}) had a success rate of {th} ({ph} {r}); its planned comparison with {ref} {words} ({tk}).",
+   "slots": {"T": {"fmt": "n", "ptr": "/tranche/tasks"}, "k": {"fmt": "n", "ptr": "/tranche/k"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "arm": {"fmt": "txt", "ptr": "/family/members/0/member"}, "served": {"fmt": "sole_key", "ptr": "/harnesses/{m}/counts/served"}, "th": {"fmt": "pct", "ptr": "/harnesses/{m}/theta/ppm", "gov": "/harnesses/{m}/theta/interval"}, "ph": {"fmt": "ivphrase", "ptr": "/harnesses/{m}/theta/interval"}, "r": {"fmt": "rng", "ptr": "/harnesses/{m}/theta/interval"}, "ref": {"fmt": "txt", "ptr": "/family/reference"}, "words": {"fmt": "absent_words", "ptr": "/family/members/0/disposition"}, "tk": {"fmt": "tok", "ptr": "/family/members/0/disposition"}},
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/harnesses/{m}/theta/ppm"}, {"A": "A0", "src": "/family/members/0/disposition"}]
+  },
+  {
+   "id": "p4c.not_confirmed@1",
+   "kind": "K5",
+   "role": "headline",
+   "inputs": {"main": "hh-p4-c-confirmation/1"},
+   "bind": {"b": {"find": ["/estimand/arms", "arm", "/estimand/contrast/control_arm"]}, "t": {"find": ["/estimand/arms", "arm", "/estimand/contrast/members/0/member"]}},
+   "when": {"all": [{"eq": ["/estimand/contrast/members/0/status", "computed"]}, {"eq": ["/estimand/contrast/members/0/holm_rejected_at_alpha", false]}]},
+   "string": "Held-out confirmation on {T} {tasks}, {k} {attempts} per arm ({S} {trials}, pre-registered): {disp} — success was {tb} for the baseline and {tm} for {m}, a difference of {d} {pt} ({ph} {r} points), Holm-adjusted p {p} (family {fam}).",
+   "slots": {"T": {"fmt": "n", "ptr": "/population/tasks"}, "k": {"fmt": "n", "ptr": "/prereg/k"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "trials": {"fmt": "plural", "of": "S", "one": "trial", "many": "trials"}, "S": {"fmt": "n", "ptr": "/population/slots"}, "m": {"fmt": "txt", "ptr": "/estimand/contrast/members/0/member"}, "fam": {"fmt": "txt", "ptr": "/family/id"}, "p": {"fmt": "peq", "ptr": "/estimand/contrast/members/0/adjusted_p_ppm"}, "d": {"fmt": "pts", "ptr": "/estimand/contrast/members/0/delta_ppm", "gov": "/estimand/contrast/members/0/fm_interval"}, "pt": {"fmt": "plural", "of": "d", "one": "point", "many": "points"}, "ph": {"fmt": "ivphrase", "ptr": "/estimand/contrast/members/0/fm_interval"}, "r": {"fmt": "rng", "unit": "pts", "ptr": "/estimand/contrast/members/0/fm_interval"}, "disp": {"fmt": "txt", "ptr": "/estimand/contrast/members/0/disposition"}, "tb": {"fmt": "pct", "ptr": "/estimand/arms/{b}/theta_ppm", "gov": "/estimand/contrast/members/0/fm_interval"}, "tm": {"fmt": "pct", "ptr": "/estimand/arms/{t}/theta_ppm", "gov": "/estimand/contrast/members/0/fm_interval"}},
+   "class": {"A": "A3", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/estimand/arms/{b}/theta_ppm"}, {"A": "A3", "src": "/estimand/contrast/members/0"}]
+  },
+  {
+   "id": "p4c.confirmed@1",
+   "kind": "K5",
+   "role": "headline",
+   "inputs": {"main": "hh-p4-c-confirmation/1"},
+   "bind": {"b": {"find": ["/estimand/arms", "arm", "/estimand/contrast/control_arm"]}, "t": {"find": ["/estimand/arms", "arm", "/estimand/contrast/members/0/member"]}},
+   "when": {"all": [{"eq": ["/estimand/contrast/members/0/status", "computed"]}, {"eq": ["/estimand/contrast/members/0/holm_rejected_at_alpha", true]}]},
+   "string": "Confirmed on {T} held-out {tasks} ({k} {attempts} per arm, {S} {trials}, pre-registered): {m} minus the baseline is {d} {pt} ({ph} {r} points), Holm-adjusted p {p} (family {fam}).",
+   "slots": {"T": {"fmt": "n", "ptr": "/population/tasks"}, "k": {"fmt": "n", "ptr": "/prereg/k"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "trials": {"fmt": "plural", "of": "S", "one": "trial", "many": "trials"}, "S": {"fmt": "n", "ptr": "/population/slots"}, "m": {"fmt": "txt", "ptr": "/estimand/contrast/members/0/member"}, "fam": {"fmt": "txt", "ptr": "/family/id"}, "p": {"fmt": "peq", "ptr": "/estimand/contrast/members/0/adjusted_p_ppm"}, "d": {"fmt": "pts", "ptr": "/estimand/contrast/members/0/delta_ppm", "gov": "/estimand/contrast/members/0/fm_interval"}, "pt": {"fmt": "plural", "of": "d", "one": "point", "many": "points"}, "ph": {"fmt": "ivphrase", "ptr": "/estimand/contrast/members/0/fm_interval"}, "r": {"fmt": "rng", "unit": "pts", "ptr": "/estimand/contrast/members/0/fm_interval"}},
+   "class": {"A": "A4", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A4", "src": "/estimand/contrast/members/0"}]
+  },
+  {
+   "id": "p4c.unresolved@1",
+   "kind": "K5",
+   "role": "headline",
+   "inputs": {"main": "hh-p4-c-confirmation/1"},
+   "when": {"all": [{"ne": ["/estimand/contrast/members/0/status", "computed"]}, {"startswith": ["/dispositions/0/disposition", "inconclusive"]}, {"is_absent": "/estimand/contrast/members/0/delta_ppm"}]},
+   "string": "Held-out confirmation on {T} {tasks}, {k} {attempts} per arm ({S} {trials}, pre-registered): {m} — {tk}; {u} of {S} {trials} could not be graded, so the success rates and the difference were not computed, and the all-planned bound on the difference is {r} points.",
+   "slots": {"T": {"fmt": "n", "ptr": "/population/tasks"}, "k": {"fmt": "n", "ptr": "/prereg/k"}, "S": {"fmt": "n", "ptr": "/population/slots"}, "m": {"fmt": "txt", "ptr": "/dispositions/0/member"}, "tk": {"fmt": "tok", "ptr": "/dispositions/0/disposition"}, "u": {"fmt": "n", "ptr": "/population/unresolved"}, "tasks": {"fmt": "plural", "of": "T", "one": "task", "many": "tasks"}, "attempts": {"fmt": "plural", "of": "k", "one": "attempt", "many": "attempts"}, "trials": {"fmt": "plural", "of": "S", "one": "trial", "many": "trials"}, "r": {"fmt": "rng", "unit": "pts", "ptr": "/estimand/contrast/members/0/bound_ppm"}},
+   "class": {"A": "A1", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A1", "src": "/dispositions/0/disposition"}]
+  },
+  {
+   "id": "p4c.amended@1",
+   "kind": "K5",
+   "role": "detail",
+   "inputs": {"main": "hh-p4-c-confirmation/1", "orig": "hh-p4-c-confirmation/1"},
+   "needs": ["pub"],
+   "string": "This is an amended completion, labelled post-hoc: {u} of {S} trials that could not be graded in the original run ({tk}, recorded {od}) were re-executed under {gate} (publication record dated {pd}); the original record is unchanged and had already bounded the difference to {r} points.",
+   "slots": {"u": {"fmt": "n", "ptr": "orig#/population/unresolved"}, "S": {"fmt": "n", "ptr": "orig#/population/slots"}, "tk": {"fmt": "tok", "ptr": "orig#/dispositions/0/disposition"}, "od": {"fmt": "date", "ptr": "orig#/recorded_at"}, "gate": {"fmt": "gate", "ptr": "pub#/gate_row"}, "pd": {"fmt": "date", "ptr": "pub#/recorded_at"}, "r": {"fmt": "rng", "unit": "pts", "ptr": "orig#/estimand/contrast/members/0/bound_ppm"}},
+   "restates": [{"phrase": "post-hoc", "ptr": "pub#/supersession/reason"}],
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "orig#/population/unresolved"}]
+  },
+  {
+   "id": "p4c.exploration@1",
+   "kind": "K5",
+   "role": "detail",
+   "inputs": {"main": "hh-p4-c-confirmation/1"},
+   "string": "The exploration estimate that selected {m} was {d} points; it was {lbl}, and such estimates are expected to be optimistic.",
+   "slots": {"m": {"fmt": "txt", "ptr": "/claims/exploratory_estimates/members/0/member"}, "d": {"fmt": "pts", "ptr": "/claims/exploratory_estimates/members/0/delta_ppm", "gov": "none"}, "lbl": {"fmt": "txt", "ptr": "/claims/exploratory_estimates/members/0/label"}},
+   "restates": [{"phrase": "expected to be optimistic", "ptr": "/claims/statement_exploratory"}],
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/claims/exploratory_estimates/members/0/delta_ppm"}]
+  },
+  {
+   "id": "p4c.cost@1",
+   "kind": "K5",
+   "role": "detail",
+   "inputs": {"main": "hh-p4-c-confirmation/1"},
+   "bind": {"cb": {"find": ["/claims/cost/rows", "arm", "/estimand/contrast/control_arm"]}, "cm": {"find": ["/claims/cost/rows", "arm", "/estimand/contrast/members/0/member"]}},
+   "when": {"ne": ["/claims/cost/rows/{cm}/per_executed_slot_micros", {"ptr": "/claims/cost/rows/{cb}/per_executed_slot_micros"}]},
+   "string": "Recorded model spend per trial was {rel} {dir} for {m} than for the baseline ({um} vs {ub}, approximate per-slot snapshots; {lbl}); it does not show that accuracy was unchanged.",
+   "slots": {"rel": {"fmt": "rel", "a": "/claims/cost/rows/{cm}/per_executed_slot_micros", "b": "/claims/cost/rows/{cb}/per_executed_slot_micros"}, "dir": {"fmt": "word", "when": {"lt": ["/claims/cost/rows/{cm}/per_executed_slot_micros", {"ptr": "/claims/cost/rows/{cb}/per_executed_slot_micros"}]}, "then": "lower", "else": "higher"}, "m": {"fmt": "txt", "ptr": "/estimand/contrast/members/0/member"}, "um": {"fmt": "usd", "ptr": "/claims/cost/rows/{cm}/per_executed_slot_micros"}, "ub": {"fmt": "usd", "ptr": "/claims/cost/rows/{cb}/per_executed_slot_micros"}, "lbl": {"fmt": "txt", "ptr": "/claims/cost/label"}},
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/claims/cost/rows/{cm}/per_executed_slot_micros"}]
+  },
+  {
+   "id": "act.withheld@1",
+   "kind": "K6",
+   "role": "headline",
+   "inputs": {"main": "hh-p4-activation-refold/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"startswith": ["/levels/{i}/disposition", "withheld"]},
+   "string": "{level}'s predicted activation share was {num} of {den} first subjects ({share}), below the {floor} floor, so it was withheld ({tk}); this is an activation share, not an outcome.",
+   "slots": {"level": {"fmt": "txt", "ptr": "/levels/{i}/level_id"}, "num": {"fmt": "n", "ptr": "/levels/{i}/fold/activation_num"}, "den": {"fmt": "n", "ptr": "/levels/{i}/fold/activation_den"}, "share": {"fmt": "pct", "ptr": "/levels/{i}/fold/activation_ppm", "gov": "none"}, "floor": {"fmt": "pct", "ptr": "/levels/{i}/floor_ppm", "gov": "none"}, "tk": {"fmt": "tok", "ptr": "/levels/{i}/disposition"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/levels/{i}/disposition"}]
+  },
+  {
+   "id": "act.admitted@1",
+   "kind": "K6",
+   "role": "headline",
+   "inputs": {"main": "hh-p4-activation-refold/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"startswith": ["/levels/{i}/disposition", "admitted"]},
+   "string": "{level}'s predicted activation share was {num} of {den} first subjects ({share}), at or above the {floor} floor ({tk}); this is an activation share, not an outcome.",
+   "slots": {"level": {"fmt": "txt", "ptr": "/levels/{i}/level_id"}, "num": {"fmt": "n", "ptr": "/levels/{i}/fold/activation_num"}, "den": {"fmt": "n", "ptr": "/levels/{i}/fold/activation_den"}, "share": {"fmt": "pct", "ptr": "/levels/{i}/fold/activation_ppm", "gov": "none"}, "floor": {"fmt": "pct", "ptr": "/levels/{i}/floor_ppm", "gov": "none"}, "tk": {"fmt": "tok", "ptr": "/levels/{i}/disposition"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/levels/{i}/disposition"}]
+  },
+  {
+   "id": "spend.total@1",
+   "kind": "K7",
+   "role": "headline",
+   "inputs": {"main": "hh-spend-summary/1"},
+   "when": {"ne": ["/totals/program/lo_micros", null]},
+   "string": "Across rounds {rs}, recorded spend was {lo} to {hi} ({basis}).",
+   "slots": {"rs": {"fmt": "list", "over": "/totals/per_round", "item": "{r}", "slots": {"r": {"fmt": "txt", "ptr": "round"}}}, "lo": {"fmt": "usd", "ptr": "/totals/program/lo_micros"}, "hi": {"fmt": "usd", "ptr": "/totals/program/hi_micros"}, "basis": {"fmt": "txt", "ptr": "/totals/program/basis_note"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/totals/program/lo_micros"}]
+  },
+  {
+   "id": "spend.absent@1",
+   "kind": "K7",
+   "role": "headline",
+   "inputs": {"main": "hh-spend-summary/1"},
+   "when": {"is_absent": "/totals/program"},
+   "string": "Recorded spend {words} ({tk}).",
+   "slots": {"words": {"fmt": "absent_words", "ptr": "/totals/program"}, "tk": {"fmt": "tok", "ptr": "/totals/program/state"}},
+   "class": {"A": "A0", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/totals/program"}]
+  },
+  {
+   "id": "ext.p2@1",
+   "kind": "K8",
+   "role": "headline",
+   "inputs": {"main": "hh-external-reference/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"eq": ["/rows/{i}/hh_arm_kind", "original"]},
+   "string": "For reference, the HF Harness Leaderboard (release {rel}, {rd}) — {lbl} — reported {rate} for {h} at {eff} effort on the same {T} tasks ({ph} {r}), with {h} {hv} where HarnessHarness ran {hhv}; HarnessHarness measured {th} on these tasks.",
+   "slots": {"rel": {"fmt": "txt", "ptr": "/release/id"}, "rd": {"fmt": "date", "ptr": "/release/date"}, "lbl": {"fmt": "txt", "ptr": "/label"}, "rate": {"fmt": "pct", "ptr": "/rows/{i}/rate_ppm", "gov": "/rows/{i}/interval"}, "h": {"fmt": "txt", "ptr": "/rows/{i}/harness_name"}, "eff": {"fmt": "txt", "ptr": "/rows/{i}/effort"}, "T": {"fmt": "n", "ptr": "/rows/{i}/tasks"}, "ph": {"fmt": "ivphrase", "ptr": "/rows/{i}/interval"}, "r": {"fmt": "rng", "ptr": "/rows/{i}/interval"}, "hv": {"fmt": "txt", "ptr": "/rows/{i}/hf_version"}, "hhv": {"fmt": "txt", "ptr": "/rows/{i}/hh_version"}, "th": {"fmt": "pct", "ptr": "/rows/{i}/hh_theta_ppm", "gov": "/rows/{i}/hh_interval"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "external"},
+   "clauses": [{"A": "A2", "src": "/rows/{i}/rate_ppm"}]
+  },
+  {
+   "id": "ext.p4c@1",
+   "kind": "K8",
+   "role": "headline",
+   "inputs": {"main": "hh-external-reference/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"eq": ["/rows/{i}/hh_arm_kind", "native_port"]},
+   "string": "For reference, the HF Harness Leaderboard (release {rel}, {rd}) — {lbl} — reported {rate} for {h} at {eff} effort on the same {T} tasks ({ph} {r}), with {h} {hv} where HarnessHarness ran {hhv}; HarnessHarness measured {th} on these tasks; HarnessHarness's arm here is its native HIR port, not the original harness.",
+   "slots": {"rel": {"fmt": "txt", "ptr": "/release/id"}, "rd": {"fmt": "date", "ptr": "/release/date"}, "lbl": {"fmt": "txt", "ptr": "/label"}, "rate": {"fmt": "pct", "ptr": "/rows/{i}/rate_ppm", "gov": "/rows/{i}/interval"}, "h": {"fmt": "txt", "ptr": "/rows/{i}/harness_name"}, "eff": {"fmt": "txt", "ptr": "/rows/{i}/effort"}, "T": {"fmt": "n", "ptr": "/rows/{i}/tasks"}, "ph": {"fmt": "ivphrase", "ptr": "/rows/{i}/interval"}, "r": {"fmt": "rng", "ptr": "/rows/{i}/interval"}, "hv": {"fmt": "txt", "ptr": "/rows/{i}/hf_version"}, "hhv": {"fmt": "txt", "ptr": "/rows/{i}/hh_version"}, "th": {"fmt": "pct", "ptr": "/rows/{i}/hh_theta_ppm", "gov": "/rows/{i}/hh_interval"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "external"},
+   "clauses": [{"A": "A2", "src": "/rows/{i}/rate_ppm"}]
+  },
+  {
+   "id": "gap.summary@1",
+   "kind": "K9",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-analysis/1"},
+   "string": "The gap analysis ({lbl}) lists {n} candidate {causes} for the difference from the HF board's rates: {counts}.",
+   "slots": {"lbl": {"fmt": "txt", "ptr": "/label"}, "n": {"fmt": "count", "ptr": "/causes"}, "causes": {"fmt": "plural", "of": "n", "one": "cause", "many": "causes"}, "counts": {"fmt": "counts", "ptr": "/causes", "key": "status_class"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/label"}]
+  },
+  {
+   "id": "gap.cause.diagnosed@1",
+   "kind": "K9",
+   "role": "detail",
+   "inputs": {"main": "hh-gap-analysis/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"startswith": ["/causes/{i}/status_token", "diagnosed"]},
+   "string": "{cap} ({tk}) is identified as one cause on the diagnostic's tasks because the diagnostic {dx} separated its arms.",
+   "slots": {"cap": {"fmt": "txt", "ptr": "/causes/{i}/caption"}, "tk": {"fmt": "tok", "ptr": "/causes/{i}/status_token"}, "dx": {"fmt": "txt", "ptr": "/causes/{i}/diagnostic"}},
+   "class": {"A": "A4", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A4", "src": "/causes/{i}/status_token"}]
+  },
+  {
+   "id": "gap.cause.candidate@1",
+   "kind": "K9",
+   "role": "detail",
+   "inputs": {"main": "hh-gap-analysis/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"startswith": ["/causes/{i}/status_token", "candidate"]},
+   "string": "{cap} ({tk}) is a candidate cause, consistent with the recorded difference but not tested.",
+   "slots": {"cap": {"fmt": "txt", "ptr": "/causes/{i}/caption"}, "tk": {"fmt": "tok", "ptr": "/causes/{i}/status_token"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/causes/{i}/caption"}]
+  },
+  {
+   "id": "p1.replay@1",
+   "kind": "K10",
+   "role": "headline",
+   "inputs": {"main": "hh-surface-xcheck/1"},
+   "string": "In the records-in cross-check, {a} of {n} tasks were concordant under the primary rule ({rule}); {ec}.",
+   "slots": {"rule": {"fmt": "txt", "ptr": "/bases/A/rule"}, "a": {"fmt": "n", "ptr": "/bases/A/agree"}, "n": {"fmt": "n", "ptr": "/bases/A/tasks"}, "ec": {"fmt": "txt", "ptr": "/evidence_class"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/bases/A/agree"}]
+  },
+  {
+   "id": "dx.positive@1",
+   "kind": "K11",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-dx-results/1"},
+   "when": {"startswith": ["/outcome", "separated"]},
+   "string": "On these {n} {tasks}, giving the agent open network access (answer-key sites still blocked) raised {h}'s success from {a} to {b} (pre-registered diagnostic, {k} attempts per arm per task, one-sided permutation p {p}). This identifies agent network access as one cause of HarnessHarness's lower rates on these tasks. It does not reproduce the HF board's setup or account for the rest of the difference.",
+   "slots": {"n": {"fmt": "n", "ptr": "/tasks"}, "h": {"fmt": "txt", "ptr": "/harness"}, "tasks": {"fmt": "plural", "of": "n", "one": "task", "many": "tasks"}, "a": {"fmt": "pct", "ptr": "/arms/A/rate_ppm", "gov": "/delta_interval"}, "b": {"fmt": "pct", "ptr": "/arms/B/rate_ppm", "gov": "/delta_interval"}, "k": {"fmt": "n", "ptr": "/k"}, "p": {"fmt": "peq", "ptr": "/test/p_ppm"}},
+   "class": {"A": "A4", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A4", "src": "/outcome"}]
+  },
+  {
+   "id": "dx.negative@1",
+   "kind": "K11",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-dx-results/1"},
+   "when": {"startswith": ["/outcome", "not_separated"]},
+   "string": "On these {n} {tasks}, the pre-registered permutation test did not separate arm B from arm A (Δ = {d} {pt}, one-sided p {p}); this does not show that network access has no effect on them.",
+   "slots": {"n": {"fmt": "n", "ptr": "/tasks"}, "tasks": {"fmt": "plural", "of": "n", "one": "task", "many": "tasks"}, "d": {"fmt": "pts", "ptr": "/delta_ppm", "gov": "/delta_interval"}, "pt": {"fmt": "plural", "of": "d", "one": "point", "many": "points"}, "p": {"fmt": "peq", "ptr": "/test/p_ppm"}},
+   "class": {"A": "A3", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A3", "src": "/outcome"}]
+  },
+  {
+   "id": "dx.inconclusive@1",
+   "kind": "K11",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-dx-results/1"},
+   "when": {"startswith": ["/outcome", "inconclusive"]},
+   "string": "The pre-registered network-access diagnostic (GAP-DX1) was inconclusive ({tk}).",
+   "slots": {"tk": {"fmt": "tok", "ptr": "/outcome"}},
+   "class": {"A": "A1", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A1", "src": "/outcome"}]
+  },
+  {
+   "id": "dx.pending@1",
+   "kind": "K11",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-dx-results/1"},
+   "when": {"startswith": ["/outcome", "pending"]},
+   "string": "The pre-registered network-access diagnostic (GAP-DX1) has not run; no result exists yet ({tk}).",
+   "slots": {"tk": {"fmt": "tok", "ptr": "/outcome"}},
+   "class": {"A": "A0", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/outcome"}]
+  },
+  {
+   "id": "dx.declined@1",
+   "kind": "K11",
+   "role": "headline",
+   "inputs": {"main": "hh-gap-dx-results/1"},
+   "when": {"startswith": ["/outcome", "declined"]},
+   "string": "The pre-registered network-access diagnostic (GAP-DX1) was not run: its spend gate was declined ({tk}).",
+   "slots": {"tk": {"fmt": "tok", "ptr": "/outcome"}},
+   "class": {"A": "A0", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A0", "src": "/outcome"}]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "p2-fp",
+   "inputs": {"main": "p2-fp"},
+   "page": "phase-2/",
+   "headline": ["cmp.headline.none_separated@1", "cmp.headline.some_separated@1"],
+   "details": [["cmp.detail.intervals@1"], ["cmp.detail.cost@1"], ["cmp.detail.integrity@1"]]
+  },
+  {
+   "id": "p3-l1",
+   "inputs": {"main": "p3-l1"},
+   "page": "phase-3/",
+   "headline": ["l1.pass@1", "l1.not_pass@1"],
+   "details": []
+  },
+  {
+   "id": "p3-l2",
+   "inputs": {"main": "p3-l2"},
+   "page": "phase-3/",
+   "headline": ["l2.unavailable_none_scored@1", "l2.unavailable@1", "l2.inconclusive@1", "l2.equivalent@1", "l2.withheld@1"],
+   "details": []
+  },
+  {
+   "id": "p4c-confirm-completion",
+   "inputs": {"main": "p4c-confirm-completion", "orig": "p4c-confirm"},
+   "records": {"pub": "p4c-confirm-completion"},
+   "page": "phase-4/",
+   "verbatim88": true,
+   "headline": ["p4c.not_confirmed@1", "p4c.confirmed@1", "p4c.unresolved@1"],
+   "details": [["p4c.amended@1"], ["p4c.exploration@1"], ["p4c.cost@1"]]
+  },
+  {
+   "id": "p4c-confirm",
+   "inputs": {"main": "p4c-confirm"},
+   "page": "phase-4/",
+   "verbatim88": true,
+   "headline": ["p4c.unresolved@1", "p4c.not_confirmed@1", "p4c.confirmed@1"],
+   "details": []
+  },
+  {
+   "id": "p4-fp",
+   "inputs": {"main": "p4-fp"},
+   "page": "phase-4/",
+   "headline": ["single.headline@1", "cmp.headline.none_separated@1", "cmp.headline.some_separated@1"],
+   "details": []
+  }
+ ]
+}
