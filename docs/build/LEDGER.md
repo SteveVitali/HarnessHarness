@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.10
-lastCompleted:   R8.9
-blockedOn:       push/PR — R8.10 worker has no GitHub credentials (git osxkeychain "could not read Username"; gh x509 OSStatus -26276; uid 501 unresolvable); commit 50358e82 is local on claude/harnessharness-r8.10, unpushed
+nextTicket: R8.11
+lastCompleted:   R8.10
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.9
+chainTip:        claude/harnessharness-r8.10
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-01T13:20:42Z
+updatedAt:       2026-12-01T16:35:03Z
 ```
 
 ## OPEN FINDINGS
@@ -1663,3 +1663,5 @@ updatedAt:       2026-12-01T13:20:42Z
 - 2026-12-01 — R8.9 done — claude/harnessharness-r8.9 · PR #443 · base claude/harnessharness-r8.8 @ ed1e7a03 · publication units + strict validator (REQ-LB-311…317, 320, 329, 330, 336, 337, 340, REQ-LH-021, REQ-LH-034; alias REQ-LB-021): token gate matching first (deee185d) then units `external`/`spend` under GATE-G43/G47; strict legs over heads + launch-gated records; pre-launch head defects as sha/pointer-exact disclosed notes (RC-1, RC-2, new RC-13 in successor note 2026-12-01); data-unit fragments + /external/; reference_links; REQ-LB-317 hygiene rule; --inputs-overlay; manifest.json literals removed; verify-deploy.py + hh-site-deploy-verify/1; ADR-0462 (AR-06); F-01…F-04 · **Verify:** test-check-publication 34 OK (token cases 4/9 fail on the base validator); test-check-site 58 OK incl. r89-a…f2; 13/13 site batteries; check-publication OK (19 disclosed notes); check-site 15/15 both profiles + --head; build --check, spend --check, ci-gating, generators OK; doc checkers working tree + --head OK; fresh-context review 0/7/8 all addressed; Rust/drift/quickstart not run locally (no Rust/schema/README change), run by CI · **Deferrals:** opened DF-R8.9-1 (disclosed head defects → R8.23) · closed none · **Deviations:** AR-06 is ADR-0462 (0461 taken); disclosure mechanism (ADR-0462 decision 4) and RC-13 raised as operator question Q-1 (runs/R8.9.md) · chainTip → claude/harnessharness-r8.9 · next → R8.10 · ci: pass #443@cc3971b (build · test · fmt · drift (ubuntu-latest) 46621641895; build · test · fmt · drift (macos-latest) 46621641895; cargo-deny (licenses · advisories · bans · sources) 46621641895; gitleaks (full history + PR diff) 46621641895) · stack: #443 only · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01T12:23:24Z · **R8.9 close confirmed; two operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.9→R8.10, chainTip claude/harnessharness-r8.9; BUILD_INDEX + runs/R8.9.md present; ci: pass #443@cc3971b (close commit 500b34b5 also pass); guard PASS route DISPATCH — R8.10. External state: operator merged #443 (d23161d0, 2026-12-01T10:49:00Z, merge commit); the digest commit faaf6f04 rides R8.10's PR; standing row 2026-12-01T04:47:06Z covers descent. Rulings: Q-1 keep the disclosure exception; RC-13 batch-1 pins committed bytes.
 - 2026-12-01T13:20:42Z — R8.10 blocked — claude/harnessharness-r8.10 · PR none (push refused: no credentials in the worker process) · base claude/harnessharness-r8.9 @ def775b0 · implementation commit 50358e82 (plain-language layer I; ADR-0463; F-05…F-10; DF-R8.10-1…4) verified locally: site batteries 14/14, check-site 17/17 both profiles + --head, test-check-site OK (75), check-publication OK, doc checkers working tree + --head OK, validator OK · `git push` → "could not read Username for 'https://github.com': Device not configured" (also with the sandbox off); `gh` → "tls: failed to verify certificate: x509: OSStatus -26276"; `id -un` and ssh → "No user exists for uid 501" — the process cannot reach the keychain or directory services · nextTicket stays R8.10; no BUILD_INDEX row; ci: unknown (no PR) · unblock: push the branch and open the PR against main from a session with credentials, then clear blockedOn with a repair entry and finish the close (ci-boundary, BUILD_INDEX, advance) · harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-01T16:35:03Z — R8.10 repair — blockedOn cleared (cause: the R8.10 worker process lost its GitHub credentials — an opendirectoryd/keychain failure on the host: git osxkeychain "could not read Username", gh x509 OSStatus -26276, uid 501 unresolvable). After the operator's session restart the orchestrator pushed claude/harnessharness-r8.10 (head c192d490) and opened PR #444 against main with --body-file docs/build/pr/R8.10.md; no content change. The worker then finished the close: CI read, BUILD_INDEX row, advance · harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-01 — R8.10 done — claude/harnessharness-r8.10 · PR #444 · base claude/harnessharness-r8.9 @ def775b0 · plain-language layer I (REQ-LA-004, 007, 008, 009, 014, 015, 017, 113, 226; REQ-LB-023, 101…114, 127, 130…135, 137; aliases REQ-LA-012, REQ-LB-024): hh-site-sentences/1 registry (34 templates K1–K11) + hhsite/sentences.py engine; integer-exact D-2, D-9 rel_change, D-10…D-13 (EXPECTED_IDS D-1…D-13); no-promotion lattice; plain_banned/class_words; plain.json; plain blocks on /phase-2/, /phase-3/, /phase-4/ with the §8.8 pair as blockquote.verbatim; check-site leg 16 `sentences` + `verbatim88`; ADR-0463 (AR-07) + manifest F-05…F-10 · **Verify:** site batteries 14/14 (test_sentences 10/10 legs); check-site 17/17 both profiles + --head; test-check-site OK (75, 16 new B2 mutations); check-publication, test-check-position, drift, revisit, ci-gating, doc checkers working tree + --head OK; fresh-context review 2 blockers/7 should-fix all fixed; Rust/drift/quickstart not run locally (no Rust/schema/README change), run by CI · **Deferrals:** opened DF-R8.10-1…4 · closed none · **Deviations:** AR-07 is ADR-0463 (0462 taken); record-bound p4c.amended@1 renders at page time, outside plain.json (ADR-0463 d3; REQ-LB-114 met-differently); push blocked on credentials, repaired above · size 2,970+29 lines (L ≤ 3,000) · chainTip → claude/harnessharness-r8.10 · next → R8.11 · ci: pass #444@c192d49 (build · test · fmt · drift (macos-latest) 46687234243; cargo-deny (licenses · advisories · bans · sources) 46687234243; gitleaks (full history + PR diff) 46687234243; build · test · fmt · drift (ubuntu-latest) 46687234243) · stack: #444 only (#443 merged to main 2026-12-01T10:49:00Z; origin/main d23161d0 unchanged since — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
