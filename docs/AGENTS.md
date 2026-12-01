@@ -9,7 +9,8 @@
 
 | File | Lines (approx) | Purpose |
 |---|---|---|
-| `docs/README.md` | ~100 | Navigation and authoritative documentation mode map |
+| `docs/README.md` | ~150 | Navigation and authoritative documentation mode map |
+| `docs/program/README.md` | ~130 | Index of the moved program records; `relocations.jsonl` beside it is the append-only relocation map |
 | `scripts/bm-row.sh` | ~200 | Read a single register row or its status |
 | `scripts/spec-section.sh` | 71 | Read one named spec section |
 | `scripts/check-live-evidence.sh` | ~150 | Validate committed live-evidence records |
@@ -24,6 +25,7 @@ bash scripts/check-position.sh
 bash scripts/check-examples.sh
 bash scripts/check-trace.sh
 bash scripts/check-contributing.sh
+bash scripts/check-relocations.sh
 bash scripts/check-site.sh --profile internal
 bash scripts/check-site.sh --profile public
 bash scripts/check-bm-tools.sh
@@ -32,6 +34,7 @@ bash scripts/gen-revisit-triggers.sh --check
 ```
 
 - The four doc-surface checkers pin the reader spine (`check-position.sh`: evidence-card states, unmet and honesty legs), the example cards (`check-examples.sh`: card contract, recomputed pins, displayed-block equivalence), the annotated trace and four families (`check-trace.sh`), and the contribution lanes (`check-contributing.sh`: routes, gated lanes, `no_ritual`). Each also takes `--head` to validate committed HEAD in a clean clone — run that mode after committing a docs change that touches its surface. `scripts/check-quickstart.sh` exercises README's marked quickstart block on committed HEAD; `scripts/run-examples.sh` executes the committed offline cards on scratch stores.
+- `scripts/check-relocations.sh` (plus `--head`) checks the program-record move: the `hh-docs-relocation/1` map `docs/program/relocations.jsonl`, the moved bytes, the generated `redirect` stubs at the old paths, the permalinks, that no living page links a stub, that scripts name old paths only on `scripts/ci/relocation-literals.allow` lines, and the mode map. Regenerate stubs with `python3 scripts/gen-redirect-stubs.py`; `--check` reports drift. Link a moved record at its `docs/program/` path, never its stub. The supplemental guard (1.3.0) and the coverage checkers resolve historical register paths through the map, so registers keep their logical paths.
 - `scripts/check-site.sh --profile internal|public` (plus `--head`) renders the results site and validates its claims, per-member provenance, availability states, publication-record gating, and dataset-link rules against the committed `hh-site-data/1` layer and `hh-site-publication/1` records. Run it when `docs/results/` or `scripts/site/` changes; regenerate `site-data/` with `python3 scripts/site/build.py --emit`, never by hand. `scripts/check-publication.sh` validates publication records.
 
 - For build-ticket records, run the external build-memory and backlog checks described in [MAINTAINING.md](../MAINTAINING.md#build-memory-tools). Repo-local row-tool checks are not substitutes.
@@ -45,6 +48,7 @@ bash scripts/gen-revisit-triggers.sh --check
 | Generated | Change the source and regenerate | Patch the rendered index or catalogue |
 | Historical / append-only | Append a dated correction or new record | Rewrite the old decision or delete a discharged row |
 | Frozen | Follow the explicit amendment protocol | Reword the original record during a docs refresh |
+| Redirect | Append a map entry (under an ADR) and regenerate with `gen-redirect-stubs.py` | Edit a stub, or reuse its path for new content |
 
 - The research reports, build ADRs, ticket contracts, and build evidence keep their assigned modes. A human-facing summary can explain a later correction without modifying the original report.
 - Cite the exact dated evidence when describing a tested capability. Label a fixture, foreign replay, skipped run, and live-service run distinctly.

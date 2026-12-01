@@ -196,7 +196,10 @@ if [ -n "${AGENT_SKILLS_ROOT:-}" ] && [ -f "$CH" ]; then
   B=$(git -C "$Hh" rev-parse HEAD)
   hist() {  # hist <name> <expect-rc> <grep> — judge HEAD~1..HEAD, then reset
     local out rc
-    out=$(bash "$CH" --repo "$Hh" --range "$B..HEAD" --no-hook --json "$SCRATCH/h.json" 2>&1) && rc=0 || rc=$?
+    # run from inside the fixture: check-history.sh expands policy globs such as
+    # docs/program/*/*.md against its working directory (R8.7 finding), so a
+    # real checkout that now holds moved records would mask the fixture's path
+    out=$(cd "$Hh" && bash "$CH" --repo "$Hh" --range "$B..HEAD" --no-hook --json "$SCRATCH/h.json" 2>&1) && rc=0 || rc=$?
     if [ "$rc" = "$2" ] && { [ -z "$3" ] || grep -qF "$3" <<< "$out"; }; then ok "check-history: $1"
     else bad "check-history: $1 (rc=$rc): $(tail -3 <<< "$out")"; fi
     git -C "$Hh" reset -q --hard "$B"

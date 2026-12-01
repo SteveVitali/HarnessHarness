@@ -42,6 +42,24 @@ ticket chain — never an in-place edit outside that protocol.
 frozen at the readiness gate. A change there is a new research record, not
 an edit of a landed one.
 
+`docs/program/` holds the frozen records of the founding, evidence and
+adoption, and experiments programs, plus two historical checkpoint
+summaries ([program index](docs/program/README.md)). A record changes only
+under its mode: a frozen specification takes dated notes plus a manifest
+`## Spec amendments applied` line, a historical summary takes a new dated
+entry, and the founding reports are frozen as imported. The launch-readiness records
+(`docs/launch-*.md`) are frozen the same way and move into `docs/program/`
+in their own ticket. The accepted research and design notes in
+`docs/research/` and `docs/design/` are frozen too; a correction is a dated
+follow-up note.
+
+A frozen record moves only by an ADR plus appended entries in the
+relocation map `docs/program/relocations.jsonl`
+([ADR-0460](docs/adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md)).
+Its bytes do not change, and its old path keeps a generated `redirect` stub
+(`scripts/gen-redirect-stubs.py`) that is never hand-edited or reused.
+`scripts/check-relocations.sh` checks the map, the bytes and the stubs.
+
 ## The build record
 
 `docs/build/`, `docs/tickets/`, `docs/adr/` are append-only provenance:

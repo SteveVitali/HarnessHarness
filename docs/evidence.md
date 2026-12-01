@@ -447,7 +447,7 @@ resources, who needs to inspect *why* outcomes differ.
   operator intent and source analysis — no outside demand or usability
   result has been established. That claim class maps to
   [research/04_audiences-and-jobs.md](research/04_audiences-and-jobs.md)
-  and [§1 of the supplement](evidence-and-adoption-spec.md#s1).
+  and [§1 of the supplement](program/evidence-adoption/evidence-and-adoption-spec.md#s1).
 <!-- job:end -->
 
 ## The capability portfolio
@@ -550,7 +550,7 @@ claim on this page precedes gated evidence.
 <!-- unmet:end -->
 
 Every disposition change is recorded: this table and the
-[frozen supplement §1](evidence-and-adoption-spec.md#s1) agree, and a
+[frozen supplement §1](program/evidence-adoption/evidence-and-adoption-spec.md#s1) agree, and a
 divergence is a defect to correct, not a quiet edit.
 
 ## Where each claim class comes from
@@ -558,11 +558,11 @@ divergence is a defect to correct, not a quiet edit.
 <!-- claims:begin -->
 | Claim class | What it covers here | Source of record |
 |---|---|---|
-| Benefit | Why each first-wave surface serves the selected job | [research/04_audiences-and-jobs.md](research/04_audiences-and-jobs.md) (B1 findings); [design/06_demo-and-study-portfolio.md](design/06_demo-and-study-portfolio.md) (C1 F1–F7); [supplement §1](evidence-and-adoption-spec.md#s1) |
-| Overlap | Where benchmark/inspection tooling overlaps the job (TB2, Harbor boundaries, Inspect evaluation/log tooling, Harness-Bench, TraceTrial, GEPA-like search) | [research/05_ecosystem-and-benchmarks.md](research/05_ecosystem-and-benchmarks.md) (B2); [supplement §1.4](evidence-and-adoption-spec.md#s1) |
-| Exclusion | The deliberate first-wave exclusions and scoped-out campaigns | [supplement §1.3](evidence-and-adoption-spec.md#s1); [design/06](design/06_demo-and-study-portfolio.md) F7 |
-| Revisit | The L1–L9 cumulative prerequisites and revisit conditions | [supplement §1.3](evidence-and-adoption-spec.md#s1); [design/06](design/06_demo-and-study-portfolio.md) F7 |
-| Capability matrix | The 22-family inventory, entries, contracts, and limits | [research/01_capability-inventory.md](research/01_capability-inventory.md) (A1 F1–F12); [supplement §1.2](evidence-and-adoption-spec.md#s1) |
+| Benefit | Why each first-wave surface serves the selected job | [research/04_audiences-and-jobs.md](research/04_audiences-and-jobs.md) (B1 findings); [design/06_demo-and-study-portfolio.md](design/06_demo-and-study-portfolio.md) (C1 F1–F7); [supplement §1](program/evidence-adoption/evidence-and-adoption-spec.md#s1) |
+| Overlap | Where benchmark/inspection tooling overlaps the job (TB2, Harbor boundaries, Inspect evaluation/log tooling, Harness-Bench, TraceTrial, GEPA-like search) | [research/05_ecosystem-and-benchmarks.md](research/05_ecosystem-and-benchmarks.md) (B2); [supplement §1.4](program/evidence-adoption/evidence-and-adoption-spec.md#s1) |
+| Exclusion | The deliberate first-wave exclusions and scoped-out campaigns | [supplement §1.3](program/evidence-adoption/evidence-and-adoption-spec.md#s1); [design/06](design/06_demo-and-study-portfolio.md) F7 |
+| Revisit | The L1–L9 cumulative prerequisites and revisit conditions | [supplement §1.3](program/evidence-adoption/evidence-and-adoption-spec.md#s1); [design/06](design/06_demo-and-study-portfolio.md) F7 |
+| Capability matrix | The 22-family inventory, entries, contracts, and limits | [research/01_capability-inventory.md](research/01_capability-inventory.md) (A1 F1–F12); [supplement §1.2](program/evidence-adoption/evidence-and-adoption-spec.md#s1) |
 | Evidence classes | What each verification label means | [status.md](status.md#how-to-read-the-evidence); [MAINTAINING.md](../MAINTAINING.md) |
 <!-- claims:end -->
 

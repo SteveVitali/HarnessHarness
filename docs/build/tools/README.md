@@ -31,6 +31,16 @@ empty map R8.6 commits, the guard's diagnostics, route, counts and digests equal
 ADR-0460 records. `record_policy/history.policy` declares the map and the moved
 records `append-only` for the external `check-history.sh`.
 
+Since R8.7 (2026-12-01) the map is non-empty: the fifteen program records live
+under `docs/program/` and the offline examples page is `docs/examples.md`. Each old
+path holds a generated `hh-redirect/1` stub (`scripts/gen-redirect-stubs.py`,
+never hand-edited), so the guard hashes the moved record, never the stub.
+`scripts/check-relocations.sh` (plus `--head`; CI unshallows the checkout
+first) checks the map, bytes, stubs and permalinks, and refuses a script line
+that names an old path unless `scripts/ci/relocation-literals.allow` lists it.
+This tool's `SPEC6`, `spec_rel` and the round-6 checker's inputs are listed
+there as logical identities.
+
 ## Properties
 
 - **Read-only.** It reads existing records and emits digests, counts and
