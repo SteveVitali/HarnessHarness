@@ -20,5 +20,11 @@
     "pi": {"monogram": "PI", "name": "Pi"},
     "hermes-agent": {"monogram": "HA", "name": "Hermes Agent"},
     "kimi-code": {"monogram": "KC", "name": "Kimi Code"}
-  }
+  },
+  "arms_note": "R8.13 (REQ-LB-215; note 48 F7 rule 5): the P4-C arms' monograms, keyed by the packet's arm text; exploration levels are identified by their level ids.",
+  "arms": {
+    "baseline": {"monogram": "HB", "name": "baseline (HH-native, high effort)"},
+    "V1": {"monogram": "V1", "name": "V1 (low effort)"}
+  },
+  "levels": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
 }

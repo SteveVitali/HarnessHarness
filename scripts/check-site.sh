@@ -324,6 +324,15 @@ own_texts = {rel: page_text(h) for rel, h in own.items()}
 fragments = [(rel, m.group(1), m.group(2)) for rel, h in sorted(htmls.items())
              for m in FRAG_RE.finditer(h)]
 
+# R8.13 (ADR-0466): the chart kit's static audit over every page, filed
+# under provenance, a11y-static, no-third-party (CSP) and logos.
+from hhsite.charts import audit as chart_audit  # noqa: E402
+CHARTS = {"provenance": [], "a11y-static": [], "no-third-party": [],
+          "logos": []}
+for _rel, _h in sorted(htmls.items()):
+    for _leg, _found in chart_audit.audit(_h).items():
+        CHARTS[_leg].extend("%s: %s" % (_rel, f) for f in _found)
+
 sd_docs = {}
 for name in sorted(committed):
     try:
@@ -864,6 +873,7 @@ if "phase-4" in published_here and "phase-4/index.html" in htmls:
                     not in cited:
                 bad.append("phase-4/index.html: §8.8 %s.%s not rendered "
                            "verbatim with provenance" % (key, st))
+bad.extend(CHARTS["provenance"])
 if bad:
     for b in bad[:8]:
         fail("provenance", b)
@@ -1049,6 +1059,7 @@ for rel in tree:
     if re.search(r"\.(woff2?|ttf|otf|eot)$", rel):
         bad.append("%s: font file — v1 loads no font" % rel)
 bad.extend(ORIGINS_ERRS)
+bad.extend(CHARTS["no-third-party"])
 if bad:
     for b in bad[:8]:
         fail("no-third-party", b)
@@ -1123,6 +1134,7 @@ tt = subprocess.run(
 if tt.returncode != 0:
     bad.append("token contrast: %s" % (tt.stdout + tt.stderr)
                .strip()[:200])
+bad.extend(CHARTS["a11y-static"])
 if bad:
     for b in bad[:8]:
         fail("a11y-static", b)
@@ -1198,10 +1210,13 @@ CSS_BUDGET = 15 * 1024
 JS_BUDGET = 20 * 1024
 TOTAL_BUDGET = 50 * 1024 * 1024
 gz = lambda b: len(gzip.compress(b, mtime=0))
-css_gz = sum(gz(v) for k, v in tree.items() if k.endswith(".css"))
-js_gz = sum(gz(v) for k, v in tree.items() if k.endswith(".js"))
 for rel, b in tree.items():
     if rel.endswith(".html"):
+        # R8.13 (ADR-0466): a page carries the CSS/JS it links, not all
+        linked = {os.path.normpath(os.path.join(os.path.dirname(rel), u))
+               for u in re.findall(r'(?:href|src)="([^"]+\.(?:css|js))"',
+                                   b.decode("utf-8", "replace"))}
+        css_gz, js_gz = sum(gz(tree[k]) for k in linked if k in tree), 0
         if "/trial/" in rel:
             cap = 12 * 1024
         elif "/tasks/" in rel:
@@ -1211,6 +1226,8 @@ for rel, b in tree.items():
         if gz(b) + css_gz + js_gz > cap:
             bad.append("%s: page class over budget (%d gz > %d)"
                        % (rel, gz(b) + css_gz + js_gz, cap))
+css_gz = sum(gz(v) for k, v in tree.items() if k.endswith(".css"))
+js_gz = sum(gz(v) for k, v in tree.items() if k.endswith(".js"))
 if js_gz > JS_BUDGET:
     bad.append("site JS %d gz > %d" % (js_gz, JS_BUDGET))
 if css_gz > CSS_BUDGET:
@@ -1359,6 +1376,7 @@ for rel in tree:
     if "logo" in rel.lower() and rel not in permitted:
         bad.append("site:%s: logo-named asset without a recorded "
                    "permission" % rel)
+bad.extend(CHARTS["logos"])
 if bad:
     for b in bad[:6]:
         fail("logos", b)

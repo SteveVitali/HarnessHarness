@@ -425,9 +425,12 @@ def _block(text, line):
 
 
 class SiteText(HTMLParser):
-    """Visible text outside generated regions, one string per block."""
+    """Visible text outside generated regions, one string per block.
+    R8.13: a chart's axis group (data-axis) and its <desc data-desc> are
+    generated regions — check-site's chart audit recomputes the ticks
+    from the axis registry and the desc from the figure's data table."""
     GENERATED = ("data-src", "data-inputs", "data-tpl", "data-slot",
-                 "data-label-srcs")
+                 "data-label-srcs", "data-axis", "data-desc")
     BLOCKS = ("p", "li", "td", "th", "h1", "h2", "h3", "h4", "figcaption",
               "summary", "dt", "dd", "title", "desc", "caption", "div")
 

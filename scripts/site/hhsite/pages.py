@@ -7,6 +7,7 @@ specimen page; both carry the fixture label and are internal-profile
 only (REQ-XF-142 keeps them out of any public build).
 """
 import hashlib
+import re
 
 from . import GENERATOR_ID, SITE_VERSION
 from .components import (ESC, absent_block, calibration_block, interval_svg,
@@ -170,8 +171,11 @@ def shell(title, path, body, labels, section="", calib=None,
                '<meta name="robots" content="noindex">' if noindex else "",
                csp, ESC(title),
                p, THEME_INIT, p, p, p, p, p,
-               ('<script src="%sassets/viewer.js" defer></script>' % p)
-               if viewer else "",
+               ('<link rel="stylesheet" href="%sassets/kit.css">' % p  # R8.13
+                if re.search(r'class="(ck[ -]|display-0|strip|findings-grid|'
+                             r'band|fig-card)', body) else "") + (
+                   '<script src="%sassets/viewer.js" defer></script>' % p
+                   if viewer else ""),
                p or "./", p, nav, banner, body, calib, p, p, p))
 
 
@@ -346,7 +350,23 @@ def about_page():
 
 # ── specimen page (every REQ-XF-101 element, all eight stamps, both
 #    themes side by side; fixture label; internal only) ─────────────────
-def specimen_page(fixture, harnesses):
+def chart_specimen(charts_fixture):
+    """R8.13: the chart kit on its fixture rows, every mark, the heat ramp."""
+    from .charts import envelope, marks
+    rows = [r for _k, r in sorted(charts_fixture["variants"].items())]
+    fig = envelope.figure(
+        "specimen-chart", "Row chart: one row per absence variant",
+        "fixture values, never results; wide above 600 px, compact below",
+        {"axis": "rate", "rows": rows}, [("source", "fixtures/charts.json")],
+        {"sha256": "fixture", "schema": "hh-chart-fixture/1", "href": None},
+        sorted(marks.MARKS))
+    heat = "".join('<span class="heat-swatch heat-%s">heat-%s</span>'
+                   % (s, s) for s in "012345")
+    return ('<h2>Chart kit</h2><p class="display-0">Instrument</p>%s'
+            '<h3>Heat ramp</h3><p class="heat-ramp">%s</p>' % (fig, heat))
+
+
+def specimen_page(fixture, harnesses, charts_fixture=None):
     msets = "".join(
         '<div class="swatch" data-theme="%s"><span class="micro">theme — %s</span>%s'
         '<p>%s</p><p>%s</p></div>'
@@ -390,5 +410,6 @@ def specimen_page(fixture, harnesses):
                                           fixture["specimen_rows"])),
             '<h2>Graph-paper ground</h2>',
             '<p class="small">decorative — the hero above and the skeletons '
-            'below carry it; data surfaces never do.</p>', skeleton()]
+            'below carry it; data surfaces never do.</p>', skeleton(),
+            chart_specimen(charts_fixture) if charts_fixture else ""]
     return shell("Specimen", "specimen/", "".join(body), [fixture_label()])

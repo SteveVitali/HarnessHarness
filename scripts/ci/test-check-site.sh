@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2) and R8.10/R8.11's (b2-*) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -21,6 +21,8 @@ seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations
   cp -R "$ROOT/scripts/site" "$d/scripts/"
   rm -rf "$d/scripts/site/__pycache__" "$d/scripts/site/hhsite/__pycache__"
   cp "$ROOT/scripts/check-site.sh" "$d/scripts/"
+  mkdir -p "$d/scripts/claims"  # R8.13: the chart audit's one tokenizer
+  cp "$ROOT/scripts/claims/numerals.py" "$d/scripts/claims/"
   cp "$ROOT/scripts/claims-lexicon.json" "$d/scripts/"
   cp "$ROOT/scripts/glossary.json" "$d/scripts/"
   cp "$ROOT/docs/evidence.md" "$d/docs/"
@@ -855,6 +857,54 @@ rec["gate_row"] = "GATE-G99"
 f.write_text(json.dumps(rec, indent=2))
 PY
 expect fail "record naming wrong gate rejected" --profile public "$D"
+
+# (r813-*) R8.13 (ADR-0466): a kit figure rendered onto /phase-2/ through
+# the generator passes; each mutation breaks one kit rule → its named leg.
+kit_seed() {  # $1 = name → seed dir with a kit figure on /phase-2/
+  local d; d=$(seed "$1")
+  python3 - "$d/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = "            phase2_page(bodies, pkts, commit),\n"
+assert t.count(old) == 1
+t = t.replace(old, "            _r813_kit(phase2_page(bodies, pkts, commit), bodies),\n")
+t += """
+
+def _r813_kit(html, bodies):
+    from .charts import envelope
+    m = {"claude-code": "CC", "mini-swe-agent": "MS", "pi": "PI"}
+    rows = [dict(mono=m[h["id"]], name=h["id"], kind="int-open", **{
+        k: h["theta"][k] for k in ("point", "low", "high")})
+            for h in json.loads(bodies["tfp.json"])["body"]["harnesses"]]
+    fig = envelope.figure("fig-r813", "Resolve rate by harness", "kit",
+                          {"axis": "rate", "rows": rows}, [("e", "rate")],
+                          {"sha256": "kit", "href": None}, ["needle"])
+    return html.replace("</main>", fig + "</main>", 1)
+"""
+open(p, "w").write(t)
+PY
+  printf '%s' "$d"
+}
+K=$(kit_seed r813-a)
+expect ok "(r813-a) a kit figure on /phase-2/ passes every leg" "$K"
+K=$(kit_seed r813-b)
+pmut "$K/scripts/site/hhsite/charts/marks.py" 'name, prov_attrs(src),' 'name, "",'
+expect_leg "provenance" "(r813-b) chart marks without data-src" "$K"
+K=$(kit_seed r813-c)
+pmut "$K/scripts/site/hhsite/charts/kernel.py" 'sitekeys.PRESENTATIONS[key](obj), key' 'sitekeys.PRESENTATIONS[key](dict(obj, v=obj["v"] + 10000)), key'
+expect_leg "provenance" "(r813-c) chart label off its packet value" "$K"
+K=$(kit_seed r813-d)
+pmut "$K/scripts/site/hhsite/charts/envelope.py" 'ESC(desc_text(rows))' 'ESC(desc_text(rows[1:]))'
+expect_leg "provenance" "(r813-d) <desc> not the data-table sentence" "$K"
+K=$(kit_seed r813-e)
+pmut "$K/scripts/site/hhsite/charts/marks.py" "'<g class=\"m-%s\"%s>%s</g>'" "'<g style=\"opacity:1\" class=\"m-%s\"%s>%s</g>'"
+expect_leg "no-third-party" "(r813-e) inline style in a chart (CSP)" "$K"
+K=$(kit_seed r813-f)
+pmut "$K/scripts/site/hhsite/charts/envelope.py" 'role="img" ' ''
+expect_leg "a11y-static" "(r813-f) chart without role=img" "$K"
+K=$(kit_seed r813-g)
+pmut "$K/scripts/site/hhsite/charts/marks.py" "'<g class=\"m-%s\"%s>%s</g>'" "'<g class=\"m-%s series-1\"%s>%s</g>'"
+expect_leg "logos" "(r813-g) series token in a chart" "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

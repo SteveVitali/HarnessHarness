@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT))
 
 from hhsite import pages, raster, tokparse  # noqa: E402
 
-ASSETS = ("tokens.css", "site.css", "site.js", "glyphs.svg", "favicon.svg")
+ASSETS = ("tokens.css", "site.css", "kit.css", "site.js", "glyphs.svg",
+          "favicon.svg")
 
 
 def tree_sha256(out_dir):
@@ -76,7 +77,8 @@ def build(out_dir, profile="internal"):
         if path == "specimen/":
             if profile == "all-absent":
                 continue  # internal-only page
-            html = pages.specimen_page(fixture, harnesses)
+            html = pages.specimen_page(fixture, harnesses, json.loads(
+                (ROOT / "fixtures" / "charts.json").read_text()))
         elif path == "":
             html = pages.home_page(fixture, all_absent=(profile == "all-absent"))
         elif path == "method/":

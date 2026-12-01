@@ -374,6 +374,12 @@ LAYOUT_FUNCS = frozenset({
     # transforms (sitekeys.PRESENTATIONS — REQ-LB-019); the provenance
     # leg recomputes it, so it stays formatting, not a derivation.
     ("sitekeys", "prob_str"),
+    # R8.13 (REQ-LB-210/213): the chart kit's drawing math; its numerals
+    # go through the D-2 functions (sitekeys.PRESENTATIONS).
+    *[("charts." + m, f) for m, fs in (
+        ("geom", "half_up lin log_pos px text_width"), ("axes", "axis_svg"),
+        ("marks", "_diamond shape"), ("place", "_hits place beside"),
+        ("kernel", "_row row_chart")) for f in fs.split()],
 })
 # The auditor's own public API — scanned differently (it formats violation
 # strings; it never transforms packet values). Not a derivation.
@@ -424,7 +430,12 @@ def audit_source(paths):
     (in derive.py every public def must be registered or the auditor)."""
     violations = []
     for path in sorted(paths):
-        mod = Path(path).stem
+        # R8.13: a module of a hhsite sub-package is named
+        # "<package>.<module>" (e.g. "charts.geom") so equal file names
+        # in two packages never share an allowlist entry
+        mod = Path(path).stem if Path(path).parent.name in (
+            "hhsite", "site") or Path(path).parent.parent.name != "hhsite" \
+            else "%s.%s" % (Path(path).parent.name, Path(path).stem)
         if mod in LAYOUT_MODULES or mod.startswith("test_"):
             continue
         tree = ast.parse(Path(path).read_text())

@@ -38,4 +38,5 @@
   dark  series-6        non-text    #CD5EA2  panel  4.68  paper  5.04  ≥3.0  ok
   dark  series-7        non-text    #7A9938  panel  5.27  paper  5.68  ≥3.0  ok
   dark  series-8        non-text    #1F99C7  panel  5.27  paper  5.68  ≥3.0  ok
+  heat  --heat-0…5 = --ink over --panel at 0/4/7/10/13/16 %; --ink-3 ≥ 3:1 and --ink ≥ 4.5:1 on every step, both themes
 test_tokens: OK — 40 token×surface pairs, all above floor

@@ -102,7 +102,7 @@ def leg_imports():
     stdlib = set(getattr(sys, "stdlib_module_names", _STDLIB)) | _STDLIB
     bad = []
     for f in [SITE / "build.py", SITE / "build_mock.py"] \
-            + sorted((SITE / "hhsite").glob("*.py")):
+            + sorted((SITE / "hhsite").rglob("*.py")):  # R8.13: charts/
         tree = ast.parse(f.read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -142,7 +142,9 @@ def leg_registry():
         fail("code-audit", "hhsite/sentences.py must be scanned, never "
              "allowlisted (REQ-LB-108)")
     paths = [SITE / "build.py", SITE / "build_mock.py"] \
-        + sorted((SITE / "hhsite").glob("*.py"))
+        + sorted((SITE / "hhsite").rglob("*.py"))  # R8.13: sub-packages
+    if not any(p.parent.name == "charts" for p in paths):
+        fail("code-audit", "hhsite/charts/ is not scanned (REQ-LB-210)")
     viol = derive.audit_source(paths)
     if viol:
         fail("code-audit", "; ".join(viol[:5]))
@@ -157,6 +159,15 @@ def leg_registry():
             fail("code-audit", "sum()/len() mutation not caught")
         else:
             ok("code-audit-mutation", "unregistered statistic refused")
+        # R8.13: a chart module is audited under its namespaced name, so
+        # an unregistered function there is caught even when a function
+        # of the same name is registered for another module
+        g = Path(td) / "hhsite" / "charts" / "geom.py"
+        g.parent.mkdir(parents=True)
+        g.write_text("def shape(a):\n    return a + 1\n")
+        (ok if any(v.startswith("charts.geom:shape") for v in
+                   derive.audit_source([g])) else fail)(
+            "code-audit-charts", "an unregistered charts.geom function is caught")
 
 
 def leg_derivation_units():

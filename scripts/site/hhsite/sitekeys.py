@@ -31,6 +31,7 @@ leg compares.
 """
 import re
 
+from . import derive
 from .values import Refusal
 
 VALUE_KEYS = frozenset({"src", "unit", "v", "lo", "hi", "interval", "n",
@@ -188,9 +189,24 @@ def label_text(o):
     return o["text"]
 
 
+def _plain(kind, d):  # R8.13 (REQ-LB-221): D-2 plain forms at d decimals
+    f = derive.DERIVATIONS["D-2"]
+    if kind in ("rng", "rngpts"):
+        return lambda o: f["rng"](o["lo"], o["hi"], d,
+                                  "pct" if kind == "rng" else "pts")
+    return lambda o: f[kind](o["v"], d)
+
+
 # The closed registry (REQ-LB-019). ``LABEL_PRESENTATIONS`` are shown in
-# the element's aria-label rather than its inner text.
-PRESENTATIONS = {"probability": prob_str, "label": label_text}
+# the element's aria-label rather than its inner text. R8.13: the chart
+# kit's D-2 forms at d = 0, 1, ``usd`` and the D-13 ``token`` head.
+PRESENTATIONS = {"probability": prob_str, "label": label_text,
+                 "usd": lambda o: derive.DERIVATIONS["D-2"]["usd"](o["v"]),
+                 "token": lambda o: derive.DERIVATIONS["D-13"]["token_head"](
+                     o["text"]) or o["text"]}
+for _k in ("pct", "pts", "rng", "rngpts"):
+    for _d in (0, 1):
+        PRESENTATIONS["%s@%d" % (_k, _d)] = _plain(_k, _d)
 LABEL_PRESENTATIONS = frozenset({"label"})
 
 
