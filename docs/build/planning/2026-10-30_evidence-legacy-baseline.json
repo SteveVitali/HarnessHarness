@@ -416,6 +416,25 @@
     "message_pattern": "exceeds 5 MB",
     "max_emitted": 1
    }
+  },
+  {
+   "id": "ledger-gate-kind-escaped-pipe-1",
+   "date": "2026-12-01",
+   "recorded_by": "coordinator (Claude Code orchestrator session, Round 8) — append-only amendment on the operator's ruling (LEDGER GATE DECISIONS 2026-12-01T21:32:20Z); the standing `legacy` classes and their required-emission rule are unchanged",
+   "kind": "bounded-family-classification",
+   "emission": "version-dependent — never required. The coordinator's GATE DECISIONS row of 2026-12-01T21:11:07Z (commit ff7f6533) quotes a regex containing an escaped pipe; the stock validator splits table cells on it, reads the consequence cell as the row's kind and warns once. The append-only ledger forbids rewriting the row; any further gate-kind warning outside this one row still fails unexplained-diagnostic",
+   "provenance": {
+    "finding": "R8.13 dispatch-boundary guard FAIL (one unexplained stock warning, check gate, LEDGER.md GATE DECISIONS row 2026-12-01T21:11:07Z); reported by the R8.13 worker before any change",
+    "committed_by": "coordinator commit ff7f6533 (2026-12-01T21:11:07Z) — recording the operator's DF-R8.10-4 ruling",
+    "gate": "operator ruling \"Baseline amendment (Recommended)\" — LEDGER GATE DECISIONS 2026-12-01T21:32:20Z",
+    "precedent": "build-index-dup-seq-325a-1 / p4c-completion-runroot-size-1 — the same bounded-family disposition for a committed record that cannot be rewritten"
+   },
+   "family": {
+    "check": "gate",
+    "file_pattern": "LEDGER\\.md$",
+    "message_pattern": "GATE DECISIONS kind 'decision—coordinatoraddsaDF-/prefixed-id",
+    "max_emitted": 1
+   }
   }
  ]
 }
