@@ -128,7 +128,8 @@ if grep -qF '<!-- hh-redirect/1 to="docs/program/fix/record.md"' "$stub" \
   ok "stubs: marker, <a id> + heading-slug forwarding, permalink, two-target living stub"
 else bad "stub content"; sed -n '1,40p' "$stub" "$F/docs/fix.md" >&2; fi
 
-# mut <name> <leg> <commit:yes|no> <python mutation over $1>
+# mut <name> <leg> <commit:yes|no|amend> <python mutation over $1> — `amend` folds the
+# change into the move commit, so the map still only appends against its parent
 mut() {
   local name="$1" leg="$2" commit="$3" code="$4" d="$SCRATCH/$1"
   cp -R "$F" "$d"
@@ -140,6 +141,7 @@ def rw(rel, fn):
 $code
 PY
   [ "$commit" = yes ] && git -C "$d" commit -qam "$name"
+  [ "$commit" = amend ] && git -C "$d" commit -qa --amend --no-edit
   local out
   if out=$(bash "$CHECK" "$d" 2>&1); then
     bad "mutation $name passed the checker"
@@ -153,13 +155,18 @@ mut moved-byte-flip moved no 'rw("docs/program/fix/record.md", lambda s: s.repla
 mut stub-target stub no 'rw("docs/record.md", lambda s: s.replace("to=\"docs/program/fix/record.md\"", "to=\"docs/program/fix/other.md\"", 1))'
 mut stub-deleted stub no 'os.remove(os.path.join(d, "docs/record.md"))'
 mut stub-hand-edit stub no 'rw("docs/record.md", lambda s: s + "\nA hand-written note.\n")'
-mut permalink-wrong permalink yes 'rw("docs/program/relocations.jsonl", lambda s: re.sub(r"\"permalink_commit\": \"[0-9a-f]+\"", "\"permalink_commit\": \"0000000\"", s))'
+mut permalink-wrong permalink amend 'rw("docs/program/relocations.jsonl", lambda s: re.sub(r"\"permalink_commit\": \"[0-9a-f]+\"", "\"permalink_commit\": \"0000000\"", s))'
 mut living-link-to-stub living no 'rw("docs/guide.md", lambda s: s + "\nAlso [the old path](record.md#s1).\n")'
 mut code-literal code no 'rw("scripts/tool.sh", lambda s: s + "cat docs/record.md\n")'
 mut map-earlier-line-edited schema no 'rw("docs/program/relocations.jsonl", lambda s: s.replace("2026-12-01", "2026-12-02", 1))'
 mut map-malformed schema yes 'rw("docs/program/relocations.jsonl", lambda s: s + "{\"schema\": \n")'
 mut map-duplicate-from schema yes 'rw("docs/program/relocations.jsonl", lambda s: s + s.splitlines()[0].replace("docs/program/fix/record.md", "docs/program/fix/r2.md") + "\n")'
 mut mode-map-redirect-row mode-map no 'rw("docs/README.md", lambda s: s.replace("| redirect |", "| redirected |"))'
+mut moved-carries-marker moved no 'rw("docs/program/fix/record.md", lambda s: "<!-- hh-redirect/1 to=\"x\" -->\n" + s)'
+mut permalink-wrong-sha permalink amend 'rw("docs/program/relocations.jsonl", lambda s: re.sub(r"\"sha256\": \"[0-9a-f]+\"", "\"sha256\": \"" + "0" * 64 + "\"", s, count=1))'
+mut map-earlier-line-committed schema yes 'rw("docs/program/relocations.jsonl", lambda s: s.replace("2026-12-01", "2026-12-02", 1))'
+mut mode-map-program-row mode-map no 'rw("docs/README.md", lambda s: s.replace("(program/README.md)", "(program/INDEX.md)"))'
+mut renamed-living-page-links-stub living no 'rw("docs/fixes.md", lambda s: s + "\nSee [the old record](record.md).\n")'
 mut code-stale-allow code no 'os.makedirs(os.path.join(d, "scripts/ci")); open(os.path.join(d, "scripts/ci/relocation-literals.allow"), "w").write("scripts/tool.sh\tcat docs/record.md\t# a line that is not there\n")'
 
 # positive controls: an allow-listed literal and a historical record's old link stay green

@@ -119,7 +119,6 @@ jobs:
           bash scripts/ci/test-check-contributing.sh
           bash scripts/ci/test-check-position.sh
           bash scripts/ci/test-check-trace.sh
-          bash scripts/ci/test-check-relocations.sh
           bash scripts/ci/test-check-site.sh
           python3 scripts/site/tests/test_publication_relocations.py
           python3 scripts/site/tests/test_records.py
@@ -217,9 +216,17 @@ jobs:
       # stubs (the hh-docs-relocation/1 map, the moved records, the redirect
       # stubs, the docs/README.md mode map and living links); a docs-only head
       # that drifts a moved byte, a stub or a living link must not take the
-      # fast path green (R8.6, REQ-LC-113; ADR-0460).
+      # fast path green (R8.6, REQ-LC-113; ADR-0460). [permalink] and the
+      # append-only [schema] leg read history (the permalink commit, HEAD's
+      # first parent), so a non-empty map unshallows this checkout first; the
+      # self-test runs here, after that fetch, for the same reason.
       - name: Relocated records static check
         run: |
+          if [ -s docs/program/relocations.jsonl ] \
+             && [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --no-tags --unshallow origin
+          fi
+          bash scripts/ci/test-check-relocations.sh
           bash scripts/check-relocations.sh
           bash scripts/check-relocations.sh --head
           python3 scripts/gen-redirect-stubs.py --check

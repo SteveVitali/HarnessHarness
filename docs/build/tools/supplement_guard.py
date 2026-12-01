@@ -228,7 +228,7 @@ class Guard:
         self._paid_bodies = {}        # window body id -> its PROV gate id
         self._paid_window_names = {}  # window body id -> W1/W2/W3/Wc/W4
         self._deferrals = None
-        self._reloc = {}              # logical -> physical (hh-docs-relocation/1)
+        self._resolver = None         # hh-docs-relocation/1 (relocation.Resolver)
         self._relocated = {}          # pairs a run actually resolved
 
     def err(self, code, msg):
@@ -238,10 +238,9 @@ class Guard:
         self.diags.append(("note", code, msg))
 
     def path(self, rel):
-        phys = self._reloc.get(rel)
-        if phys is None:
-            return os.path.join(self.root, rel)
-        self._relocated[rel] = phys
+        phys = self._resolver.resolve(rel) if self._resolver else rel
+        if phys != rel:
+            self._relocated[rel] = phys
         return os.path.join(self.root, phys)
 
     def read(self, rel):
@@ -2010,7 +2009,7 @@ class Guard:
 
     def run(self, checker_json):
         try:
-            self._reloc = relocation.Resolver(self.root).table
+            self._resolver = relocation.Resolver(self.root)
         except relocation.RelocationError as e:
             self.err("relocation-map", str(e))
             return self.finish()

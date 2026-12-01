@@ -94,7 +94,9 @@ name. Stubs are never hand-edited and a stub path is never reused for new conten
   (`frozen-source`), `x-relocation-malformed` (`relocation-map`) and the positive
   control `x-relocation-moved-pass`; the dispatch-driver battery gains the plan-mode
   positive case `relocation-moved` (EMIT). They share the fixture-only helper
-  `docs/build/fixtures/supplement-guard/relocate.py`.
+  `docs/build/fixtures/supplement-guard/relocate.py`, which reuses an entry the
+  real map already holds (after R8.7) instead of moving a record twice, so the
+  cases keep their meaning once the map is non-empty.
 
 **D5 — Outbound-link policy (Q-L12 "Accept + permalinks").** Frozen bytes are
 untouched: in-file relative links are not rewritten. Every stub and the program index
@@ -123,8 +125,12 @@ closes the notes-tree labels.
   `scripts/ci/test-check-relocations.sh` mutates each one on a synthetic fixture
   repository. CI runs the checker in both modes under `# ci-mode: both`.
 - R8.6's engineering choices inside the legs:
-  - `[schema]` compares the map at HEAD with the working tree's (byte prefix).
-  - `[living]` excludes, beyond F11's list (stubs, moved files, `docs/research/` and
+  - `[schema]`'s append-only check is a byte prefix twice: HEAD's first parent's
+    map ⊑ HEAD's ⊑ the working tree's. A CI merge ref or a `--head` clone therefore
+    still compares against the base, a deleted map fails, and a shallow clone with
+    a non-empty map fails rather than skipping.
+  - `[living]` excludes, beyond F11's list (stubs, moved frozen/historical files —
+    a renamed living page stays scanned —, `docs/research/` and
     `docs/design/` except `docs/research/CONVENTIONS.md`, the launch notes and
     `docs/launch-*.md`), every entry `docs/README.md`'s mode map classifies as
     non-living. Historical and frozen records keep their old links (REQ-LC-114),
@@ -193,11 +199,14 @@ A, the fifteen frozen/historical files of the spec §4.2 move table:
   identity on `main` and the gitleaks gate.
 - The fixture batteries' acceptance is per-case outcome equality with the same-base
   baseline. R8.1 made both batteries green, so that means all cases pass (REQ-LC-108).
-- Once the map is non-empty, `[permalink]` needs the permalink commit's objects.
-  `--head` clones the repository with its history. The CI job's checkout is
-  shallow, so R8.7, the first ticket with a non-empty map, must give the relocation
-  step history (for example `fetch-depth: 0` on that job or a fetch of the permalink
-  commit). The leg fails, never passes, without it.
+- Once the map is non-empty, `[permalink]` and the `[schema]` parent comparison
+  need history. The CI job's checkout is shallow, so the relocation step
+  unshallows it (`git fetch --unshallow origin`) whenever the map is non-empty,
+  and runs the self-test after that fetch. Without history the legs fail, never
+  pass. R8.7 is the first run of that fetch.
+- A renamed living page's stub forwards the page's current anchors, so a heading
+  edit there makes `[stub]` red until `gen-redirect-stubs.py` is re-run (the
+  message says so).
 - Guard 1.3.0 reads every input through `Guard.path()`, so the launch inputs are
   relocation-aware from R8.6 on (REQ-LH-038). R8.30 needs only map entries, not guard
   code.

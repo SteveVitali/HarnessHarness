@@ -5,6 +5,6 @@
 # map is the single, append-only relocation record, and a moved program record
 # keeps its bytes — both only ever append. This restores the path-class
 # protection a record loses when it leaves its old path (the validator names
-# docs/research-ledger.md by path only).
+# the Round-5 research ledger by its old path only).
 append-only docs/program/relocations.jsonl
 append-only docs/program/*/*.md

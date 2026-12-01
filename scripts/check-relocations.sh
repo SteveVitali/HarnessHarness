@@ -10,8 +10,11 @@
 #
 # Legs (each prints `ok [leg]` or `FAIL [leg] — …`):
 #   [schema]    every line parses as hh-docs-relocation/1 (fields, modes, unique
-#               from/to — docs/build/tools/relocation.py) and the map at HEAD is a
-#               byte prefix of the working-tree map (append-only).
+#               from/to — docs/build/tools/relocation.py) and the map only appends:
+#               HEAD's first parent's map is a byte prefix of HEAD's, and HEAD's of
+#               the working tree's (so a CI merge ref or a --head clone still
+#               compares against the base; a shallow clone with a non-empty map
+#               fails — fetch history first).
 #   [moved]     each `to` exists without the hh-redirect/1 marker; frozen and
 #               historical entries match their sha256 and byte count.
 #   [stub]      each `from` holds a stub whose marker names the same `to` and
@@ -21,7 +24,8 @@
 #               frozen/historical entries, hashes to the entry's sha256.
 #   [living]    no Markdown link in the living set resolves to a stub path. The
 #               living set is the check-living-docs.sh set's Markdown files minus
-#               stubs, moved files, docs/research/ and docs/design/ notes (except
+#               stubs, moved frozen/historical files (a renamed living page stays
+#               in), docs/research/ and docs/design/ notes (except
 #               docs/research/CONVENTIONS.md), the docs/launch-*.md program
 #               records and every entry docs/README.md's mode map classifies as
 #               non-living (frozen, historical, append-only, generated, redirect).
@@ -115,19 +119,27 @@ try:
     entries = R.load(root)
 except R.RelocationError as e:
     fail("schema", str(e))
-rc, committed = git("show", f"HEAD:{R.MAP}", binary=True)
-if rc == 0:
-    cur = read(R.MAP, binary=True) if os.path.isfile(os.path.join(root, R.MAP)) else b""
-    if not cur.startswith(committed):
-        fail("schema", f"{R.MAP}: the committed lines are not a byte prefix of the "
-                       "working-tree map (an earlier line was edited or removed)")
+cur = read(R.MAP, binary=True) if os.path.isfile(os.path.join(root, R.MAP)) else b""
+rc, at_head = git("show", f"HEAD:{R.MAP}", binary=True)
+at_head = at_head if rc == 0 else b""
+if not cur.startswith(at_head):
+    fail("schema", f"{R.MAP}: HEAD's lines are not a byte prefix of the working-tree "
+                   "map (an earlier line was edited or removed)")
+if git("rev-parse", "--verify", "-q", "HEAD^")[0] == 0:
+    rc, at_parent = git("show", f"HEAD^:{R.MAP}", binary=True)
+    if rc == 0 and not at_head.startswith(at_parent):
+        fail("schema", f"{R.MAP}: the first parent's lines are not a byte prefix of "
+                       "HEAD's map (an earlier line was edited or removed)")
+elif git("rev-parse", "--is-shallow-repository")[1].strip() == "true" and (cur or at_head):
+    fail("schema", "shallow clone: HEAD's first parent is absent, so the append-only "
+                   "comparison cannot run (fetch history first)")
 if "schema" in fails:
     print("check-relocations: 1 leg failed — the remaining legs need a valid map",
           file=sys.stderr)
     sys.exit(1)
 
 froms = {e["from"] for e in entries}
-tos = {e["to"] for e in entries}
+byte_tos = {e["to"] for e in entries if e["mode"] in R.BYTE_MODES}   # a living `to` stays scanned
 MARK = f"<!-- {R.MARKER} "
 
 for e in entries:
@@ -160,7 +172,8 @@ for e in entries:
                 want = G.render(root, e, entries, G.repo_url(root))
                 if read(frm) != want:
                     fail("stub", f"{frm}: differs from gen-redirect-stubs.py output "
-                                 "(hand-edited or stale — regenerate, never edit)")
+                                 "(hand-edited, or the moved page's headings changed — "
+                                 "run `python3 scripts/gen-redirect-stubs.py`; never edit)")
             except (ValueError, OSError) as err:
                 fail("stub", f"{frm}: generator failed: {err}")
     # [permalink]
@@ -196,7 +209,7 @@ def mode_of(rel):
 _, tracked = git("ls-files")
 living = []
 for rel in tracked.splitlines():
-    if not rel.endswith(".md") or rel in froms or rel in tos:
+    if not rel.endswith(".md") or rel in froms or rel in byte_tos:
         continue
     if re.match(r"^(docs/(build|tickets|adr)/|research/|crates/.*/tests/fixtures/)", rel):
         continue

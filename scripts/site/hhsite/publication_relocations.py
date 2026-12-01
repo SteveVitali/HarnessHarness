@@ -57,6 +57,12 @@ def _unique_object(pairs):
     return result
 
 
+# Public names shared with the docs relocation resolver
+# (docs/build/tools/relocation.py, hh-docs-relocation/1; CC1).
+sha256_hex = _hash
+reject_duplicate_fields = _unique_object
+
+
 def load(root):
     """Reject unsupported, duplicate, stale or tampered correction entries."""
     result = {}

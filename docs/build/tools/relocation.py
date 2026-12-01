@@ -41,7 +41,7 @@ _REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      "..", "..", ".."))
 sys.path.insert(0, os.path.join(_REPO, "scripts", "site"))
 from hhsite.publication_relocations import (  # noqa: E402  (CC1 helper reuse)
-    _hash as sha256_hex, _unique_object, is_canonical_relpath)
+    is_canonical_relpath, reject_duplicate_fields, sha256_hex)
 sys.path.pop(0)
 
 SCHEMA = "hh-docs-relocation/1"
@@ -76,7 +76,7 @@ def parse(raw):
     entries, froms, tos = [], {}, {}
     for n, line in enumerate(text.splitlines(), 1):
         try:
-            e = json.loads(line, object_pairs_hook=_unique_object)
+            e = json.loads(line, object_pairs_hook=reject_duplicate_fields)
         except ValueError as err:       # JSONDecodeError and duplicate fields
             raise RelocationError(f"{MAP}:{n}: invalid JSON line: {err}") from err
         _need(isinstance(e, dict) and tuple(sorted(e)) == tuple(sorted(FIELDS)), n,
@@ -149,6 +149,7 @@ def copy_moved(src, dest):
 # ---------------- Markdown links (one extractor: census + [living]) ----------------
 
 _FENCE = re.compile(r"^\s{0,3}(```|~~~)")
+_CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1")
 _INLINE = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 # A reference definition counts only when path-like (`/` or `.` or `#` in it);
 # footnotes (`[^1]: …`) never do.
@@ -157,7 +158,8 @@ _REFDEF = re.compile(r"^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?([^\s>]*[/.#][^\s>]*)>?")
 
 def md_links(text):
     """(line, target) for inline links and reference definitions outside
-    fenced code. Targets are raw (anchor and query kept)."""
+    fenced code and inline code spans. Targets are raw (anchor and query
+    kept)."""
     out, fence = [], None
     for n, line in enumerate(text.splitlines(), 1):
         m = _FENCE.match(line)
@@ -166,7 +168,7 @@ def md_links(text):
             continue
         if fence:
             continue
-        out += [(n, t) for t in _INLINE.findall(line)]
+        out += [(n, t) for t in _INLINE.findall(_CODE_SPAN.sub("", line))]
         m = _REFDEF.match(line)
         if m:
             out.append((n, m.group(1)))
@@ -210,12 +212,12 @@ def _tree(root, rev):
         out = subprocess.run(["git", "-C", root, "ls-files"], check=True,
                              capture_output=True, text=True).stdout
     files = set(out.splitlines())
-    dirs = {posixpath.dirname(f) for f in files}
-    while "" not in dirs and dirs:
-        more = {posixpath.dirname(d) for d in dirs} - dirs
-        if not more:
-            break
-        dirs |= more
+    dirs = set()
+    for f in files:                       # every ancestor directory of a tracked file
+        d = posixpath.dirname(f)
+        while d and d not in dirs:
+            dirs.add(d)
+            d = posixpath.dirname(d)
     return files, dirs
 
 
