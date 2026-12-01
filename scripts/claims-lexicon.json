@@ -82,7 +82,7 @@
     }
   ],
   "site_required": {
-    "note": "REQ-XH-119/REQ-XD-222/REQ-XD-126 (R6.49): mandatory labels on non-absent, non-fixture first-pass pages. A page marked as fixture content is exempt (the seal, X-07).",
+    "note": "REQ-XH-119/REQ-XD-222/REQ-XD-126 (R6.49): mandatory labels on non-absent, non-fixture first-pass pages. A page marked as fixture content is exempt (the seal, X-07). R8.9 (REQ-LB-340): an entry's optional `units` also binds every live `data-unit` fragment of those publication units, on whichever page it renders; `external_reference` is A2's REQ-LA-110 surface label.",
     "entries": [
       {
         "name": "first_pass",
@@ -140,6 +140,16 @@
         "label": "catalog window",
         "pages": [
           "phase-4/"
+        ]
+      },
+      {
+        "name": "external_reference",
+        "label": "external reference \u2014 different serving setup, 3 attempts, HF's harness versions; not an HH measurement",
+        "pages": [
+          "external/"
+        ],
+        "units": [
+          "external"
         ]
       }
     ]

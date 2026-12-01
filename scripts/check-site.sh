@@ -69,7 +69,8 @@ root = Path(sys.argv[1]).resolve()
 profile = sys.argv[2]
 site_arg = sys.argv[3] or ""
 sys.path.insert(0, str(root / "scripts" / "site"))
-from hhsite import components, packets, publication, sitekeys, values  # noqa: E402
+from hhsite import (components, origins, packets, publication,  # noqa: E402
+                    sitekeys, values)
 import hhsite.sitepages as sp  # noqa: E402
 
 fails = 0
@@ -108,6 +109,10 @@ except (OSError, KeyError, TypeError, ValueError) as e:
 ORIGINS = json.loads(read_rel("scripts/site/config/origins.json"))
 DATASET_ORIGINS = list(ORIGINS.get("dataset_origins", []))
 DATASET_HOSTS = list(ORIGINS.get("dataset_hosts", ["huggingface.co"]))
+# R8.9 (REQ-LB-021/337): declared outbound reference links — the one
+# matcher (hhsite.origins) for the hygiene and no-third-party legs
+ORIGINS_ERRS = origins.validate(ORIGINS)
+DECLARED = origins.declared_prefixes(ORIGINS)
 
 # ── visible-text extraction (text + a11y attributes incl. SVG) ─────────
 ATTR_TEXT = ("aria-label", "alt", "title", "content", "placeholder",
@@ -276,6 +281,17 @@ if site:
             h = b.decode("utf-8")
             htmls[rel] = h
             texts[rel] = page_text(h)
+
+# R8.9 (REQ-LB-312; note 49 F14 (4)): a unit fragment — <section …
+# data-unit="X">…</section> on another unit's page — is judged by its own
+# unit's state. Page-level legs read a page's absent / pending state with
+# every fragment removed (B1's REQ-LB-002 rule exempts other-unit
+# fragments); the availability and labels legs check each fragment.
+FRAG_RE = sp.UNIT_FRAGMENT_RE
+own = {rel: sp.strip_unit_fragments(h) for rel, h in htmls.items()}
+own_texts = {rel: page_text(h) for rel, h in own.items()}
+fragments = [(rel, m.group(1), m.group(2)) for rel, h in sorted(htmls.items())
+             for m in FRAG_RE.finditer(h)]
 
 sd_docs = {}
 for name in sorted(committed):
@@ -470,6 +486,7 @@ for p_ in re.split(r"^### Card — ", ev, flags=re.M)[1:]:
 records, _errs = publication.load_dir(root)
 if _errs:
     fail("availability", "publication record: %s" % _errs[0])
+_have = set()
 try:
     _cfg, _pub_inp = packets.load_inputs(
         root / "scripts" / "site" / "config" / "inputs.json", root)
@@ -521,7 +538,7 @@ if ev:
         if rel not in htmls:
             bad.append("%s not rendered" % rel)
             continue
-        if 'class="absent"' not in htmls[rel] \
+        if 'class="absent"' not in own[rel] \
                 and ph not in published_here:
             bad.append("%s renders non-absent with no packet/card" % rel)
     # home channels: P2–P4 must be absent/withheld (unpublished or the
@@ -550,19 +567,19 @@ if ev:
         for rel in p1_rel:
             if rel in htmls:
                 if "phase-1" not in published_here \
-                        and "publication gate pending" not in htmls[rel]:
+                        and "publication gate pending" not in own[rel]:
                     bad.append("%s renders phase-1 content while "
                                "unpublished" % rel)
                 if "phase-1" in published_here \
-                        and "publication gate pending" in htmls[rel]:
+                        and "publication gate pending" in own[rel]:
                     bad.append("%s wrongly publication-pending" % rel)
         for n in (2, 3, 4):
             rel = "phase-%d/index.html" % n
             if rel in htmls and "phase-%d" % n not in published_here \
-                    and "publication gate pending" not in htmls[rel]:
+                    and "publication gate pending" not in own[rel]:
                 bad.append("%s unpublished but not gate-pending" % rel)
             if rel in htmls and "phase-%d" % n in published_here \
-                    and "publication gate pending" in htmls[rel]:
+                    and "publication gate pending" in own[rel]:
                 bad.append("%s pinned by a record but renders "
                            "gate-pending" % rel)
     if _p2_unfrozen:
@@ -577,7 +594,7 @@ if ev:
         if ph == "phase-2":
             rels += ["%sindex.html" % u for u in sp.P2_FROZEN_PATHS[1:]]
         for rel in rels:
-            h = htmls.get(rel)
+            h = own.get(rel)
             if h is None:
                 bad.append("%s (%s live) not rendered" % (rel, ph))
             elif 'class="absent"' in h or "publication gate pending" in h:
@@ -595,6 +612,53 @@ if ev:
                 bad.append("method/index.html cites %s (%s) although %s "
                            "is not live" % (m_.group(1), ph, ph))
                 break
+    # R8.9 (REQ-LB-311/312/340; note 49 F14 (4)/(6)): the publication
+    # units. Which units MUST render live is derived here from the
+    # declared inputs and the records (never the renderer's own gate):
+    # internal — the unit's input set is declared; public — and a
+    # committed record of the unit exists. Each data-unit fragment and
+    # each unit-owned page renders live iff its unit does.
+    units_here = set()
+    for u, need in sp.UNIT_INPUT_SETS.items():
+        if need <= _have and (profile == "internal" or any(
+                d["phase"] == u for _r, d in records)):
+            units_here.add(u)
+    for rel, u, inner in fragments:
+        if u not in sp.UNIT_INPUT_SETS:
+            bad.append("%s: fragment of unknown unit %r" % (rel, u))
+        elif "<section" in inner:
+            bad.append("%s: %s fragment nests a section" % (rel, u))
+        elif u in units_here and 'class="absent"' in inner:
+            bad.append("%s: %s fragment absent although %s is live"
+                       % (rel, u, u))
+        elif u not in units_here and 'class="absent"' not in inner:
+            bad.append("%s: %s fragment renders content although %s is "
+                       "not live in this profile" % (rel, u, u))
+        elif u not in units_here and profile == "public" \
+                and "publication gate pending" not in inner:
+            bad.append("%s: unpublished %s fragment not gate-pending"
+                       % (rel, u))
+    for ph, rel, u in (("phase-2", "phase-2/index.html", "external"),
+                       ("phase-4", "phase-4/index.html", "external"),
+                       ("phase-1", "spend/index.html", "spend")):
+        if ph in published_here and rel in htmls and not any(
+                r == rel and x == u for r, x, _i in fragments):
+            bad.append("%s lacks its %s fragment (absent fallback)"
+                       % (rel, u))
+    for upath, u in sp.UNIT_PATHS.items():
+        rel = upath + "index.html"
+        h = own.get(rel)
+        if h is None:
+            bad.append("%s (unit %s) not rendered" % (rel, u))
+        elif u in units_here and ('class="absent"' in h
+                                  or "publication gate pending" in h):
+            bad.append("%s renders absent although %s is live" % (rel, u))
+        elif u not in units_here and 'class="absent"' not in h:
+            bad.append("%s renders content although %s is not live"
+                       % (rel, u))
+        elif u not in units_here and profile == "public" \
+                and "publication gate pending" not in h:
+            bad.append("%s unpublished but not gate-pending" % rel)
     # skeleton digits (mutation r): an absent state never carries one
     for rel, h in htmls.items():
         for body in components._skeleton_bodies(h):
@@ -829,8 +893,8 @@ for where, t in claims_hay.items():
 # first-pass page (the seal, X-07). The packet side renders verbatim
 # through the provenance leg — the pages carry what the packets spell.
 SITE_REQUIRED = lex.get("site_required", {}).get("entries", [])
-for rel, t in texts.items():
-    h = htmls[rel]
+for rel, t in own_texts.items():
+    h = own[rel]
     if 'class="absent"' in h or "fixture" in t.lower():
         continue
     for req in SITE_REQUIRED:
@@ -846,13 +910,24 @@ for rel, t in texts.items():
             if any_of and not any(a in t for a in any_of):
                 bad.append("%s lacks required label — one of %r (%s)"
                            % (rel, any_of, name))
+# R8.9 (REQ-LB-340): an entry's `units` bind every live fragment of
+# those units, on whichever page it renders
+for rel, u, inner in fragments:
+    if 'class="absent"' in inner:
+        continue
+    ft = page_text(inner)
+    for req in SITE_REQUIRED:
+        lab = req.get("label")
+        if u in req.get("units", ()) and lab is not None and lab not in ft:
+            bad.append("%s: live %s fragment lacks required label %r (%s)"
+                       % (rel, u, lab, req["name"]))
 # REQ-XD-126/REQ-XH-122: 'parity-verified' never appears beside a
 # first-pass L2 surface except inside the REQ-XH-122 label's
 # 'not parity-verified' clause; a positive parity-verified rendering
 # needs the full frozen-H record (HIR digest, artifact digest, HH
 # commit, participant record, catalog digest, window).
 for rel, t in texts.items():
-    if 'class="absent"' in htmls[rel]:
+    if 'class="absent"' in own[rel]:
         continue
     for m in re.finditer(r"(?i)parity-verified", t):
         ctx = t[max(0, m.start() - 30):m.end() + 30]
@@ -907,9 +982,9 @@ for rel, b in tree.items():
             host = re.sub(r"^https?://", "", u).split("/")[0]
             if any(host == d or host.endswith("." + d)
                    for d in DATASET_HOSTS) \
-                    and u not in DATASET_ORIGINS:
-                bad.append("%s: link into the private dataset %r — "
-                           "withheld{dataset_private} carries no link"
+                    and not origins.is_declared(u, DECLARED):
+                bad.append("%s: link into the dataset host %r outside the "
+                           "declared reference_links (REQ-LB-337)"
                            % (rel, u[:70]))
         m = re.search(r"connect-src ([^;\"]+)", h)
         if m:
@@ -920,6 +995,7 @@ for rel, b in tree.items():
 for rel in tree:
     if re.search(r"\.(woff2?|ttf|otf|eot)$", rel):
         bad.append("%s: font file — v1 loads no font" % rel)
+bad.extend(ORIGINS_ERRS)
 if bad:
     for b in bad[:8]:
         fail("no-third-party", b)
@@ -1138,6 +1214,7 @@ else:
 
 # ── leg 14: hygiene — no local paths, fixtures in public, secrets ──────
 bad = []
+NAMED_DS = publication.named_dataset_refs(records)
 ESCAPED_MARKUP = re.compile(r"&lt;/?(span|b|svg|a|code)\b")
 SECRET_RES = [
     r"ghp_[A-Za-z0-9]{20,}", r"gho_[A-Za-z0-9]{20,}",
@@ -1175,10 +1252,17 @@ for where, t in scan.items():
         if re.search(pat, t):
             bad.append("%s: secret-shaped token (%s…)"
                        % (where, pat[:24]))
-    for host in DATASET_HOSTS:
-        if not DATASET_ORIGINS and host in t:
-            bad.append("%s: private dataset host %r referenced"
-                       % (where, host))
+    # R8.9 (REQ-LB-021/337): a dataset-host URL only under a declared
+    # reference_links prefix (dataset_origins stays empty)
+    for u in origins.undeclared_refs(t, ORIGINS)[:1]:
+        bad.append("%s: undeclared dataset-host reference %r"
+                   % (where, u[:80]))
+    # R8.9 (REQ-LB-317; note 49 F17): no dataset revision, card or scan
+    # that no committed publication record names
+    hay = t + "\n" + page_text(t) if where.endswith(".html") else t
+    for u in publication.unnamed_dataset_refs(hay, NAMED_DS)[:1]:
+        bad.append("%s: dataset %s named by no publication record"
+                   % (where, u[:80]))
     # R8.8 (REQ-LB-011; note 46 F16): escaped tag markup in a rendered
     # page is markup passed into an escaping parameter
     if where.endswith(".html"):

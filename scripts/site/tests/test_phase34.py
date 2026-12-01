@@ -259,7 +259,9 @@ def leg_public(tmp):
         if not t:
             fail("public", "%s absent from public build" % rel)
             continue
-        if "publication gate pending" in t:
+        # R8.9: the page's own state, without other units' fragments
+        # (the external panel is gate-pending until its own record)
+        if "publication gate pending" in sitepages.strip_unit_fragments(t):
             fail("public", "%s gate-pending under a pinning record"
                  % rel)
         # typed markers at full prominence — under GATE-G38's second-pass

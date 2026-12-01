@@ -449,6 +449,58 @@ def leg_corrections():
            "no token-shaped value and no home-directory path in the note")
 
 
+def leg_corrections_successors():
+    """R8.9: a later dated ``*-launch-record-corrections.md`` (a successor
+    of the R8.2 note — RC-13 onward) keeps the same machine-block form:
+    markers once, the correction fields, correction ids unique across
+    every note and continuing past RC-12, frozen records' bytes
+    unchanged, a root-form sidecar naming the note. The publication
+    validator's disclosure reads these blocks (ADR-0462 decision 4)."""
+    import re
+    from hhsite import publication
+    notes = sorted((ROOT / "docs/build/reports").glob(
+        "*" + publication.CORRECTIONS_SUFFIX))
+    seen, bad = [], []
+    for note in notes:
+        rel = str(note.relative_to(ROOT))
+        text = note.read_text()
+        begin, end = "<!-- corrections:begin -->", "<!-- corrections:end -->"
+        if text.count(begin) != 1 or text.count(end) != 1:
+            bad.append("%s: markers" % rel)
+            continue
+        block = text.split(begin)[1].split(end)[0]
+        for e in (json.loads(x) for x in block.splitlines() if x.strip()):
+            if e["kind"] == "correction":
+                seen.append(e["id"])
+                if any(k not in e for k in CORR_FIELDS) or \
+                        e.get("original_modified") is not False:
+                    bad.append("%s: %s fields" % (rel, e["id"]))
+            for r in e.get("records", ()):
+                if r["class"] == "frozen" and records.file_sha256(
+                        ROOT, r["path"]) != r["sha256"]:
+                    bad.append("%s: %s changed" % (rel, r["path"]))
+        side = (ROOT / (rel + ".sha256"))
+        if not side.is_file() or side.read_text() != records.sidecar_text(
+                records.file_sha256(ROOT, rel), rel):
+            bad.append("%s: sidecar" % rel)
+        if re.search(r"hf_[A-Za-z0-9]{20,}", text) or \
+                values.hygiene_scan(text):
+            bad.append("%s: token shape or home path" % rel)
+    nums = [int(i.split("-")[1]) for i in seen]
+    expect("corrections", len(notes) >= 1 and not bad
+           and len(set(seen)) == len(seen) and nums == sorted(nums)
+           and nums[:12] == list(range(1, 13)),
+           "%d corrections note(s): ids unique and continuing (%s…%s), "
+           "frozen records unchanged, sidecars%s"
+           % (len(notes), seen[0] if seen else "-",
+              seen[-1] if seen else "-", (" — %s" % bad) if bad else ""))
+    try:
+        publication.disclosures(ROOT)
+        ok("corrections", "the publication validator reads every block")
+    except (ValueError, KeyError) as e:
+        fail("corrections", "disclosure read failed: %s" % e)
+
+
 TERMS = "docs/results/terms-record.json"
 
 
@@ -562,6 +614,7 @@ def main():
     leg_locator(mod)
     leg_dispositions(mod)
     leg_corrections()
+    leg_corrections_successors()
     leg_terms()
     leg_producer_records()
     if fails:

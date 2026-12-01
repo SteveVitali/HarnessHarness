@@ -1,10 +1,13 @@
 """publication — hh-site-publication/1 records (REQ-XF-128/129, REQ-XH-018).
 
 A publication record is a committed, append-only JSON file at
-``docs/results/publication/<phase>-<YYYY-MM-DD>.json`` (design/39 F10):
+``docs/results/publication/<unit>-<YYYY-MM-DD>.json`` (design/39 F10):
 
   schema          "hh-site-publication/1"
-  phase           the phase whose pages the record pins ("phase-1" …)
+  phase           the publication unit whose pages the record pins —
+                  "phase-1" … "phase-4", or the R8.9 units "external"
+                  and "spend" (REQ-LB-311; "phase" includes the two
+                  units, ADR-0462 / Appendix F F-02)
   pages[]         the URL prefixes the record publishes
   inputs[]        [{path, sha256}] — the phase's exact input set
   inputs_digest   "sha256:" + sha256 over the canonical inputs list
@@ -18,9 +21,12 @@ A publication record is a committed, append-only JSON file at
   supersedes      optional repo-relative path of the earlier record for
                   the same phase (append-only supersede by reference)
 
-The validator checks well-formedness only; it never verifies a packet's
+The validator checks well-formedness; it never verifies a packet's
 current bytes (that is the public build's pin check — an input-set
-mismatch is refused there, never laundered through the record).
+mismatch is refused there, never laundered through the record). R8.9
+adds the *strict* legs (REQ-LB-314…316, REQ-LB-330; note 49 F14 (3)) for
+the head of every unit's chain and every record minted under a launch
+gate: ``strict_errors``.
 """
 import hashlib
 import json
@@ -48,11 +54,25 @@ PHASE_GATES = {
     # phase-2's publication gate is GATE-G31 (README: "phase-2 first-pass"),
     # extended to the publish decision by ADR-0453's verbatim operator ruling
     # "Publish — same terms as G31" (2026-11-19).
-    "phase-2": ("GATE-G31",),
-    "phase-3": ("GATE-G31",),
-    "phase-4": ("GATE-G31", "GATE-G38", "GATE-G39"),
+    #
+    # R8.9 (REQ-LB-311, REQ-LH-034; note 49 F14 (1)/(2)): the launch
+    # publication gates GATE-G43 (batch 1, alias LP1) and GATE-G47 (batch
+    # 2, alias LP2) enter only after token gate matching landed (the
+    # previous commit). Batch 1 re-mints phases 2–4; phase-1 is never
+    # re-minted (REQ-LB-318); the units `external` and `spend` publish
+    # only under the two launch gates.
+    "phase-2": ("GATE-G31", "GATE-G43"),
+    "phase-3": ("GATE-G31", "GATE-G43"),
+    "phase-4": ("GATE-G31", "GATE-G38", "GATE-G39", "GATE-G43"),
+    "external": ("GATE-G43", "GATE-G47"),
+    "spend": ("GATE-G43", "GATE-G47"),
 }
-PHASES = tuple(sorted(set(PHASE_GATES) | {"phase-2"}))
+PHASES = tuple(sorted(PHASE_GATES))
+# the non-phase publication units (Q-L20); every other name is "phase-<n>"
+UNITS = ("external", "spend")
+# Launch gates: a record naming one is strict (REQ-LB-316) and its
+# readout must be PASSED and list the record with its file sha256.
+LAUNCH_GATES = ("GATE-G43", "GATE-G47")
 
 # Manifest rows an agent can never perform (REQ-XF-130): enabling Pages,
 # the per-phase publication decisions, and the dataset visibility flip.
@@ -66,8 +86,27 @@ EVIDENCE_CLASSES = frozenset([
 # records are named <phase>-<YYYY-MM-DD>-flip.json — the -flip suffix marks the
 # superseding visibility-flip record minted by the HUMAN act (R6.50). The
 # suffix is optional and the record must then carry `supersedes`.
-_FILENAME_RE = re.compile(r"^(phase-[0-9]+)-(\d{4}-\d{2}-\d{2})(-flip)?\.json$")
+_FILENAME_RE = re.compile(
+    r"^(phase-[0-9]+|external|spend)-(\d{4}-\d{2}-\d{2})(-flip)?\.json$")
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def gate_token_re(gate):
+    """REQ-LB-313 (R8.9; note 49 F2): a gate id matched as a *token*, not
+    a substring — ``GATE-G4`` never matches inside ``GATE-G40``,
+    ``GATE-G4X`` or ``GATE-G4.1``, and ``GATE-G3`` never inside
+    ``GATE-G3X``. Separators that may abut a token: anything but a
+    letter, digit or hyphen before it; anything but a letter, digit or a
+    ``.<digit>`` suffix after it (``_GATE-G39__`` in a manifest file
+    name is a token)."""
+    return re.compile(r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9]|\.[0-9])"
+                      % re.escape(gate))
+
+
+def names_gate(text, gate):
+    """True iff ``text`` names ``gate`` as a token (REQ-LB-313)."""
+    return isinstance(text, str) and \
+        gate_token_re(gate).search(text) is not None
 
 
 def record_digest(inputs):
@@ -103,13 +142,14 @@ def validate(doc, path, repo_root):
 
     m = _FILENAME_RE.match(Path(path).name)
     need(m is not None,
-         "filename %r is not <phase>-<YYYY-MM-DD>[-flip].json" % Path(path).name)
+         "filename %r is not <unit>-<YYYY-MM-DD>[-flip].json" % Path(path).name)
 
     phase = doc.get("phase")
-    need(phase in PHASES, "phase %r not a known phase" % phase)
+    need(phase in PHASES, "phase %r not a known publication unit %s"
+         % (phase, PHASES))
     if m and phase is not None:
         need(m.group(1) == phase,
-             "filename phase %r != record phase %r" % (m.group(1), phase))
+             "filename unit %r != record unit %r" % (m.group(1), phase))
         if m.group(3):
             # -flip record: recorded_at opens with the filename date and may
             # carry the flip-act annotation ("… (HUMAN-H17 flip 04:23Z)").
@@ -130,7 +170,7 @@ def validate(doc, path, repo_root):
          "phase %r has no publication gate in the manifest" % phase)
     gate_row = doc.get("gate_row")
     named = [g for g in (gates or ())
-             if isinstance(gate_row, str) and g in gate_row]
+             if isinstance(gate_row, str) and names_gate(gate_row, g)]
     need(bool(named),
          "gate_row %r does not name a %s gate %s"
          % (gate_row, phase, gates))
@@ -144,7 +184,7 @@ def validate(doc, path, repo_root):
         if rf.is_file():
             text = rf.read_text(encoding="utf-8", errors="replace")
             for g in named:
-                need(g in text,
+                need(names_gate(text, g),
                      "readout %s does not name %s" % (readout, g))
 
     pages = doc.get("pages")
@@ -378,10 +418,331 @@ def manifest_row_errors(repo_root):
             errors.append("manifest lacks the %s row" % row)
     for gates in PHASE_GATES.values():
         for gate in gates:
-            if not re.search(r"\d+_%s__" % gate, text):
+            if not re.search(r"\d+_%s__" % re.escape(gate), text):
                 errors.append("manifest carries no ticket row for %s"
                               % gate)
     if not (Path(repo_root) / CHECKLIST_REL).is_file():
         errors.append("publication-gate checklist %s absent"
                       % CHECKLIST_REL)
     return errors
+
+
+# ── strict legs (R8.9; REQ-LB-314…316, REQ-LB-330; note 49 F14 (3)) ───
+# Strict records = the head of every unit's supersession chain plus every
+# record minted under a launch gate. Superseded historical records are
+# exempt by construction: their defects are dated corrections (F16), never
+# edits. Legs, by name (the battery and the operator read them):
+#   shape      every member named sha256 or ending _sha256 is 64
+#              lowercase hex (REQ-LB-314; the RC-1 120-hex value fails)
+#   scan-ref   public records: secret_scan_ref and contamination_scan_ref
+#              resolve to a committed hh-dataset-scan/1 at the record's
+#              dataset.revision (REQ-LB-315)
+#   pin        scan_refs[] and supersession.review exist and hash to
+#              their pins (REQ-LB-315)
+#   card-ref   dataset_card_ref exists and hashes to its pin (REQ-LB-315)
+#   sidecar    launch-gated: <record>.sha256 is the repository-root form
+#              "<sha>  docs/results/publication/<name>" and matches the
+#              record bytes (REQ-LB-316, REQ-LB-330)
+#   readout    launch-gated: the readout's Status: line is PASSED and a
+#              line of it lists the record path with its exact file
+#              sha256 — the bytes the operator decided (REQ-LB-316)
+SCAN_SCHEMA = "hh-dataset-scan/1"
+STRICT_LEGS = ("shape", "scan-ref", "pin", "card-ref", "sidecar", "readout")
+# A pre-launch head's disclosed defect (a dated corrections-note entry
+# naming the record's exact bytes and the pointer) is reported, not
+# failed, until a launch-gated record supersedes the head. A launch-gated
+# record is never exempt, and sidecar/readout are never disclosable.
+DISCLOSABLE_LEGS = ("shape", "scan-ref", "pin", "card-ref")
+CORRECTIONS_DIR_REL = "docs/build/reports"
+CORRECTIONS_SUFFIX = "-launch-record-corrections.md"
+_CORR_BEGIN, _CORR_END = "<!-- corrections:begin -->", "<!-- corrections:end -->"
+_STATUS_RE = re.compile(r"^Status:\s*(\S+)", re.M)
+_REV_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def launch_gated(doc):
+    """True iff the record's gate_row names a launch gate (token match)."""
+    gr = doc.get("gate_row") if isinstance(doc, dict) else None
+    return any(names_gate(gr, g) for g in LAUNCH_GATES)
+
+
+def strict_rels(records):
+    """The repo-relative paths the strict legs bind: every chain head and
+    every launch-gated record (note 49 F14 (3))."""
+    heads = {rel for rel, _doc in chain_heads(records).values()}
+    return sorted(rel for rel, doc in records
+                  if rel in heads or launch_gated(doc))
+
+
+def _sha_members(o, ptr=""):
+    """(pointer, value) for every member named sha256 or ending _sha256,
+    at any depth (JSON-pointer spelled)."""
+    if isinstance(o, dict):
+        for k in sorted(o):
+            p = "%s/%s" % (ptr, k.replace("~", "~0").replace("/", "~1"))
+            if k == "sha256" or k.endswith("_sha256"):
+                yield p, o[k]
+            yield from _sha_members(o[k], p)
+    elif isinstance(o, list):
+        for n, v in enumerate(o):
+            yield from _sha_members(v, "%s/%d" % (ptr, n))
+
+
+def _repo_file(repo_root, rel):
+    """(path, None) for an existing repo-relative file, else (None, why)."""
+    if not isinstance(rel, str) or not rel or rel.startswith("/") \
+            or ".." in rel.split("/"):
+        return None, "%r is not a repo-relative path" % (rel,)
+    f = Path(repo_root) / rel
+    if not f.is_file():
+        return None, "%s absent" % rel
+    return f, None
+
+
+def file_sha256(repo_root, rel):
+    f, _why = _repo_file(repo_root, rel)
+    return hashlib.sha256(f.read_bytes()).hexdigest() if f else None
+
+
+def _pin_errs(repo_root, ref, ptr, leg, path_key="path"):
+    """A {<path_key>, sha256} pin: the file exists and hashes to the pin.
+    ``supersession.review`` spells its path ``record`` (the committed
+    R6.57 shape: {readout, record, sha256})."""
+    if not isinstance(ref, dict) or path_key not in ref \
+            or "sha256" not in ref:
+        return [(leg, ptr, "%s is not a {%s, sha256} pin" % (ptr, path_key))]
+    f, why = _repo_file(repo_root, ref[path_key])
+    if f is None:
+        return [(leg, ptr + "/sha256", "%s: %s" % (ptr, why))]
+    got = hashlib.sha256(f.read_bytes()).hexdigest()
+    if got != ref["sha256"]:
+        return [(leg, ptr + "/sha256", "%s: %s hashes to %s…, pinned %s…"
+                 % (ptr, ref[path_key], got[:12], str(ref["sha256"])[:12]))]
+    return []
+
+
+def _scan_errs(repo_root, ds):
+    out = []
+    rev = ds.get("revision")
+    for k in ("secret_scan_ref", "contamination_scan_ref"):
+        ptr = "/dataset/%s" % k
+        f, why = _repo_file(repo_root, ds.get(k))
+        if f is None:
+            out.append(("scan-ref", ptr, "%s: %s" % (ptr, why)))
+            continue
+        try:
+            scan = json.loads(f.read_bytes())
+        except ValueError:
+            out.append(("scan-ref", ptr, "%s: %s is not JSON" % (ptr, ds[k])))
+            continue
+        schema = scan.get("schema") if isinstance(scan, dict) else None
+        if schema != SCAN_SCHEMA:
+            out.append(("scan-ref", ptr, "%s: %s has schema %r, not %s"
+                        % (ptr, ds[k], schema, SCAN_SCHEMA)))
+            continue
+        sds = scan.get("dataset")
+        srev = sds.get("revision") if isinstance(sds, dict) else None
+        if not (isinstance(rev, str) and _REV_RE.match(rev)) \
+                or srev != rev:
+            out.append(("scan-ref", ptr, "%s: %s scans revision %r, the "
+                        "record pins %r" % (ptr, ds[k], srev, rev)))
+            continue
+        # the codec home owns the scan's full shape once R8.21 registers
+        # it (CC1 — never a second codec here)
+        from . import records as _records
+        if SCAN_SCHEMA in _records.SCHEMAS:
+            for e in _records.validate(scan)[:3]:
+                out.append(("scan-ref", ptr, "%s: %s fails its codec: %s"
+                            % (ptr, ds[k], e)))
+    return out
+
+
+def readout_status(text):
+    """The first ``Status:`` token of a gate readout, or None."""
+    m = _STATUS_RE.search(text)
+    return m.group(1) if m else None
+
+
+def strict_errors(rel, doc, repo_root):
+    """The strict legs over one record: a list of (leg, pointer, message).
+    ``rel`` is its repo-relative path. Callers decide strictness
+    (``strict_rels``) and disclosure (``disclosed``)."""
+    from . import records as _records
+    out = []
+    for ptr, v in _sha_members(doc):
+        if not (isinstance(v, str) and _SHA_RE.match(v)):
+            out.append(("shape", ptr, "%s is not 64 lowercase hex (%s)"
+                        % (ptr, "%d chars" % len(v) if isinstance(v, str)
+                           else type(v).__name__)))
+    for n, ref in enumerate(doc.get("scan_refs") or ()):
+        out.extend(_pin_errs(repo_root, ref, "/scan_refs/%d" % n, "pin"))
+    sup = doc.get("supersession")
+    if isinstance(sup, dict) and "review" in sup:
+        rv = sup["review"]
+        out.extend(_pin_errs(repo_root, rv, "/supersession/review", "pin",
+                             "record" if isinstance(rv, dict)
+                             and "path" not in rv else "path"))
+    if "dataset_card_ref" in doc:
+        out.extend(_pin_errs(repo_root, doc["dataset_card_ref"],
+                             "/dataset_card_ref", "card-ref"))
+    ds = doc.get("dataset")
+    if isinstance(ds, dict) and ds.get("visibility") == "public":
+        out.extend(_scan_errs(repo_root, ds))
+    if launch_gated(doc):
+        sha = file_sha256(repo_root, rel)
+        side, why = _repo_file(repo_root, rel + ".sha256")
+        want = _records.sidecar_text(sha, rel) if sha else None
+        if side is None:
+            out.append(("sidecar", "", "sidecar %s.sha256 absent" % rel))
+        elif side.read_text(encoding="utf-8", errors="replace") != want:
+            out.append(("sidecar", "", "sidecar %s.sha256 is not the "
+                        "repository-root form naming the record's bytes "
+                        "(%s)" % (rel, (sha or "?")[:12] + "…")))
+        ro, why = _repo_file(repo_root, doc.get("readout"))
+        if ro is not None:
+            text = ro.read_text(encoding="utf-8", errors="replace")
+            st = readout_status(text)
+            if st != "PASSED":
+                out.append(("readout", "", "readout %s Status is %r, not "
+                            "PASSED" % (doc["readout"], st)))
+            listed = sha and any(ln.lstrip().startswith("|")
+                                 and rel in ln and sha in ln
+                                 for ln in text.splitlines())
+            if not listed:
+                out.append(("readout", "", "readout %s records table "
+                            "does not list %s "
+                            "with its file sha256 %s" % (
+                                doc["readout"], rel,
+                                (sha or "?")[:12] + "…")))
+    return out
+
+
+def disclosures(repo_root):
+    """{(rel, sha256): [(correction id, pointer)]} from the machine block
+    of every committed ``*-launch-record-corrections.md`` (REQ-LB-326):
+    the dated, forward-only disclosure of a frozen record's defect. A
+    pointer ``<…>#/ptr`` (the note's placeholder form) binds every frozen
+    record the entry lists. Malformed lines refuse (ValueError)."""
+    out = {}
+    d = Path(repo_root) / CORRECTIONS_DIR_REL
+    for note in sorted(d.glob("*" + CORRECTIONS_SUFFIX)) if d.is_dir() \
+            else ():
+        text = note.read_text(encoding="utf-8")
+        if _CORR_BEGIN not in text:
+            continue
+        block = text.split(_CORR_BEGIN, 1)[1].split(_CORR_END, 1)[0]
+        for line in block.splitlines():
+            line = line.strip()
+            if not line.startswith("{"):
+                continue
+            entry = json.loads(line)
+            if not isinstance(entry, dict) or \
+                    entry.get("kind") != "correction":
+                continue
+            correct = entry.get("correct")
+            for r in entry.get("records") or ():
+                if not isinstance(r, dict) or r.get("class") != "frozen":
+                    continue
+                for p in entry.get("pointers") or ():
+                    if not isinstance(p, str) or "#" not in p:
+                        continue
+                    head, ptr = p.split("#", 1)
+                    if head == r["path"] or head.startswith("<"):
+                        out.setdefault((r["path"], r["sha256"]), []).append(
+                            (entry["id"], ptr, correct))
+    return out
+
+
+def disclosed(rel, doc, err, repo_root, table):
+    """The correction id that discloses this strict violation, or None.
+    Only a non-launch-gated record's shape/scan-ref/pin/card-ref
+    violation at a pointer its exact bytes are listed for. A `pin` or
+    `card-ref` violation is disclosed only while the pinned file still
+    hashes to the entry's `correct` value — the disclosed defect is the
+    wrong pin, never a later change to the pinned file."""
+    leg, ptr, _msg = err
+    if launch_gated(doc) or leg not in DISCLOSABLE_LEGS:
+        return None
+    for cid, p, correct in table.get((rel, file_sha256(repo_root, rel)), ()):
+        if p != ptr:
+            continue
+        if leg in ("pin", "card-ref") and _pinned_sha(
+                repo_root, doc, ptr) != correct:
+            continue
+        return cid
+    return None
+
+
+def _pinned_sha(repo_root, doc, ptr):
+    """The current sha256 of the file the pin at ``ptr`` (…/sha256)
+    names, or None."""
+    node = doc
+    for tok in ptr.strip("/").split("/")[:-1]:
+        if isinstance(node, list) and tok.isdigit() and \
+                int(tok) < len(node):
+            node = node[int(tok)]
+        elif isinstance(node, dict) and tok in node:
+            node = node[tok]
+        else:
+            return None
+    if not isinstance(node, dict):
+        return None
+    return file_sha256(repo_root, node.get("path", node.get("record")))
+
+
+# ── REQ-LB-317 (R8.9; note 49 F17): only record-named dataset state ────
+# The site never renders a dataset revision, card or scan that no
+# publication record names. A revision is a 7–40 hex token carrying a
+# digit within 80 characters after the word "revision" (markup between
+# them allowed) or in an HF dataset URL's /tree|/blob|/resolve segment; a
+# card or a dataset scan by its committed path (`dataset-scan`,
+# `dataset-card`, `docs/results/dataset/`). The hygiene leg applies this
+# to the raw and the visible text of every built page and to every
+# site-data file.
+_REV_WORD_RE = re.compile(r"(?i)\brevision\b(?=([\s\S]{0,80}))")
+_HEXTOK_RE = re.compile(r"(?<![0-9A-Za-z])([0-9a-f]{7,40})(?![0-9A-Za-z])")
+_REV_URL_RE = re.compile(r"(?i)huggingface\.co/datasets/[^\s\"'<>]*?"
+                         r"/(?:tree|blob|resolve)/([0-9a-f]{7,40})\b")
+_DS_PATH_RE = re.compile(
+    r"docs/(?:results/dataset/[^\s\"'<>)]+|build/reports/[^\s\"'<>)]*"
+    r"(?:dataset-scan|dataset-card)[^\s\"'<>)]*\.(?:json|md))")
+
+
+def named_dataset_refs(records):
+    """(revisions, paths): every dataset revision and every card / scan
+    path a committed record names."""
+    revs, paths = set(), set()
+    for _rel, doc in records:
+        ds = doc.get("dataset") if isinstance(doc, dict) else None
+        if isinstance(ds, dict):
+            if isinstance(ds.get("revision"), str) and ds["revision"]:
+                revs.add(ds["revision"])
+            for k in ("secret_scan_ref", "contamination_scan_ref"):
+                if isinstance(ds.get(k), str) and ds[k]:
+                    paths.add(ds[k])
+        refs = list(doc.get("scan_refs") or ())
+        if isinstance(doc.get("dataset_card_ref"), dict):
+            refs.append(doc["dataset_card_ref"])
+        for r in refs:
+            if isinstance(r, dict) and isinstance(r.get("path"), str):
+                paths.add(r["path"])
+    return revs, paths
+
+
+def unnamed_dataset_refs(text, named):
+    """The dataset revisions, cards and scans ``text`` shows that no
+    record names (``named`` = ``named_dataset_refs(records)``)."""
+    revs, paths = named
+    out = []
+    cands = [m.group(1) for m in _REV_URL_RE.finditer(text)]
+    for w in _REV_WORD_RE.finditer(text):
+        window = w.group(1)
+        cands.extend(h for h in _HEXTOK_RE.findall(window)
+                     if any(c.isdigit() for c in h))
+    for h in cands:
+        if not any(r.startswith(h) for r in revs):
+            out.append("revision %s" % h)
+    for m in _DS_PATH_RE.finditer(text):
+        if m.group(0) not in paths:
+            out.append(m.group(0))
+    return out

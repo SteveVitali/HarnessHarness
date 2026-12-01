@@ -18,6 +18,12 @@ shell and components (one renderer — CC1).
         (REQ-XF-128/129); the public profile refuses fixture-labelled
         values, the internal-preview banner, private dataset paths and
         an input-set mismatch (REQ-XF-142)
+    python3 scripts/site/build.py --inputs-overlay FILE --out DIR
+        internal-only preview of an input-set change (REQ-LB-320): the
+        hh-site-inputs-overlay/1 FILE adds/replaces/removes named inputs
+        in memory; every page carries the INTERNAL PREVIEW marker that
+        the public scan refuses; refused with --profile public, --check
+        and an --emit into the committed site-data directory
 
 Deterministic: no wall clock, no network. Exit 0 green; 1 a check or
 render failed; 2 usage or malformed input (unknown schema, missing
@@ -27,6 +33,7 @@ Minimum Python: declared floor in ``hhsite.MIN_PYTHON`` (3.9); the stdlib
 import audit lives in tests/test_sitedata.py (AC-9.3-1).
 """
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -48,13 +55,15 @@ def check_python():
             % (sys.version.split()[0], ".".join(str(x) for x in MIN_PYTHON)))
 
 
-def emit_bodies(repo_root=ROOT, cfg_path=None):
+def emit_bodies(repo_root=ROOT, cfg_path=None, overlay=None):
     """Load named inputs and project every site-data file body.
     Returns {file_name: canonical_json_text}. ``cfg_path`` lets the
     test batteries project the declared-fixture spelling of a sealed
-    input while the committed config names its frozen record."""
+    input while the committed config names its frozen record;
+    ``overlay`` previews an input-set change (REQ-LB-320)."""
     cfg, inputs = packets.load_inputs(
-        cfg_path or SITE / "config" / "inputs.json", repo_root)
+        cfg_path or SITE / "config" / "inputs.json", repo_root,
+        overlay=overlay)
     digest = packets.inputs_digest(inputs)
     by_id = {i.id: i for i in inputs}
     bodies = {}
@@ -80,12 +89,60 @@ def emit_bodies(repo_root=ROOT, cfg_path=None):
     return inputs, digest, out
 
 
-def run_emit(dest=SITE_DATA_DIR):
-    _, _, bodies = emit_bodies()
+PREVIEW_FILE = "INTERNAL-PREVIEW.txt"
+
+
+def load_overlay(path):
+    """(document, preview id) of an --inputs-overlay FILE; the id names
+    the file's sha256 so a preview tree says exactly what it previews."""
+    try:
+        raw = Path(path).read_bytes()
+        doc = json.loads(raw)
+    except (OSError, ValueError) as e:
+        raise values.Refusal("inputs overlay %s unreadable: %s" % (path, e))
+    return doc, "inputs overlay sha256:%s" % hashlib.sha256(raw).hexdigest()
+
+
+def _touches_committed(path):
+    """True when ``path`` is the committed site-data directory, inside it,
+    or an ancestor of it (an --out there would be rmtree'd and rebuilt)."""
+    p, sd = Path(path).resolve(), SITE_DATA_DIR.resolve()
+    return p == sd or sd in p.parents or p in sd.parents
+
+
+def overlay_refusal(args):
+    """REQ-LB-320's refusals: an overlay never reaches the public profile,
+    the drift check or the committed site-data directory (nor a path
+    inside or above it)."""
+    if args.profile == "public":
+        return "--inputs-overlay is internal-only: refused with " \
+               "--profile public"
+    if args.check:
+        return "--inputs-overlay is a preview: refused with --check " \
+               "(the drift leg compares the committed input set)"
+    if args.emit and _touches_committed(args.site_data):
+        return "--inputs-overlay refuses --emit into the committed " \
+               "site-data directory %s (or a path inside or above it)" \
+               % SITE_DATA_DIR.relative_to(ROOT)
+    if args.out and _touches_committed(args.out):
+        return "--inputs-overlay refuses --out at, inside or above the " \
+               "committed site-data directory %s" \
+               % SITE_DATA_DIR.relative_to(ROOT)
+    return None
+
+
+def run_emit(dest=SITE_DATA_DIR, overlay=None, preview=None):
+    _, _, bodies = emit_bodies(overlay=overlay)
     dest = Path(dest)
+    if preview is not None and _touches_committed(dest):
+        raise values.Refusal("an inputs-overlay preview never writes the "
+                             "committed site-data directory")
     dest.mkdir(parents=True, exist_ok=True)
     for name in sorted(bodies):
         (dest / name).write_text(bodies[name])
+    if preview is not None:
+        (dest / PREVIEW_FILE).write_text(
+            "INTERNAL PREVIEW — %s; not a publication\n" % preview)
     return sorted(bodies)
 
 
@@ -107,17 +164,22 @@ def run_check(dest=SITE_DATA_DIR):
     return drift
 
 
-def load_publications(inputs, repo_root=ROOT):
+def load_publications(inputs, repo_root=ROOT, preview=False):
     """Committed hh-site-publication/1 records, validated. A malformed
     record refuses (fail closed); the operative record — the head of
     each phase's supersession chain — must pin the phase's exact
     current input set or the public build refuses (REQ-XF-129).
     Superseded records are append-only history: they pin the input set
     they published, never the current one (R6.54 — the executed-W4
-    frozen packets supersede the R6.50 pins)."""
+    frozen packets supersede the R6.50 pins). A ``preview`` (the
+    internal-only --inputs-overlay build) skips the pin comparison — it
+    shows the input set a gate would decide, never a published one
+    (note 49 F1)."""
     records, errors = publication.load_dir(repo_root)
     for e in errors:
         raise values.Refusal("publication record — %s" % e)
+    if preview:
+        return records
     superseded = publication.superseded_rels(records)
     for rel, doc in records:
         if rel in superseded:
@@ -130,12 +192,13 @@ def load_publications(inputs, repo_root=ROOT):
     return records
 
 
-def run_out(out_dir, profile="internal"):
+def run_out(out_dir, profile="internal", overlay=None, preview=None):
     from hhsite import sitepages  # stage-2 renderer (F2-e)
-    inputs, digest, bodies = emit_bodies()
-    pubs = load_publications(inputs)
+    inputs, digest, bodies = emit_bodies(overlay=overlay)
+    pubs = load_publications(inputs, preview=preview is not None)
     written = sitepages.build(out_dir, inputs, digest, bodies,
-                              profile=profile, publications=pubs)
+                              profile=profile, publications=pubs,
+                              preview=preview)
     return written
 
 
@@ -153,12 +216,21 @@ def main(argv=None):
                     choices=("internal", "public"),
                     help="render profile: internal (all input content) or "
                          "public (publication-record-gated)")
+    ap.add_argument("--inputs-overlay", metavar="FILE",
+                    help="internal-only preview of an input-set change "
+                         "(hh-site-inputs-overlay/1; REQ-LB-320)")
     args = ap.parse_args(argv)
     try:
         check_python()
+        overlay = preview = None
+        if args.inputs_overlay:
+            why = overlay_refusal(args)
+            if why:
+                raise values.Refusal(why)
+            overlay, preview = load_overlay(args.inputs_overlay)
         did = False
         if args.emit:
-            names = run_emit(args.site_data)
+            names = run_emit(args.site_data, overlay, preview)
             print("build: emitted %s (%d file(s))"
                   % (args.site_data, len(names)))
             did = True
@@ -172,7 +244,7 @@ def main(argv=None):
             did = True
         if args.out:
             from hhsite import sitepages
-            written = run_out(args.out, args.profile)
+            written = run_out(args.out, args.profile, overlay, preview)
             print("build: %d page(s) into %s (%s profile), "
                   "tree sha256 %s"
                   % (len(written), args.out, args.profile,

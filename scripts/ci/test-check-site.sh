@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w) and R8.8's (r88-a)–(r88-g) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g) and R8.9's (r89-a)–(r89-f2) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -134,7 +134,9 @@ D=$(seed mut-r88a)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = '        "phase-2/": lambda: phase2_page(bodies, pkts, commit),\n'
+old = ('        "phase-2/": lambda: with_fragment(\n'
+       '            phase2_page(bodies, pkts, commit),\n'
+       '            external_panel(ulive["external"], public, "../")),\n')
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, ""))
 PY
@@ -225,7 +227,9 @@ D=$(seed mut-r88a-pub pub-real)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = '        "phase-2/": lambda: phase2_page(bodies, pkts, commit),\n'
+old = ('        "phase-2/": lambda: with_fragment(\n'
+       '            phase2_page(bodies, pkts, commit),\n'
+       '            external_panel(ulive["external"], public, "../")),\n')
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, ""))
 PY
@@ -240,6 +244,124 @@ assert t.count(old) == 1
 open(p, "w").write(t.replace(old, """'<p class="prose"><span%s>Confirmed on 37 held-out tasks.</span></p>' % prov_attrs(cl["statement_confirmatory"]["src"]),"""))
 PY
 expect_leg "provenance" "(r88-d, public) §8.8 paraphrase on the published page" --profile public "$D"
+
+# R8.9 (REQ-LB-312/337/340; note 49 F14 (4), F19): unit fragments and
+# the declared reference links.
+# (r89-a) the external panel renders content while the unit is not live
+D=$(seed mut-r89a)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '    if live:\n        inner = render_live()'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '    if True:\n        inner = render_live()'))
+PY
+expect_leg "availability" "(r89-a) unpublished external panel renders content" "$D"
+D=$(seed mut-r89a-pub pub-real)
+cp "$TMP/mut-r89a/scripts/site/hhsite/sitepages.py" "$D/scripts/site/hhsite/"
+expect_leg "availability" "(r89-a, public) unpublished panel renders content" --profile public "$D"
+# (r89-b) the absent fallback dropped from a live /phase-4/
+D=$(seed mut-r89b)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = ('            phase4_page(bodies, pkts, commit, publications=publications),\n'
+       '            external_panel(ulive["external"], public, "../")),')
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '            phase4_page(bodies, pkts, commit, publications=publications),\n            ""),'))
+PY
+expect_leg "availability" "(r89-b) /phase-4/ without its external fragment" "$D"
+# (r89-c) the external unit live (its input set bound to a declared id):
+# with A2's label the tree is green; a live panel without it fails labels
+D=$(seed ok-r89c)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '"external": frozenset({"ext-hf-ref", "gap-extract", "gap-analysis"}),'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '"external": frozenset({"p2-fp"}),'))
+PY
+expect ok "(r89-c) external live with A2's label" "$D"
+D=$(seed mut-r89c)
+cp "$TMP/ok-r89c/scripts/site/hhsite/sitepages.py" "$D/scripts/site/hhsite/"
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = "% (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL), prefix,"
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '% (ESC(pages.EXTERNAL_TITLE), "context", prefix,'))
+PY
+expect_leg "labels" "(r89-c) live external panel without A2's label" "$D"
+# (r89-d) an undeclared dataset-host URL — hygiene (text) and
+# no-third-party (anchor); (r89-e) a declared reference link passes
+D=$(seed mut-r89d)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="small">https://huggingface.co/datasets/SteveVitali/other</p>'\n            """ + old))
+PY
+expect_leg "hygiene" "(r89-d) undeclared dataset-host URL in text" "$D"
+D=$(seed mut-r89d2)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="small"><a href="https://huggingface.co/spaces/joelniklaus/harness-leaderboard-x">reference</a></p>'\n            """ + old))
+PY
+expect_leg "no-third-party" "(r89-d) undeclared dataset-host anchor" "$D"
+D=$(seed ok-r89e pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="small"><a href="https://huggingface.co/spaces/joelniklaus/harness-leaderboard">reference link</a></p>'\n            """ + old))
+PY
+expect ok "(r89-e) declared reference link (internal)" "$D"
+expect ok "(r89-e, public) declared reference link" --profile public "$D"
+# (r89-f) REQ-LB-317: a dataset revision no record names fails hygiene;
+# the revision the committed records pin passes
+D=$(seed mut-r89f pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="small">dataset revision 0123456789abcdef0123456789abcdef01234567</p>'\n            """ + old))
+PY
+expect_leg "hygiene" "(r89-f) a dataset revision no record names" --profile public "$D"
+D=$(seed ok-r89f pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="small">dataset revision 65d470e56cd30ea7903a3a1304e49a30ec673c4c</p>'\n            """ + old))
+PY
+expect ok "(r89-f) the record-pinned revision passes" --profile public "$D"
+D=$(seed mut-r89f2 pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose"><a href="https://github.com/SteveVitali/'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<dl><dt>Dataset revision of the archive</dt><dd><code>0123456789abcdef0123456789abcdef01234567</code></dd></dl>'\n            """ + old))
+PY
+expect_leg "hygiene" "(r89-f2) an unnamed revision in markup" --profile public "$D"
+# (r89-c2) the live /external/ page without A2's label fails labels
+D=$(seed mut-r89c2)
+cp "$TMP/ok-r89c/scripts/site/hhsite/sitepages.py" "$D/scripts/site/hhsite/"
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = "            % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL),\n"
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '            % (ESC(pages.EXTERNAL_TITLE), "context",\n'))
+PY
+expect_leg "labels" "(r89-c2) live /external/ page without A2's label" "$D"
 
 # (d) a banned entry inserted — lexicon
 D=$(seed mut-d)

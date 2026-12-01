@@ -23,7 +23,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import (components, derive, pages, publication, raster,
+from . import (components, derive, origins, pages, publication, raster,
                sitekeys, tokparse)
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
@@ -965,6 +965,127 @@ P2_FIXTURE_IDS = frozenset({"p2-pilot", "p2-quote", "p2-index"})
 PHASE_INPUT_SETS = {"phase-2": frozenset({"p2-fp"}),
                     "phase-3": frozenset({"p3-l1", "p3-l2", "p3-l3"}),
                     "phase-4": frozenset({"p4-fp", "p3-l2", "p4c-confirm"})}
+# ── publication units (R8.9; REQ-LB-311/312/340, REQ-LH-021; note 49
+# F14 (4)/(6); ADR-0462) ────────────────────────────────────────────────
+# A unit renders live when its input set is declared and, in the public
+# profile, a committed record of that unit pins it — the phase rule. The
+# availability leg imports these (one definition, CC1). R8.16/R8.17 own
+# the records and the rendered content; until a unit is live its pages
+# and fragments render the typed absent state (internal) or 'publication
+# gate pending' (public), never a value.
+UNIT_INPUT_SETS = {
+    "external": frozenset({"ext-hf-ref", "gap-extract", "gap-analysis"}),
+    "spend": frozenset({"spend-summary"})}
+UNIT_ABSENT = {
+    "external": ("not_yet_available", "hh-external-reference/1",
+                 "GATE-G43"),
+    "spend": ("not_yet_available", "hh-spend-summary/1", "GATE-G43")}
+# the pages a unit owns outright (fragments ride other units' pages)
+UNIT_PATHS = {"external/": "external"}
+# A2's fixed surface label (REQ-LA-110): every live external surface
+# carries it verbatim (the labels leg reads the lexicon's copy)
+EXTERNAL_LABEL = ("external reference — different serving setup, 3 "
+                  "attempts, HF's harness versions; not an HH measurement")
+# fragment wrapper: the availability leg finds fragments by data-unit
+# (UNIT_FRAGMENT_RE — one definition for the renderer, the checker and
+# the batteries; a fragment never nests a <section>)
+_FRAGMENT = ('<section class="card span-12 unit-fragment" '
+             'data-unit="%s">%s</section>')
+UNIT_FRAGMENT_RE = re.compile(r'<section\b[^>]*\bdata-unit="([a-z0-9-]+)"'
+                              r'[^>]*>(.*?)</section>', re.S)
+
+
+def strip_unit_fragments(html):
+    """A page with every unit fragment removed — what page-level state
+    checks read (B1's REQ-LB-002 rule exempts other-unit fragments)."""
+    return UNIT_FRAGMENT_RE.sub("", html)
+
+
+def units_live(inputs, publications, public):
+    """{unit: renders-live} — declared input set, plus (public) a record
+    of the unit (REQ-LB-311/312)."""
+    have = {i.id for i in inputs}
+    published = {doc["phase"] for _rel, doc in publications}
+    return {u: bool(need <= have and (not public or u in published))
+            for u, need in UNIT_INPUT_SETS.items()}
+
+
+def unit_fragment(unit, live, public, render_live, heading):
+    """A unit's fragment on another unit's page (REQ-LB-312): rendered
+    by ``render_live()`` only when the unit is live, else its typed
+    absent block; always wrapped with ``data-unit``."""
+    if live:
+        inner = render_live()
+    else:
+        reason, schema, gate = UNIT_ABSENT[unit]
+        inner = '<h2>%s</h2>%s' % (ESC(heading), absent_block(
+            PUB_ABSENT if public else reason, schema, gate,
+            bars=("w-wide", "w-mid")))
+    return _FRAGMENT % (unit, inner)
+
+
+def external_panel(live, public, prefix):
+    """The External-reference panel on /phase-2/ and /phase-4/ (note 49
+    F14 (4)). Live content is the label and the way to the unit's page;
+    the HF values are R8.17's (from external.json)."""
+    return unit_fragment(
+        "external", live, public,
+        lambda: ('<h2>%s</h2><p class="prose">%s</p>'
+                 '<p class="small"><a href="%sexternal/">%s →</a></p>'
+                 % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL), prefix,
+                    ESC(pages.EXTERNAL_TITLE))),
+        pages.EXTERNAL_TITLE)
+
+
+def spend_rollup_fragment(live, public, heads):
+    """The /spend/ rollup section, gated on the `spend` unit (note 49
+    F14 (4)); the phase-1 sections stay on the phase-1 record. The
+    rollup's lines and totals are R8.17's (from the spend rollup)."""
+    head = heads.get("spend")
+    return unit_fragment(
+        "spend", live, public,
+        lambda: ('<h2>Program spend rollup</h2><p class="prose">'
+                 'published under %s</p>'
+                 % (ESC(head[0]) if head else "no publication record "
+                    "(internal)")),
+        "Program spend rollup")
+
+
+def external_page(claims, heads, calib):
+    """`/external/` while live (REQ-LH-021): the heading, A2's label and
+    the record that publishes the unit. R8.17 renders the reference."""
+    head = heads.get("external")
+    body = ('<h1 class="display-2">%s</h1><p class="prose">%s</p>'
+            '<p class="small">%s</p>'
+            % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL),
+               ESC("published under %s" % head[0]) if head
+               else "internal — no publication record"))
+    return pages.shell(pages.EXTERNAL_TITLE, "external/", body,
+                       _labels(claims), "external", calib=calib)
+
+
+def with_fragment(html, fragment):
+    """Insert a unit fragment at the end of the page's <main>."""
+    if html.count("</main>") != 1:
+        raise Refusal("unit fragment: page lacks one </main>")
+    return html.replace("</main>", fragment + "</main>")
+
+
+PREVIEW_MARK = "INTERNAL PREVIEW"
+
+
+def mark_preview(html, preview):
+    """REQ-LB-320: every page of an ``--inputs-overlay`` build carries the
+    internal-preview marker in its label banner — the marker
+    ``_public_scan`` refuses, so a preview can never deploy."""
+    anchor = '<div class="banner"><div class="shell">'
+    if html.count(anchor) != 1:
+        raise Refusal("preview: page lacks its label banner")
+    return html.replace(anchor, '%s<span class="micro">%s — %s; not a '
+                        'publication</span>'
+                        % (anchor, PREVIEW_MARK, ESC(preview)))
+
+
 POP_CHOICES = (("joint", "joint"), ("raw", "raw"),
                ("errors_zero", "errors=0"))
 COST_CHOICES = (("model_spend_only", "model only"),
@@ -2730,21 +2851,24 @@ ALWAYS_PATHS = ("", "changelog/", "data/", "about/")
 _PUBLIC_MARKERS = re.compile(
     r"fixture ·|fixture-labelled|mock preview|internal preview|"
     r"INTERNAL PREVIEW")
-_DATASET_HOST_RE = re.compile(r"huggingface\.co", re.I)
 
 
-def _public_scan(html, where):
+def _public_scan(html, where, origins_doc=None):
     """Refuse a public-profile page that carries a fixture label, the
-    internal-preview banner, or a private dataset path (REQ-XF-142)."""
+    internal-preview banner, or a dataset-host URL outside the declared
+    ``reference_links`` (REQ-XF-142; REQ-LB-337: only declared prefixes)."""
     m = _PUBLIC_MARKERS.search(html)
     if m:
         raise Refusal("public profile: fixture-labelled value or "
                       "internal-preview marker %r in %s"
                       % (m.group(0), where))
-    m = _DATASET_HOST_RE.search(html)
-    if m:
-        raise Refusal("public profile: private dataset path %r in %s — "
-                      "no declared dataset origin" % (m.group(0), where))
+    if origins_doc is None:
+        origins_doc = origins.load(Path(__file__).resolve().parents[3])
+    hits = origins.undeclared_refs(html, origins_doc)
+    if hits:
+        raise Refusal("public profile: undeclared dataset-host URL %r in "
+                      "%s — only declared reference_links" % (hits[0][:80],
+                                                              where))
     hit = hygiene_scan(html)
     if hit:
         raise Refusal("public profile: local/host path %r in %s"
@@ -2772,16 +2896,21 @@ def phases_live(inputs, publications, public):
 
 
 def build(out_dir, inputs, digest, bodies, profile="internal",
-          publications=()):
+          publications=(), preview=None):
     """Render the site into out_dir: assets, rasterized glyph/OG,
     site-data copies, robots.txt and the pages. ``internal`` renders
     phase-1 content plus the designed absent states; ``public`` renders
     a phase only when a committed hh-site-publication/1 record pins its
     input set — everything else is publication-pending absent, with no
-    numbers. Deterministic — no wall clock, no network."""
+    numbers. Deterministic — no wall clock, no network. ``preview`` (an
+    ``--inputs-overlay`` id) marks every page INTERNAL PREVIEW and is
+    refused with the public profile (REQ-LB-320)."""
     if profile not in PROFILES:
         raise Refusal("unknown profile %r" % profile)
     public = profile == "public"
+    if preview is not None and public:
+        raise Refusal("an --inputs-overlay preview is internal-only — "
+                      "refused with --profile public (REQ-LB-320)")
     published = {doc["phase"] for _rel, doc in publications} if public \
         else None
     p1_live = not public or (published and "phase-1" in published)
@@ -2802,6 +2931,8 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
     p4_live = live["phase-4"]
     p1_tasks_live = (not public) or (published
                                    and "phase-1" in published)
+    # R8.9: the `external` and `spend` units (REQ-LB-311/312)
+    ulive = units_live(inputs, publications, public)
 
     out = Path(out_dir)
     if out.exists():
@@ -2828,12 +2959,15 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
     calib = lambda: _calib(digest, len(inputs), commit)
     claims = json.loads(bodies["claims.json"])["body"]
     heads = publication.chain_heads(publications)
+    origins_doc = origins.load(site_root.parent.parent)
 
     written = []
 
     def emit(path, html):
+        if preview is not None:
+            html = mark_preview(html, preview)
         if public:
-            _public_scan(html, path or "index.html")
+            _public_scan(html, path or "index.html", origins_doc)
         # stamp sprites are emitted relative to the page: give the bare
         # default sprite path the depth prefix so every <use href>
         # resolves (the links leg verifies this)
@@ -2851,13 +2985,17 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "phase-1/": lambda: phase1_page(bodies, pkts, commit),
         "method/": lambda: method_page(bodies, pkts, commit, live=live,
                                        public=public),
-        "spend/": lambda: spend_page(bodies, pkts, commit),
+        "spend/": lambda: with_fragment(
+            spend_page(bodies, pkts, commit),
+            spend_rollup_fragment(ulive["spend"], public, heads)),
         "limits/": lambda: limits_page(bodies, pkts, commit),
         "changelog/": lambda: changelog_page(bodies, pkts, commit,
                                              publications),
         "data/": lambda: data_page(bodies, pkts, commit),
         "about/": lambda: about_page(bodies, pkts, commit),
-        "phase-2/": lambda: phase2_page(bodies, pkts, commit),
+        "phase-2/": lambda: with_fragment(
+            phase2_page(bodies, pkts, commit),
+            external_panel(ulive["external"], public, "../")),
         "phase-2/fp/": lambda: leaderboard_page(bodies, pkts, commit),
         "phase-2/fp/frontier/": lambda: frontier_page(bodies, pkts,
                                                      commit),
@@ -2869,12 +3007,21 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "phase-2/quote/": lambda: quote_page(bodies, pkts, commit),
         "phase-1/tasks/": lambda: p1_tasks_page(bodies, pkts, commit),
         "phase-3/": lambda: phase3_page(bodies, pkts, commit),
-        "phase-4/": lambda: phase4_page(bodies, pkts, commit,
-                                        publications=publications),
+        "phase-4/": lambda: with_fragment(
+            phase4_page(bodies, pkts, commit, publications=publications),
+            external_panel(ulive["external"], public, "../")),
+        "external/": lambda: external_page(claims, heads, calib()),
     }
     for path, title, absent, section in pages.URL_MAP:
         if path == "specimen/":
             continue  # internal mock-only page, never in either profile
+        if path in UNIT_PATHS and not ulive[UNIT_PATHS[path]]:
+            reason, schema, gate = absent
+            emit(path, (_pub_absent_page(claims, title, path, schema, gate,
+                                         section, calib()) if public else
+                        _absent_page(claims, title, path, reason, schema,
+                                     gate, section, calib())))
+            continue
         if path in real:
             if path in PHASE1_PATHS and not p1_live:
                 reason, schema, gate = absent or (
