@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_243 ADRs: 191 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_244 ADRs: 192 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -227,6 +227,7 @@ _243 ADRs: 191 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0457 | Reopen when any of these happens: - A registry row is needed for a value that is not an exact upstream fixture (a variant family or encoded form). That would turn the registry into a pattern and needs a new decision. - A second pattern row needs the JSON-escape boundary, or a scan of recorded output misses a token after an ANSI colour escape. - A Rust caller of `pre_upload_scan` must disposition fixtures. - An upload consumer needs public-target receipts validated in Rust. - A full-history gitleaks run on the launch commit (REQ-LE-003, R8.32) reports a finding in a narrowed class. |
 | ADR-0458 | - `hh completion` (ADR-0167 D2) is implemented. It should be generated from the same `COMMANDS` table, which this ADR then extends. - A command gains a dynamically built verb that the reverse source scan cannot see. The completeness test must then move to a structured dispatch table. - Windows becomes a release target. `current_exe()` symlink semantics and `EXE_SUFFIX` then need executed evidence. - A downstream consumer is found that depends on help being a usage error, or on the `unknown_command` path shape `<noun> <verb>`. |
 | ADR-0459 | Reopen when any of these happens: - GitHub retires or gates `ubuntu-22.04` or `ubuntu-22.04-arm`, or the glibc floor must move. - A signing or attestation mechanism is proposed, which needs its own ADR before any "signed" wording. - A Windows containment backend lands. - The operator wants prebuilt apparatus binaries (options (b)/(c)). - The publish-set rule changes, so the count is no longer 50. - crates.io changes its rate limits, ownership API or metadata rules. - A release after v0.2.0 changes the runners or the archive contents. |
+| ADR-0460 | Reopen when any of these happens: - A reader reports a moved-record link that the permalink does not serve. - The repository is renamed or rehosted, which changes the permalink host (stubs take the host from `Cargo.toml` `repository`). - The content of a moved frozen file needs an amendment. - Someone proposes moving `docs/research/` or `docs/design/`. - The external `refresh-repo-docs` rejects the `redirect` mode. - A relocation chain (moving an already-moved record) becomes necessary; the resolver allows one hop only. |
 
 ## Fired-and-answered triggers (BL-48)
 

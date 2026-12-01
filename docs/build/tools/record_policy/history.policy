@@ -1,0 +1,10 @@
+# history.policy — repository rules for the external build-memory history
+# check (check-history.sh, BM-HIST-01); grammar in that script's header.
+#
+# R8.6 / DOC8.a (REQ-LC-104; note 51 F8 row 13; ADR-0460): the docs relocation
+# map is the single, append-only relocation record, and a moved program record
+# keeps its bytes — both only ever append. This restores the path-class
+# protection a record loses when it leaves its old path (the validator names
+# the Round-5 research ledger by its old path only).
+append-only docs/program/relocations.jsonl
+append-only docs/program/*/*.md

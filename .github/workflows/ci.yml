@@ -212,6 +212,25 @@ jobs:
           bash scripts/check-trace.sh
           bash scripts/check-trace.sh --head
 
+      # ci-mode: both — reads committed docs/program relocation records and
+      # stubs (the hh-docs-relocation/1 map, the moved records, the redirect
+      # stubs, the docs/README.md mode map and living links); a docs-only head
+      # that drifts a moved byte, a stub or a living link must not take the
+      # fast path green (R8.6, REQ-LC-113; ADR-0460). [permalink] and the
+      # append-only [schema] leg read history (the permalink commit, HEAD's
+      # first parent), so a non-empty map unshallows this checkout first; the
+      # self-test runs here, after that fetch, for the same reason.
+      - name: Relocated records static check
+        run: |
+          if [ -s docs/program/relocations.jsonl ] \
+             && [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --no-tags --unshallow origin
+          fi
+          bash scripts/ci/test-check-relocations.sh
+          bash scripts/check-relocations.sh
+          bash scripts/check-relocations.sh --head
+          python3 scripts/gen-redirect-stubs.py --check
+
       # ci-mode: both — reads committed packets under docs/build/reports and
       # the generated docs/results/site-data layer; a docs-only head that
       # drifts a packet, a site-data file or a claim must not take the fast

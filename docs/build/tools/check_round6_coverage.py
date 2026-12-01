@@ -7,12 +7,24 @@
 # It never reads the generator's data. Every check is isolated: a missing id, a parse failure or a
 # malformed field is a FAIL line, never a traceback.
 # Usage: python3 -I check_round6_coverage.py <repo_root>        (exit 0 = PASS, 1 = FAIL)
-import json, re, sys, os, hashlib
+import json, re, sys, os, hashlib, importlib.util
 from collections import Counter, defaultdict
 
 root = sys.argv[1]
-P = lambda p: os.path.join(root, p)
 res = []
+# R8.6 (REQ-LC-105; ADR-0460): `P` resolves a logical path through the one
+# hh-docs-relocation/1 resolver beside this file, so a moved literal source is
+# read at its new path; the literals below (and line ~170's comparison) stay
+# logical. A malformed map is a `relocation-map` FAIL line, never a traceback.
+_resolve = lambda p: p
+try:
+    _rs = importlib.util.spec_from_file_location(
+        'relocation', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'relocation.py'))
+    _rl = importlib.util.module_from_spec(_rs); _rs.loader.exec_module(_rl)
+    _resolve = _rl.Resolver(root).resolve
+except Exception as e:  # malformed map or unloadable resolver: a FAIL line, never a traceback
+    res.append(('relocation-map', False, f'{type(e).__name__}: {e}'))
+P = lambda p: os.path.join(root, _resolve(p))
 def ck(name, fn):
     try:
         out = fn()

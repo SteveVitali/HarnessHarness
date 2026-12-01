@@ -28,6 +28,17 @@ at DONE/DECLINED); gate-cell `unused{…}` counted as dispositioned; and the
 Round-8 inputs leg (`scripts/site/config/inputs.json` changes only in the
 landing rows or a gated correction-only insert).
 
+Relocation (R8.6 / DOC8.a, guard 1.3.0: REQ-LC-105, REQ-LC-008; ADR-0460):
+every read goes through `Guard.path()`, which resolves a logical path through
+the committed `hh-docs-relocation/1` map (`docs/build/tools/relocation.py`,
+the one resolver). Register values, `SPEC6`, `spec_rel` and the
+`input_digests` keys stay logical, so a moved record is hashed at its new
+path and a stub is never hashed in its place unless its map entry is missing
+(`frozen-source`). A malformed map is the fatal `relocation-map` code. With
+an empty map the guard's diagnostics, route, counts and digests are those of
+1.2.0. A JSON `relocations` member lists the logical → physical pairs a run
+actually used (absent when none); it never enters `input_digests`.
+
 Usage:
   supplement_guard.py [--root DIR] [--checker-json FILE | --no-checker] [--json]
 
@@ -37,6 +48,7 @@ Exit: 0 = all checks pass (HOLD routing is a legal verdict, not a failure);
 import argparse
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -44,7 +56,7 @@ import subprocess
 import sys
 
 GUARD_SCHEMA = "hh-supplement-guard/1"
-GUARD_VERSION = "1.2.0"
+GUARD_VERSION = "1.3.0"
 
 COVERAGE_MD = "docs/build/planning/2026-10-30_evidence-coverage.md"
 COVERAGE_JSON = "docs/build/planning/2026-10-30_evidence-coverage.json"
@@ -185,6 +197,18 @@ ACT_EXECUTED = re.compile(r"^- \*\*act-executed\*\* act: (" + ACT_ID + r") · ut
                           + r") · command: `([^`\n]+)`(?: · [^\n]*)?$")
 
 
+def _load_relocation():
+    """The one stdlib resolver beside this file (CC1; works under `python3 -I`)."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "relocation.py")
+    spec = importlib.util.spec_from_file_location("relocation", here)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+relocation = _load_relocation()
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -204,6 +228,8 @@ class Guard:
         self._paid_bodies = {}        # window body id -> its PROV gate id
         self._paid_window_names = {}  # window body id -> W1/W2/W3/Wc/W4
         self._deferrals = None
+        self._resolver = None         # hh-docs-relocation/1 (relocation.Resolver)
+        self._relocated = {}          # pairs a run actually resolved
 
     def err(self, code, msg):
         self.diags.append(("error", code, msg))
@@ -212,7 +238,10 @@ class Guard:
         self.diags.append(("note", code, msg))
 
     def path(self, rel):
-        return os.path.join(self.root, rel)
+        phys = self._resolver.resolve(rel) if self._resolver else rel
+        if phys != rel:
+            self._relocated[rel] = phys
+        return os.path.join(self.root, phys)
 
     def read(self, rel):
         p = self.path(rel)
@@ -1979,6 +2008,11 @@ class Guard:
     # ---------------- driver ----------------
 
     def run(self, checker_json):
+        try:
+            self._resolver = relocation.Resolver(self.root)
+        except relocation.RelocationError as e:
+            self.err("relocation-map", str(e))
+            return self.finish()
         for rel in (COVERAGE_MD, COVERAGE_JSON, BASELINE_JSON, MANIFEST, LEDGER,
                     BUILD_INDEX, COVERAGE6_MD, COVERAGE6_JSON, PLAN6, SPEC6,
                     DEFERRALS, COVERAGE8_MD, COVERAGE8_JSON, SPEC8):
@@ -2040,6 +2074,8 @@ class Guard:
     def finish(self):
         errors = [d for d in self.diags if d[0] == "error"]
         verdict = "FAIL" if errors else "PASS"
+        extra = {"relocations": dict(sorted(self._relocated.items()))} \
+            if self._relocated else {}
         return {
             "schema": GUARD_SCHEMA,
             "guard_version": GUARD_VERSION,
@@ -2050,6 +2086,7 @@ class Guard:
             "diagnostics": [
                 {"severity": s, "code": c, "message": m} for s, c, m in self.diags
             ],
+            **extra,
         }
 
 
