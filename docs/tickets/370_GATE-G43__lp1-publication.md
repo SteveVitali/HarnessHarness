@@ -57,3 +57,7 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Operating clauses
 
 - Cited from `docs/tickets/00_MANIFEST.md § Operating rules` → `### Round 8 scope` and RI-01…RI-16. No code branch is created by a gate; credentials are recorded `provided: yes/no` only (RI-10).
+
+## Dated note — 2026-12-01T12:23:24Z (operator ruling, LEDGER GATE DECISIONS row 2026-12-01T12:23:24Z)
+
+- The readout cites RC-13 so the operator sees the HUMAN-H20-reviewed (d8d98441e0ee…) vs committed (d8d9844123fa…) flag-analysis difference; batch-1 records pin the committed bytes. Operator: "Pin committed bytes (Recommended)".
