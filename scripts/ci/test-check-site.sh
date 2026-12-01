@@ -900,7 +900,7 @@ K=$(kit_seed r813-e)
 pmut "$K/scripts/site/hhsite/charts/marks.py" "'<g class=\"m-%s\"%s>%s</g>'" "'<g style=\"opacity:1\" class=\"m-%s\"%s>%s</g>'"
 expect_leg "no-third-party" "(r813-e) inline style in a chart (CSP)" "$K"
 K=$(kit_seed r813-f)
-pmut "$K/scripts/site/hhsite/charts/envelope.py" 'role="img" ' ''
+pmut "$K/scripts/site/hhsite/charts/envelope.py" '%s" role="img" ' '%s" '
 expect_leg "a11y-static" "(r813-f) chart without role=img" "$K"
 K=$(kit_seed r813-g)
 pmut "$K/scripts/site/hhsite/charts/marks.py" "'<g class=\"m-%s\"%s>%s</g>'" "'<g class=\"m-%s series-1\"%s>%s</g>'"
