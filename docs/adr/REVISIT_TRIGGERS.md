@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_247 ADRs: 195 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_248 ADRs: 196 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -231,6 +231,7 @@ _247 ADRs: 195 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0461 | Revisit when any of these happens: - R8.10/R8.11 need a presentation that is neither verbatim nor a pure function of one site-data object; - R8.17's audit reshapes `costs/repairs_wall`; - a producer schema lands without a `PRODUCER_SCHEMAS` entry; - an amended P4-C fold is emitted, which must carry its own stamp. |
 | ADR-0462 | Revisit when any of these happens: - R8.21 registers `hh-dataset-scan/1` with a revision member other than `/dataset/revision`; - R8.17 needs a fragment that nests a section, or a unit fragment on a page other than `/phase-2/`, `/phase-4/` and `/spend/`; - a corrections note needs a record class other than `frozen` to disclose a head defect; - GitHub Pages starts serving files outside the built tree, so an orphan file could pass unseen; - the operator wakes the transcript viewer by declaring a `dataset_origins` entry. |
 | ADR-0463 | Revisit when any of these happens: - a new result kind or packet token family appears without a template or a class rule; - any A4 (separated or confirmed) result is recorded; - an outside-verified or live-executed graduation; - a second producer label suffix; - a cold-reader test failure on the plain layer (E2); - an operator request to amend REQ-XF-021 or the lexicon; - a non-English edition; - R8.16 or R8.35 binds K8, K9 or K11 pointers other than this ADR's contract pointers; - the levels or exploration record is pinned (DF-R8.10-1; the baseline-name slot and the "+5" whole-point form). |
+| ADR-0464 | Revisit when any of these happens: - R8.15 lands the `/glossary/` layout and navigation; - R8.20 lands `docs/glossary.md`, which discharges DF-R8.11-1; - a new label source or result page appears without a map entry; - a second producer label suffix; - B3's screenshot protocol finds the collapsed or expanded disclosure unreadable; - an assistive-technology test shows the collapsed summary is not read. |
 
 ## Fired-and-answered triggers (BL-48)
 

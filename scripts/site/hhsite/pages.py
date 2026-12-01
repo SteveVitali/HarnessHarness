@@ -124,7 +124,8 @@ def shell(title, path, body, labels, section="", calib=None,
         for name, href in NAV)
     banner = '<div class="banner"><div class="shell">%s</div></div>' % "".join(
         labels)
-    calib = calibration_block(calib if calib is not None else [
+    calib = calibration_block(calib, record=True) if calib is not None \
+        else calibration_block([
         ("experiment id", "phase-1 replay record (fixture scope)"),
         ("site version", SITE_VERSION),
         ("source commit", "mock — pinned at build"),

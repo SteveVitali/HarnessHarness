@@ -17,7 +17,8 @@
 # ranks, availability, provenance, labels, no-third-party, a11y-static,
 # links, budgets, determinism, drift, hygiene, logos (R6.22); R8.10
 # adds leg 16 `sentences` and the `verbatim88` provenance sub-check
-# (REQ-XF-135 as amended by ADR-0463 / Appendix F F-09).
+# (REQ-XF-135 as amended by ADR-0463 / Appendix F F-09); R8.11 adds
+# leg 17 `labels-once` and leg 18 `gloss` (REQ-LB-118/125).
 set -euo pipefail
 
 MODE=work
@@ -58,6 +59,7 @@ export CHECK_SITE_LABEL="$LABEL"
 python3 - "$ROOT" "$PROFILE" "$SITE_ARG" <<'PYEOF'
 import gzip
 import hashlib
+import html as html_mod
 import json
 import os
 import re
@@ -71,8 +73,8 @@ root = Path(sys.argv[1]).resolve()
 profile = sys.argv[2]
 site_arg = sys.argv[3] or ""
 sys.path.insert(0, str(root / "scripts" / "site"))
-from hhsite import (components, origins, packets, publication,  # noqa: E402
-                    sitekeys, values)
+from hhsite import (components, glossary, origins, packets,  # noqa: E402
+                    publication, scope, sitekeys, values)
 import hhsite.sitepages as sp  # noqa: E402
 
 fails = 0
@@ -99,6 +101,7 @@ def read_rel(p):
 LEXICON_REL = "scripts/claims-lexicon.json"
 try:
     lex = json.loads(read_rel(LEXICON_REL))
+    SUFFIXES = scope.suffixes(lex)  # REQ-LB-117: the one suffix set
     BANNED = list(lex["banned"])
     RECORD_BANNED = list(lex["record_banned"])
     SITE_BANNED = list(lex["site_banned"])
@@ -188,7 +191,8 @@ class ProvParse(HTMLParser):
             self.items.append((a["data-src"], a.get("data-sha", ""),
                                "".join(txt).strip(),
                                "num" in (a.get("class") or "").split(),
-                               a.get("data-fmt"), a.get("aria-label")))
+                               a.get("data-fmt"), a.get("aria-label"),
+                               a.get("data-xform")))
         if self._stack:
             self._stack[-1][2].extend(txt)
 
@@ -241,6 +245,14 @@ def run_build(args):
         [sys.executable, str(root / "scripts" / "site" / "build.py")] + args,
         cwd=str(root), capture_output=True, text=True)
 
+
+# R8.11 (REQ-LB-123…126): the glossary is linted at load; leg 16 links
+# its recomputation through it as the generator does (REQ-LB-124)
+try:
+    GL = glossary.load(root, lexicon=lex)
+    GL_ERR = None
+except values.Refusal as e:
+    GL, GL_ERR = None, e.reason
 
 # R8.10 (REQ-LB-112): the sentence registry is linted at load — a bad
 # template fails the `sentences` leg by name, before any build uses it
@@ -764,7 +776,7 @@ for rel, h in htmls.items():
         elif sha != actual:
             bad.append("%s: slot data-sha %s… != packet %s… (%s)"
                        % (rel, sha[:12], actual[:12], src))
-    for src, sha, text, is_num, fmt, aria in pp.items:
+    for src, sha, text, is_num, fmt, aria, xform in pp.items:
         p, _, ptr = src.partition("#")
         inp = _inputs.get(p)
         f = root / p
@@ -813,6 +825,16 @@ for rel, h in htmls.items():
         # spans may cite a value loosely beside composite display text.
         if fmt in sitekeys.LABEL_PRESENTATIONS:
             text = (aria or "").strip()
+        # R8.11 (REQ-LB-122): a disclosure entry displays its site-data
+        # text through the data-xform-named registered transform (D-10)
+        if xform and xform != "none":
+            part = {"D-10:head": 0, "D-10:suffix": 1}.get(xform)
+            if part is None:
+                bad.append("%s: unregistered data-xform %r (%s)"
+                           % (rel, xform, src))
+                continue
+            want = sp.derive.DERIVATIONS["D-10"]["label_split"](
+                want, SUFFIXES)[part] or ""
         if is_num and want and want != "—" and want not in text:
             bad.append("%s: displayed %r does not carry packet value %r "
                        "(%s#%s)" % (rel, text[:40], want, p, ptr))
@@ -1061,7 +1083,7 @@ for rel, h in htmls.items():
         frag = m.group(0)
         if "<svg" not in frag or "<use " not in frag:
             bad.append("%s: colour-only stamp (no glyph)" % rel)
-        if not re.search(r"class=\"stamp-text\">[^<]", frag):
+        if not re.search(r"class=\"stamp-text\"[^>]*>[^<]", frag):
             bad.append("%s: stamp without verbatim text" % rel)
     for m in re.finditer(r"<([a-z]+)[^>]*aria-sort", h):
         if m.group(1) != "button":
@@ -1497,6 +1519,8 @@ if preg is not None:
             for (role, tpl, sha, inner), got, exp in zip(raw, sec["plains"],
                                                           want):
                 n_sent += 1
+                exp_html = exp.html if GL is None else glossary.link(
+                    GL, exp.html, sp.pages._prefix(rel[:-10]))[0]
                 if tpl not in preg.templates:
                     bad.append("%s [%s]: (a) unregistered template %r"
                                % (rel, bid, tpl))
@@ -1509,7 +1533,7 @@ if preg is not None:
                                "packet selects %s/%s (no-promotion)"
                                % (rel, bid, tpl, role, exp.tpl, exp.role))
                     continue
-                if inner != exp.html:
+                if inner != exp_html:
                     # name the slots whose text, pointer, sha or format
                     # differ from the recomputation (REQ-LB-103/109)
                     gs = dict(got["slots"])
@@ -1578,6 +1602,250 @@ if bad:
 else:
     ok("verbatim88", "the §8.8 two-statement pairs are byte-exact "
        "blockquotes beside their plain headlines")
+
+# ── leg 17: labels-once — one Scope & caveats disclosure per results page ─
+# R8.11 (REQ-LB-009, 115…121, REQ-LA-016; note 47 F10/F11; ADR-0464):
+# one details.scope per live results page (map page, not absent); every
+# D-10 component of every source (recomputed from the inputs) shown; each
+# entry once at a clause boundary outside records, packet values and unit
+# fragments; no paraphrase; no stamp only in a collapsed region.
+VOID = {"br", "img", "meta", "link", "input", "hr", "source", "wbr",
+        "area", "col", "embed", "track"}
+
+
+class RegionParse(TextParse):
+    """TextParse outside [data-region="record"] and outside packet value
+    spans (a [data-src] element that is not a disclosure entry — a value
+    the packet spells like a label, e.g. an estimate's interval label, is
+    a value, not a repeated label), plus every stamp text with its
+    (in-record, in-scope) placement."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.stamps, self._st = [], [], None
+
+    def _flags(self):
+        return self.stack[-1][1] if self.stack else (False, False, False)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        rec, sc, val = self._flags()
+        flags = (rec or a.get("data-region") == "record",
+                 sc or (tag == "details" and "scope" in cls),
+                 val or ("data-src" in a and "scope-entry" not in cls))
+        if tag not in VOID:
+            self.stack.append((tag, flags, "stamp-text" in cls))
+        if "stamp-text" in cls:
+            self._st = [flags, []]
+        if not flags[0]:
+            super().handle_starttag(tag, attrs)
+
+    def handle_startendtag(self, tag, attrs):
+        if not self._flags()[0]:
+            TextParse.handle_starttag(self, tag, attrs)
+            TextParse.handle_endtag(self, tag)
+
+    def handle_endtag(self, tag):
+        if tag in VOID or tag not in [x[0] for x in self.stack]:
+            return
+        while self.stack[-1][0] != tag:  # close what the tag implies
+            self.stack.pop()
+        _t, flags, st = self.stack.pop()
+        if st and self._st is not None:
+            self.stamps.append((self._st[0], "".join(self._st[1]).strip()))
+            self._st = None
+        if not flags[0]:
+            super().handle_endtag(tag)
+
+    def handle_data(self, d):
+        if self._st is not None:
+            self._st[1].append(d)
+        if not self._flags()[0] and not self._flags()[2]:
+            super().handle_data(d)
+
+
+ENTRY_RE = re.compile(r'<span class="scope-entry" ([^>]*)>([^<]*)</span>')
+ATTR_RE = re.compile(r'([a-z-]+)="([^"]*)"')
+REC_RE = re.compile(r'<li><span data-label-srcs="([^"]*)"[^>]*>([^<]*)</span>'
+                    r'</li>')
+FURNITURE_RE = re.compile(r'<span class="(?:cap|applies)">[^<]*</span>|'
+                          r'<dl class="terms">.*?</dl>', re.S)
+bad = []
+n_pages = n_ent = 0
+try:
+    LMAP = (preg.doc if preg is not None else
+            json.loads(read_rel("scripts/site/config/sentences.json")))[
+                "labels"]
+except (KeyError, ValueError) as e:
+    LMAP = None
+    bad.append("sentences.json carries no labels map: %s" % e)
+claims_body = sd_docs.get("claims.json", {}).get("body", {})
+split = sp.derive.DERIVATIONS["D-10"]["label_split"]
+for rel, h in sorted(htmls.items()) if LMAP else []:
+    path = rel[:-10] if rel.endswith("index.html") else None
+    live = path is not None and \
+        scope.page_groups(LMAP, path) is not None and \
+        not scope.is_absent_page(h)
+    n = h.count('<details class="scope"')
+    if n != (1 if live else 0):
+        bad.append("%s: (6) %d Scope & caveats disclosure(s), want %d"
+                   % (rel, n, 1 if live else 0))
+        continue
+    if not live:
+        continue
+    n_pages += 1
+    lo, hi = h.find('<details class="scope" id="scope">'), h.find("<main")
+    rec = h.find('<details class="record" data-region="record">', lo)
+    end = h.find("</details></details>", rec)
+    if not (-1 < h.find('<div class="banner">') < lo < rec < end < hi):
+        bad.append("%s: (5) the disclosure is not one collapsed details."
+                   "scope with its Full record in the header banner" % rel)
+        continue
+    box = h[lo:rec]
+    got = [(html_mod.unescape(m.group(2)),
+            dict(ATTR_RE.findall(m.group(1)))) for m in ENTRY_RE.finditer(box)]
+    if "claims#/labels/evidence_class" not in " ".join(
+            m.group(1) for m in ENTRY_RE.finditer(box[:box.find("</summary>")])):
+        bad.append("%s: (5) the evidence-class entry is not in the summary"
+                   % rel)
+    # no free text: entries, captions, tags and the term list only
+    rest = page_text(FURNITURE_RE.sub("", ENTRY_RE.sub("", box)))
+    if not re.fullmatch(r"Scope&caveats\d+morenotes?",
+                        re.sub(r"[\s·]+", "", rest)):
+        bad.append("%s: free text in the disclosure: %r" % (rel, rest[:60]))
+    n_ent += len(got)
+    try:
+        items = scope.sources(LMAP, path, p_inputs, claims_body, vars(sp))
+    except (values.Refusal, KeyError, IndexError, TypeError) as e:
+        bad.append("%s: label sources unresolvable: %s" % (rel, e))
+        continue
+    texts_got = [x for x, _a in got]
+    joined = "\n".join(texts_got)
+    # (1) every D-10 component of every source is carried
+    for t_, ref, _s, _g in items:
+        head, suf = split(t_, SUFFIXES)
+        for c in (head, suf):
+            if c and c not in joined:
+                bad.append("%s: (1) label component %r of %s is not in "
+                           "the disclosure" % (rel, c[:50], ref))
+    if sp.MODEL_IDENTITY_LABEL not in joined:
+        bad.append("%s: REQ-LA-016 model identity sentence absent" % rel)
+    # REQ-LB-009/119: every source's full verbatim string, in order, in
+    # the disclosure's Full record
+    want_rec = [(r, t_) for t_, r, _s, _g in items]
+    got_rec = [(r, html_mod.unescape(x)) for r, x in
+               REC_RE.findall(h[rec:end])]
+    if got_rec != want_rec:
+        bad.append("%s: the Full record is not every label source verbatim"
+                   % rel)
+    # REQ-LB-121: headline, the §8.8 pair, details, then the Full record
+    for m in re.finditer(r'<section class="result" data-result="([^"]*)">',
+                         h):
+        sec = h[m.end():h.find('<section class="result"', m.end()) % len(h)]
+        r_ = sec.find('data-region="record"')
+        if r_ > -1 and not (-1 < sec.find('data-role="headline"') < r_ and
+                            sec.find("<blockquote") < r_ and
+                            sec.rfind('<p class="plain"') < r_):
+            bad.append("%s [%s]: the Full record does not close the block"
+                       % (rel, m.group(1)))
+    # (2) once — byte-distinct entries, each once outside the records and
+    # outside other units' fragments (judged by their own unit, R8.9)
+    rp = RegionParse()
+    rp.feed(own[rel])
+    vis = "\n".join(x.strip() for x in "".join(rp.parts).split("\n"))
+    for x in sorted(set(texts_got)):
+        k = scope.bounded_count(x, vis)
+        if texts_got.count(x) != 1 or k != 1:
+            bad.append("%s: (2) entry %r shown %d time(s) outside the "
+                       "records" % (rel, x[:50], k))
+    # (3) no paraphrase — each entry is a full source string or its
+    # D-10 head/suffix for one of its own data-label-srcs
+    refs = {r: t_ for t_, r, _s, _g in items}
+    for x, a in got:
+        srcs = a.get("data-label-srcs", "").split()
+        forms = {f for r in srcs if r in refs
+                 for f in (refs[r], *split(refs[r], SUFFIXES)) if f}
+        if not srcs or any(r not in refs for r in srcs) or x not in forms:
+            bad.append("%s: (3) entry %r is not a registered form of its "
+                       "sources %s" % (rel, x[:50], srcs))
+    # (7) REQ-LB-120: no stamp inside the disclosure; a stamp in a Full
+    # record is also shown outside it
+    outside = {s for (r_, sc, _v), s in rp.stamps if not r_ and not sc}
+    for (r_, sc, _v), s in rp.stamps:
+        if sc or (r_ and s not in outside):
+            bad.append("%s: (7) stamp %r only inside the %s" % (
+                rel, s[:40], "disclosure" if sc else "Full record"))
+if bad:
+    for b in bad[:8]:
+        fail("labels-once", b)
+else:
+    ok("labels-once", "%d results page(s): one Scope & caveats disclosure "
+       "each, %d entries — every label component once, none paraphrased, "
+       "no stamp only in a collapsed region" % (n_pages, n_ent))
+
+# ── leg 18: gloss — glossary coverage and CSP-neutral tooltips ─────────
+# R8.11 (REQ-LB-123…126; note 47 F13): every plain-region token is an
+# anchor to its glossary entry whose title is the entry's short and whose
+# aria-describedby target exists; every other token carries that title;
+# the glossary lints (required set, short rules, plain_banned); the
+# /glossary/ page and docs/glossary.md's block equal their regeneration.
+GLOSS_RE = re.compile(r'<a class="gloss" href="([^"]*)" title="([^"]*)" '
+                      r'aria-describedby="([^"]*)"><code class="tok"[^>]*>'
+                      r'([^<]*)</code></a>')
+TITLED_RE = glossary.LEAF_RE
+bad = []
+n_tok = 0
+if GL is None:
+    bad.append("glossary lint: %s" % GL_ERR)
+for rel, h in sorted(htmls.items()) if GL is not None else []:
+    pre = sp.pages._prefix(rel[:-10]) if rel.endswith("index.html") else ""
+    ids = set(re.findall(r'\bid="([^"]+)"', h))
+    if h.count('<code class="tok"') != len(GLOSS_RE.findall(h)):
+        bad.append("%s: a plain-region token without its glossary anchor "
+                   "(no entry?)" % rel)
+    for href, title, desc, tok in GLOSS_RE.findall(h):
+        n_tok += 1
+        e = GL.lookup(html_mod.unescape(tok))
+        if e is None:
+            bad.append("%s: token %r has no glossary entry" % (rel, tok))
+            continue
+        if html_mod.unescape(title) != e["short"]:
+            bad.append("%s: title of %r is not its glossary short" % (rel,
+                                                                       tok))
+        if href != "%sglossary/#g-%s" % (pre, e["id"]) or \
+                desc != "gl-%s" % e["id"]:
+            bad.append("%s: token %r anchors %s / %s, not entry %s"
+                       % (rel, tok, href, desc, e["id"]))
+    for _tag, attrs, txt in TITLED_RE.findall(h):
+        tk, e = GL.token_entry(html_mod.unescape(txt))
+        if tk is None or 'class="tok"' in attrs:
+            continue  # plain words, or a plain-region token (above)
+        n_tok += 1
+        title = dict(ATTR_RE.findall(attrs)).get("title", "")
+        if e is None or html_mod.unescape(title) != e["short"]:
+            bad.append("%s: token %r lacks its glossary title%s"
+                       % (rel, txt[:40], "" if e else " (no entry)"))
+    for d in re.findall(r'aria-describedby="([^"]*)"', h):
+        if any(x not in ids for x in d.split()):
+            bad.append("%s: aria-describedby %r has no target" % (rel, d))
+if GL is not None:
+    gp = htmls.get("glossary/index.html")
+    if gp is None or glossary.page_body(GL) not in gp:
+        bad.append("glossary/index.html is not the regeneration of %s"
+                   % glossary.GLOSSARY_REL)
+    why = glossary.sync_docs(GL, root / glossary.DOCS_REL, check=True)
+    if why and not why.startswith("n/a{"):
+        bad.append(why)
+    elif why:
+        print("check-site: note [gloss] docs block %s — the generator "
+              "and drift check are live (R8.20 lands the page)" % why)
+if bad:
+    for b in bad[:8]:
+        fail("gloss", b)
+else:
+    ok("gloss", "%d token(s) glossed; %d entries lint clean; /glossary/ "
+       "and the docs block current" % (n_tok, len(GL.entries)))
 
 # ── summary ────────────────────────────────────────────────────────────
 if fails:

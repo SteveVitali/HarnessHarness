@@ -23,8 +23,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import (components, derive, origins, pages, publication, raster,
-               sentences, sitekeys, tokparse)
+from . import (components, derive, glossary, origins, pages, publication,
+               raster, scope, sentences, sitekeys, tokparse)
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
                          stamp)
@@ -185,7 +185,9 @@ def _calib(digest, count, commit):
 def _labels(claims, results=False):
     """REQ-XF-116 header labels: the card state + evidence class always;
     the REQ-XD-092 labels that apply to this phase on results pages;
-    'internal record; not outside-verified' until a graduation record."""
+    'internal record; not outside-verified' until a graduation record.
+    On a live results page ``finish`` replaces them with the page's
+    single Scope & caveats disclosure (R8.11, REQ-LB-115)."""
     lab = claims["labels"]
     out = ['<span class="micro">%s</span>' % ESC(s)
            for s in lab["always"]]
@@ -811,11 +813,6 @@ def limits_page(sd, pkts, commit):
     claims = json.loads(sd["claims.json"])["body"]
     items = "".join('<li class="prose">%s</li>' % ESC(d)
                     for d in claims["dont_claim"])
-    labs = list(claims["labels"]["always"])
-    labs.extend([claims["labels"]["card_state"],
-                 claims["labels"]["evidence_class"]])
-    labs.extend(claims["labels"]["results"])
-    labels = "".join('<li class="small">%s</li>' % ESC(s) for s in labs)
     ref_items = "".join(
         '<li class="prose"><b>%s</b> — %s <span class="micro">(%s)</span>'
         '</li>' % (_span(r["rung"]), _span(r["display"]),
@@ -823,7 +820,9 @@ def limits_page(sd, pkts, commit):
         for r in claims["refusals"])
     body = ('<h1 class="display-2">Limits — what we don\'t claim</h1>'
             '<h2>Never claimed</h2><ul class="dont-claim">%s</ul>'
-            '<h2>Mandatory labels</h2><ul class="dont-claim">%s</ul>'
+            '<h2>Mandatory labels</h2><p class="prose">Every mandatory '
+            'label is shown once per page, in the Scope &amp; caveats '
+            'disclosure at its top.</p>'
             '<h2>Honest bounds — verbatim from the record</h2>%s'
             '<h2>Refusals render, they never hide</h2>'
             '<ul>%s</ul>'
@@ -831,7 +830,7 @@ def limits_page(sd, pkts, commit):
             'refusal and the all-planned bounds. Negative, inconclusive, '
             'declined and withheld outcomes carry the same structure and '
             'prominence as positive ones.</p>'
-            % (items, labels, _bounds_ol(claims["bounds"]), ref_items))
+            % (items, _bounds_ol(claims["bounds"]), ref_items))
     return pages.shell("Limits", "limits/", body,
                        _labels(claims, results=True), "limits",
                        calib=_calib(pkts["_digest"], len(pkts["inputs"]),
@@ -2083,6 +2082,11 @@ OFAT_LABEL = ("one-factor-at-a-time: effects are local to the baseline "
 W_LABEL = ("under a declared W-token context window (a harness "
            "setting, not the model's 1M limit) — applies to V8/V9 "
            "compaction levels; the first-pass family holds none")
+# REQ-LA-016 (R8.11): every results surface states the model identity —
+# carried once by the Scope & caveats disclosure (labels map 'page')
+MODEL_IDENTITY_LABEL = ("glm-5.3-flash via Ollama Cloud (through the HH "
+                        "model proxy) — catalog identity reported, not "
+                        "fingerprinted")
 CATALOG_WINDOW_LABEL = ("catalog window: the hosted participant's "
                         "catalog-reported context — catalog identity "
                         "reported, not fingerprinted")
@@ -2200,11 +2204,7 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
                         "secondary populations"),
             "</div>"]))
 
-    plabels = [p["labels"][k]["text"] for k in sorted(p["labels"])]
     labels = _labels(claims, results=True)
-    labels.extend('<span class="micro">%s</span>' % ESC(x)
-                  for x in [*plabels, FIRST_PASS_LABEL, PIPELINE_LABEL,
-                            OFAT_LABEL, W_LABEL, CATALOG_WINDOW_LABEL])
 
     body = [
         '<h1 class="display-2">%s</h1>' % ESC(title),
@@ -2261,7 +2261,7 @@ def _holm_table(fam):
 _PLAIN_REG = {}
 
 
-def _plain(pkts, block_id, publications=(), verbatim=""):
+def _plain(pkts, block_id, publications=(), verbatim="", record=""):
     """R8.10 (REQ-LB-101/102/134): the block's plain sentences as one
     ``<section data-result>``; nothing over an unpinned/fixture input."""
     root = Path(__file__).resolve().parents[3]
@@ -2273,7 +2273,44 @@ def _plain(pkts, block_id, publications=(), verbatim=""):
                                    records)
     if not sents:
         return ""
-    return sentences.block_html(block_id, sents, verbatim)
+    return sentences.block_html(block_id, sents, verbatim, record)
+
+
+_FINISH = {}
+
+
+def _finish_ctx():
+    """(labels map, suffix set, glossary) — loaded once per checkout."""
+    root = Path(__file__).resolve().parents[3]
+    if root not in _FINISH:
+        if root not in _PLAIN_REG:
+            _PLAIN_REG[root] = sentences.load(root)
+        lex = json.loads((root / sentences.LEXICON_REL).read_text())
+        _FINISH[root] = (_PLAIN_REG[root].doc["labels"],
+                         scope.suffixes(lex),
+                         glossary.load(root, lexicon=lex))
+    return _FINISH[root]
+
+
+def finish(page_html, path, inputs, claims):
+    """R8.11: a page's glossary tooltips (REQ-LB-124 — no script, CSP
+    unchanged) and, on a live results page, its single Scope & caveats
+    disclosure carrying the page's term list (REQ-LB-115). Every page
+    passes through here before it is written."""
+    lmap, sfx, gl = _finish_ctx()
+    out = scope.apply(page_html, path, lmap, sfx, {i.id: i for i in inputs},
+                      claims, globals(), glossary.TERMS_SLOT)
+    live = glossary.TERMS_SLOT in out  # a results page with its term list
+    out, used = glossary.link(gl, out, pages._prefix(path), describe=live)
+    return out.replace(glossary.TERMS_SLOT, glossary.terms_html(gl, used))
+
+
+def glossary_page(claims, calib):
+    """``/glossary/`` from the one glossary source (REQ-LB-123); R8.15
+    owns its layout and navigation entry."""
+    return pages.shell("Glossary", "glossary/",
+                       glossary.page_body(_finish_ctx()[2]),
+                       _labels(claims), "", calib=calib)
 
 
 def _verbatim88(cl):
@@ -2334,10 +2371,7 @@ def phase2_page(sd, pkts, commit):
         '<div class="arm-card"><h3>%s</h3>%s</div>'
         % (ESC(r["id"]), _tree_table(member(r, "integrity")))
         for r in arm_rows)
-    plabels = [p["labels"][k]["text"] for k in sorted(p["labels"])]
     labels = _labels(claims, results=True)
-    labels.extend('<span class="micro">%s</span>' % ESC(x)
-                  for x in [*plabels, FIRST_PASS_LABEL])
     body = [
         '<h1 class="display-2">Phase 2 — comparative overview</h1>',
         '<p class="meta">claim <code>%s</code> · packet disposition %s · '
@@ -2367,7 +2401,6 @@ def _fp_trials_withheld_page(sd, pkts, commit):
     claims = json.loads(sd["claims.json"])["body"]
     t = json.loads(sd["trials-fp.json"])["body"]
     labels = _labels(claims, results=True)
-    labels.append('<span class="micro">%s</span>' % ESC(FIRST_PASS_LABEL))
     body = [
         '<h1 class="display-2">Phase 2 — first-pass trials</h1>',
         '<p class="meta">packet disposition %s</p>'
@@ -2406,8 +2439,6 @@ def phase3_page(sd, pkts, commit):
                % legs_rows)
 
     labels = _labels(claims, results=True)
-    labels.extend('<span class="micro">%s</span>' % ESC(x)
-                  for x in (FIRST_PASS_LABEL, PIPELINE_LABEL))
     if fixture:
         labels.append(pages.fixture_label())
 
@@ -2649,37 +2680,22 @@ def _p4c_section(p, pkts, key="p4c",
            _tree_cell(m["factor"]), _tree_cell(m["label"]))
         for m in cl["exploratory_estimates"]["members"])
 
-    return "".join([
-        "<h2>%s</h2>" % ESC(heading),
-        "" if dating is None else '<p class="meta">%s</p>' % dating,
-        # REQ-LB-007 (R8.8; note 46 F13): the packet's own recorded_at /
-        # ticket are shown as labelled verbatim packet fields — never
-        # rewritten, never presented as the fold's publication date
-        '<p class="meta">%s · schema %s · packet field <code>recorded_at'
-        '</code> %s · packet field <code>ticket</code> %s (verbatim)</p>'
-        % (_span(c["packet_disposition"]), _span(c["schema"]),
-           _span(c["recorded_at"]), _span(c["ticket"])),
-        _pkt_cite(pkts, cite),
-        "" if note is None else '<p class="meta">%s</p>' % ESC(note),
-        '<p class="meta">%s</p>' % _span(c["determinism"]),
-        disp,
-        "<h3>Claims — §8.8 two-statement form verbatim</h3>",
-        '<p class="meta">claims form %s · estimand use %s</p>'
-        % (_span(cl["form"]), _span(c["estimand"]["use_as"])),
-        _plain(pkts, cite[0], publications, _verbatim88(cl))
-        or _verbatim88(cl),
-        _tree_table(cl["labels"], "mandatory labels (verbatim)"),
+    # REQ-LB-120/121: the family verdicts and the member stamps stay
+    # visible; the Full record closes the result block
+    verdicts = [
         "<h3>Family</h3>",
         '<p class="meta">family %s · method %s · α %s · note %s</p>'
         % (_tree_cell(fam.get("id")), _tree_cell(fam.get("method")),
            _ppm_cell(fam.get("alpha_ppm")),
            _tree_cell(fam.get("note"))),
         fam_labels, fam_tbl,
+        "<h3>Contrast members</h3>", "".join(member_cards)]
+    record = [
+        _tree_table(cl["labels"], "mandatory labels (verbatim)"),
         '<p class="meta">exploratory family %s · method %s</p>'
         % (_tree_cell(c["exploratory_family"].get("id")),
            _tree_cell(c["exploratory_family"].get("method"))),
         "<h3>Estimand arms</h3>", arm_tbl,
-        "<h3>Contrast members</h3>", "".join(member_cards),
         "<h3>Population — resolved / unresolved accounting</h3>",
         '<p class="meta">%s slots · %s resolved · %s unresolved · %s '
         'tasks · complete %s</p>'
@@ -2720,7 +2736,34 @@ def _p4c_section(p, pkts, key="p4c",
             transcripts or
             'transcripts — packet-only; the sanitized archive upload '
             'leg was deferred by the operator\'s GATE-G38 verbatim'),
-    ])
+    ]
+    return "".join([
+        "<h2>%s</h2>" % ESC(heading),
+        "" if dating is None else '<p class="meta">%s</p>' % dating,
+        # REQ-LB-007 (R8.8; note 46 F13): the packet's own recorded_at /
+        # ticket are shown as labelled verbatim packet fields — never
+        # rewritten, never presented as the fold's publication date
+        '<p class="meta">%s · schema %s · packet field <code>recorded_at'
+        '</code> %s · packet field <code>ticket</code> %s (verbatim)</p>'
+        % (_span(c["packet_disposition"]), _span(c["schema"]),
+           _span(c["recorded_at"]), _span(c["ticket"])),
+        _pkt_cite(pkts, cite),
+        "" if note is None else '<p class="meta">%s</p>' % ESC(note),
+        '<p class="meta">%s</p>' % _span(c["determinism"]),
+        disp,
+        "<h3>Claims — §8.8 two-statement form verbatim</h3>",
+        '<p class="meta">claims form %s · estimand use %s</p>'
+        % (_span(cl["form"]), _span(c["estimand"]["use_as"])),
+        _plain(pkts, cite[0], publications, _verbatim88(cl),
+               "".join((*verdicts, _full_record(record))))
+        or "".join((_verbatim88(cl), *verdicts, _full_record(record)))])
+
+
+def _full_record(parts):
+    """REQ-LB-121: the block's Full record — the verbatim tables, last
+    in the block and outside the labels-once count (REQ-LB-118)."""
+    return ('<details class="record" data-region="record"><summary>Full '
+            'record</summary>%s</details>' % "".join(parts))
 
 
 def _publication_dating(publications, pkts, input_id):
@@ -2800,11 +2843,7 @@ def phase4_page(sd, pkts, commit, publications=()):
                         "secondary populations"),
             "</div>"]))
 
-    plabels = [p["labels"][k]["text"] for k in sorted(p["labels"])]
     labels = _labels(claims, results=True)
-    labels.extend('<span class="micro">%s</span>' % ESC(x)
-                  for x in [*plabels, FIRST_PASS_LABEL, PIPELINE_LABEL,
-                            OFAT_LABEL, W_LABEL, CATALOG_WINDOW_LABEL])
     if fixture:
         labels.append(pages.fixture_label())
 
@@ -2999,6 +3038,7 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
     written = []
 
     def emit(path, html):
+        html = finish(html, path, inputs, claims)
         if preview is not None:
             html = mark_preview(html, preview)
         if public:
@@ -3104,6 +3144,7 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
             else:
                 emit(path, _absent_page(claims, title, path, reason,
                                         schema, gate, section, calib()))
+    emit("glossary/", glossary_page(claims, calib()))
     # archive markers — one per publication record, each reachable under
     # /archive/<version>/ and marked current or superseded (REQ-XF-140)
     _entries, superseded = changelog_entries(publications)

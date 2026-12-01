@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2) and R8.10's (b2-*) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2) and R8.10/R8.11's (b2-*) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -22,6 +22,7 @@ seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations
   rm -rf "$d/scripts/site/__pycache__" "$d/scripts/site/hhsite/__pycache__"
   cp "$ROOT/scripts/check-site.sh" "$d/scripts/"
   cp "$ROOT/scripts/claims-lexicon.json" "$d/scripts/"
+  cp "$ROOT/scripts/glossary.json" "$d/scripts/"
   cp "$ROOT/docs/evidence.md" "$d/docs/"
   cp "$ROOT/docs/results/phase1-execution-surface-replay.md" "$d/docs/results/"
   cp "$ROOT/docs/results/site-data/"*.json "$d/docs/results/site-data/"
@@ -748,6 +749,87 @@ D=$(seed mut-b2-m4)
 pmut "$D/scripts/site/config/sentences.json" 'was withheld ({v}).' 'was a tie ({v}).'
 S="$TMP/site-m4"; cp -R "$(plain_site "$(seed mut-b2-m4src)" m4src)" "$S"
 expect_leg "sentences" "(b2-m4) plain_banned 'tie' in a template" "$D" "$S"
+
+# R8.11 (REQ-LB-118/120/122/125/128; note 47 F9 B2-M8…M11): the
+# `labels-once` and `gloss` legs and the D-10 text-span provenance.
+D=$(seed mut-b2-r811)
+S=$(plain_site "$D" r811)
+expect ok "(b2) R8.11 seeded tree, caller-built site" "$D" "$S"
+# M9 — a disclosure entry duplicated
+S=$(plain_site "$D" m9)
+pmut "$S/phase-4/index.html" '<ul class="scope-list"><li>' '<ul class="scope-list"><li><span class="scope-entry" data-label-srcs="claims#/labels/results/0" data-xform="none" data-applies="page">finite-manifest scope</span></li><li>'
+expect_leg "labels-once" "(b2-m9) disclosure entry duplicated" "$D" "$S"
+# M10 — a label component dropped from the disclosure
+S=$(plain_site "$D" m10)
+python3 - "$S/phase-4/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+new = re.sub(r'<li><span class="scope-entry" [^>]*>different serving setup</span>.*?</li>', "", t, count=1)
+assert new != t
+open(p, "w").write(new)
+PY
+expect_leg "labels-once" "(b2-m10) label component dropped" "$D" "$S"
+# a paraphrased entry (its text is no form of its sources)
+S=$(plain_site "$D" para)
+pmut "$S/phase-2/index.html" 'data-applies="page">allowlisted agent network<' 'data-applies="page">allow-listed network only<'
+expect_leg "labels-once" "(b2-para) disclosure entry paraphrased" "$D" "$S"
+# REQ-LB-120 — a disposition stamp placed only inside the disclosure
+S=$(plain_site "$D" stamp)
+pmut "$S/phase-4/index.html" '<ul class="scope-list">' '<ul class="scope-list"><li><span class="stamp inconclusive" data-stamp="inconclusive"><span class="stamp-text">moved verdict</span></span></li>'
+expect_leg "labels-once" "(b2-120) stamp only inside the disclosure" "$D" "$S"
+# a results page without its disclosure (the plain banner instead)
+S=$(plain_site "$D" nobox)
+python3 - "$S/phase-3/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+new = re.sub(r'<details class="scope".*?</details></details>', '<span class="micro">internal record; not outside-verified</span>', t, count=1, flags=re.S)
+assert new != t
+open(p, "w").write(new)
+PY
+expect_leg "labels-once" "(b2-once) results page without its disclosure" "$D" "$S"
+# REQ-LB-122 — a D-10 head entry that is not the head of its data-src
+S=$(plain_site "$D" xform)
+pmut "$S/phase-4/index.html" 'data-xform="D-10:head" data-applies="p4-fp" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p4-fp-frozen.json#/labels/hf_context"' 'data-xform="D-10:suffix" data-applies="p4-fp" data-src="docs/build/reports/2026-11-20-fp-w4x-results-p4-fp-frozen.json#/labels/hf_context"'
+expect_leg "provenance" "(b2-xform) D-10 transform misnamed" "$D" "$S"
+# M8 (provenance half) — a §8.8 statement paraphrased inside its blockquote
+S=$(plain_site "$D" m8p)
+python3 - "$S/phase-4/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+new = re.sub(r'(<blockquote class="verbatim"[^>]*>)Not confirmed', r'\1Not quite confirmed', t, count=1)
+assert new != t
+open(p, "w").write(new)
+PY
+expect_leg "provenance" "(b2-m8p) §8.8 statement paraphrased in place" "$D" "$S"
+# a token's aria-describedby target (the page term list) removed
+S=$(plain_site "$D" terms)
+python3 - "$S/phase-4/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+new = re.sub(r'<dl class="terms">.*?</dl>', "", t, count=1, flags=re.S)
+assert new != t
+open(p, "w").write(new)
+PY
+expect_leg "gloss" "(b2-terms) aria-describedby without its term list" "$D" "$S"
+# M11 — a title that is not the glossary short
+S=$(plain_site "$D" m11t)
+python3 - "$S/phase-4/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+new = re.sub(r'(<a class="gloss" href="[^"]*" title=")[^"]*"', r'\1a looser gloss"', t, count=1)
+assert new != t
+open(p, "w").write(new)
+PY
+expect_leg "gloss" "(b2-m11) token title is not its glossary short" "$D" "$S"
+# M11 — a rendered token with no glossary entry (the family match lost)
+D2=$(seed mut-b2-m11)
+pmut "$D2/scripts/glossary.json" '"match": "w4x_unmetered"' '"match": "w4x_metered"'
+expect_leg "gloss" "(b2-m11) token without a glossary entry" "$D2"
+# REQ-LB-126 — a glossary short over 200 characters, or with a bare G<n>
+D2=$(seed mut-b2-126)
+pmut "$D2/scripts/glossary.json" '"short": "ADR-: an architecture decision record."' '"short": "ADR-: a decision record, for example the one taken at G7."'
+S="$TMP/site-126"; cp -R "$(plain_site "$(seed mut-b2-126src)" 126src)" "$S"
+expect_leg "gloss" "(b2-126) glossary short with a bare G<n>" "$D2" "$S"
 
 # validator: a record without a gate readout reference is rejected (AC-9.6-6)
 D=$(pub_seed noreadout one)
