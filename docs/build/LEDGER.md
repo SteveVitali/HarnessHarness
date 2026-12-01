@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.11
-lastCompleted:   R8.10
+nextTicket: R8.12
+lastCompleted:   R8.11
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.10
+chainTip:        claude/harnessharness-r8.11
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-01T16:35:03Z
+updatedAt:       2026-12-01T18:44:35Z
 ```
 
 ## OPEN FINDINGS
@@ -1667,3 +1667,4 @@ updatedAt:       2026-12-01T16:35:03Z
 - 2026-12-01T16:35:03Z — R8.10 repair — blockedOn cleared (cause: the R8.10 worker process lost its GitHub credentials — an opendirectoryd/keychain failure on the host: git osxkeychain "could not read Username", gh x509 OSStatus -26276, uid 501 unresolvable). After the operator's session restart the orchestrator pushed claude/harnessharness-r8.10 (head c192d490) and opened PR #444 against main with --body-file docs/build/pr/R8.10.md; no content change. The worker then finished the close: CI read, BUILD_INDEX row, advance · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01 — R8.10 done — claude/harnessharness-r8.10 · PR #444 · base claude/harnessharness-r8.9 @ def775b0 · plain-language layer I (REQ-LA-004, 007, 008, 009, 014, 015, 017, 113, 226; REQ-LB-023, 101…114, 127, 130…135, 137; aliases REQ-LA-012, REQ-LB-024): hh-site-sentences/1 registry (34 templates K1–K11) + hhsite/sentences.py engine; integer-exact D-2, D-9 rel_change, D-10…D-13 (EXPECTED_IDS D-1…D-13); no-promotion lattice; plain_banned/class_words; plain.json; plain blocks on /phase-2/, /phase-3/, /phase-4/ with the §8.8 pair as blockquote.verbatim; check-site leg 16 `sentences` + `verbatim88`; ADR-0463 (AR-07) + manifest F-05…F-10 · **Verify:** site batteries 14/14 (test_sentences 10/10 legs); check-site 17/17 both profiles + --head; test-check-site OK (75, 16 new B2 mutations); check-publication, test-check-position, drift, revisit, ci-gating, doc checkers working tree + --head OK; fresh-context review 2 blockers/7 should-fix all fixed; Rust/drift/quickstart not run locally (no Rust/schema/README change), run by CI · **Deferrals:** opened DF-R8.10-1…4 · closed none · **Deviations:** AR-07 is ADR-0463 (0462 taken); record-bound p4c.amended@1 renders at page time, outside plain.json (ADR-0463 d3; REQ-LB-114 met-differently); push blocked on credentials, repaired above · size 2,970+29 lines (L ≤ 3,000) · chainTip → claude/harnessharness-r8.10 · next → R8.11 · ci: pass #444@c192d49 (build · test · fmt · drift (macos-latest) 46687234243; cargo-deny (licenses · advisories · bans · sources) 46687234243; gitleaks (full history + PR diff) 46687234243; build · test · fmt · drift (ubuntu-latest) 46687234243) · stack: #444 only (#443 merged to main 2026-12-01T10:49:00Z; origin/main d23161d0 unchanged since — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01T16:51:39Z · **R8.10 close confirmed (after a host credential block).** Coordinator §2.3: the worker's PHASE LOG repair entry cleared blockedOn (host opendirectoryd/keychain failure; the coordinator pushed claude/harnessharness-r8.10 and opened PR #444 after recovery); CURRENT STATE R8.10→R8.11, chainTip claude/harnessharness-r8.10; BUILD_INDEX + runs/R8.10.md present; ci: pass #444@c192d49; guard PASS route DISPATCH — R8.11; DF-R8.10-1…4 opened. This is Round 8's first close repair (§2.3: a second sets blockedOn). Ruling (GATE DECISIONS 2026-12-01T16:51:39Z): ADR-0463 decisions 3/10/11 acknowledged at GATE-G43.
+- 2026-12-01 — R8.11 done — claude/harnessharness-r8.11 · PR #445 · base claude/harnessharness-r8.10 @ da228e11 · plain-language layer II (REQ-LA-016, REQ-LB-115…126, 128, 138, REQ-LH-022; alias REQ-LB-009): one Scope & caveats disclosure per live results page (labels map, display-time D-10/D-11, model identity, verbatim Full record); P4-C Full record closes each block; scripts/glossary.json + glossary.py (anchors/titles, term lists, /glossary/, --glossary-md); check-site legs 17 labels-once + 18 gloss, provenance data-xform · **Verify:** check-site 19/19 both profiles + --head; site batteries 16/16; test-check-site OK (87); check-publication, test-check-position, drift, revisit, ci-gating, doc checkers working tree + --head OK; validator OK; size 1,430+69 (M ≤ 1,500) · **Deferrals:** opened DF-R8.11-1; closed none · **Deviations:** ADR-0464 (engineering choices inside AR-07, to GATE-G43 acknowledgement) · chainTip → claude/harnessharness-r8.11 · next → R8.12 · ci: pass #445@84cf7c3 (build · test · fmt · drift (macos-latest) 46711034561; cargo-deny (licenses · advisories · bans · sources) 46711034561; gitleaks (full history + PR diff) 46711034561; build · test · fmt · drift (ubuntu-latest) 46711034561) · stack: #444 pass (open, base main; origin/main d23161d0 unchanged since #443's merge 2026-12-01T10:49:00Z — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
