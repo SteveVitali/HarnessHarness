@@ -12,7 +12,7 @@
 #   each naming event classes present in the canonical class table parsed
 #   from crates/hh-ledger/src/classes.rs — never mirrored); packets (both
 #   cited packet_ids match the committed executed packets byte-for-byte);
-#   families (docs/experiments.md carries all four families, each card's
+#   families (docs/examples.md carries all four families, each card's
 #   `run` member verbatim); honesty (fixture labels, no causal/efficacy
 #   claims, "input-required is not approval", "scratch is not sandbox",
 #   adaptation-not-causal retained); links (repo-relative links resolve);
@@ -154,7 +154,7 @@ for rel, want in PACKETS.items():
     ok("packets", f"{want} packet pinned + cited")
 
 # ── families: all four cards named with their run commands ───────────
-ex_rel = "docs/experiments.md"
+ex_rel = "docs/examples.md"
 try:
     ex = read_rel(ex_rel)
 except OSError as e:
@@ -204,7 +204,7 @@ except OSError as e:
     nav = ""
     fail("nav", f"cannot read docs/README.md: {e}")
 if nav:
-    for page in ("inspect-a-run.md", "experiments.md"):
+    for page in ("inspect-a-run.md", "examples.md"):
         n = len(re.findall(rf"\[{re.escape(page)}\]|\({re.escape(page)}\)", nav))
         if n < 2:
             fail("nav", f"docs/README.md names {page} fewer than twice")

@@ -162,7 +162,7 @@ except (OSError, KeyError, TypeError, ValueError) as e:
 # word-bounded over the record, evidence.md and the spine.
 
 # ── canon from the frozen supplement (never mirrored by hand) ─────────
-spec_rel = "docs/evidence-and-adoption-spec.md"
+spec_rel = "docs/program/evidence-adoption/evidence-and-adoption-spec.md"
 try:
     spec = read_rel(spec_rel)
 except OSError as e:

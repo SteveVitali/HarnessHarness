@@ -203,7 +203,7 @@ jobs:
           bash scripts/check-position.sh
           bash scripts/check-position.sh --head
 
-      # ci-mode: both — reads committed trace/experiments docs plus the
+      # ci-mode: both — reads committed trace/examples docs plus the
       # pinned executed packets and card run members; a docs-only head that
       # drifts an excerpt, a cited coordinate or a family card must not
       # take the fast path green.
