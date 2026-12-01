@@ -1,6 +1,7 @@
 # Evidence and adoption — research & design note conventions
 
-These conventions apply to the program in [the ledger](../research-ledger.md).
+These conventions apply to the program in [the ledger](../program/evidence-adoption/research-ledger.md);
+the [program index](../program/README.md) lists every program's ledger.
 They adapt the build-memory research-note template to repository inspection,
 external research, experiment design and isolated feasibility work. This guide
 is living; accepted notes are frozen records. Correct an accepted note with a
