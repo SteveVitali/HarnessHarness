@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(v) on its named leg; the clean seed and the
+# fails each mutation (a)–(w) and R8.8's (r88-a)–(r88-g) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -48,6 +48,11 @@ for i in cfg["inputs"]:
 PY
   if [ "${2:-real}" = fp-fixture ]; then
     python3 "$d/scripts/site/build.py" --emit >/dev/null
+  fi
+  if [ "${2:-real}" = pub-real ]; then  # R8.8: the committed records
+    mkdir -p "$d/docs/build/readouts"
+    cp -R "$ROOT/docs/results/publication/." "$d/docs/results/publication/"
+    cp "$ROOT/docs/build/readouts/"*.md "$d/docs/build/readouts/"
   fi
   git -C "$d" init -q >/dev/null
   git -C "$d" config user.email t@t; git -C "$d" config user.name t
@@ -103,17 +108,138 @@ D=$(seed mut-b fp-fixture)
 mutate "$D/scripts/site/hhsite/sitepages.py" 's|("observed-leader group|("#1 observed-leader group|'
 expect_leg "ranks" "(b) ordinal in leader band" "$D"
 
-# (c) phase 2 Available with no packet — availability
+# (c) phase 2 Available with no packet — availability (R8.8: the home
+# channels derive from inputs + records, so the mutation removes phase
+# 2's declared packet from the renderer gate AND stamps the not-live
+# channel 'Available')
 D=$(seed mut-c)
-mutate "$D/scripts/site/hhsite/sitepages.py" 's|"awaits the FP-S gate", "phase-2/"|"available now", "phase-2/"|; s|stamp("absent", "Not yet available"),\n         "available now"|stamp("verified", "Available"),\n         "available now"|'
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-t = t.replace('("P2 · comparative", "phase-2",\n         stamp("absent", "Not yet available"),',
-              '("P2 · comparative", "phase-2",\n         stamp("verified", "Available"),', 1)
+for old, new in (
+        ('"phase-2": frozenset({"p2-fp"})',
+         '"phase-2": frozenset({"p2-fp", "p2-no-such-packet"})'),
+        ('return stamp("absent", "Not yet available"), \\',
+         'return stamp("verified", "Available"), \\')):
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
 open(p, "w").write(t)
 PY
 expect_leg "availability" "(c) phase 2 stamped Available, no packet" "$D"
+
+# (r88-a) R8.8 REQ-LB-002: the 844f199d /phase-2/ state — a live phase whose
+# overview falls back to URL_MAP's generic absent block (no builder) —
+# fails the availability leg, not only 'publication gate pending'.
+D=$(seed mut-r88a)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '        "phase-2/": lambda: phase2_page(bodies, pkts, commit),\n'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, ""))
+PY
+expect_leg "availability" "(r88-a) /phase-2/ falls back to the absent tuple while live" "$D"
+
+# (r88-b) R8.8 REQ-LB-005: a blob link whose commit segment is the
+# pre-R8.8 'unavailable{no .git}' string fails the links leg.
+D=$(seed mut-r88b)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = 'return "%s%s/%s" % (REPO_BLOB, commit, path)'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(
+    old, 'return "%s%s/%s" % (REPO_BLOB, "unavailable{no .git}", path)'))
+PY
+expect_leg "links" "(r88-b) blob/unavailable{no .git}/ link" "$D"
+
+# (r88-c) R8.8 REQ-LB-011: reinserting the 844f199d spend label — markup
+# passed into _val_table's escaping key — fails the hygiene leg.
+D=$(seed mut-r88c)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = 'rows.append(("%s — model" % e["name"], _span(e["usd"])))'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(
+    old, 'rows.append(("<b>%s</b> — model" % e["name"], _span(e["usd"])))'))
+PY
+expect_leg "hygiene" "(r88-c) escaped <b> spend label" "$D"
+
+# (r88-d) R8.8 REQ-LB-019: a generator-side paraphrase of the §8.8
+# confirmatory statement under its own data-src — two builds agree, so
+# determinism stays green; the text-span rule fails provenance.
+D=$(seed mut-r88d)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose">%s</p>' % _span(cl["statement_confirmatory"]),"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="prose"><span%s>Confirmed on 37 held-out tasks.</span></p>' % prov_attrs(cl["statement_confirmatory"]["src"]),"""))
+PY
+expect_leg "provenance" "(r88-d) generator-side §8.8 paraphrase" "$D"
+
+# (r88-e) R8.8 REQ-LB-019: the §8.8 exploratory statement dropped from
+# /phase-4/ — the presence pin fails provenance.
+D=$(seed mut-r88e)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose">%s</p>' % _span(cl["statement_exploratory"]),"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, '"",'))
+PY
+expect_leg "provenance" "(r88-e) §8.8 statement dropped" "$D"
+
+# (r88-f) R8.8 REQ-LB-019: an unregistered presentation transform fails
+# provenance (the registry is closed).
+D=$(seed mut-r88f)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """fmt = ' data-fmt="probability"'"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """fmt = ' data-fmt="rounded"'"""))
+PY
+expect_leg "provenance" "(r88-f) unregistered data-fmt transform" "$D"
+
+# R8.8 public-profile mutations over the committed publication records
+# (the plain seed has none, so it publishes nothing).
+D=$(seed pub-r88 pub-real)
+expect ok "seeded tree with the committed records (public)" --profile public "$D"
+# (r88-g) REQ-LB-001/002: the renderer withholds a record-pinned phase 2
+# (the pre-R8.8 hard-coded public gate) — availability, derived from the
+# records rather than the renderer's own gate, fails.
+D=$(seed mut-r88g pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '            ok = ok and ph in published\n'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(
+    old, '            ok = ok and ph in published and ph != "phase-2"\n'))
+PY
+expect_leg "availability" "(r88-g) record-pinned phase 2 withheld (public)" --profile public "$D"
+# (r88-a, public) the 844f199d /phase-2/ absent tuple under a record
+D=$(seed mut-r88a-pub pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '        "phase-2/": lambda: phase2_page(bodies, pkts, commit),\n'
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, ""))
+PY
+expect_leg "availability" "(r88-a, public) /phase-2/ absent tuple under its record" --profile public "$D"
+# (r88-d, public) the §8.8 paraphrase on the published /phase-4/
+D=$(seed mut-r88d-pub pub-real)
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = """'<p class="prose">%s</p>' % _span(cl["statement_confirmatory"]),"""
+assert t.count(old) == 1
+open(p, "w").write(t.replace(old, """'<p class="prose"><span%s>Confirmed on 37 held-out tasks.</span></p>' % prov_attrs(cl["statement_confirmatory"]["src"]),"""))
+PY
+expect_leg "provenance" "(r88-d, public) §8.8 paraphrase on the published page" --profile public "$D"
 
 # (d) a banned entry inserted — lexicon
 D=$(seed mut-d)

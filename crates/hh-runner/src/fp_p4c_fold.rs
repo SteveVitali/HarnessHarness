@@ -55,10 +55,56 @@ use crate::json_ext::JsonExt;
 
 /// The confirmation packet's schema.
 pub const CONFIRMATION_SCHEMA: &str = "hh-p4-c-confirmation/1";
-/// The ticket that mints it.
+/// The ticket stamp of the frozen 2026-11-26 packet (R7.6) — and,
+/// inherited, of the frozen 2026-11-28 completion packet (note 46 F13).
+/// Kept so the frozen 11-26 packet recomputes byte-identically (r7_6
+/// `ac1`) and the inputs manifests can name the inherited stamp; never a
+/// default for a new emission (REQ-LB-008).
 pub const TICKET: &str = "333_R7.6";
-/// The record date — the window's close date.
+/// The frozen packets' record date (see [`TICKET`]).
 pub const RECORDED_AT: &str = "2026-11-26";
+
+/// The record stamp a fold emission carries — REQ-LB-008 (R8.8): the
+/// `ticket` and `recorded_at` members are emission parameters (the
+/// `p4c_fold` binary reads them from its inputs manifest), not module
+/// constants, so a future amended fold names its own ticket and date.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FoldStamp<'a> {
+    /// The minting ticket id, e.g. `333_R7.6`.
+    pub ticket: &'a str,
+    /// The record date, `YYYY-MM-DD`.
+    pub recorded_at: &'a str,
+}
+
+impl<'a> FoldStamp<'a> {
+    /// A validated stamp: a non-empty single-token ticket and a
+    /// `YYYY-MM-DD` date.
+    pub fn new(ticket: &'a str, recorded_at: &'a str) -> Result<Self, FoldRefusal> {
+        if ticket.is_empty() || ticket.chars().any(char::is_whitespace) {
+            return Err(FoldRefusal::MissingMember(format!(
+                "fold stamp ticket {ticket:?} is not a ticket id"
+            )));
+        }
+        let b = recorded_at.as_bytes();
+        let date_ok = b.len() == 10
+            && b.iter().enumerate().all(|(i, c)| {
+                if i == 4 || i == 7 {
+                    *c == b'-'
+                } else {
+                    c.is_ascii_digit()
+                }
+            });
+        if !date_ok {
+            return Err(FoldRefusal::MissingMember(format!(
+                "fold stamp recorded_at {recorded_at:?} is not YYYY-MM-DD"
+            )));
+        }
+        Ok(FoldStamp {
+            ticket,
+            recorded_at,
+        })
+    }
+}
 /// The frozen primary family id (the prereg's `P4-C1`).
 pub const FAMILY_ID: &str = "P4-C1";
 /// The exploratory family id (member-pair BH family — empty at m = 1).
@@ -558,6 +604,7 @@ pub fn run_fold_c(
     window: Option<&Json>,
     earlier_windows: &[(&str, &Json)],
     input_manifest: &Json,
+    stamp: FoldStamp<'_>,
 ) -> Result<Json, FoldRefusal> {
     let members = prereg_members(prereg)?;
     let planned = prereg
@@ -602,8 +649,8 @@ pub fn run_fold_c(
         check_disposition(&disposition).map_err(FoldRefusal::EnvelopeMismatch)?;
         return Ok(Json::obj([
             ("schema", Json::str(CONFIRMATION_SCHEMA)),
-            ("ticket", Json::str(TICKET)),
-            ("recorded_at", Json::str(RECORDED_AT)),
+            ("ticket", Json::str(stamp.ticket)),
+            ("recorded_at", Json::str(stamp.recorded_at)),
             ("packet_disposition", Json::str(&disposition)),
             ("prereg_disposition", Json::str(withheld)),
             (
@@ -1161,8 +1208,8 @@ pub fn run_fold_c(
 
     let packet = Json::obj([
         ("schema", Json::str(CONFIRMATION_SCHEMA)),
-        ("ticket", Json::str(TICKET)),
-        ("recorded_at", Json::str(RECORDED_AT)),
+        ("ticket", Json::str(stamp.ticket)),
+        ("recorded_at", Json::str(stamp.recorded_at)),
         (
             "packet_disposition",
             Json::str(if confirmed {

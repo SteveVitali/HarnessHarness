@@ -16,3 +16,7 @@ window_history_2=docs/build/reports/2026-11-26-fp-p4c-window-r2-attempt1-native_
 # Outputs: the confirmation packet + sha256 sidecar.
 confirmation=docs/build/reports/2026-11-26-fp-p4c-confirmation.json
 confirmation_sha256=docs/build/reports/2026-11-26-fp-p4c-confirmation.sha256
+# Stamp (REQ-LB-008, R8.8): the packet's ticket/recorded_at are emitter
+# parameters — here the R7.6 packet's own stamp.
+ticket=333_R7.6
+recorded_at=2026-11-26

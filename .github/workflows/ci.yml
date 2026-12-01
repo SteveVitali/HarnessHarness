@@ -237,10 +237,18 @@ jobs:
       # path green. The offline recompute checks (REQ-LB-341) read committed
       # records under docs/build (readouts, reports, PHASE_SPEND) — a
       # docs-only head that drifts one must not take the fast path green.
+      # R8.8 (REQ-LB-018; note 46 F3/F9): the public profile, the
+      # publication records (+ the REQ-LH-009 producer-record leg) and
+      # every scripts/site/tests/ battery run here too, so a head that
+      # breaks the public build fails CI instead of the deploy.
       - name: Results site build + claims/provenance/a11y check
         run: |
           bash scripts/check-site.sh
           bash scripts/check-site.sh --head
+          bash scripts/check-site.sh --profile public
+          bash scripts/check-site.sh --profile public --head
+          bash scripts/check-publication.sh
+          for t in scripts/site/tests/test_*.py; do python3 "$t"; done
           python3 scripts/spend/spend_summary.py --check
 
       # ci-mode: both — validates committed hh-compute-receipt/1 and

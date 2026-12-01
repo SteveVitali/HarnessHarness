@@ -43,7 +43,13 @@ preview banners, private dataset paths and host paths in rendered pages
   (admission-record order; no measurement values).
 - `config/origins.json` — `hh-site-origins/1`: the declared origin set
   (`asset_origins`, `dataset_origins`, `dataset_hosts`) the
-  `no-third-party` leg enforces; empty while the dataset stays private.
+  `no-third-party` leg enforces; `dataset_origins` stays empty by decision
+  (Q-L21 — declaring it would wake the transcript viewer).
+- `hhsite/sitekeys.py` — R8.8: the F19 site-data key shape
+  (value/text/absent/derived objects with `src`; `read_key` is the
+  renderer accessor) and the closed registry of presentation transforms
+  the provenance leg's text-span rule recomputes (REQ-LB-019). Later
+  rendering rows import it, never re-implement it.
 - `fixtures/phase1.json` — the phase-1 fixture (labelled `fixture`;
   internal profile only).
 - `tests/` — `test_tokens.py` (committed ratio test; `--selftest` is
@@ -59,9 +65,9 @@ python3 scripts/site/build.py --emit          # write docs/results/site-data/ (h
 python3 scripts/site/build.py --check         # drift leg: rebuild byte-equals committed
 python3 scripts/site/build.py --out <dir>     # render the internal profile
 python3 scripts/site/build.py --out <dir> --profile public   # the deployable profile
-bash scripts/check-site.sh                    # the fourteen §9.4 legs (internal)
-bash scripts/check-site.sh --profile public   # the same legs on the deployable tree
-bash scripts/check-publication.sh             # hh-site-publication/1 + manifest rows
+bash scripts/check-site.sh                    # the fifteen §9.4 legs (internal)
+bash scripts/check-site.sh --profile public   # the same legs on the deployable tree (CI too, R8.8)
+bash scripts/check-publication.sh             # hh-site-publication/1 + manifest rows + producer-record leg
 python3 scripts/spend/spend_summary.py --check  # hh-spend-summary/1 recompute byte-equality
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock

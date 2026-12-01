@@ -7,12 +7,23 @@ Legs over a real --out build of the phase-1 + always-present pages:
   calibration block complete; digest+count recomputed             (AC-13)
   dispositions typed tiles same structure; unmet{s1_failed}       (AC-14)
   no-js/determinism: figures pre-rendered; two builds one sha256  (AC-10)
+  commit      R8.8 REQ-LB-004: source commit from the repository root —
+              ordinary .git, worktree .git file, GITHUB_SHA, typed absent
+              with no repository link (note 46 F11)
+  method      R8.8 REQ-LB-006: /method/ sections from pinned inputs,
+              each gated on its own phase's record in public (F12)
+  home        R8.8 REQ-LB-010: a reading per published phase, confound
+              slot refs, the display numeral wraps (F15)
+  channels    R8.8 REQ-LB-026: internal home channels derive from the
+              declared inputs and the records, never constants (F10)
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
 import ast
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -176,12 +187,176 @@ def leg_pages(tmp):
            + sitepages.tree_sha256(out)[:12])
 
 
+def _git(*a, cwd):
+    subprocess.run(["git", *a], cwd=str(cwd), check=True,
+                   capture_output=True)
+
+
+def leg_commit(tmp):
+    """REQ-LB-004: git rev-parse HEAD at the root (ordinary .git and a
+    worktree's .git file), then GITHUB_SHA, else a typed absent that
+    renders no link. Each case fails on the pre-R8.8 reader (which read
+    <scripts>/.git and returned 'unavailable{no .git}' for a worktree)."""
+    n0 = fails
+    repo = Path(tmp) / "repo"
+    repo.mkdir()
+    _git("init", "-q", cwd=repo)
+    for k, v in (("user.email", "t@t"), ("user.name", "t")):
+        _git("config", k, v, cwd=repo)
+    (repo / "f").write_text("x\n")
+    _git("add", "f", cwd=repo)
+    _git("commit", "-qm", "seed", cwd=repo)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo),
+                          capture_output=True, text=True).stdout.strip()
+    env = {}
+    if sitepages.source_commit(repo, env=env) != head[:12]:
+        fail("commit", "ordinary .git: %r != HEAD"
+             % sitepages.source_commit(repo, env=env))
+    wt = Path(tmp) / "wt"
+    _git("worktree", "add", "-q", "--detach", str(wt), cwd=repo)
+    if not (wt / ".git").is_file():
+        fail("commit", "worktree fixture has no .git file")
+    if sitepages.source_commit(wt, env=env) != head[:12]:
+        fail("commit", "worktree .git file: %r != HEAD"
+             % sitepages.source_commit(wt, env=env))
+    bare = Path(tmp) / "nogit"
+    bare.mkdir()
+    if sitepages.source_commit(bare, env=env) is not None:
+        fail("commit", "no .git: not a typed absent")
+    sha = "a" * 40
+    if sitepages.source_commit(bare, env={"GITHUB_SHA": sha}) != sha[:12]:
+        fail("commit", "GITHUB_SHA fallback not taken")
+    if sitepages.source_commit(bare, env={"GITHUB_SHA": "unavailable"}) \
+            is not None:
+        fail("commit", "a non-hex GITHUB_SHA accepted")
+    if sitepages.blob_href(None, "x") is not None \
+            or sitepages._receipt({"sha256": "0" * 64, "schema": "s",
+                                   "path": "x"}, None)["href"] is not None:
+        fail("commit", "typed absent still builds a repository link")
+    rail = sitepages.components.receipt_rail({"sha256": "…1", "href": None})
+    if "<a " in rail or "no repository link" not in rail:
+        fail("commit", "receipt rail links a typed-absent commit")
+    if "<a " in sitepages._repo_link(None, "docs/x.md"):
+        fail("commit", "record link rendered without a commit")
+    if fails == n0:
+        ok("commit", "root rev-parse (.git dir + worktree file), "
+           "GITHUB_SHA, typed absent without a link")
+
+
+def leg_channels(tmp):
+    """REQ-LB-026: the internal channels follow the inputs + records —
+    dropping phase 3's inputs turns its channel absent with the URL
+    map's gate; dropping the records turns the live channels to 'no
+    publication record'; the head record's gate names the detail."""
+    n0 = fails
+    inputs, digest, bodies = build.emit_bodies()
+    pubs = build.load_publications(inputs)
+
+    def chans(inp, recs):
+        heads = sitepages.publication.chain_heads(recs)
+        live = sitepages.phases_live(inp, recs, False)
+        pk = {"inputs": inp, "_digest": digest}
+        pk.update({i.id: {"path": i.path, "schema": i.schema,
+                          "sha256": i.sha256} for i in inp})
+        h = sitepages.home_page(bodies, pk, None, live=live, heads=heads)
+        return {m.group(1): (strip_tags(m.group(2)), m.group(3))
+                for m in re.finditer(
+                    r'<h3>(P\d)[^<]*</h3><p>(.*?)</p><p class="micro">'
+                    r'([^<]*)</p>', h, re.S)}
+    c = chans(inputs, pubs)
+    g4 = re.search(r"GATE-G[0-9]+", sitepages.publication.chain_heads(
+        pubs)["phase-4"][1]["gate_row"]).group(0)
+    if c.get("P4", ("", ""))[1] != "published — %s" % g4:
+        fail("channels", "P4 detail %r does not name the head gate %s"
+             % (c.get("P4"), g4))
+    drop3 = [i for i in inputs if i.id not in ("p3-l1", "p3-l3")]
+    c3 = chans(drop3, pubs)
+    if c3.get("P3", ("", ""))[1] != "awaits the G-L1 gate" \
+            or "Not yet available" not in c3["P3"][0]:
+        fail("channels", "P3 without its inputs: %r" % (c3.get("P3"),))
+    c0 = chans(inputs, [])
+    if any(c0[k][1] != "internal — no publication record"
+           for k in ("P2", "P3", "P4")):
+        fail("channels", "no records yet a channel claims a gate: %r" % c0)
+    if fails == n0:
+        ok("channels", "P2–P4 states follow the inputs and head records")
+
+
+def leg_method(tmp):
+    """REQ-LB-006 (note 46 F12): /method/ fills L1, scan coverage,
+    missingness and the prereg references from already-pinned inputs —
+    each citing its packet — and gates each section on its own phase's
+    record in public (only phase-1 records → the other sections gated,
+    no phase-2/3/4 provenance)."""
+    n0 = fails
+    inputs, digest, bodies = build.emit_bodies()
+    pubs = build.load_publications(inputs)
+    paths = {i.id: i.path for i in inputs}
+    phase_of = {"p3-l1": "phase-3", "p2-fp": "phase-2",
+                "p4c-confirm": "phase-4"}
+    for n, keep in enumerate(({"phase-1", "phase-2", "phase-3",
+                               "phase-4"},
+                              {"phase-1"}, {"phase-1", "phase-2"})):
+        recs = [r for r in pubs if r[1]["phase"] in keep]
+        label = "records for %s" % sorted(keep)
+        out = Path(tmp) / ("method-%d" % n)
+        sitepages.build(out, inputs, digest, bodies, profile="public",
+                        publications=recs)
+        h = (out / "method" / "index.html").read_text()
+        for pid, ph in phase_of.items():
+            cited = 'data-src="%s#' % paths[pid] in h
+            if cited != (ph in keep):
+                fail("method", "%s: %s cited=%s" % (label, pid, cited))
+            gated = "gated on the %s record" % ph in h
+            if gated == (ph in keep):
+                fail("method", "%s: %s section gated=%s" % (label, ph, gated))
+        if len(keep) == 4 and 'class="absent"' in h:
+            fail("method", "%s: a section still renders absent" % label)
+    if fails == n0:
+        ok("method", "sections from pinned inputs; gated per phase record")
+
+
+def leg_home(tmp):
+    """REQ-LB-010 (note 46 F15): the public home shows a reading for
+    every published phase from existing site-data (each with its
+    packet provenance); confounds sharing a task carry their slot ref;
+    the display numeral wraps (CSS)."""
+    n0 = fails
+    inputs, digest, bodies = build.emit_bodies()
+    pubs = build.load_publications(inputs)
+    out = Path(tmp) / "home-public"
+    sitepages.build(out, inputs, digest, bodies, profile="public",
+                    publications=pubs)
+    h = (out / "index.html").read_text()
+    paths = {i.id: i.path for i in inputs}
+    for ph, pid in (("phase-2", "p2-fp"), ("phase-3", "p3-l2"),
+                    ("phase-4", "p4c-confirm-completion")):
+        if ph in {d["phase"] for _r, d in pubs} and \
+                'data-src="%s#' % paths[pid] not in h:
+            fail("home", "no %s reading citing %s" % (ph, pid))
+    p1 = json.loads(bodies["phase1.json"])["body"]
+    for c in p1["confounds"]:
+        if c["slot_ref"]["text"] not in h:
+            fail("home", "confound %s lacks its slot ref"
+                 % c["task_id"]["text"])
+    css = (SITE / "assets" / "site.css").read_text()
+    m = re.search(r"^\.reading \{([^}]*)\}", css, re.M)
+    if not m or "overflow-wrap: anywhere" not in m.group(1):
+        fail("home", ".reading does not wrap (overflow-wrap)")
+    if fails == n0:
+        ok("home", "readings for every published phase; slot refs; wrap")
+
+
 def main():
     if len(sys.argv) > 1:
         print("test_sitepages: usage: test_sitepages.py", file=sys.stderr)
         return 2
     with tempfile.TemporaryDirectory(prefix="hh-sitepages-test.") as tmp:
         leg_pages(tmp)
+        leg_commit(tmp)
+        leg_channels(tmp)
+        leg_method(tmp)
+        leg_home(tmp)
     print("test_sitepages: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

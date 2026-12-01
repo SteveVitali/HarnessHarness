@@ -322,6 +322,36 @@ def checked_pin_errors(rel, record, current_inputs, repo_root):
         return [str(e)]
 
 
+def superseded_rels(records):
+    """The repo-relative paths a record's ``supersedes`` names — the
+    append-only history behind each phase's head (one definition: the
+    build gate, the renderer's dating and the batteries read it)."""
+    out = set()
+    for _rel, doc in records:
+        sup = doc.get("supersedes")
+        if isinstance(sup, str):
+            out.add(sup if "/" in sup else "%s/%s" % (PUB_DIR_REL, sup))
+    return out
+
+
+def chain_heads(records):
+    """{phase: (rel, doc)} — the head of each phase's supersession chain
+    (the operative record; R8.8 REQ-LB-007 dates the phase-4 completion
+    fold from it). Ties on an unsuperseded pair keep the later
+    ``recorded_at`` (check-publication refuses a second unsuperseding
+    record, so a well-formed directory has exactly one head)."""
+    gone = superseded_rels(records)
+    heads = {}
+    for rel, doc in records:
+        if rel in gone:
+            continue
+        cur = heads.get(doc["phase"])
+        if cur is None or str(doc.get("recorded_at", "")) >= \
+                str(cur[1].get("recorded_at", "")):
+            heads[doc["phase"]] = (rel, doc)
+    return heads
+
+
 def published_phases(records, current_inputs, repo_root):
     """The phases a public build may render: those pinned by a valid
     record whose input set matches exactly. A record for a phase whose

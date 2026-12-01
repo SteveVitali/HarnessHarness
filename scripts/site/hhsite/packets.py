@@ -58,6 +58,10 @@ class Input(object):
         self.schema = entry["schema"]
         self.phase = entry["phase"]
         self.format = entry.get("format", "json")
+        # the declared admission flags (X-07) — the renderer gates the
+        # public phase-2 pages on a *frozen* p2-fp (REQ-LB-001)
+        self.fixture = entry.get("fixture") is True
+        self.frozen = entry.get("frozen") is True
         f = self.repo_root / self.path
         if not f.is_file():
             raise Refusal("input %r missing: %s" % (self.id, self.path))

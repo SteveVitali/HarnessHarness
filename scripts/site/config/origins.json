@@ -1,6 +1,6 @@
 {
   "schema": "hh-site-origins/1",
-  "note": "R6.6 (F2-f/F2-g) — the declared origin set the no-third-party leg enforces (REQ-XF-009, REQ-XF-132). Pages load assets only from the Pages origin itself; outbound anchors are allowed; dataset_origins is the REQ-XF-132 runtime exception — empty while the receipt dataset stays private (C-07, HUMAN-H17). A dataset-host URL anywhere in the site fails the leg until this list declares the indexed public origin.",
+  "note": "R6.6 (F2-f/F2-g) — the declared origin set the no-third-party leg enforces (REQ-XF-009, REQ-XF-132). Pages load assets only from the Pages origin itself; outbound anchors are allowed; dataset_origins is the REQ-XF-132 runtime exception — empty by decision: the receipt dataset is public since HUMAN-H17 (2026-11-19), but declaring its origin would wake the dormant transcript viewer, an operator decision outside Round 8 (Q-L21; launch spec §7.6.2). Outbound reference links get their own declared list (reference_links, REQ-LB-337, R8.9). Until then a dataset-host URL anywhere in the site fails the leg (corrected by R8.8, REQ-LB-022).",
   "asset_origins": [],
   "dataset_origins": [],
   "dataset_hosts": ["huggingface.co"]

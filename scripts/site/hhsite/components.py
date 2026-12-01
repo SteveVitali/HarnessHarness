@@ -152,11 +152,16 @@ def monogram(code, name=""):
 
 # ── receipt rail (packet short sha · schema · date · link) ─────────────
 def receipt_rail(receipt, prefix=""):
+    """``href: None`` is a typed absent source commit (REQ-LB-004): the
+    rail names the packet but renders no repository link."""
+    href = receipt.get("href", "#")
+    link = ('<span class="micro">no repository link</span>'
+            if href is None else
+            '<a href="%s">packet ↗</a>' % ESC(prefix + href))
     return ('<aside class="receipt-rail">pkt <b>%s</b><br>%s<br>%s<br>'
-            '<a href="%s">packet ↗</a></aside>'
+            '%s</aside>'
             % (ESC(receipt.get("sha256", "—")), ESC(receipt.get("schema", "—")),
-               ESC(receipt.get("date", "—")),
-               ESC(prefix + receipt.get("href", "#"))))
+               ESC(receipt.get("date", "—")), link))
 
 
 # ── absent state + numberless skeleton (REQ-XF-114) ────────────────────

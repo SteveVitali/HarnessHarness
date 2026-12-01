@@ -15,6 +15,8 @@ Files emitted (design/39 F8; REQ-XF-120):
   claims.json    — labels, bounds and refusals for /limits/;
   changelog.json — publication-record-derived entries (none exist).
 """
+import re
+
 from . import derive
 from .packets import field
 from .values import Refusal, absent, derived, text, value
@@ -80,7 +82,7 @@ def _counts_tree(inp, ptr):
         return [_counts_tree(inp, "%s/%d" % (ptr, n))
                 for n in range(len(raw))]
     if isinstance(raw, int) and not isinstance(raw, bool):
-        return value(raw, "count", src)
+        return value(raw, tree_unit(ptr), src)
     return text(str(raw), src)
 
 
@@ -169,6 +171,11 @@ def phase1(inputs):
         confounds.append({
             "disposition": _t(xcheck, "/confounds/%d/disposition" % n),
             "kind": _t(xcheck, "/confounds/%d/kind" % n),
+            # R8.8 (REQ-LB-010; note 46 F15): two confounds of one task
+            # differ by slot — the home tile shows which
+            "slot_ref": _t(xcheck, "/confounds/%d/slot_ref" % n)
+            if _present(xcheck, "/confounds/%d/slot_ref" % n)
+            else absent("not_computed", reason="no slot_ref in packet"),
             "task_id": _t(xcheck, "/confounds/%d/task_id" % n),
         })
 
@@ -461,9 +468,30 @@ def spend(inputs):
 
 
 # ── method.json ────────────────────────────────────────────────────────
+def _method_or_absent(pkt, builder, awaits, gate, reason):
+    """A method section filled from an already-pinned input, or its
+    typed absent when the input is not declared / lacks the member."""
+    if pkt is None:
+        return absent("not_yet_available", awaits=awaits, gate=gate,
+                      reason=reason)
+    try:
+        return builder(pkt)
+    except Refusal:
+        return absent("not_yet_available", awaits=awaits, gate=gate,
+                      reason=reason)
+
+
 def method(inputs):
+    """method.json — the pre-registration hub. R8.8 (REQ-LB-006; note 46
+    F12): the four sections the generator used to hard-code absent render
+    from inputs already pinned — L1 from p3-l1; scan coverage and
+    missingness from p2-fp (+ the p4c-confirm population); the
+    pre-registration references from p4c-confirm — each section naming
+    the phase whose record gates it in the public profile. Rendering
+    the prereg/scan packets themselves would be an input-set change."""
     i = _by_id(inputs)
     repairs, dev = i["s4-repairs"], i["deviations"]
+    l1, p2, p4c = i.get("p3-l1"), i.get("p2-fp"), i.get("p4c-confirm")
 
     departures = []
     for n, d in enumerate(dev.resolve("/departures")):
@@ -477,19 +505,51 @@ def method(inputs):
             "repair": _t(dev, "/repairs/%d/repair" % n),
         })
 
+    def prereg(p):
+        return {"input_manifest": _tree(p, "/input_manifest"),
+                "prereg": _tree(p, "/prereg"),
+                "recorded_at": _t(p, "/recorded_at")}
+
+    def parity(p):
+        return {k: _t(p, "/%s" % k) for k in
+                ("canon_version", "label", "parity", "pass_id",
+                 "recorded_at", "result")}
+
+    def arms(p, member):
+        # the arm id is the packet's object key (a structural scalar)
+        return [{"arm": h,
+                 member: _tree_or_absent(
+                     p, "/harnesses/%s/%s" % (_esc(h), member))}
+                for h in sorted(p.resolve("/harnesses"))]
+
+    def missing(p):
+        return {"p2_completion": arms(p, "completion")}
+
+    out_missing = _method_or_absent(
+        p2, missing, "hh-comparative-results/1", "FP-RESULTS",
+        "no results packet")
+    # the P4-C population is phase-4 content — its own section, gated on
+    # the phase-4 record (never riding the phase-2 section's gate)
+    p4c_pop = _method_or_absent(
+        p4c, lambda p: {"p4c_population": {
+            k: _tree_or_absent(p, "/population/%s" % k)
+            for k in ("kind", "resolved", "slots", "tasks", "unresolved")}},
+        "hh-p4-c-confirmation/1", "GATE-G38", "no confirmation packet")
+
+    def sec(name, phase, obj):
+        """A section carries ``values`` or, when absent, ``state``."""
+        key = "state" if isinstance(obj.get("state"), str) else "values"
+        return {"name": name, "phase": phase, key: obj}
+
     return {
         "sections": [
-            {"name": "Pre-registration",
-             "state": absent("not_yet_available",
-                             awaits="comparative_protocol/1",
-                             gate="FP-PREREG",
-                             reason="no pre-registration packet")},
-            {"name": "Parity status (L1 / L2)",
-             "state": absent("not_yet_available",
-                             awaits="hh-l1-conformance/1",
-                             gate="G-L1",
-                             reason="L1 gate not reached")},
-            {"name": "Egress allowlist policy",
+            sec("Pre-registration", "phase-4", _method_or_absent(
+                p4c, prereg, "comparative_protocol/1", "FP-PREREG",
+                "no pre-registration packet")),
+            sec("Parity status (L1 / L2)", "phase-3", _method_or_absent(
+                l1, parity, "hh-l1-conformance/1", "G-L1",
+                "L1 gate not reached")),
+            {"name": "Egress allowlist policy", "phase": "phase-1",
              "values": {
                  "admission_mechanism": _t(repairs,
                                            "/admission/mechanism"),
@@ -500,18 +560,16 @@ def method(inputs):
                  "egress_profile": _t(repairs,
                                       "/admission/egress_profile"),
              }},
-            {"name": "Scan coverage — Scanned / Unreadable / "
-                     "No trajectory / Scan error / Not scanned",
-             "state": absent("not_yet_available",
-                             awaits="answer-scan/1",
-                             gate="FP-RESULTS",
-                             reason="no scan packet")},
-            {"name": "Missingness and completion envelopes",
-             "state": absent("not_yet_available",
-                             awaits="hh-comparative-results/1",
-                             gate="FP-RESULTS",
-                             reason="no results packet")},
+            sec("Scan coverage — Scanned / Unreadable / No trajectory / "
+                "Scan error / Not scanned", "phase-2", _method_or_absent(
+                    p2, lambda p: {"arms": arms(p, "integrity")},
+                    "answer-scan/1", "FP-RESULTS", "no scan packet")),
+            sec("Missingness and completion envelopes", "phase-2",
+                out_missing),
+            sec("Missingness — P4-C held-out population", "phase-4",
+                p4c_pop),
             {"name": "Discordances and repairs register",
+             "phase": "phase-1",
              "values": {"departures": departures,
                         "repairs": repairs_reg}},
         ],
@@ -1083,6 +1141,24 @@ def _is_marker(raw):
     return isinstance(raw, dict) and raw.get("state") in MARKER_STATES
 
 
+# REQ-LB-017 (R8.8; note 46 F22): the deep projection assigns real units
+# by member name — every *_ppm member is ppm (D-2 percent display), a
+# bare ``micros`` or a *_usd_micros / *_micros_usd / cost_micros member
+# is micro-USD (D-1/D-2). ``*_hours_micros`` are micro-hours (a count).
+_MICROS_USD_KEYS = re.compile(r"^(micros|.*_usd_micros|.*_micros_usd|"
+                              r"cost_micros)$")
+
+
+def tree_unit(ptr):
+    """The unit of an integer packet member at JSON pointer ``ptr``."""
+    key = ptr.rsplit("/", 1)[-1]
+    if key.endswith("_ppm"):
+        return "ppm"
+    if _MICROS_USD_KEYS.match(key):
+        return "micros_usd"
+    return "count"
+
+
 def _tree(inp, ptr):
     """Deep verbatim copy of a packet member: leaves become value/text
     objects carrying per-member pointers; a typed marker {state,…} stays
@@ -1102,7 +1178,7 @@ def _tree(inp, ptr):
     if isinstance(raw, bool):
         return value(raw, "flag", src)
     if isinstance(raw, int):
-        return value(raw, "count", src)
+        return value(raw, tree_unit(ptr), src)
     if raw is None:
         return absent("not_computed",
                       reason="null member in packet: %s" % ptr)
@@ -1606,7 +1682,8 @@ FILES = {
                             "record")),
     "spend.json": (spend, ("parity-t3", "s4-repairs", "study-r559",
                            "deviations", "record")),
-    "method.json": (method, ("s4-repairs", "deviations")),
+    "method.json": (method, ("s4-repairs", "deviations", "p3-l1", "p2-fp",
+                             "p4c-confirm")),
     "claims.json": (claims, ("estimators", "record")),
     "tfp.json": (tfp, ("p2-fp",)),
     "phase3.json": (phase3, ("p3-l1", "p3-l2", "p3-l3")),
