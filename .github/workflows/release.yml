@@ -1,19 +1,31 @@
-# HarnessHarness release — L4.5 / ADR-0380 (c). Builds the three installable
-# binaries (`hh`, `hh-kernel`, `hh-helper`) for the ADR's v0.1.0 target set:
+# HarnessHarness release — ADR-0459 (v0.2.0; supersedes ADR-0380 (c) for
+# v0.2.0). Builds the three installable binaries (`hh`, `hh-kernel`,
+# `hh-helper` — option (a), Q-L14 "Three, as now") for four targets:
 #   aarch64-apple-darwin      — macos-latest (native arm64 runner)
 #   x86_64-apple-darwin       — macos-latest, cross-built via `rustup target
 #                               add` (no hosted Intel runner is relied upon)
-#   x86_64-unknown-linux-gnu  — ubuntu-latest (native)
-#   aarch64-unknown-linux-gnu — ubuntu-24.04-arm (native; public repo)
-# Windows is deliberately excluded for v0.1.0 (ADR-0380 (c)): the helper's
-# containment backends are seatbelt (macOS) and podman (Linux) only — a
-# Windows build would ship without its containment floor.
+#   x86_64-unknown-linux-gnu  — ubuntu-22.04 (native; glibc 2.35)
+#   aarch64-unknown-linux-gnu — ubuntu-22.04-arm (native; glibc 2.35)
+# The Linux legs build on Ubuntu 22.04 so the binaries load on glibc ≥ 2.35
+# systems (v0.1.0's ubuntu-latest build needed GLIBC_2.39; note 54 F13); a
+# step fails if any binary needs a newer glibc and prints the floor.
+# Windows stays excluded (no containment backend for hh-helper).
 #
-# Triggers: tag `v*` (builds + attaches the archives and SHA256SUMS to the
-# GitHub Release) and `workflow_dispatch` (dry mode — builds and uploads the
-# same archives as workflow artifacts, no release). Every `uses:` is pinned
-# by commit SHA (the `# v…` comment names the version dependabot tracks),
-# matching the ci.yml convention (ADR-0378).
+# Each archive carries the binaries plus LICENSE-MIT, LICENSE-APACHE,
+# README.md, THIRD_PARTY_NOTICES.md and CHANGELOG.md; the staging, tag
+# guard, glibc floor, notes extraction and smokes are
+# scripts/release-steps.sh subcommands (self-tested by
+# scripts/ci/test-release-steps.sh); this file's contract is linted by
+# scripts/ci/check-release-workflow.sh (GATE DECISIONS 2026-11-30T23:56:16Z).
+#
+# Triggers: tag `v*` — the tag must equal v<workspace version>; builds,
+# then creates a DRAFT GitHub Release whose notes are the CHANGELOG section
+# for the version, verbatim. Publishing the draft is a separate confirmed
+# act (REL-3, `gh release edit vV --draft=false --latest`), never this
+# workflow. `workflow_dispatch` is the dry mode (REL-1): builds and uploads
+# the same archives as workflow artifacts, no release. Every `uses:` is
+# pinned by commit SHA (the `# v…` comment names the version dependabot
+# tracks), matching the ci.yml convention (ADR-0378).
 name: release
 
 on:
@@ -37,18 +49,27 @@ jobs:
         include:
           - os: macos-latest
             target: aarch64-apple-darwin
+            native: true
           # no hosted Intel runner is relied upon — x86_64-apple-darwin is
-          # cross-built on the arm64 runner via `rustup target add`
-          # (ADR-0380 (c)'s recorded contingency).
+          # cross-built on the arm64 runner via `rustup target add`; its
+          # smokes are skipped (the binaries cannot run on the arm64 host
+          # without Rosetta) and the skip is printed.
           - os: macos-latest
             target: x86_64-apple-darwin
-          - os: ubuntu-latest
+            native: false
+          - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-          - os: ubuntu-24.04-arm
+            native: true
+          - os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
+            native: true
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Tag runs fail before any build unless ref_name == v<workspace version>.
+      - name: Tag guard
+        run: bash scripts/release-steps.sh tag-guard "${{ github.ref_type }}" "${{ github.ref_name }}"
 
       # rust-toolchain.toml pins 1.94 (the declared rust-version — the same
       # toolchain the released bits are tested under); the cross leg adds
@@ -62,51 +83,67 @@ jobs:
       - name: Fetch pinned dependencies
         run: cargo fetch --locked --target ${{ matrix.target }}
 
+      # Only the three archive binaries (not the gnu hh-cell-relay build).
       - name: Build release binaries
         run: |
           cargo build --release --locked --target "${{ matrix.target }}" \
-            -p hharness-cli -p hharness-kernel -p hharness-helper
+            -p hharness-cli -p hharness-kernel -p hharness-helper \
+            --bin hh --bin hh-kernel --bin hh-helper
+
+      - name: glibc floor (fails above 2.35)
+        if: runner.os == 'Linux'
+        run: |
+          T="${{ matrix.target }}"
+          bash scripts/release-steps.sh glibc-floor 2.35 \
+            "target/${T}/release/hh" "target/${T}/release/hh-kernel" "target/${T}/release/hh-helper"
 
       - name: Stage archive + checksum
+        id: dist
         run: |
           set -euo pipefail
           T="${{ matrix.target }}"
-          VER="$(sed -n '/\[workspace\.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          NAME="hharness-${VER}-${T}"
-          mkdir -p "stage/${NAME}"
-          cp "target/${T}/release/hh" "target/${T}/release/hh-kernel" \
-             "target/${T}/release/hh-helper" "stage/${NAME}/"
-          tar -czf "${NAME}.tar.gz" -C stage "${NAME}"
-          if command -v sha256sum >/dev/null; then
-            sha256sum "${NAME}.tar.gz" > "${NAME}.sha256"
+          VER="$(bash scripts/release-steps.sh version)"
+          bash scripts/release-steps.sh stage "$T" "$VER" "target/${T}/release" dist | tee stage.log
+          grep '^name=' stage.log >> "$GITHUB_OUTPUT"
+
+      - name: Smoke (hh --help, sibling-discovery hh doctor)
+        run: |
+          if [ "${{ matrix.native }}" = true ]; then
+            bash scripts/release-steps.sh smoke "dist/${{ steps.dist.outputs.name }}"
           else
-            shasum -a 256 "${NAME}.tar.gz" > "${NAME}.sha256"
+            echo "smoke skipped: ${{ matrix.target }} is cross-built on ${{ matrix.os }} and cannot run here"
           fi
-          cat "${NAME}.sha256"
-          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
-        id: dist
 
       - name: Upload archive artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.dist.outputs.name }}
           path: |
-            ${{ steps.dist.outputs.name }}.tar.gz
-            ${{ steps.dist.outputs.name }}.sha256
+            dist/${{ steps.dist.outputs.name }}.tar.gz
+            dist/${{ steps.dist.outputs.name }}.sha256
           if-no-files-found: error
 
   release:
-    name: GitHub Release (tag only)
+    name: GitHub Release draft (tag only)
     # workflow_dispatch is the dry mode: artifacts only, no release.
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: dist
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     permissions:
-      contents: write # creates the GitHub Release on tag runs
+      contents: write # creates the draft GitHub Release on tag runs
     steps:
       # checkout is required: `gh release create --verify-tag` shells to git
-      # (the v0.1.0 tag run failed without it — fatal: not a git repository).
+      # (the v0.1.0 tag run failed without it — fatal: not a git repository),
+      # and the notes come from the checked-out CHANGELOG.md.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tag guard
+        run: bash scripts/release-steps.sh tag-guard "${{ github.ref_type }}" "${{ github.ref_name }}"
+
+      - name: Release notes (CHANGELOG section, verbatim)
+        run: |
+          VER="$(bash scripts/release-steps.sh version)"
+          bash scripts/release-steps.sh notes "$VER" CHANGELOG.md release-notes.md
 
       - name: Download all target archives
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -115,7 +152,7 @@ jobs:
           merge-multiple: true
           path: release
 
-      - name: Combined SHA256SUMS + release
+      - name: Combined SHA256SUMS + draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,7 +160,7 @@ jobs:
           cat release/*.sha256 > release/SHA256SUMS
           cat release/SHA256SUMS
           (cd release && sha256sum -c SHA256SUMS)
-          gh release create "${{ github.ref_name }}" --verify-tag \
+          gh release create "${{ github.ref_name }}" --verify-tag --draft \
             --title "HarnessHarness ${{ github.ref_name }}" \
-            --notes "E1 reference build ${{ github.ref_name }} — see CHANGELOG.md. Archives: hh, hh-kernel, hh-helper per target (SHA256SUMS signed list attached)." \
+            --notes-file release-notes.md \
             release/*.tar.gz release/SHA256SUMS

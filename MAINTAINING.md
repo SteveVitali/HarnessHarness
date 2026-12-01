@@ -14,42 +14,72 @@ maintainer policy here; the three rows closed `converted-to-policy`
 
 ## Releasing
 
-Releases are an operator act. During the launch chain,
-[HUMAN-H7](docs/build/readouts/HUMAN-H7.md) owns that decision; the checks below
-support it. Publishing an archive does not by itself close the launch gate or
-earn the `public` evidence class. [Project status](docs/status.md) distinguishes
-available artifacts from recorded readiness.
+Releases are operator acts. The agent may run a release step only under a
+signed confirmation entry for that act id in the gate's readout (for v0.2.0,
+GATE-G44: REL-1, REL-2, REL-4, REL-3). The checks below support that
+decision. Publishing an archive does not by itself earn the `public`
+evidence class. [Project status](docs/status.md) distinguishes available
+artifacts from recorded readiness. The v0.2.0 binary set, runners, archive
+contents, publish set and rollback rules are recorded in
+[ADR-0459](docs/adr/ADR-0459-v0.2.0-release-binaries-runners-publish-and-rollback.md).
 
 1. **Version.** `Cargo.toml` `[workspace.package].version` is the single
-   version source — every member carries `version.workspace = true`. Bump
-   it once per release; the launch release is `0.1.0`.
+   version source; every member inherits it. Bump it with
+   `bash scripts/bump-version.sh <old> <new>`. The script edits the workspace
+   version and exactly the intra-workspace path-dependency requirements
+   counted by `cargo metadata`. It refuses on a count mismatch, runs
+   `cargo update --workspace --offline`, refuses a lock change outside the
+   workspace entries, and prints the counts. Then
+   `bash scripts/check-publish-metadata.sh` must pass at the new version. The
+   bump is the last code change before the tag.
 2. **CHANGELOG.md.** Keep a Changelog format: work accumulates under
-   `## [Unreleased]`; at release, rename the section `## [x.y.z] —
-   <YYYY-MM-DD>` (UTC date) and open a fresh `## [Unreleased]` above it.
-3. **Tag.** `v<x.y.z>` on the merged `main` commit, pushed by the operator.
-4. **Release workflow.** [release.yml](.github/workflows/release.yml) builds
-   `hh`, `hh-kernel`, and `hh-helper` for macOS arm64/x86_64 and Linux
-   x86_64/aarch64 (Windows excluded), with a `SHA256SUMS` manifest. A
-   `workflow_dispatch` run uploads workflow artifacts only. **Pushing a
-   `v*` tag triggers publication of a GitHub Release**, not a draft; the
-   operator must make the release decision before pushing the tag.
-5. **Publish order.** `cargo publish` runs crate-by-crate in dependency
-   order over the publish set (fixtures, plugins and test-support crates
-   are `publish = false`). [scripts/publish-order.sh](scripts/publish-order.sh)
-   prints that order, checks registry names, and runs
-   `cargo publish --workspace --dry-run`.
-   crates.io ownership of the `hharness` + `hharness-<x>` names is checked
-   at publish time — a name collision is a stop-and-ask, never a rename or
-   a quiet drop from the set. Publish readiness is pre-checked by
-   `scripts/check-publish-metadata.sh` (manifest metadata and publish edges)
-   and `scripts/check-docsrs.sh` (docs.rs render settings) under ADR-0380;
-   both run on CI's full path.
+   `## [Unreleased]`; at release, the section becomes `## [x.y.z] —
+   <YYYY-MM-DD>` (UTC date). `python3 scripts/changelog-candidates.py
+   <from-tag> <to-ref> <rounds>` lists the ticket-keyed candidates; the
+   prose is hand-written and cites ticket ids. `bash scripts/check-changelog.sh
+   <x.y.z>` checks the header form and that every bullet cites ids that
+   landed. That section, verbatim, becomes the release notes.
+3. **Publish readiness.** `bash scripts/publish-order.sh --check-only
+   --expect-count 50` derives the publish set (50 crates for 0.2.0,
+   including `hharness-runner`) and its topological order, then reads
+   crates.io for each name. Verdicts at the target version: `free`,
+   `ours-update` (an existing crate owned by the recorded owner set, version
+   absent), `already-published` (only with `--resume`), `VERSION_EXISTS` and
+   `TAKEN`. The last two, and any inconclusive read, stop with exit 3 for an
+   operator decision. Run `cargo publish --workspace --dry-run` (the script's
+   default last phase), `scripts/check-publish-metadata.sh` and
+   `scripts/check-docsrs.sh` on the committed release tree before the
+   publish act.
+4. **Release dry run (REL-1).** `gh workflow run release.yml --ref main`
+   while `main` is at the merged-main SHA. [release.yml](.github/workflows/release.yml)
+   builds `hh`, `hh-kernel` and `hh-helper` for macOS arm64/x86_64 and
+   Linux x86_64/aarch64 (Linux on `ubuntu-22.04`/`ubuntu-22.04-arm`;
+   Windows excluded). It fails if a Linux binary needs a glibc newer than
+   2.35 and prints the floor. Each archive carries `LICENSE-MIT`,
+   `LICENSE-APACHE`, `README.md`, `THIRD_PARTY_NOTICES.md` and
+   `CHANGELOG.md`, and the native legs smoke `hh --help` and a
+   sibling-discovery `hh doctor`. A dispatch run uploads workflow artifacts
+   only.
+5. **Tag (REL-2).** An annotated `v<x.y.z>` on the merged `main` SHA whose
+   required checks and REL-1 run are green. The tag run fails unless the tag
+   equals `v<workspace version>`, then creates a **draft** GitHub Release
+   whose notes are the CHANGELOG section. Verify the assets against
+   `SHA256SUMS` before going on.
+6. **Crates (REL-4).** From a clean worktree whose `HEAD` is the tag's
+   commit: `bash scripts/publish-order.sh --publish --from-tag v<x.y.z>
+   --confirm <readout> --act REL-4`. It refuses without a signed
+   confirmation entry for the act, publishes crate by crate in topological
+   order, skips crates already at the version, backs off on HTTP 429/5xx,
+   never uses `--allow-dirty`, and writes a dated per-crate log. Install the
+   runner with `cargo install --locked hharness-runner --bin hh-runner`; it
+   is published but not re-exported by the `hharness` facade.
+7. **Publish the release (REL-3).** After the assets are verified and the
+   crates are published: `gh release edit v<x.y.z> --draft=false --latest`.
 
-The name-availability check currently treats any existing crate as taken,
-including one already owned by this project. It is an initial-publication
-check, not an ownership check for later releases. If it stops, review registry
-ownership and the publication state with the operator; a successful package
-dry-run alone does not establish that the full set was published.
+**Rollback.** A published crate version is never replaced: rollback is a
+confirmed `cargo yank --version <x.y.z> <crate>` plus a patch release. A
+draft release can be deleted before it is published. The tag can be deleted
+only before the first crate publishes and is never moved after that.
 
 ## Evidence classes
 

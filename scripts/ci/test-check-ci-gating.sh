@@ -36,6 +36,14 @@ if bash "$LINT" "$ROOT/.github/workflows/ci.yml" >/dev/null 2>"$TMP/e"; then
 else
   bad "real ci.yml rejected: $(cat "$TMP/e")"
 fi
+# R8.5: --readers alone is the full lint's readers scan (gated scripts
+# collected from ci.yml), so the real tree's gated-script allowlist entries
+# are live, not stale — the mode the release-workflow lint step runs.
+if bash "$LINT" --readers >/dev/null 2>"$TMP/e"; then
+  say "ok  real --readers scan"
+else
+  bad "real --readers scan rejected: $(cat "$TMP/e")"
+fi
 export CI_GATING_ALLOW="$TMP/empty.allow" CI_GATING_ROOT="$TMP/nohits"
 
 # --- step-mode violations ------------------------------------------------------
