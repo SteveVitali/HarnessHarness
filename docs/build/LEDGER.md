@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.12
-lastCompleted:   R8.11
+nextTicket: R8.13
+lastCompleted:   R8.12
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.11
+chainTip:        claude/harnessharness-r8.12
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-01T18:44:35Z
+updatedAt:       2026-12-01T21:05:03Z
 ```
 
 ## OPEN FINDINGS
@@ -1670,3 +1670,4 @@ updatedAt:       2026-12-01T18:44:35Z
 - 2026-12-01T16:51:39Z · **R8.10 close confirmed (after a host credential block).** Coordinator §2.3: the worker's PHASE LOG repair entry cleared blockedOn (host opendirectoryd/keychain failure; the coordinator pushed claude/harnessharness-r8.10 and opened PR #444 after recovery); CURRENT STATE R8.10→R8.11, chainTip claude/harnessharness-r8.10; BUILD_INDEX + runs/R8.10.md present; ci: pass #444@c192d49; guard PASS route DISPATCH — R8.11; DF-R8.10-1…4 opened. This is Round 8's first close repair (§2.3: a second sets blockedOn). Ruling (GATE DECISIONS 2026-12-01T16:51:39Z): ADR-0463 decisions 3/10/11 acknowledged at GATE-G43.
 - 2026-12-01 — R8.11 done — claude/harnessharness-r8.11 · PR #445 · base claude/harnessharness-r8.10 @ da228e11 · plain-language layer II (REQ-LA-016, REQ-LB-115…126, 128, 138, REQ-LH-022; alias REQ-LB-009): one Scope & caveats disclosure per live results page (labels map, display-time D-10/D-11, model identity, verbatim Full record); P4-C Full record closes each block; scripts/glossary.json + glossary.py (anchors/titles, term lists, /glossary/, --glossary-md); check-site legs 17 labels-once + 18 gloss, provenance data-xform · **Verify:** check-site 19/19 both profiles + --head; site batteries 16/16; test-check-site OK (87); check-publication, test-check-position, drift, revisit, ci-gating, doc checkers working tree + --head OK; validator OK; size 1,430+69 (M ≤ 1,500) · **Deferrals:** opened DF-R8.11-1; closed none · **Deviations:** ADR-0464 (engineering choices inside AR-07, to GATE-G43 acknowledgement) · chainTip → claude/harnessharness-r8.11 · next → R8.12 · ci: pass #445@84cf7c3 (build · test · fmt · drift (macos-latest) 46711034561; cargo-deny (licenses · advisories · bans · sources) 46711034561; gitleaks (full history + PR diff) 46711034561; build · test · fmt · drift (ubuntu-latest) 46711034561) · stack: #444 pass (open, base main; origin/main d23161d0 unchanged since #443's merge 2026-12-01T10:49:00Z — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01T18:50:57Z · **R8.11 close confirmed; ADR-0464 accepted by the operator.** Coordinator §2.3: CURRENT STATE R8.11→R8.12, chainTip claude/harnessharness-r8.11; BUILD_INDEX + runs/R8.11.md present; worker ci: pass #445@84cf7c3 · stack #444 pass; guard PASS route DISPATCH — R8.12; DF-R8.11-1 opened. External state: origin/main d23161d0 unchanged; #444 and #445 open (stacked).
+- 2026-12-01 — R8.12 done — claude/harnessharness-r8.12 · PR #446 · base claude/harnessharness-r8.11 @ 01aebdfd · claims register + trace tool (E2-T1; REQ-LA-001, 013, 018; REQ-LE-002, 111…124; REQ-LH-044): register.json generated from Appendix B; shared tokenizer; trace.py + check-claims-trace.sh, eleven legs, hh-claims-trace/1 records + --verify-record; five @short variants; kit_banned; NR-01 + line census · **Verify:** test-check-claims-trace 43 OK (28 per-leg mutations, 9 invalidations); test_claims 7/7; register --check OK; site batteries OK; check-site 19/19 both profiles + --head; test-check-site 87 OK; doc checkers working tree + --head; validator OK; size 1,500 (M ≤ 1,500) · **Deferrals:** opened DF-R8.12-1; closed none (DF-R8.10-4 verification delivered, flip held — check-history reads DF- flips as rewrites; operator question) · **Deviations:** ADR-0465 (engineering choices, for acknowledgement) · chainTip → claude/harnessharness-r8.12 · next → R8.13 · ci: pass #446@a5bcbcc (build · test · fmt · drift (macos-latest) 46738530496; cargo-deny (licenses · advisories · bans · sources) 46738530496; gitleaks (full history + PR diff) 46738530496; build · test · fmt · drift (ubuntu-latest) 46738530496) · stack: #446 only (#444 merged 2026-12-01T19:33:05Z, #445 merged 2026-12-01T19:43:50Z; origin/main 6a62b312 = operator merges of chain PRs — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
