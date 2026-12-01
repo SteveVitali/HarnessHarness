@@ -14,6 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
+use std::path::PathBuf;
 
 use hharness_embed_client_generated::{
     AttendanceDeclaration, AttendanceSource, AttendanceValue, InvocationRecord, OutputFormat,
@@ -25,10 +26,12 @@ use crate::boundary::{Boundary, CliError, ProcessBoundary};
 use crate::exit_class::{
     exit_class_for_kernel_error, exit_class_for_terminal, terminal_of, ExitClass,
 };
+use crate::help::{self, Form, PreDispatch};
 use crate::invocation::{
     build_invocation, bypass_without_containment, missing_budget, parse_attendance, parse_format,
     resolve_attendance, resolve_format, stdin_digest, text_block, InvocationError, Tty,
 };
+use crate::kernel::{self, FsProbe, Program};
 
 /// The attended-mode prompt — a labelled `stderr` ask answered on `stdin`.
 pub type PromptFn<'a> = &'a mut dyn FnMut(&str) -> Option<String>;
@@ -48,8 +51,18 @@ pub struct Io<'a> {
     /// `HH_STORE_ROOT`/`HH_WORKSPACE_ROOT`-class env for the kernel
     /// child (binding (b)), and `HH_KERNEL_CMD` lookup.
     pub kernel_env: Vec<(String, String)>,
-    /// The kernel command for binding (b) (default `hh-kernel`).
+    /// The kernel program for binding (b): the packaged default
+    /// `hh-kernel` until `run()` resolves it, then the program it chose
+    /// (recorded as the instrument record's `kernel_cmd`).
     pub kernel_cmd: String,
+    /// `current_exe()` — the anchor of sibling kernel discovery
+    /// (ADR-0458 D4). `None` in tests or when unavailable: the sibling
+    /// steps then report `n/a{reason}` and are skipped.
+    pub exe_path: Option<PathBuf>,
+    /// The resolution `run()` spawned (`{program, via, searched}`); `None`
+    /// over a boundary this invocation did not spawn (the in-process
+    /// binding).
+    pub kernel_resolution: Option<Json>,
     /// stdout — the command's result channel only (ADR-0169 D1).
     pub out: &'a mut dyn Write,
     /// stderr — progress, warnings, prompts.
@@ -82,28 +95,171 @@ pub struct CliOutcome {
 
 // ── entry ──────────────────────────────────────────────────────────────
 
-/// The binary's entry: spawn the binding-(b) kernel child, run the
-/// command.
+/// The binary's entry: answer the kernel-free pre-dispatch step (help,
+/// `--version`, the usage/unknown-noun/missing-verb refusals), then
+/// resolve and spawn the binding-(b) kernel child and run the command.
+/// `config explain` makes no boundary call and runs kernel-free.
 pub fn run(argv: &[String], io: &mut Io) -> CliOutcome {
+    if let Some(o) = pre_dispatch(argv, io) {
+        return o;
+    }
     let parsed = match parse_args(argv) {
         Ok(p) => p,
         Err(e) => return finish(io, Err(CliError::Invocation(e)), None),
     };
-    let cmd = parsed
-        .flag("kernel-cmd")
-        .or_else(|| io.env_lookup("HH_KERNEL_CMD"))
-        .unwrap_or_else(|| io.kernel_cmd.clone());
-    let mut b = match ProcessBoundary::spawn(&cmd, &io.kernel_env) {
+    if (parsed.noun.as_str(), parsed.verb.as_str()) == ("config", "explain") {
+        return run_with(&mut NoKernel, argv, io);
+    }
+    let resolution = match kernel::resolve(
+        parsed.flag("kernel-cmd").as_deref(),
+        &io.kernel_env,
+        io.exe_path.as_deref(),
+        &FsProbe,
+    ) {
+        Ok(r) => r,
+        Err(u) => {
+            let out = CliOutcome {
+                class: ExitClass::InfrastructureFailure,
+                result: result_record(
+                    "infrastructure_failure",
+                    &Json::obj([
+                        ("message", Json::str(u.message())),
+                        ("kernel_search", u.kernel_search()),
+                    ]),
+                    ExitClass::InfrastructureFailure,
+                ),
+            };
+            emit_result(io, &out, None);
+            return out;
+        }
+    };
+    io.kernel_cmd = resolution.program.display();
+    io.kernel_resolution = Some(resolution.to_json());
+    let spawned = match &resolution.program {
+        Program::Command(c) => ProcessBoundary::spawn(c, &io.kernel_env),
+        Program::Path(p) => ProcessBoundary::spawn_program(p, &[], &io.kernel_env),
+    };
+    let mut b = match spawned {
         Ok(b) => b,
+        // Name the source: an explicit value that fails is reported, never
+        // replaced by a discovered kernel (ADR-0261 D1; ADR-0458 D4).
+        Err(CliError::Transport(m)) => {
+            let source = match resolution.via {
+                kernel::Via::Flag => "--kernel-cmd",
+                kernel::Via::Environment => "HH_KERNEL_CMD",
+                kernel::Via::Sibling => "beside hh",
+                kernel::Via::Path => "PATH",
+            };
+            return finish(
+                io,
+                Err(CliError::Transport(format!("{m} (kernel from {source})"))),
+                None,
+            );
+        }
         Err(e) => return finish(io, Err(e), None),
     };
     run_with(&mut b, argv, io)
 }
 
+/// The boundary a kernel-free command runs over: every operation is a
+/// transport refusal, so a command that unexpectedly called the boundary
+/// fails loudly instead of spawning a kernel.
+struct NoKernel;
+
+impl Boundary for NoKernel {
+    fn call(&mut self, method: &str, _params: &Json) -> Result<Json, CliError> {
+        Err(CliError::Transport(format!(
+            "{method}: this command makes no boundary call (kernel-free)"
+        )))
+    }
+    fn poll_frame(
+        &mut self,
+    ) -> Result<Option<hharness_embed_client_generated::StreamNotification>, CliError> {
+        Err(CliError::Transport("kernel-free command".into()))
+    }
+    fn poll_upcall(&mut self) -> Result<Option<(String, Json)>, CliError> {
+        Err(CliError::Transport("kernel-free command".into()))
+    }
+    fn hello_result(&self) -> Option<&hharness_embed_client_generated::HelloResult> {
+        None
+    }
+}
+
+/// The shared kernel-free pre-dispatch step (ADR-0458 D1/D2), called by
+/// both `run()` and `run_with()` before any spawn or boundary call: help
+/// (text on stdout, exit `ok`; one typed `help` record under `--format
+/// json|jsonl`), `hh --version`, and the `usage` / `unknown_command` /
+/// `missing_verb` refusals. `None` → parse and dispatch.
+fn pre_dispatch(argv: &[String], io: &mut Io) -> Option<CliOutcome> {
+    let refusal = match help::scan(argv, VALUE_FLAGS) {
+        PreDispatch::Proceed => return None,
+        PreDispatch::Help(topic, form) => {
+            let rec = result_record("help", &help::payload(topic), ExitClass::Ok);
+            let _ = match form {
+                Form::Record => writeln!(io.out, "{}", rec.to_canonical_string()),
+                Form::Text => write!(io.out, "{}", help::text(topic)),
+            };
+            return Some(CliOutcome {
+                class: ExitClass::Ok,
+                result: rec,
+            });
+        }
+        PreDispatch::CliVersion(form) => {
+            let version = env!("CARGO_PKG_VERSION");
+            let rec = result_record(
+                "cli_version",
+                &Json::obj([
+                    (
+                        "cli",
+                        Json::str(concat!("hh-cli/", env!("CARGO_PKG_VERSION"))),
+                    ),
+                    ("version", Json::str(version)),
+                ]),
+                ExitClass::Ok,
+            );
+            let _ = match form {
+                Form::Record => writeln!(io.out, "{}", rec.to_canonical_string()),
+                Form::Text => writeln!(io.out, "hh {version}"),
+            };
+            return Some(CliOutcome {
+                class: ExitClass::Ok,
+                result: rec,
+            });
+        }
+        PreDispatch::Usage => {
+            let _ = write!(io.err, "{}", help::top_text());
+            inv(
+                "usage",
+                "hh",
+                "no command given — run `hh help` for the command list",
+            )
+        }
+        PreDispatch::UnknownCommand(path) => inv(
+            "unknown_command",
+            &path,
+            "unknown command — no catch-all, no abbreviation matching (N-1); \
+             run `hh help` for the command list",
+        ),
+        PreDispatch::MissingVerb(noun) => {
+            let _ = write!(io.err, "{}", help::noun_text(noun));
+            inv(
+                "missing_verb",
+                noun,
+                &format!("`hh {noun}` needs a verb — run `hh help {noun}`"),
+            )
+        }
+    };
+    Some(finish(io, Err(refusal), None))
+}
+
 /// Run one command over an already-connected boundary — the generated
 /// client over `hh-kernel serve`, or the in-process service in the
-/// conformance suite (identical behaviour, AC-K4-2).
+/// conformance suite (identical behaviour, AC-K4-2). The pre-dispatch
+/// step runs first, so help never reaches the boundary here either.
 pub fn run_with(b: &mut dyn Boundary, argv: &[String], io: &mut Io) -> CliOutcome {
+    if let Some(o) = pre_dispatch(argv, io) {
+        return o;
+    }
     let parsed = match parse_args(argv) {
         Ok(p) => p,
         Err(e) => return finish(io, Err(CliError::Invocation(e)), None),
@@ -261,7 +417,7 @@ pub struct Parsed {
 
 /// Flags that take a value — the closed set; an unknown `--x` is an
 /// `invocation_error`, never silently ignored.
-const VALUE_FLAGS: &[&str] = &[
+pub(crate) const VALUE_FLAGS: &[&str] = &[
     "definition",
     "format",
     "attendance",
@@ -336,7 +492,7 @@ const VALUE_FLAGS: &[&str] = &[
     "profile",
 ];
 
-const SWITCHES: &[&str] = &[
+pub(crate) const SWITCHES: &[&str] = &[
     "no-input", "bypass", "takeover", "follow", "cancel", "help", "dry-run",
     // R5.28 — `experiment close --partial` forwards `partial: true`
     // verbatim (the boundary's partial-close member).
@@ -364,19 +520,19 @@ impl Parsed {
 fn parse_args(argv: &[String]) -> Result<Parsed, InvocationError> {
     let mut it = argv.iter().skip(1).peekable();
     let noun = it.next().cloned().unwrap_or_default();
+    // Help, bare `hh` and unknown nouns are answered by the pre-dispatch
+    // step before parsing (ADR-0458 D1/D2); this guard only keeps a direct
+    // caller honest.
     if noun.is_empty() || noun == "help" || noun == "--help" || noun == "-h" {
         return Err(InvocationError::at(
             "usage",
             "hh",
-            "usage: hh run <verb> | hh approval <verb> | hh version | hh doctor",
+            "no command given — run `hh help` for the command list",
         ));
     }
-    let single = matches!(
-        noun.as_str(),
-        // S4.12 — `serve`/`acp` are verb-less surface commands: the
-        // operand is positional, never a sub-verb (§7.1 C1 row).
-        "version" | "doctor" | "compact" | "serve" | "acp"
-    );
+    // S4.12 — `serve`/`acp` are verb-less surface commands: the operand is
+    // positional, never a sub-verb (§7.1 C1 row). One home: the help table.
+    let single = crate::help::is_single(&noun);
     let verb = if single {
         noun.clone()
     } else {
@@ -1001,15 +1157,23 @@ fn resolve(
 
 /// The `InstrumentRecord` member — whether credentials were supplied is
 /// recorded (`provided`), never the credentials.
+///
+/// `kernel_cmd` is the program actually spawned and `kernel_source` its
+/// discovery step (`flag|environment|sibling|path`, ADR-0458 D6); over a
+/// boundary this invocation did not spawn, `kernel_source` is absent.
 fn instrument_record(io: &Io) -> Json {
-    Json::obj([
+    let mut m: Vec<(&'static str, Json)> = vec![
         (
             "cli",
             Json::str(concat!("hh-cli/", env!("CARGO_PKG_VERSION"))),
         ),
         ("kernel_cmd", Json::str(io.kernel_cmd.clone())),
         ("credentials_provided", Json::Bool(false)),
-    ])
+    ];
+    if let Some(via) = io.kernel_resolution.as_ref().and_then(|r| r.get("via")) {
+        m.push(("kernel_source", via.clone()));
+    }
+    Json::obj(m)
 }
 
 // ── dispatch ───────────────────────────────────────────────────────────
@@ -1021,8 +1185,8 @@ fn dispatch(p: &Parsed, b: &mut dyn Boundary, io: &mut Io, argv: &[String]) -> C
         r.map_err(|e| (e, OutputFormat::Json))
     };
     match (p.noun.as_str(), p.verb.as_str()) {
-        ("version", _) => go(cmd_version(b, io)),
-        ("doctor", _) => go(cmd_doctor(b, io)),
+        ("version", _) => go(cmd_version(b, io, p)),
+        ("doctor", _) => go(cmd_doctor(b, io, p)),
         ("run", "start") => go(cmd_run_start(b, io, p, argv)),
         ("run", "events") => go(cmd_run_events(b, io, p, argv)),
         ("run", "status") => go(cmd_run_status(b, io, p, argv)),
@@ -1639,7 +1803,10 @@ fn cmd_compact(
 /// (`HH_*`) > `project` > `user` > `packaged`. `project`/`user` carry no
 /// keys at this stage — the CLI reads no config files yet; the layers
 /// are declared `absent`, never invented. A pure surface function: no
-/// session opens, nothing is ledgered.
+/// session opens, nothing is ledgered, and `run()` answers it without a
+/// kernel. The `kernel_cmd` entry adds `resolution` — the program
+/// discovery would spawn and how, or `n/a{reason:"unresolved"}` (ADR-0458
+/// D6; discovery is not a sixth layer).
 fn cmd_config_explain(
     _b: &mut dyn Boundary,
     io: &mut Io,
@@ -1680,15 +1847,28 @@ fn cmd_config_explain(
     };
     let preset = resolve_preset(p).map_err(CliError::Invocation)?;
     let trust_store_env = io.env_lookup("HH_TRUST_STORE").map(Json::str);
+    let mut kernel_entry = entry(
+        "kernel_cmd",
+        vec![
+            ("session", p.flag("kernel-cmd").map(Json::str)),
+            ("environment", io.env_lookup("HH_KERNEL_CMD").map(Json::str)),
+            ("packaged", Some(Json::str("hh-kernel"))),
+        ],
+    );
+    let resolution = match kernel::resolve(
+        p.flag("kernel-cmd").as_deref(),
+        &io.kernel_env,
+        io.exe_path.as_deref(),
+        &FsProbe,
+    ) {
+        Ok(r) => r.to_json(),
+        Err(u) => u.to_json(),
+    };
+    if let Json::Obj(m) = &mut kernel_entry {
+        m.insert("resolution".to_string(), resolution);
+    }
     let all = vec![
-        entry(
-            "kernel_cmd",
-            vec![
-                ("session", p.flag("kernel-cmd").map(Json::str)),
-                ("environment", io.env_lookup("HH_KERNEL_CMD").map(Json::str)),
-                ("packaged", Some(Json::str("hh-kernel"))),
-            ],
-        ),
+        kernel_entry,
         entry(
             "format",
             vec![
@@ -1789,6 +1969,19 @@ fn cmd_config_explain(
             .collect(),
         None => all,
     };
+    if r.format == OutputFormat::Human {
+        let mut rows: Vec<(String, String)> = Vec::new();
+        for e in &entries {
+            let key = e.get("key").and_then(Json::as_str).unwrap_or("");
+            let source = e.get("source").and_then(Json::as_str).unwrap_or("absent");
+            let effective = e.get("effective").map(human_value).unwrap_or_default();
+            rows.push((key.to_string(), format!("{effective} ({source})")));
+            if let Some(res) = e.get("resolution") {
+                rows.push((format!("{key}.resolution"), human_resolution(res)));
+            }
+        }
+        write_summary(io, &rows);
+    }
     ok_outcome(
         "config_explain",
         Json::obj([
@@ -2966,12 +3159,28 @@ fn cmd_fleet(
 // ── program commands ───────────────────────────────────────────────────
 
 /// `version` → the negotiated `hello` facts (kernel descriptor +
-/// identity); no ledger effect.
-fn cmd_version(b: &mut dyn Boundary, io: &mut Io) -> Result<(CliOutcome, OutputFormat), CliError> {
+/// identity); no ledger effect. `hh --version` is the kernel-free CLI
+/// version (pre-dispatch); this verb keeps its kernel-facts contract.
+fn cmd_version(
+    b: &mut dyn Boundary,
+    io: &mut Io,
+    p: &Parsed,
+) -> Result<(CliOutcome, OutputFormat), CliError> {
+    let format = explicit_format(p, io)?;
     let h = b
         .hello_result()
         .ok_or_else(|| CliError::Transport("no hello negotiated".into()))?;
-    let format = resolve_format(None, false, io.tty.stdout).map_err(CliError::Invocation)?;
+    if format == OutputFormat::Human {
+        let stability = stability_summary(&h.stability);
+        write_summary(
+            io,
+            &[
+                ("cli".into(), env!("CARGO_PKG_VERSION").into()),
+                ("kernel".into(), h.kernel.version.clone()),
+                ("stability".into(), stability),
+            ],
+        );
+    }
     ok_outcome(
         "version",
         Json::obj([
@@ -2988,21 +3197,124 @@ fn cmd_version(b: &mut dyn Boundary, io: &mut Io) -> Result<(CliOutcome, OutputF
 }
 
 /// `doctor` → `hello` connectivity + identity diagnostics; failures are
-/// the exit classes, never silent.
-fn cmd_doctor(b: &mut dyn Boundary, io: &mut Io) -> Result<(CliOutcome, OutputFormat), CliError> {
+/// the exit classes, never silent. `kernel_resolution` names the kernel
+/// this invocation spawned and how it was found (ADR-0458 D6), or
+/// `n/a{reason}` over a boundary it did not spawn.
+fn cmd_doctor(
+    b: &mut dyn Boundary,
+    io: &mut Io,
+    p: &Parsed,
+) -> Result<(CliOutcome, OutputFormat), CliError> {
+    let format = explicit_format(p, io)?;
     let h = b
         .hello_result()
         .ok_or_else(|| CliError::Transport("no hello negotiated".into()))?;
-    let format = resolve_format(None, false, io.tty.stdout).map_err(CliError::Invocation)?;
+    let resolution = io
+        .kernel_resolution
+        .clone()
+        .unwrap_or_else(|| kernel::na("not spawned by this invocation"));
+    if format == OutputFormat::Human {
+        let hash = &h.kernel.schema_hash;
+        let short = hash.get(..hash.len().min(19)).unwrap_or(hash);
+        write_summary(
+            io,
+            &[
+                ("connectivity".into(), "ok".into()),
+                ("kernel".into(), h.kernel.version.clone()),
+                (
+                    "schema_hash".into(),
+                    if short.len() < hash.len() {
+                        format!("{short}...")
+                    } else {
+                        short.into()
+                    },
+                ),
+                ("kernel_resolution".into(), human_resolution(&resolution)),
+            ],
+        );
+    }
     ok_outcome(
         "doctor",
         Json::obj([
             ("connectivity", Json::str("ok")),
             ("kernel", h.kernel.to_json()),
             ("negotiated", h.negotiated.to_json()),
+            ("kernel_resolution", resolution),
         ]),
         format,
     )
+}
+
+/// `--format` honoured, else the ADR-0169 D2 default (`human` on a TTY,
+/// `json` piped) — REQ-LD-110.
+fn explicit_format(p: &Parsed, io: &Io) -> Result<OutputFormat, CliError> {
+    let flag = p
+        .flag("format")
+        .map(|f| parse_format(&f))
+        .transpose()
+        .map_err(CliError::Invocation)?;
+    resolve_format(flag, false, io.tty.stdout).map_err(CliError::Invocation)
+}
+
+// ── human summaries (stderr; ADR-0169 D1/D2, ADR-0458 D7) ───────────────
+
+/// A value for a human summary: `n/a{reason}` renders as `n/a (reason)` —
+/// distinct from `0` and blank (ADR-0169 D2); a string renders bare.
+fn human_value(j: &Json) -> String {
+    if let Some(reason) = j
+        .get("n/a")
+        .and_then(|n| n.get("reason"))
+        .and_then(Json::as_str)
+    {
+        return format!("n/a ({reason})");
+    }
+    match j {
+        Json::Str(s) => s.clone(),
+        Json::Null => "absent".into(),
+        other => other.to_canonical_string(),
+    }
+}
+
+/// The per-operation `stability` map as tier counts
+/// (`"<n> operations: <k> stable, <j> experimental"`) — the full map stays
+/// in the result record.
+fn stability_summary(stability: &Json) -> String {
+    match stability {
+        Json::Obj(ops) => {
+            let mut tiers: BTreeMap<String, usize> = BTreeMap::new();
+            for v in ops.values() {
+                let tier = v
+                    .get("tier")
+                    .and_then(Json::as_str)
+                    .unwrap_or("untiered")
+                    .to_string();
+                *tiers.entry(tier).or_default() += 1;
+            }
+            let parts: Vec<String> = tiers.iter().map(|(t, n)| format!("{n} {t}")).collect();
+            format!("{} operations: {}", ops.len(), parts.join(", "))
+        }
+        other => human_value(other),
+    }
+}
+
+/// `<program> (via <step>)`, or the typed n/a.
+fn human_resolution(r: &Json) -> String {
+    match (
+        r.get("program").and_then(Json::as_str),
+        r.get("via").and_then(Json::as_str),
+    ) {
+        (Some(program), Some(via)) => format!("{program} (via {via})"),
+        _ => human_value(r),
+    }
+}
+
+/// Aligned `key  value` lines on stderr — the messaging channel; the
+/// stdout `result:` line stays byte-identical.
+fn write_summary(io: &mut Io, rows: &[(String, String)]) {
+    let w = rows.iter().map(|(k, _)| k.len()).max().unwrap_or(0);
+    for (k, v) in rows {
+        let _ = writeln!(io.err, "{k:<w$}  {v}");
+    }
 }
 
 // ── terminal record ────────────────────────────────────────────────────
@@ -3104,6 +3416,8 @@ mod tests {
                 principal: "principal:t".into(),
                 kernel_env: vec![],
                 kernel_cmd: "hh-kernel".into(),
+                exe_path: None,
+                kernel_resolution: None,
                 out: &mut out,
                 err: &mut err,
                 prompt: None,

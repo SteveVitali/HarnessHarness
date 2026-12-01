@@ -35,7 +35,12 @@ fn main() {
         .or_else(|_| std::env::var("USER"))
         .map(|u| format!("principal:{u}"))
         .unwrap_or_else(|_| "principal:unknown".to_string());
-    let kernel_cmd = std::env::var("HH_KERNEL_CMD").unwrap_or_else(|_| "hh-kernel".to_string());
+    // Kernel discovery happens in `cli::run` (ADR-0458 D4): the env
+    // snapshot carries `HH_KERNEL_CMD`/`PATH`, `exe_path` anchors the
+    // sibling step, and `kernel_cmd` starts as the packaged default until
+    // the resolver replaces it with the program it chose.
+    let kernel_cmd = hharness_cli::kernel::KERNEL_NAME.to_string();
+    let exe_path = std::env::current_exe().ok();
 
     let mut out = std::io::stdout();
     let mut err = std::io::stderr();
@@ -67,6 +72,8 @@ fn main() {
         principal,
         kernel_env,
         kernel_cmd,
+        exe_path,
+        kernel_resolution: None,
         out: &mut out,
         err: &mut err,
         prompt,

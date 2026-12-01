@@ -12,13 +12,15 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod common;
+
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use hharness_assembly::grammar::Assembly;
 use hharness_cli::boundary::{cli_hello, Boundary, CliError, ProcessBoundary};
-use hharness_cli::cli::{run_with, Io};
+use hharness_cli::cli::{run, run_with, Io};
 use hharness_cli::exit_class::ExitClass;
 use hharness_cli::invocation::Tty;
 use hharness_embed::service::{EmbedService, ServiceConfig};
@@ -348,6 +350,8 @@ fn hh(
             principal: "principal:tester".into(),
             kernel_env: vec![],
             kernel_cmd: "hh-kernel".into(),
+            exe_path: None,
+            kernel_resolution: None,
             out: &mut out,
             err: &mut err,
             prompt: Some(&mut prompt),
@@ -1528,6 +1532,203 @@ fn version_and_doctor_answer_hello_facts() {
     assert_eq!(class, ExitClass::Ok, "{out}");
 }
 
+/// T13 (REQ-LD-110; alias REQ-LD-009) — `version`/`doctor` honour an
+/// explicit `--format`: on a TTY, `--format json` is the bare record.
+#[test]
+fn version_and_doctor_honour_format() {
+    let mut b = ServiceBoundary::new("ver-fmt");
+    for cmd in ["doctor", "version"] {
+        let (class, out, err) = hh(&mut b, &[cmd, "--format", "json"], ALL_TTY, None, &[]);
+        assert_eq!(class, ExitClass::Ok, "{out}");
+        assert!(!out.contains("result: "), "{cmd}: {out}");
+        let j = hharness_wire::json::parse(out.trim()).unwrap();
+        assert_eq!(out.trim(), j.to_canonical_string(), "{cmd}");
+        assert!(err.is_empty(), "{cmd}: json writes no summary: {err}");
+        let (class, out, _) = hh(&mut b, &[cmd, "--format", "yaml"], ALL_TTY, None, &[]);
+        assert_eq!(class, ExitClass::InvocationError, "{out}");
+        assert!(out.contains("unknown_output_format"), "{out}");
+    }
+}
+
+/// T15 (REQ-LD-112; alias REQ-LD-008) — human mode keeps the stdout
+/// `result:` line byte-identical and writes the aligned summary to
+/// stderr; `n/a{reason}` renders distinctly as `n/a (reason)`.
+#[test]
+fn human_mode_keeps_the_result_line() {
+    let mut b = ServiceBoundary::new("human");
+    for (cmd, keys) in [
+        (
+            "doctor",
+            &["connectivity", "kernel", "schema_hash", "kernel_resolution"][..],
+        ),
+        ("version", &["cli", "kernel", "stability"][..]),
+    ] {
+        let (_, json_out, _) = hh(&mut b, &[cmd, "--format", "json"], NO_TTY, None, &[]);
+        let (class, out, err) = hh(&mut b, &[cmd], ALL_TTY, None, &[]);
+        assert_eq!(class, ExitClass::Ok, "{out}");
+        assert_eq!(
+            out.lines().last().unwrap(),
+            format!("result: {}", json_out.trim()),
+            "{cmd}: the result line is the canonical record"
+        );
+        for k in keys {
+            assert!(
+                err.lines().any(|l| l.starts_with(&format!("{k} "))),
+                "{cmd}: {k} missing from {err}"
+            );
+        }
+    }
+    let (_, _, err) = hh(&mut b, &["doctor"], ALL_TTY, None, &[]);
+    assert!(
+        err.contains("kernel_resolution  n/a (not spawned by this invocation)"),
+        "{err}"
+    );
+    // The human-render golden (REQ-LD-008): exact stderr bytes, `n/a (…)`
+    // distinct from blank; the stdout line is `result: ` + the json bytes.
+    let args = ["config", "explain", "--key", "kernel_cmd"];
+    let (_, out, err) = hh(&mut b, &args, ALL_TTY, None, &[]);
+    assert_eq!(
+        err,
+        "kernel_cmd             hh-kernel (packaged)\nkernel_cmd.resolution  n/a (unresolved)\n"
+    );
+    let (_, json_out, _) = hh(
+        &mut b,
+        &[&args[..], &["--format", "json"]].concat(),
+        ALL_TTY,
+        None,
+        &[],
+    );
+    assert_eq!(out, format!("result: {json_out}"));
+}
+
+/// T2 (REQ-LD-102; alias REQ-LD-002) — `--help` after a verb never
+/// executes or partially executes the command: zero boundary calls.
+#[test]
+fn help_after_a_verb_never_calls_the_boundary() {
+    let def = write_definition("help-noop");
+    for args in [
+        vec!["run", "start", def.as_str(), "hi", "--help"],
+        vec!["run", "start", "--help", def.as_str(), "hi"],
+        vec!["run", "start", def.as_str(), "hi", "--bogus", "-h"],
+        vec!["approval", "respond", "run-x", "perm-y", "allow", "-h"],
+        vec!["run", "help"],
+    ] {
+        let mut svc = ServiceBoundary::new("help-noop");
+        let mut b = RecordingBoundary {
+            inner: &mut svc,
+            calls: Vec::new(),
+        };
+        let (class, out, _) = hh(&mut b, &args, NO_TTY, None, &[]);
+        assert_eq!(class, ExitClass::Ok, "{args:?}: {out}");
+        assert!(
+            b.calls.is_empty(),
+            "{args:?}: boundary called: {:?}",
+            b.calls
+        );
+        assert!(out.contains("Usage:"), "{args:?}: {out}");
+    }
+    // Without the help token the same argv does call the boundary (and
+    // starts the run) — the zero above is the help step, not an inert
+    // boundary.
+    let mut svc = ServiceBoundary::new("help-noop-control");
+    let mut b = RecordingBoundary {
+        inner: &mut svc,
+        calls: Vec::new(),
+    };
+    let (class, out, _) = hh(&mut b, &["run", "start", &def, "hi"], NO_TTY, None, &[]);
+    assert_eq!(class, ExitClass::Ok, "{out}");
+    assert!(
+        b.calls.iter().any(|(m, _)| m == "open_session"),
+        "{:?}",
+        b.calls
+    );
+}
+
+/// `HH_STORE_ROOT`/`HH_WORKSPACE_ROOT` under a scratch root.
+fn store_env(root: &std::path::Path) -> Vec<(String, String)> {
+    let dir = |d: &str| root.join(d).display().to_string();
+    vec![
+        ("HH_STORE_ROOT".into(), dir("store")),
+        ("HH_WORKSPACE_ROOT".into(), dir("ws")),
+    ]
+}
+
+/// T9 (REQ-LD-108; alias REQ-LD-005) — `ProcessBoundary::spawn` accepts
+/// a kernel path containing a space (an existing file is one program),
+/// and `spawn_program` never splits.
+#[test]
+fn spawn_accepts_a_path_with_spaces() {
+    let dir = common::spaced_dir("spawn");
+    let kernel = dir.join("hh-kernel");
+    common::link_or_copy(&common::kernel_bin(), &kernel);
+    let root = test_dir("spawn-space");
+    let env = store_env(&root);
+    let mut b = ProcessBoundary::spawn(&kernel.display().to_string(), &env).unwrap();
+    assert!(b.hello_result().is_some());
+    let (class, out, _) = hh(&mut b, &["version"], NO_TTY, None, &[]);
+    assert_eq!(class, ExitClass::Ok, "{out}");
+    drop(b);
+    let b = ProcessBoundary::spawn_program(&kernel, &[], &env).unwrap();
+    assert!(b.hello_result().is_some());
+    drop(b);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+/// T16 (REQ-LD-109; alias REQ-LD-006) — through `cli::run`, the
+/// `lifecycle.surface.invoked` instrument record names the kernel actually
+/// spawned (`kernel_cmd` = the flag path) and how (`kernel_source:"flag"`).
+#[test]
+fn instrument_record_names_the_resolved_kernel() {
+    let kernel = common::kernel_bin().display().to_string();
+    let root = test_dir("instrument");
+    let env = store_env(&root);
+    let def = write_definition("instrument");
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    let outcome = {
+        let mut io = Io {
+            tty: NO_TTY,
+            stdin: None,
+            cwd_ref: "cwd:/test".into(),
+            principal: "principal:tester".into(),
+            kernel_env: env.clone(),
+            kernel_cmd: "hh-kernel".into(),
+            exe_path: None,
+            kernel_resolution: None,
+            out: &mut out,
+            err: &mut err,
+            prompt: None,
+        };
+        let argv: Vec<String> = ["hh", "run", "start", &def, "hi", "--kernel-cmd", &kernel]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        run(&argv, &mut io)
+    };
+    let out = String::from_utf8(out).unwrap();
+    assert_eq!(outcome.class, ExitClass::Ok, "{out}");
+    let run_id = result_run_id(&out);
+    let mut b = ProcessBoundary::spawn(&kernel, &env).unwrap();
+    let (_, ev_out, _) = hh(
+        &mut b,
+        &["run", "events", &run_id, "--format", "jsonl"],
+        NO_TTY,
+        None,
+        &[],
+    );
+    let invoked = ev_out
+        .lines()
+        .filter_map(|l| hharness_wire::json::parse(l).ok())
+        .find(|j| j.get("class").and_then(Json::as_str) == Some("lifecycle.surface.invoked"))
+        .unwrap_or_else(|| panic!("no surface.invoked: {ev_out}"));
+    let s = invoked.to_canonical_string();
+    assert!(
+        s.contains(&format!("\"kernel_cmd\":\"{kernel}\"")),
+        "kernel_cmd is the flag path: {s}"
+    );
+    assert!(s.contains("\"kernel_source\":\"flag\""), "{s}");
+}
+
 // ── AC-1: the spawned-process binding ──────────────────────────────────
 
 /// Every command is executable against a service in a separate process:
@@ -1536,16 +1737,9 @@ fn version_and_doctor_answer_hello_facts() {
 /// in-process suite drives (AC-R-2.11.1-1).
 #[test]
 fn ac1_commands_run_over_the_spawned_process_binding() {
-    let kernel = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/debug/hh-kernel");
-    if !kernel.exists() {
-        // `cargo test -p hharness-cli` alone does not build the kernel bin.
-        let st = std::process::Command::new("cargo")
-            .args(["build", "-p", "hh-kernel"])
-            .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."))
-            .status()
-            .unwrap();
-        assert!(st.success(), "cargo build -p hharness-kernel failed");
-    }
+    // The deps-parent rule (honours CARGO_TARGET_DIR) with a
+    // `cargo build -p hharness-kernel` fallback — REQ-LD-113.
+    let kernel = common::kernel_bin();
     let root = test_dir("ac1-kernel");
     let env = vec![
         (
@@ -2482,6 +2676,18 @@ fn config_explain_renders_layered_precedence() {
         "{}",
         kernel.to_canonical_string()
     );
+    // R8.4 (REQ-LD-109) — additive `resolution`: with an empty env and no
+    // `current_exe`, discovery is a typed n/a, never a guessed program.
+    assert_eq!(
+        kernel
+            .get("resolution")
+            .and_then(|r| r.get("n/a"))
+            .and_then(|n| n.get("reason"))
+            .and_then(Json::as_str),
+        Some("unresolved"),
+        "{}",
+        kernel.to_canonical_string()
+    );
     // --key filters to a single entry.
     let (class, out, _err) = hh(
         &mut b,
@@ -3328,11 +3534,7 @@ fn s31_lab_serve_returns_stdio_launch_binding() {
 /// own conformance property (AC-K4-2); this test is the process seam.
 #[test]
 fn s31_lab_ops_run_over_the_spawned_process() {
-    let kernel = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/debug/hh-kernel");
-    assert!(
-        kernel.exists(),
-        "build hh-kernel first (`cargo build -p hharness-kernel`)"
-    );
+    let kernel = common::kernel_bin();
     let root = test_dir("s31-proc-kernel");
     let env = vec![
         (

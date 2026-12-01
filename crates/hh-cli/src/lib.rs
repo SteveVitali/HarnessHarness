@@ -20,11 +20,17 @@
 //!   client over a spawned `hh-kernel serve` child.
 //! - [`exit_class`] — the closed `ExitClass` sum, the total derivation
 //!   from `stop_reason × outcome_class`, and the interim numeral band.
+//! - [`help`] — the static command table, the help text rendered from
+//!   it, and the kernel-free pre-dispatch scan (ADR-0458).
+//! - [`kernel`] — kernel discovery: `--kernel-cmd` → `HH_KERNEL_CMD` →
+//!   beside `current_exe()` → `PATH` (ADR-0458).
 
 pub mod boundary;
 pub mod cli;
 pub mod exit_class;
+pub mod help;
 pub mod invocation;
+pub mod kernel;
 mod lab;
 pub mod presets;
 pub mod trust;
