@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_245 ADRs: 193 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_246 ADRs: 194 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -229,6 +229,7 @@ _245 ADRs: 193 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0459 | Reopen when any of these happens: - GitHub retires or gates `ubuntu-22.04` or `ubuntu-22.04-arm`, or the glibc floor must move. - A signing or attestation mechanism is proposed, which needs its own ADR before any "signed" wording. - A Windows containment backend lands. - The operator wants prebuilt apparatus binaries (options (b)/(c)). - The publish-set rule changes, so the count is no longer 50. - crates.io changes its rate limits, ownership API or metadata rules. - A release after v0.2.0 changes the runners or the archive contents. |
 | ADR-0460 | Reopen when any of these happens: - A reader reports a moved-record link that the permalink does not serve. - The repository is renamed or rehosted, which changes the permalink host (stubs take the host from `Cargo.toml` `repository`). - The content of a moved frozen file needs an amendment. - Someone proposes moving `docs/research/` or `docs/design/`. - The external `refresh-repo-docs` rejects the `redirect` mode. - A relocation chain (moving an already-moved record) becomes necessary; the resolver allows one hop only. |
 | ADR-0461 | Revisit when any of these happens: - R8.10/R8.11 need a presentation that is neither verbatim nor a pure function of one site-data object; - R8.17's audit reshapes `costs/repairs_wall`; - a producer schema lands without a `PRODUCER_SCHEMAS` entry; - an amended P4-C fold is emitted, which must carry its own stamp. |
+| ADR-0462 | Revisit when any of these happens: - R8.21 registers `hh-dataset-scan/1` with a revision member other than `/dataset/revision`; - R8.17 needs a fragment that nests a section, or a unit fragment on a page other than `/phase-2/`, `/phase-4/` and `/spend/`; - a corrections note needs a record class other than `frozen` to disclose a head defect; - GitHub Pages starts serving files outside the built tree, so an orphan file could pass unseen; - the operator wakes the transcript viewer by declaring a `dataset_origins` entry. |
 
 ## Fired-and-answered triggers (BL-48)
 

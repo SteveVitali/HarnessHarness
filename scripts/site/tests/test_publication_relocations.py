@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/site"))
-from hhsite import publication  # noqa: E402
+from hhsite import publication, sitepages  # noqa: E402
 import build  # noqa: E402
 
 PUB = "docs/results/publication/"
@@ -302,7 +302,10 @@ class Relocations(unittest.TestCase):
         home.feed((out / "index.html").read_text())
         for phase in ["phase-3", "phase-4"]:
             text = (out / phase / "index.html").read_text()
-            self.assertNotIn("publication gate pending", text)
+            # R8.9: the page's own state (the external panel is a unit
+            # fragment, gate-pending until its own record)
+            self.assertNotIn("publication gate pending",
+                             sitepages.strip_unit_fragments(text))
             self.assertIn("first-pass", text)
             self.assertTrue(any(h.rstrip("/").endswith(phase) for h in home.hrefs),
                             "published phase navigation link absent")

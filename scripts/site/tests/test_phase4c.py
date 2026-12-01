@@ -200,7 +200,8 @@ def leg_public(tmp):
     if not t:
         fail("public", "phase-4 absent from the public build")
         return
-    if "publication gate pending" in t:
+    # R8.9: the page's own state, without other units' fragments
+    if "publication gate pending" in sitepages.strip_unit_fragments(t):
         fail("public", "gate-pending under the GATE-G38 record")
     for k in ("statement_confirmatory", "statement_exploratory"):
         if PKT["claims"][k] not in t:

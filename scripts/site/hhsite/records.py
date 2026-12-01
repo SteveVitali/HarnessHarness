@@ -4,9 +4,9 @@ REQ-LB-305 (CC1/CC10): a closed ``SCHEMAS = {schema: validate_fn}`` map.
 Producers validate through it before writing; ``packets.Input`` calls it
 at load, so a malformed record refuses the build (exit 2). Rust-produced
 schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
-summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017); R8.16 and
-R8.21 add their four schemas here, never as a second codec (split review
-SR-03).
+summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017),
+``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336); R8.16 and R8.21 add their
+four schemas here, never as a second codec (split review SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
 ``values.canonical`` bytes, a ``<sha>  <repo-path>`` sidecar, the
@@ -531,6 +531,118 @@ def validate_terms_record(doc):
         if need not in seen:
             errs.append("$.terms: required entry %r missing (REQ-LE-017)"
                         % need)
+    return errs
+
+
+# ── hh-site-deploy-verify/1 (R8.9; REQ-LB-336; note 49 F8/F18) ─────────
+# The post-deploy verification record ``scripts/site/verify-deploy.py``
+# writes (consumers R8.27 VD-1, R8.32, CAP8.2 VD-2): every file of a
+# public build at the merge commit fetched from the Pages origin and
+# compared byte for byte, plus both tree sha256s. A mismatch is
+# refused{deploy_mismatch:<n>}, never a pass; a transport failure is
+# inconclusive{pages_unreachable}. The codec checks shape and the
+# verdict's consistency with the counts — it never re-fetches. Only
+# ``mode: "deploy"`` attests a deploy, and only with an https base and a
+# tree built at the commit; a ``self-test`` record (a supplied tree, a
+# file:// or http base, no Pages-run read) never does.
+
+DEPLOY_SCHEMA = "hh-site-deploy-verify/1"
+DEPLOY_KINDS = ("differs", "missing", "unreachable")
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+_DEPLOY_REFUSED = re.compile(r"^refused\{deploy_mismatch:([1-9][0-9]*)\}$")
+
+
+@register(DEPLOY_SCHEMA)
+def validate_deploy_verify(doc):
+    errs = _keys(doc, "record", (
+        "attempts", "base", "commit", "fetched_at", "file_count",
+        "local_tree", "local_tree_sha256", "mismatch_count", "mismatches",
+        "mode", "pages_run", "producer", "remote_tree_sha256", "schema",
+        "verdict"))
+    if errs:
+        return errs
+    if doc["mode"] not in ("deploy", "self-test"):
+        errs.append("mode: %r not deploy | self-test" % (doc["mode"],))
+    if doc["local_tree"] not in ("built_at_commit", "supplied"):
+        errs.append("local_tree: %r not built_at_commit | supplied"
+                    % (doc["local_tree"],))
+    if doc["mode"] == "deploy" and not (
+            isinstance(doc["base"], str)
+            and doc["base"].startswith("https://")
+            and doc["local_tree"] == "built_at_commit"):
+        errs.append("mode deploy needs an https base and a tree built at "
+                    "the commit — anything else is a self-test")
+    if not (isinstance(doc["commit"], str) and _HEX40.match(doc["commit"])):
+        errs.append("commit: not a 40-hex commit")
+    if not (_text(doc["base"]) and doc["base"].startswith(
+            ("https://", "http://", "file://")) and doc["base"].endswith("/")):
+        errs.append("base: not an origin URL ending in /")
+    if not (isinstance(doc["fetched_at"], str)
+            and _UTC.match(doc["fetched_at"])):
+        errs.append("fetched_at: not a date -u timestamp")
+    errs.extend(_keys(doc["attempts"], "attempts", ("interval_s", "max")))
+    if isinstance(doc["attempts"], dict) and not (
+            _is_int(doc["attempts"].get("max"))
+            and doc["attempts"]["max"] >= 1
+            and _nonneg(doc["attempts"].get("interval_s"))):
+        errs.append("attempts: max ≥ 1 and interval_s ≥ 0 integers")
+    run = doc["pages_run"]
+    if isinstance(run, dict) and "state" in run:
+        errs.extend(_keys(run, "pages_run", ("reason", "state")))
+        if run.get("state") not in ABSENT_STATES:
+            errs.append("pages_run.state: %r not a typed absent state"
+                        % run.get("state"))
+    else:
+        errs.extend(_keys(run, "pages_run", ("conclusion", "id")))
+        if isinstance(run, dict) and not (_is_int(run.get("id"))
+                                          and _text(run.get("conclusion"))):
+            errs.append("pages_run: id integer and conclusion text")
+    errs.extend(_ref_errs(doc["producer"], "producer", False))
+    if not (_nonneg(doc["file_count"]) and doc["file_count"] >= 1):
+        errs.append("file_count: not a positive integer")
+    if not (isinstance(doc["local_tree_sha256"], str)
+            and _HEX64.match(doc["local_tree_sha256"])):
+        errs.append("local_tree_sha256: not 64 lowercase hex")
+    rts = doc["remote_tree_sha256"]
+    if rts is not None and not (isinstance(rts, str) and _HEX64.match(rts)):
+        errs.append("remote_tree_sha256: neither null nor 64 lowercase hex")
+    mis = doc["mismatches"]
+    if not isinstance(mis, list):
+        errs.append("mismatches: not a list")
+        return errs
+    kinds = []
+    for n, m in enumerate(mis):
+        w = "mismatches[%d]" % n
+        e = _keys(m, w, ("kind", "local_sha256", "path"),
+                  ("detail", "remote_sha256"))
+        if not e and m["kind"] not in DEPLOY_KINDS:
+            e.append("%s.kind: %r not in %s" % (w, m["kind"], DEPLOY_KINDS))
+        if not e and not _HEX64.match(str(m["local_sha256"])):
+            e.append("%s.local_sha256: not 64 lowercase hex" % w)
+        errs.extend(e)
+        if not e:
+            kinds.append(m["kind"])
+    bad = [k for k in kinds if k != "unreachable"]
+    if doc["mismatch_count"] != len(bad):
+        errs.append("mismatch_count %r != differs+missing entries %d"
+                    % (doc["mismatch_count"], len(bad)))
+    v = doc["verdict"]
+    m = _DEPLOY_REFUSED.match(v) if isinstance(v, str) else None
+    if v == "verified":
+        if kinds or rts != doc["local_tree_sha256"]:
+            errs.append("verdict verified with mismatches or unequal tree "
+                        "sha256s")
+    elif m:
+        if not bad or int(m.group(1)) != len(bad):
+            errs.append("verdict %s does not equal the %d mismatch(es)"
+                        % (v, len(bad)))
+    elif v == "inconclusive{pages_unreachable}":
+        if bad or "unreachable" not in kinds:
+            errs.append("verdict inconclusive needs only unreachable "
+                        "entries")
+    else:
+        errs.append("verdict %r not verified | refused{deploy_mismatch:<n>}"
+                    " | inconclusive{pages_unreachable}" % (v,))
     return errs
 
 

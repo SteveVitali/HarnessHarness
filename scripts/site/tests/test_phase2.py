@@ -261,7 +261,8 @@ def leg_public(tmp):
                 "phase-2/fp/frontier/index.html",
                 "phase-2/fp/noise/index.html",
                 "phase-2/fp/tasks/index.html"):
-        h = texts.get(rel, "")
+        # R8.9: the page's own state, without other units' fragments
+        h = sitepages.strip_unit_fragments(texts.get(rel, ""))
         if "publication gate pending" in h or 'class="absent"' in h:
             fail("public", "%s not rendered from the frozen packet" % rel)
         if 'data-src="%s#' % path not in h:

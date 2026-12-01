@@ -120,6 +120,9 @@ jobs:
           bash scripts/ci/test-check-position.sh
           bash scripts/ci/test-check-trace.sh
           bash scripts/ci/test-check-site.sh
+          # R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication
+          # validator's mutation battery (token gates, units, strict legs)
+          bash scripts/ci/test-check-publication.sh
           python3 scripts/site/tests/test_publication_relocations.py
           python3 scripts/site/tests/test_records.py
           bash scripts/ci/test-check-pages-workflow.sh

@@ -7,7 +7,8 @@ are the registered derivations D-1…D-8 — this module contains no
 arithmetic (the code audit scans it).
 
 Files emitted (design/39 F8; REQ-XF-120):
-  manifest.json  — the packet set, its digest, per-phase state;
+  manifest.json  — the packet set, its digest, the generated file list
+                   (no publication state — REQ-LB-329);
   phase1.json    — bounds verbatim, tranche counts, cross-check,
                    estimator outcomes, dispositions, costs;
   spend.json     — inference vs compute, per-packet cost rows;
@@ -102,26 +103,27 @@ def bounds_list(record):
 
 
 # ── manifest.json ──────────────────────────────────────────────────────
+# The two files emitted beside the FILES projections (build.emit_bodies).
+DERIVED_FILES = ("changelog.json", "manifest.json")
+
+
+def site_files():
+    """REQ-LB-329 (R8.9; note 49 F7): the site-data file list derives
+    from ``FILES`` — never a hand-kept literal."""
+    return sorted(set(FILES) | set(DERIVED_FILES))
+
+
 def manifest(inputs, inputs_digest):
+    """The packet set and the generated file list. REQ-LB-329: no
+    publication-state literal — what is published is the records'
+    business (hh-site-publication/1), never restated in site-data."""
     return {
         "inputs_digest": inputs_digest,
         "packet_count": len(inputs),
         "packet_set": [{"id": i.id, "path": i.path, "phase": i.phase,
                         "schema": i.schema, "sha256": i.sha256}
                        for i in inputs],
-        "phases": {
-            "phase-1": "internal record; not outside-verified",
-            "phase-2": "published — hh-site-publication/1 "
-                       "phase-2-2026-11-19 (GATE-G31 via ADR-0453)",
-            "phase-3": "published — hh-site-publication/1 "
-                       "phase-3-2026-11-20 (GATE-G31 / ADR-0452)",
-            "phase-4": "published — hh-site-publication/1 "
-                       "phase-4-2026-11-20 (GATE-G31 / ADR-0452)",
-        },
-        "site_files": ["changelog.json", "claims.json", "manifest.json",
-                       "method.json", "phase1.json", "phase3.json",
-                       "phase4.json", "pilot.json", "quote.json",
-                       "spend.json", "tfp.json", "trials-fp.json"],
+        "site_files": site_files(),
     }
 
 

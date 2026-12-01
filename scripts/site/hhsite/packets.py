@@ -141,12 +141,56 @@ class Input(object):
         return node
 
 
-def load_inputs(inputs_path, repo_root):
-    """Load config/inputs.json and every named input. Never globs."""
+OVERLAY_SCHEMA = "hh-site-inputs-overlay/1"
+
+
+def apply_overlay(cfg, overlay):
+    """REQ-LB-320 (R8.9; note 49 F1): an internal-only preview of an
+    input-set change — ``{"schema": "hh-site-inputs-overlay/1", "add":
+    [entries], "replace": [entries], "remove": [ids]}`` over the
+    committed ``hh-site-inputs/1`` config. Never writes the config; an
+    unknown member, an ``add`` of an existing id, or a ``replace`` /
+    ``remove`` of an unknown id refuses."""
+    if not isinstance(overlay, dict) or \
+            overlay.get("schema") != OVERLAY_SCHEMA:
+        raise Refusal("inputs overlay schema %r != %s"
+                      % (overlay.get("schema") if isinstance(overlay, dict)
+                         else None, OVERLAY_SCHEMA))
+    extra = sorted(k for k in overlay
+                   if k not in ("schema", "add", "replace", "remove"))
+    if extra:
+        raise Refusal("inputs overlay: unknown member(s) %s" % extra)
+    entries = [dict(e) for e in cfg["inputs"]]
+    ids = [e["id"] for e in entries]
+    for rid in overlay.get("remove", ()):
+        if rid not in ids:
+            raise Refusal("inputs overlay: remove of unknown id %r" % rid)
+    entries = [e for e in entries if e["id"] not in
+               set(overlay.get("remove", ()))]
+    by_id = {e["id"]: n for n, e in enumerate(entries)}
+    for e in overlay.get("replace", ()):
+        if not isinstance(e, dict) or e.get("id") not in by_id:
+            raise Refusal("inputs overlay: replace of unknown id %r"
+                          % (e.get("id") if isinstance(e, dict) else e))
+        entries[by_id[e["id"]]] = dict(e)
+    for e in overlay.get("add", ()):
+        if not isinstance(e, dict) or e.get("id") in by_id:
+            raise Refusal("inputs overlay: add of an existing id %r"
+                          % (e.get("id") if isinstance(e, dict) else e))
+        entries.append(dict(e))
+    return dict(cfg, inputs=entries)
+
+
+def load_inputs(inputs_path, repo_root, overlay=None):
+    """Load config/inputs.json and every named input. Never globs.
+    ``overlay`` (an ``hh-site-inputs-overlay/1`` document) previews an
+    input-set change in memory (REQ-LB-320)."""
     cfg_file = Path(inputs_path)
     if not cfg_file.is_file():
         raise Refusal("inputs.json missing: %s" % inputs_path)
     cfg = json.loads(cfg_file.read_text())
+    if overlay is not None:
+        cfg = apply_overlay(cfg, overlay)
     if cfg.get("schema") != "hh-site-inputs/1":
         raise Refusal("inputs.json schema %r != hh-site-inputs/1"
                       % cfg.get("schema"))

@@ -25,8 +25,12 @@ CSP = ("default-src 'self'; script-src 'self' 'sha256-%s'; "
        "style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'none'")
 
+# REQ-LH-021 (R8.9): the external-reference unit is /external/, labelled
+# "External reference" in navigation and headings (EXTERNAL_TITLE).
+EXTERNAL_TITLE = "External reference"
 NAV = [("Overview", ""), ("Phase 1", "phase-1/"), ("Phase 2", "phase-2/"),
-       ("Phase 3", "phase-3/"), ("Phase 4", "phase-4/"), ("Method", "method/"),
+       ("Phase 3", "phase-3/"), ("Phase 4", "phase-4/"),
+       (EXTERNAL_TITLE, "external/"), ("Method", "method/"),
        ("Spend", "spend/"), ("Limits", "limits/"), ("Data", "data/"),
        ("About", "about/")]
 
@@ -69,6 +73,11 @@ URL_MAP = [
      ("not_yet_available", "hh-l1-conformance/1", "G-L1"), "phase-3"),
     ("phase-4/", "Phase 4 — configuration sweeps",
      ("not_yet_available", "hh-comparative-results/1", "FP-RESULTS"), "phase-4"),
+    # R8.9 (REQ-LB-311, REQ-LH-021; ADR-0462): the `external` publication
+    # unit's page — absent until its inputs are declared and, in public,
+    # a GATE-G43/G47 record pins them; R8.17 renders its content.
+    ("external/", EXTERNAL_TITLE,
+     ("not_yet_available", "hh-external-reference/1", "GATE-G43"), "external"),
     ("method/", "Method — pre-registration hub", None, "method"),
     ("spend/", "Spend ledger",
      ("unrecorded{pre_schema}", "hh-compute-cost/1", "F2-b"), "spend"),

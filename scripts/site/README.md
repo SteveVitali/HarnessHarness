@@ -19,8 +19,18 @@ input-set mismatch refuses the build — and refuses fixture labels,
 preview banners, private dataset paths and host paths in rendered pages
 (REQ-XF-128/129/142). `hhsite/publication.py` is the record validator;
 `scripts/check-publication.sh` runs it plus the manifest-row checks;
-`scripts/check-site.sh` runs the fourteen §9.4 legs;
+`scripts/check-site.sh` runs the fifteen §9.4 legs;
 `scripts/ci/test-check-site.sh` is its mutation battery.
+
+R8.9 (ADR-0462) adds the publication units `external` (`/external/`,
+"External reference") and `spend` beside `phase-1`…`phase-4`: token gate
+matching, the strict legs over every chain head and launch-gated record
+(`scripts/ci/test-check-publication.sh` is their mutation battery), unit
+fragments (`<section data-unit=…>` — the External-reference panels on
+`/phase-2/` and `/phase-4/`, the rollup on `/spend/`) that render only
+when their unit is live, the internal-only `--inputs-overlay` preview,
+the declared outbound `reference_links`, and the post-deploy verifier
+`verify-deploy.py` (`hh-site-deploy-verify/1`).
 
 ## Layout
 
@@ -37,14 +47,23 @@ preview banners, private dataset paths and host paths in rendered pages
   calls at load (a malformed record refuses, exit 2), plus the shared
   producer conventions (canonical bytes, `<sha>  <repo-path>` sidecar,
   producer and input pins with a recompute class; REQ-LB-306). Registered:
-  `hh-spend-summary/1`; later rows add their schemas here, never a
-  second codec.
+  `hh-spend-summary/1`, `hh-terms-record/1`, `hh-site-deploy-verify/1`;
+  later rows add their schemas here, never a second codec. `origins`
+  (R8.9) is the one loader and matcher of the declared origin set.
 - `config/harnesses.json` — two-character monograms + display names
   (admission-record order; no measurement values).
 - `config/origins.json` — `hh-site-origins/1`: the declared origin set
-  (`asset_origins`, `dataset_origins`, `dataset_hosts`) the
-  `no-third-party` leg enforces; `dataset_origins` stays empty by decision
-  (Q-L21 — declaring it would wake the transcript viewer).
+  (`asset_origins`, `dataset_origins`, `dataset_hosts`, and R8.9's
+  `reference_links` — the exact outbound URL prefixes of the HF board and
+  the dataset page) the `no-third-party` and `hygiene` legs and the
+  public scan enforce; any other dataset-host URL fails. `dataset_origins`
+  stays empty by decision (Q-L21 — declaring it would wake the
+  transcript viewer); reference links are never fetch origins.
+- `verify-deploy.py` — R8.9 (REQ-LB-336): after a deploy, builds the
+  public profile at the merge commit in a scratch worktree, fetches every
+  file from the Pages origin and commits an `hh-site-deploy-verify/1`
+  record (`verified` | `refused{deploy_mismatch:<n>}` |
+  `inconclusive{pages_unreachable}`); `pages.yml` is unchanged.
 - `hhsite/sitekeys.py` — R8.8: the F19 site-data key shape
   (value/text/absent/derived objects with `src`; `read_key` is the
   renderer accessor) and the closed registry of presentation transforms
@@ -65,9 +84,12 @@ python3 scripts/site/build.py --emit          # write docs/results/site-data/ (h
 python3 scripts/site/build.py --check         # drift leg: rebuild byte-equals committed
 python3 scripts/site/build.py --out <dir>     # render the internal profile
 python3 scripts/site/build.py --out <dir> --profile public   # the deployable profile
+python3 scripts/site/build.py --inputs-overlay <file> --out <dir>  # internal-only preview of an input-set change
+python3 scripts/site/verify-deploy.py --commit <merge sha>   # post-deploy verification record
 bash scripts/check-site.sh                    # the fifteen §9.4 legs (internal)
 bash scripts/check-site.sh --profile public   # the same legs on the deployable tree (CI too, R8.8)
-bash scripts/check-publication.sh             # hh-site-publication/1 + manifest rows + producer-record leg
+bash scripts/check-publication.sh             # hh-site-publication/1 + strict legs + manifest rows + producer-record leg
+bash scripts/ci/test-check-publication.sh     # its mutation battery (token, units, strict, disclose)
 python3 scripts/spend/spend_summary.py --check  # hh-spend-summary/1 recompute byte-equality
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock
@@ -78,6 +100,8 @@ python3 scripts/site/tests/test_tokens.py --selftest            # mutation (m)
 python3 scripts/site/tests/test_site.py                         # component battery
 python3 scripts/site/tests/test_sitedata.py                     # generator + contract battery
 python3 scripts/site/tests/test_sitepages.py                    # page-level battery
+python3 scripts/site/tests/test_units.py                        # units, fragments, overlay, manifest, origins
+python3 scripts/site/tests/test_verify_deploy.py                # verify-deploy self-test (offline)
 ```
 
 Two builds of one profile produce an identical tree sha256. The output is
