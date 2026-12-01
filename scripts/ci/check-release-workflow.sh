@@ -87,7 +87,7 @@ while IFS= read -r u; do
 done <<<"$(grep -oE 'uses: [^[:space:]]+' <<<"$C" | sed 's/^uses: //')"
 
 # [runners]
-pairs="$(awk '/^          - os:/{os=$3} /^            target:/{print os "/" $2}' <<<"$C" | sort | tr '\n' ' ')"
+pairs="$(awk '/^          - os:/{os=$3} /^            target:/{print os "/" $2}' <<<"$C" | LC_ALL=C sort | tr '\n' ' ')"
 want="macos-latest/aarch64-apple-darwin macos-latest/x86_64-apple-darwin ubuntu-22.04-arm/aarch64-unknown-linux-gnu ubuntu-22.04/x86_64-unknown-linux-gnu "
 [ "$pairs" = "$want" ] || bad runners "matrix os/target pairs are '$pairs', expected '$want'"
 grep -qE 'ubuntu-latest|ubuntu-24\.04' <<<"$C" && bad runners "an ubuntu-latest/ubuntu-24.04 runner appears (glibc 2.39-class builds)" || true
@@ -124,7 +124,7 @@ bad_ref="$(grep -F '${{ github.ref_name }}' <<<"$C" | grep -vE '^[[:space:]]+REF
 # [binaries]
 adrset="$(sed -n 's/^<!-- release-binaries: \(.*\) -->$/\1/p' "$ADR" | head -1)"
 [ -n "$adrset" ] || { echo "check-release-workflow: FAIL — $ADR has no '<!-- release-binaries: … -->' line" >&2; exit 2; }
-norm() { tr ' ' '\n' | { grep . || true; } | sort | tr '\n' ' '; }
+norm() { tr ' ' '\n' | { grep . || true; } | LC_ALL=C sort | tr '\n' ' '; }
 stepset="$(sed -n 's/^RELEASE_BINARIES="\(.*\)"$/\1/p' "$STEPS")"
 [ "$(norm <<<"$stepset")" = "$(norm <<<"$adrset")" ] \
   || bad binaries "release-steps.sh RELEASE_BINARIES '$stepset' != ADR-0459 set '$adrset'"

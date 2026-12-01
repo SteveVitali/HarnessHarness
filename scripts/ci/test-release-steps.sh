@@ -76,7 +76,7 @@ for f in LICENSE-MIT LICENSE-APACHE README.md THIRD_PARTY_NOTICES.md CHANGELOG.m
 for b in hh hh-kernel hh-helper hh-cell-relay; do printf '#!/bin/sh\n' > "$TMP/bin/$b"; done
 (cd "$TMP/co" && bash "$S" stage x86_64-unknown-linux-gnu 0.2.0 "$TMP/bin" "$TMP/out") > "$TMP/o" 2>&1 \
   && say "ok  stage" || fail "stage failed: $(cat "$TMP/o")"
-got="$(tar -tzf "$TMP/out/hharness-0.2.0-x86_64-unknown-linux-gnu.tar.gz" | sed 's#^[^/]*/##' | grep . | sort | tr '\n' ' ')"
+got="$(tar -tzf "$TMP/out/hharness-0.2.0-x86_64-unknown-linux-gnu.tar.gz" | sed 's#^[^/]*/##' | grep . | LC_ALL=C sort | tr '\n' ' ')"
 [ "$got" = "CHANGELOG.md LICENSE-APACHE LICENSE-MIT README.md THIRD_PARTY_NOTICES.md hh hh-helper hh-kernel " ] \
   || fail "archive contents wrong: $got"
 grep -qx 'name=hharness-0.2.0-x86_64-unknown-linux-gnu' "$TMP/o" || fail "stage did not print name="
