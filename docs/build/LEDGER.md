@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.9
-lastCompleted:   R8.8
+nextTicket: R8.10
+lastCompleted:   R8.9
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.8
+chainTip:        claude/harnessharness-r8.9
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-01T07:37:00Z
+updatedAt:       2026-12-01T10:18:17Z
 ```
 
 ## OPEN FINDINGS
@@ -1658,3 +1658,4 @@ updatedAt:       2026-12-01T07:37:00Z
 - 2026-12-01T06:11:51Z · **R8.7 close confirmed.** Coordinator §2.3: CURRENT STATE R8.7→R8.8, chainTip claude/harnessharness-r8.7; BUILD_INDEX row 352 + runs/R8.7.md present; ci: pass #441@369e40b (first live run of the relocation step's full-history fetch: green on ubuntu + macOS); guard PASS route DISPATCH — R8.8. External state: origin/main a2ebf1c0 (operator merges of chain PRs only — standing row 2026-12-01T04:47:06Z). #441 must merge with a merge commit (Q-L44). Ruling (GATE DECISIONS 2026-12-01T06:11:51Z): agent-skills check-history glob fix in a separate worktree + PR.
 - 2026-12-01 — R8.8 done — claude/harnessharness-r8.8 · PR #442 · base claude/harnessharness-r8.7 @ 3fdc439a · site CI hardening + S1–S4/S6/S7 (REQ-LB-001…008, 010, 011, 017…020, 022, 026; alias REQ-LA-006; contributor REQ-LB-338, REQ-LH-009): public profile/check-publication/site batteries in CI; phases_live + /phase-2/ builder; root source commit + hex links leg; method from pinned inputs; completion-first record-dated /phase-4/ + hh-runner FoldStamp; readings/slot refs/wrap; escaped-markup leg; ppm/µ$ units; text-span provenance (sitekeys.PRESENTATIONS); F19 key shape; producer-record leg; stale strings; ADR-0461 · **Verify:** site batteries 11/11 (base 9/11); check-site 15/15 both profiles + --head; test-check-site 45/0 incl. (r88-a)–(r88-g); check-publication OK; cargo test r7_6 8/0; check-fp-p4c OK; clippy touched targets clean; fmt, ci-gating, drift, revisit, living-docs, doc checkers both modes OK; fresh-context review 2 blockers/5 should-fix/4 nits fixed · **Deferrals:** opened none · closed none · **Deviations:** none (findings: completion packet /input_manifest/2 sha ≠ committed r5c window; test_phase2b legs were vacuous; R8.3 terms validator rewritten for the code audit — runs/R8.8.md) · chainTip → claude/harnessharness-r8.8 · next → R8.9 · ci: pass #442@1de9d99 (build · test · fmt · drift (macos-latest) 46596166225; cargo-deny (licenses · advisories · bans · sources) 46596166225; gitleaks (full history + PR diff) 46596166225; build · test · fmt · drift (ubuntu-latest) 46596166225; Devin Review -) · stack: #442 only (#441 merged to main 2026-12-01T06:23:31Z by the operator, merge commit 6fbd8fe5; origin/main tree == 3fdc439a — standing row 2026-12-01T04:47:06Z; #442's base still reads claude/harnessharness-r8.7, not retargeted by the agent) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01T08:11:06Z · **R8.8 close confirmed; two operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.8→R8.9, chainTip claude/harnessharness-r8.8; BUILD_INDEX + runs/R8.8.md present; ci: pass #442@0002c76; guard PASS route DISPATCH — R8.9. External state: operator merged #441 with a merge commit (6fbd8fe5, 2026-12-01T06:23:31Z; Q-L44 honoured); #442 now targets main; standing row 2026-12-01T04:47:06Z covers descent. Rulings: DF-R8.8-1 (P4-C pin correction later), DF-R8.8-2 (clippy lint).
+- 2026-12-01 — R8.9 done — claude/harnessharness-r8.9 · PR #443 · base claude/harnessharness-r8.8 @ ed1e7a03 · publication units + strict validator (REQ-LB-311…317, 320, 329, 330, 336, 337, 340, REQ-LH-021, REQ-LH-034; alias REQ-LB-021): token gate matching first (deee185d) then units `external`/`spend` under GATE-G43/G47; strict legs over heads + launch-gated records; pre-launch head defects as sha/pointer-exact disclosed notes (RC-1, RC-2, new RC-13 in successor note 2026-12-01); data-unit fragments + /external/; reference_links; REQ-LB-317 hygiene rule; --inputs-overlay; manifest.json literals removed; verify-deploy.py + hh-site-deploy-verify/1; ADR-0462 (AR-06); F-01…F-04 · **Verify:** test-check-publication 34 OK (token cases 4/9 fail on the base validator); test-check-site 58 OK incl. r89-a…f2; 13/13 site batteries; check-publication OK (19 disclosed notes); check-site 15/15 both profiles + --head; build --check, spend --check, ci-gating, generators OK; doc checkers working tree + --head OK; fresh-context review 0/7/8 all addressed; Rust/drift/quickstart not run locally (no Rust/schema/README change), run by CI · **Deferrals:** opened DF-R8.9-1 (disclosed head defects → R8.23) · closed none · **Deviations:** AR-06 is ADR-0462 (0461 taken); disclosure mechanism (ADR-0462 decision 4) and RC-13 raised as operator question Q-1 (runs/R8.9.md) · chainTip → claude/harnessharness-r8.9 · next → R8.10 · ci: pass #443@cc3971b (build · test · fmt · drift (ubuntu-latest) 46621641895; build · test · fmt · drift (macos-latest) 46621641895; cargo-deny (licenses · advisories · bans · sources) 46621641895; gitleaks (full history + PR diff) 46621641895) · stack: #443 only · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
