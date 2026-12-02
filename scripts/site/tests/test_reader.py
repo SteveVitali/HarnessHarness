@@ -12,6 +12,9 @@ Legs over a real internal and public build:
              block link, receipt), strip, experiments list, teaser
   copy       the copy table lints; each REQ-LB-208/209 mutation refuses
   reader     /how-to-read/ specimen, absences, stamps; /glossary/ families
+  public-specimen  nothing of the fixture-labelled specimen (marks, names,
+             values, citations) in any public file; the public scan and the
+             leak check each refuse a forced leak
   about      terms entries, Claude Code disclosure, names; /404.html
   meta       head set, sitemap, robots, OG card and touch icon
   template   F5 order on every results page; History last
@@ -186,6 +189,8 @@ def leg_reader(t):
     expect("reader", len(re.findall(r"<li>", h.split('class="anatomy"')[1]
                                     .split("</ol>")[0])) == 8,
            "eight numbered callouts")
+    expect("reader", "fixture-labelled" in reader.SPECIMEN_LABEL,
+           "the internal specimen says fixture-labelled in words")
     absent = json.loads((SITE / "config/sentences.json").read_text())[
         "absent_phrases"]
     expect("reader", all(">%s</code>" % k in h for k in absent),
@@ -202,6 +207,61 @@ def leg_reader(t):
            g.count('data-src="scripts/glossary.json#/entries/') ==
            len(entries), "/glossary/: family index, every entry under "
            "#g-<id>, each definition cited")
+
+
+def leg_public_specimen(out):
+    files = {str(p.relative_to(out)): p.read_text(errors="replace")
+             for p in out.rglob("*") if p.is_file()}
+    expect("public-specimen", reader.specimen_leaks(files) == [],
+           "no specimen mark, name, citation or value in %d public files"
+           % len(files))
+    h = files["how-to-read/index.html"]
+    expect("public-specimen", "fixture" not in h.split("<main", 1)[1].split(
+        "</main>", 1)[0].lower() and all(x in h for x in (
+            "Typed absences", "Reading a result", "Stamps legend")),
+        "public /how-to-read/ keeps the absence table, guide and legend")
+    leak = "<main>%s</main>" % reader.how_to_read_body(
+        {}, "../", specimen=True)
+    try:
+        sitepages._public_scan(leak, "how-to-read/")
+        refused = False
+    except Refusal:
+        refused = True
+    expect("public-specimen", refused and reader.specimen_leaks(dict(
+        files, **{"how-to-read/index.html": leak})) != [],
+        "a forced leak: the REQ-XF-142 scan refuses it, the test names it")
+    for what, rel, text in (
+            ("a relabelled specimen", "how-to-read/index.html", re.sub(
+                r'<p class="specimen-label">.*?</p>', "", leak).replace(
+                "fixture-labelled", "").replace(' data-specimen="fixture"',
+                                                "")),
+            ("a value in text on another page", "404.html", "84% (71% to "
+             "93%)"), ("a value split by markup", "404.html",
+             "<b>84</b>&#37;"),
+            ("a value in an attribute", "how-to-read/index.html",
+                       '<p title="51%">x</p>'),
+            ("a raw value in data", "site-data/x.json", "[510000]")):
+        expect("public-specimen", reader.specimen_leaks({rel: text}) != [],
+               "caught: %s" % what)
+
+
+def leg_fixes(t):
+    """Behaviours the two reviews asked to be guarded by a test."""
+    inputs, _d, bodies = build.emit_bodies()
+    card = meta.load()["findings"]["cards"][0]
+    live = {"phase-2": True}
+    expect("fixes", "data-absent=\"external\"" in sitepages._mini(
+        card, bodies, live) and "data-absent=\"external\"" not in
+        sitepages._mini(card, bodies, live, ext_live=True),
+        "card 1's absence line shows only while the external unit is not "
+        "live")
+    h = t["how-to-read/index.html"]
+    absent = json.loads((SITE / "config/sentences.json").read_text())[
+        "absent_phrases"]
+    expect("fixes", all(re.search(r'<a class="gloss"[^>]*><code class="tok">'
+                                  r'%s</code></a>' % re.escape(k), h)
+                        for k in absent), "every typed-absence token links "
+           "to its glossary entry")
 
 
 def leg_about(t):
@@ -333,13 +393,15 @@ def leg_css_js():
 def main():
     with tempfile.TemporaryDirectory(prefix="hh-reader-test.") as tmp:
         out, t = render(tmp, "internal")
-        _o, tp = render(tmp, "public")
+        pub, tp = render(tmp, "public")
         leg_url_map(t)
         leg_nav(t)
         leg_strip(t)
         leg_home(t, tp)
         leg_copy()
         leg_reader(t)
+        leg_public_specimen(pub)
+        leg_fixes(t)
         leg_about(t)
         leg_meta(out, t, tmp)
         leg_template(t)

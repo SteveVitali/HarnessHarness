@@ -3224,12 +3224,13 @@ def _terms_record():
     return doc
 
 
-def how_to_read_page(claims, calib):
-    """`/how-to-read/` (REQ-LB-238; note 48 F16)."""
+def how_to_read_page(claims, calib, public):
+    """`/how-to-read/` (REQ-LB-238; note 48 F16); the fixture-labelled
+    specimen renders in the internal profile only (DF-R8.15-3)."""
     return pages.shell("How to read this site", "how-to-read/",
                        reader.how_to_read_body(
                            _plain_registry().doc["absent_phrases"],
-                           "../"),
+                           "../", specimen=not public),
                        _labels(claims), "how-to-read", calib=calib)
 
 
@@ -3413,7 +3414,7 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "": lambda: home_page(bodies, pkts, commit, published=published,
                               live=live, heads=heads,
                               publications=publications, ulive=ulive),
-        "how-to-read/": lambda: how_to_read_page(claims, calib()),
+        "how-to-read/": lambda: how_to_read_page(claims, calib(), public),
         "glossary/": lambda: glossary_page(claims, calib()),
         "phase-1/": lambda: phase1_page(bodies, pkts, commit),
         "method/": lambda: method_page(bodies, pkts, commit, live=live,

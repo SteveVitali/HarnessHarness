@@ -78,7 +78,7 @@
       "changelog/": ["Changelog — site versions", "Every publication record behind the site, current or superseded, with its archive marker."],
       "data/": ["Data and recompute", "The packet set behind every figure, with hashes, publication records and the command that recomputes the site."],
       "about/": ["About HarnessHarness", "What HarnessHarness is, the terms it cites with their dates, the Claude Code disclosure and the non-affiliation statement."],
-      "how-to-read/": ["How to read this site", "Every number here has a receipt: an annotated figure, the typed absences, how to read a result and the stamps legend."],
+      "how-to-read/": ["How to read this site", "Every number here has a receipt: the typed absences, how to read a result, what the disclosures hold and the stamps legend."],
       "glossary/": ["Glossary", "Typed tokens, units, interval kinds, methods, identifier prefixes and evidence classes used on these pages."],
       "specimen/": ["Specimen — identity fixture", "The internal identity specimen: every signature element on presentation fixtures, never results."],
       "404.html": ["Not found", "This page does not exist on the HarnessHarness results site; start from the findings, the reading guide or the glossary."]

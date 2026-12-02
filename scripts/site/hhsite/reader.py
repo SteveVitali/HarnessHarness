@@ -6,17 +6,20 @@ the terms record, the Claude Code disclosure and the non-affiliation
 statement.
 
 Every number these pages show is a cited span: the specimen's values cite
-the presentation fixture ``fixtures/specimen.json`` (and appear nowhere
-else — check-site refuses a fixture citation outside the specimen region),
+the presentation fixture ``fixtures/specimen.json`` (internal profile only;
+check-site refuses a fixture citation outside the specimen region and any
+specimen content in a public build),
 the terms dates cite the terms record, and the Claude Code version and the
 quoted statement cite the admission record. No logo or wordmark of any
 vendor appears; names are plain text (REQ-LE-010).
 """
 import hashlib
+import html
 import json
+import re
 from pathlib import Path
 
-from .charts import envelope
+from .charts import envelope, kernel
 from .components import ESC, prov_attrs, stamp
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -29,7 +32,8 @@ CC_STATEMENT = "/harness/legal/qx26/disclosure"
 CC_UNMODIFIED = "/harness/legal/qx26/unmodified_pinned_binary"
 GATEWAY_TERM = "claude-code-llm-gateway"  # its terms-record entry
 UNMODIFIED = "run unmodified as published by Anthropic"
-SPECIMEN_LABEL = "specimen — presentation fixture values, not a result"
+# the plain words the REQ-XF-142 public scans refuse
+SPECIMEN_LABEL = "specimen — fixture-labelled values, not a result"
 
 
 _SHAS = {}
@@ -174,12 +178,45 @@ STAMP_WORDS = (
     ("flagged", "an integrity flag awaiting or after review"))
 
 
-def how_to_read_body(absent_phrases, prefix=""):
+def specimen_leaks(files):
+    """Findings over {name: text} of a public build — specimen marks, row
+    names, the fixture path, and every displayed or raw fixture value, in
+    text, attributes or data (one rule for check-site and the battery).
+    The fixture's values appear nowhere else in a public build."""
+    spec, _receipt = specimen_spec()
+    marks = [SPECIMEN_REL, "data-specimen", "fig-specimen", SPECIMEN_LABEL]
+    marks.extend(r["name"] for r in spec["rows"])
+    shown, raw = set(), set()
+    for r in spec["rows"]:
+        raw.update(str(r[k]["v"]) for k in ("point", "low", "high")
+                   if "v" in r.get(k, {}))
+    for _label, cells in kernel.table_rows(spec):
+        for text, _html in cells:
+            shown.update(re.findall(r"\d+", text))
+    pats = [re.compile(r"(?<![\w.])%s(?:\.0+)?(?=\s?(?:%%|percent)|[–-]\d+"
+                       r"\s?%%|\s?to\s\d+\s?%%)" % n) for n in sorted(shown)]
+    pats.extend(re.compile(r"(?<![0-9a-fA-F])%s(?![0-9a-fA-F])" % n)
+                for n in sorted(raw))
+    out = []
+    for name, text in sorted(files.items()):
+        out.extend("%s: specimen content %r" % (name, m)
+                   for m in marks if m in text)
+        out.extend("%s: specimen value %r" % (name, m.group(0))
+                   for m in (p.search(text) or p.search(html.unescape(
+                       re.sub(r"<[^>]+>", "", text))) for p in pats) if m)
+    return out
+
+
+def specimen_section(prefix=""):
+    """The annotated specimen — fixture-labelled, internal profile only
+    (GATE DECISIONS 2026-12-02T17:41:14Z): REQ-XF-142 refuses
+    fixture-labelled values in public; REQ-LB-238's public half is
+    DF-R8.15-3."""
     spec, receipt = specimen_spec()
     fig = envelope.figure(
         "fig-specimen", "Specimen: success rate by arm",
         "share of attempts that succeeded, per arm, on a fixed full-range "
-        "scale — presentation fixture values", spec,
+        "scale — fixture-labelled values", spec,
         (("estimand", "a per-arm success rate"),
          ("interval", "solid when separated by the recorded test, outline "
           "when not"),
@@ -187,6 +224,19 @@ def how_to_read_body(absent_phrases, prefix=""):
          ("source", "the presentation fixture, never a packet")),
         receipt, ["needle", "int", "int-open", "ext-pt", "ext-int",
                   "absent"], ("arm", "success rate", "interval"), prefix)
+    return "".join((
+        '<h2>Anatomy of a figure</h2>',
+        '<div class="specimen" data-specimen="fixture"><p class='
+        '"specimen-label">%s</p>%s</div>' % (ESC(SPECIMEN_LABEL), fig),
+        '<ol class="anatomy">%s</ol>' % "".join(
+            '<li><b>%s</b> — %s</li>' % (ESC(a), ESC(b))
+            for a, b in CALLOUTS)))
+
+
+def how_to_read_body(absent_phrases, prefix="", specimen=False):
+    """``specimen`` — the internal profile's annotated figure and its
+    callouts; the typed-absence table, the reading guide and the stamps
+    legend render in both profiles."""
     absent_rows = "".join(  # code.tok: the glossary links each token
         '<tr><td><code class="tok">%s</code></td><td>%s</td></tr>'
         % (ESC(tok), ESC(words)) for tok, words in sorted(
@@ -200,12 +250,7 @@ def how_to_read_body(absent_phrases, prefix=""):
         'packet-set digest and the command that recomputes the site. Add '
         '<code>#open=all</code> to a page address to open every collapsed '
         'section at once.</p>',
-        '<h2>Anatomy of a figure</h2>',
-        '<div class="specimen" data-specimen="fixture"><p class='
-        '"specimen-label">%s</p>%s</div>' % (ESC(SPECIMEN_LABEL), fig),
-        '<ol class="anatomy">%s</ol>' % "".join(
-            '<li><b>%s</b> — %s</li>' % (ESC(a), ESC(b))
-            for a, b in CALLOUTS),
+        specimen_section(prefix) if specimen else "",
         '<h2>Typed absences</h2><p class="prose">A missing value is never '
         'a blank or a zero: a token names why it is missing, and each '
         'token links to its glossary entry.</p><div class="table-wrap">'
@@ -276,8 +321,10 @@ def claude_code_section(terms_doc, heading="h2"):
                 if t["id"] == GATEWAY_TERM)
     j, last = list(enumerate(t["retrievals"]))[-1]  # the latest read
     tsha = _sha(TERMS_REL)
-    ran = ("%s: the pinned binary, no Claude account, a black-box arm only"
-           % UNMODIFIED if q.get("unmodified_pinned_binary") is True else
+    ran = ("%s%s" % (UNMODIFIED, ": the pinned binary, no Claude account, "
+                     "a black-box arm only" if all(q.get(k) is True for k in (
+                         "no_claude_account", "black_box_arm_only")) else "")
+           if q.get("unmodified_pinned_binary") is True else
            "run as its admission record describes")
     return (
         '<%s id="claude-code">Claude Code</%s>'
@@ -286,9 +333,9 @@ def claude_code_section(terms_doc, heading="h2"):
         'Code is named here in plain text only, to identify what we ran. '
         'HarnessHarness does not ship, host or offer Claude Code: anyone '
         'who runs it supplies and credentials it themselves.</p>'
-        '<p class="prose">The phase 2 results ran Claude Code against a '
+        '<p class="prose">The phase 2 experiments ran Claude Code against a '
         'non-Claude model through the HarnessHarness model proxy, a use '
-        'Anthropic does not support; the results are published as '
+        'Anthropic does not support; their results are kept as '
         'recorded. The admission record states, from Anthropic\'s page '
         'cited below:</p>'
         '<blockquote class="disclosure">%s</blockquote>'

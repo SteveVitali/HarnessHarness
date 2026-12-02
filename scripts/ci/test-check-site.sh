@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-w) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -999,6 +999,36 @@ K=$(r815 r815-v hhsite/sitepages.py "body = ['<div class=\"hero\"><p class=\"eye
 expect_leg "no-third-party" "(r815-v) an inline style attribute" "$K"
 K=$(r815 r815-w hhsite/reader.py "'<h2>Typed absences</h2>" "'<script type=\"module\">void 0</script><h2>Typed absences</h2>")
 expect_leg "no-third-party" "(r815-w) an unhashed inline script" "$K"
+
+# (r815-x/y) the fixture-labelled specimen never reaches public
+# (REQ-XF-142): the public scan refuses its label; relabelled so that scan
+# cannot see it, the leak check still fails hygiene
+K=$(r815 r815-x hhsite/sitepages.py 'specimen=not public),' 'specimen=True),')
+expect_leg "hygiene" "(r815-x) the specimen in a public build" --profile public "$K"
+pmut "$K/scripts/site/hhsite/reader.py" 'specimen — fixture-labelled values, not a result' 'specimen — illustrative values'
+pmut "$K/scripts/site/hhsite/reader.py" 'scale — fixture-labelled values' 'scale'
+expect_leg "hygiene" "(r815-y) a relabelled specimen in a public build" --profile public "$K"
+
+# (r815-z…ad) the second review's guards
+K=$(seed r815-z pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'lastmod[path] = str(heads[unit][1].get("recorded_at"))[:10]' 'pass'
+expect_leg "meta" "(r815-z) a live phase page without lastmod" "$K"
+K=$(seed r815-aa pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'noindex="/trial/" in path or
+                       path in P2_FIXTURE_PATHS)' 'noindex="/trial/" in path)'
+expect_leg "meta" "(r815-aa) internal-only pages in the public sitemap" --profile public "$K"
+K=$(r815 r815-ab hhsite/reader.py 'cite(TERMS_REL, "/disclaimer", doc["disclaimer"], sha),' 'cite(TERMS_REL, "/terms", "a statement", sha),')
+expect_leg "provenance" "(r815-ab) a span citing a list member" "$K"
+K=$(seed r815-ac pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'disp[path.rstrip("/")])' 're.sub("<span data-src=[^>]*>", "<span>", disp[path.rstrip("/")]))'
+expect_leg "a11y-static" "(r815-ac) an uncited page-head stamp" "$K"
+K=$(r815 r815-ad hhsite/reader.py 'j, last = list(enumerate(t["retrievals"]))[-1]  # the latest read
+        rows' 'j, last = 0, t["retrievals"][0]
+        rows')
+expect_leg "disclosures" "(r815-ad) a stale terms retrieval" "$K"
+K=$(r815 r815-ae hhsite/reader.py '"no_claude_account", "black_box_arm_only")) else "")' '"black_box_arm_only",)) else "")')
+pmut "$K/crates/hh-runner/tests/fixtures/r6_22/claude-code.json" '"no_claude_account": true' '"no_claude_account": false'
+expect_leg "disclosures" "(r815-ae) 'no Claude account' without the attestation" "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

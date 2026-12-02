@@ -94,7 +94,8 @@ def build(out_dir, profile="internal"):
         elif path == "how-to-read/":  # R8.15 reader pages, mock-labelled
             html = pages.shell(title, path, reader.how_to_read_body(
                 json.loads((ROOT / "config" / "sentences.json").read_text())
-                ["absent_phrases"], "../"), [pages.mock_label()], section)
+                ["absent_phrases"], "../", specimen=profile == "internal"),
+                [pages.mock_label()], section)
         elif path == "glossary/":
             html = pages.shell(title, path, glossary.page_body(
                 glossary.load(ROOT.parent.parent)), [pages.mock_label()],

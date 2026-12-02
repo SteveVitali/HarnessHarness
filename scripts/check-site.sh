@@ -867,8 +867,7 @@ for rel, h in htmls.items():
                 bad.append("%s: data-src %s misses in its record"
                            % (rel, src))
                 continue
-            if isinstance(node, (str, int)) and not isinstance(node, bool) \
-                    and text != str(node):
+            if isinstance(node, (dict, list, bool)) or text != str(node):
                 bad.append("%s: %r is not record value %r (%s)"
                            % (rel, text[:40], str(node)[:40], src))
             continue
@@ -1153,8 +1152,8 @@ for rel, h in htmls.items():
     if re.search(r"<[a-zA-Z][^>]*\sstyle=", h) or "<style" in h:
         bad.append("%s: inline style — CSP style-src 'self' only" % rel)
     csp = re.search(r'Content-Security-Policy" content="([^"]*)"', h)
-    for body in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>",
-                           h, re.S):
+    for body in re.findall(r"(?i)<script(?![^>]*\ssrc=)[^>]*>(.*?)"
+                           r"</script>", h, re.S):
         import base64
         dig = base64.b64encode(hashlib.sha256(
             html_mod.unescape(body).encode()).digest()).decode()
@@ -1256,12 +1255,21 @@ for rel, h in htmls.items():
         k_, h1_ = h.find('<p class="page-kicker">'), h.find("<h1")
         st_ = h.find('<p class="page-stamps">', h1_)
         if not (-1 < k_ < h1_ < st_ < first) or \
-                'class="stamp ' not in h[st_:h.find("</p>", st_)]:
-            bad.append("%s: the page head is not kicker, h1, disposition "
-                       "stamp (F5)" % rel)
+                not re.match(r'<p class="page-stamps"><span data-src="[^"]+"'
+                             r'[^>]*><span class="stamp ', h[st_:]) and not (
+                # a declared presentation fixture may carry no disposition
+                # text: the channel-state stamp stands (internal only)
+                profile == "internal" and sd_docs.get(
+                    {"phase-2": "tfp.json"}.get(
+                        rel.split("/")[0], rel.split("/")[0].replace("-", "")
+                        + ".json"), {}).get("body", {}).get("fixture") is True
+                and h.startswith('<p class="page-stamps"><span class="stamp ',
+                                 st_)):
+            bad.append("%s: the page head is not kicker, h1, cited "
+                       "disposition stamp (F5)" % rel)
     # one h2 band per figure (mini-charts live in cards)
     seen_h2 = set()
-    for m_f in re.finditer(r'<figure class="fig ck-fig"', own[rel]):
+    for m_f in re.finditer(r'<figure class="fig(?: ck-fig)?"', own[rel]):
         h2_at = own[rel].rfind("<h2", 0, m_f.start())
         if h2_at < 0 or h2_at in seen_h2:
             bad.append("%s: a figure without its own h2 band" % rel)
@@ -1467,7 +1475,8 @@ scan = {}
 for name, b in committed.items():
     scan["site-data:" + name] = b.decode("utf-8", errors="replace")
 for rel, b in tree.items():
-    if rel.endswith((".html", ".css", ".js", ".json", ".txt", ".svg")):
+    if rel.endswith((".html", ".css", ".js", ".json", ".txt", ".svg",
+                     ".xml")):
         scan["site:" + rel] = b.decode("utf-8", errors="replace")
 # Fixture labels are legal only on the declared fixture pages in the
 # internal profile (R6.20; REQ-XF-142 refuses them anywhere else and in
@@ -1476,8 +1485,17 @@ for rel, b in tree.items():
 # legal under the internal profile on all of them, nowhere else.
 FIXTURE_PAGES = tuple("site:" + rel for rel in tree
                       if rel.startswith(("phase-2/", "phase-3/",
-                                         "phase-4/"))) \
+                                         "phase-4/"))
+                      # R8.15: the internal /how-to-read/ specimen
+                      or rel == "how-to-read/index.html") \
     if profile == "internal" else ()
+# R8.15 (REQ-XF-142; GATE DECISIONS 2026-12-02T17:41:14Z): the specimen
+# and its fixture never reach a public build, whatever its label says
+if profile == "public":
+    bad.extend("%s in the public profile (a real result equal to a fixture "
+               "value: change the fixture)" % x
+               for x in sp.reader.specimen_leaks(
+                   {k: t for k, t in scan.items() if k.startswith("site:")}))
 for where, t in scan.items():
     hit = values.hygiene_scan(t)
     if hit:
@@ -1485,10 +1503,13 @@ for where, t in scan.items():
     for m in re.finditer(
             r"mock preview|internal preview|INTERNAL PREVIEW", t):
         bad.append("%s: preview marker %r" % (where, m.group(0)))
-    if where in FIXTURE_PAGES:
+    # R8.15: /how-to-read/ is excused its label only — the scans below
+    # still read it; the phase fixture pages keep their whole-page skip
+    if where in FIXTURE_PAGES and where != "site:how-to-read/index.html":
         continue
     for m in re.finditer(r"fixture ·|fixture-labelled", t):
-        bad.append("%s: fixture/preview marker %r" % (where, m.group(0)))
+        if where not in FIXTURE_PAGES:
+            bad.append("%s: fixture/preview marker %r" % (where, m.group(0)))
     for pat in SECRET_RES:
         if re.search(pat, t):
             bad.append("%s: secret-shaped token (%s…)"
@@ -2197,6 +2218,18 @@ for loc, lm in re.findall(r"<loc>([^<]*)</loc><lastmod>([^<]*)</lastmod>",
             str(gov.get("recorded_at", ""))[:10] != lm:
         bad.append("sitemap lastmod %r for %s is not its governing "
                    "publication record's date" % (lm, pth or "/"))
+# a live phase's indexable pages and every archive marker carry one
+_lm = dict(re.findall(r"<loc>([^<]*)</loc><lastmod>([^<]*)</lastmod>", sm))
+for pth in sorted(indexable):
+    ph = pth.split("/", 1)[0]
+    if (pth in _own or ph in published_here and _hd.get(ph)) \
+            and ORIGIN + pth not in _lm:
+        bad.append("sitemap: %s has a governing record but no lastmod"
+                   % pth)
+# F18: internal-only pages never enter a public sitemap
+if profile == "public":
+    bad.extend("sitemap lists the internal-only page %s" % u
+               for u in sp.P2_FIXTURE_PATHS if u in indexable)
 rob = tree.get("robots.txt", b"").decode()
 for line in ("Allow: /", "Disallow: /*/trial/",
              "Sitemap: %ssitemap.xml" % ORIGIN):
@@ -2240,9 +2273,8 @@ else:
 # ── leg 20: disclosures — About's terms, Claude Code and names ─────────
 # R8.15 (REQ-LE-008/010/017; DF-R8.3-1; note 55 F8, F14): About cites
 # every terms-record entry by URL with its date (each cell the record
-# member verbatim — the provenance leg pins the bytes); whenever a Claude
-# Code result renders anywhere, About (and Method, where it renders)
-# carries #claude-code: the version and Anthropic's statement from the
+# member verbatim — the provenance leg pins the bytes), and its latest
+# retrieval; About (and Method, where it renders) carries #claude-code: the version and Anthropic's statement from the
 # admission record, "run unmodified as published by Anthropic" (only
 # while the record attests it), non-affiliation, and the statement's URL
 # and retrieval date from the terms record; one non-affiliation sentence
@@ -2257,9 +2289,12 @@ for i, t in enumerate(terms_doc["terms"]):
                     about, re.S)
     if not row or 'href="%s"' % html_mod.escape(t["url"]) not in row.group(1) \
             or 'data-src="%s#/terms/%d/date_text"' % (R.TERMS_REL, i) \
+            not in row.group(1) \
+            or 'data-src="%s#/terms/%d/retrievals/%d/to"' % (
+                R.TERMS_REL, i, len(t["retrievals"]) - 1) \
             not in row.group(1):
-        bad.append("about: terms entry %s not cited by URL with its date"
-                   % t["id"])
+        bad.append("about: terms entry %s not cited by URL with its date "
+                   "and latest retrieval" % t["id"])
 # About carries the disclosure while the admission record is committed
 # (whether or not a Claude Code result renders in this profile); Method
 # carries it wherever Method renders its sections
@@ -2294,6 +2329,14 @@ for rel in ("about/index.html", "method/index.html"):
     for needle, what in need:
         if needle not in sec:
             bad.append("%s: the Claude Code disclosure lacks %s" % (rel, what))
+    # the binary/account/black-box clause needs all three attestations
+    _q = adm["harness"]["legal"]["qx26"]
+    if not all(_q.get(k) is True for k in (
+            "unmodified_pinned_binary", "no_claude_account",
+            "black_box_arm_only")) and (
+            "no Claude account" in sec or "black-box arm" in sec):
+        bad.append("%s: the account / black-box clause without the record's "
+                   "attestations" % rel)
     if "doesn't support routing Claude Code to non-Claude models through " \
             "any gateway" not in page_text(sec):
         bad.append("%s: Anthropic's statement is not verbatim" % rel)

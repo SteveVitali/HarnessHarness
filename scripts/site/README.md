@@ -43,8 +43,9 @@ R8.15 (ADR-0468) builds the home page (hero, three findings cards whose
 sentences come from the plain-sentence registry and whose mini-charts
 are the page charts' specs, the how-we-work strip, the experiments list
 with each published phase's readings, the external teaser), the six-item
-nav, the phase strip, the footer, `/how-to-read/` (an annotated specimen
-over `fixtures/specimen.json`), the family-indexed `/glossary/`,
+nav, the phase strip, the footer, `/how-to-read/` (its fixture-labelled
+specimen over `fixtures/specimen.json` is internal-profile only), the
+family-indexed `/glossary/`,
 `/404.html`, and About's terms table, Claude Code disclosure and
 non-affiliation sentence. `config/copy.json` (`hh-site-copy/1`) is the
 one generator-copy table; `hhsite/meta.py` lints it and writes the F18
