@@ -36,8 +36,8 @@ EXPERIMENT_ID = "phase-1 replay record (execution surface)"
 EVIDENCE_CLASS = "recorded execution — internal; not outside-verified"
 RECOMPUTE = "python3 scripts/site/build.py --emit && python3 " \
             "scripts/site/build.py --check"
-ASSETS = ("tokens.css", "site.css", "site.js", "viewer.js", "glyphs.svg",
-          "favicon.svg")
+ASSETS = ("tokens.css", "site.css", "kit.css", "site.js", "viewer.js",
+          "glyphs.svg", "favicon.svg")
 PROFILES = ("internal", "public")
 PUB_ABSENT = "not yet published — publication gate pending"
 ROBOTS_TXT = "User-agent: *\nDisallow: /*/trial/\n"

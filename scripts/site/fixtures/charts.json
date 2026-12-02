@@ -1,0 +1,204 @@
+{
+ "fixture": true,
+ "note": "R8.13 chart-kit fixtures (REQ-LB-218/222; note 48 F7 rule 8): one row per absence variant plus one present row. Presentation fixtures, never results: src sha256 is all zeros because no packet backs them. Read only by scripts/site/tests/test_charts.py (goldens) and the internal specimen page.",
+ "schema": "hh-chart-fixture/1",
+ "variants": {
+  "brace_token": {
+   "mono": "CC",
+   "name": "Claude Code",
+   "point": {
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/brace_token/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "text": "withheld{dataset_private}"
+   }
+  },
+  "degenerate_interval": {
+   "high": {
+    "hi": 500000,
+    "lo": 500000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/degenerate_interval/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 500000
+   },
+   "low": {
+    "hi": 500000,
+    "lo": 500000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/degenerate_interval/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 500000
+   },
+   "mono": "OH",
+   "name": "OpenHands",
+   "point": {
+    "hi": 500000,
+    "lo": 500000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/degenerate_interval/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 500000
+   }
+  },
+  "missing_interval": {
+   "mono": "HB",
+   "name": "baseline (HH-native, high effort)",
+   "point": {
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/missing_interval/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 470270
+   }
+  },
+  "present": {
+   "high": {
+    "hi": 630000,
+    "lo": 410000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/present/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 630000
+   },
+   "low": {
+    "hi": 630000,
+    "lo": 410000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/present/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 410000
+   },
+   "mono": "MS",
+   "name": "mini-swe-agent",
+   "point": {
+    "hi": 630000,
+    "lo": 410000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/present/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 520000
+   }
+  },
+  "status": {
+   "high": {
+    "hi": 560000,
+    "lo": 400000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/status/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 560000
+   },
+   "low": {
+    "hi": 560000,
+    "lo": 400000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/status/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 400000
+   },
+   "mono": "T2",
+   "name": "Terminus-2",
+   "point": {
+    "hi": 560000,
+    "lo": 400000,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/status/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 480000
+   },
+   "status": {
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/status/status",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "text": "undefined"
+   }
+  },
+  "typed_object": {
+   "mono": "PI",
+   "name": "Pi",
+   "point": {
+    "reason": "fixture: the estimator was not computed",
+    "state": "not_computed"
+   }
+  },
+  "unmetered_basis": {
+   "basis": {
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/unmetered_basis/basis",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "text": "w4x_unmetered — fixture: attributed spend is an honest 0"
+   },
+   "high": {
+    "hi": 0,
+    "lo": 0,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/unmetered_basis/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 0
+   },
+   "low": {
+    "hi": 0,
+    "lo": 0,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/unmetered_basis/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 0
+   },
+   "mono": "PI",
+   "name": "Pi",
+   "point": {
+    "hi": 0,
+    "lo": 0,
+    "src": {
+     "path": "scripts/site/fixtures/charts.json",
+     "ptr": "/variants/unmetered_basis/point",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 0
+   }
+  }
+ }
+}

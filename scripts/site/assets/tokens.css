@@ -33,6 +33,9 @@
   --series-6: #B2468A;  /* magenta */
   --series-7: #638119;  /* olive */
   --series-8: #0080AD;  /* sky */
+  /* R8.13 heat ramp (REQ-LB-239): --ink over --panel, 0…16 % (test_tokens) */
+  --heat-0: #FFFFFF; --heat-1: #F5F6F6; --heat-2: #EEEFF0;
+  --heat-3: #E7E8E9; --heat-4: #E0E1E2; --heat-5: #D9DADC;
   color-scheme: light;
 }
 
@@ -62,6 +65,8 @@
   --series-6: #CD5EA2;
   --series-7: #7A9938;
   --series-8: #1F99C7;
+  --heat-0: #161C21; --heat-1: #1E2429; --heat-2: #252B2F;
+  --heat-3: #2B3135; --heat-4: #31373B; --heat-5: #383D41;
   color-scheme: dark;
 }
 
@@ -92,6 +97,8 @@
     --series-6: #CD5EA2;
     --series-7: #7A9938;
     --series-8: #1F99C7;
+    --heat-0: #161C21; --heat-1: #1E2429; --heat-2: #252B2F;
+    --heat-3: #2B3135; --heat-4: #31373B; --heat-5: #383D41;
     color-scheme: dark;
   }
 }
