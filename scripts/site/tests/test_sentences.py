@@ -124,6 +124,16 @@ FIXTURE_GOLDENS = [  # (template, fixture, schema, params): "f:" a committed
     ("gap.cause.candidate@1", "x:gap", "hh-gap-analysis/1", {"i": 1}),
 ] + [("dx.%s@1" % o, "x:dx_%s" % o, "hh-gap-dx-results/1", None)
      for o in ("positive", "negative", "inconclusive", "pending", "declined")]
+# R8.16 (DF-R8.10-3): the K8/K9 templates over their committed records
+EXT_REC = "f:%s2026-12-02-hf-external-reference.json" % R
+GAP_REC = "f:%s2026-12-02-gap-analysis.json" % R
+RECORD_GOLDENS = [("ext.p2@1", EXT_REC, "hh-external-reference/1", {"i": i})
+                  for i in (0, 1, 2)] + [
+    ("ext.p4c@2", EXT_REC, "hh-external-reference/1", {"i": i})
+    for i in (3, 4)] + [
+    ("gap.summary@1", GAP_REC, "hh-gap-analysis/1", None)] + [
+    ("gap.cause.candidate@1", GAP_REC, "hh-gap-analysis/1", {"i": i})
+    for i in range(7)]
 VARIANTS = {
     "l2": lambda: dict(INPUTS["p3-l2"].doc, kl_report=dict(
         INPUTS["p3-l2"].doc["kl_report"], h_scored_n=12)),
@@ -196,6 +206,16 @@ def leg_goldens():
             continue
         if got != want:
             fail("goldens", "%s: %r" % (tid, got))
+        n += 1
+    for (tid, ref, schema, params), want in zip(RECORD_GOLDENS,
+                                                GOLD["records"]):
+        rendered.add(tid)
+        try:
+            got = render(tid, fixture(ref, schema), params)
+        except Refusal as e:
+            got = "refused: %s" % e.reason
+        if got != want or len(GOLD["records"]) != len(RECORD_GOLDENS):
+            fail("goldens", "%s over its record: %r" % (tid, got))
         n += 1
     # ext.p4c names the native-port distinction (REQ-LB-131)
     ext4 = copy.deepcopy(EXT)

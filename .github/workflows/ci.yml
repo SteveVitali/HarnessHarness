@@ -254,6 +254,9 @@ jobs:
           bash scripts/check-publication.sh
           for t in scripts/site/tests/test_*.py; do python3 "$t"; done
           python3 scripts/spend/spend_summary.py --check
+          python3 scripts/external/hf_reference.py --check-offline
+          python3 scripts/external/gap_extract.py --check-manifests
+          python3 scripts/external/gap_analysis.py --check
 
       # ci-mode: both — reads committed docs/launch, docs/results and README
       # (R8.12, REQ-LE-116/122: register == spec Appendix B; one claims-trace

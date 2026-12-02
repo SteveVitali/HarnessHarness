@@ -204,6 +204,13 @@ class Audit(object):
                 self.find("lexicon", where, "hf_ not described as a "
                           "planted TB 2.1 fixture token")
 
+    def gap_language(self, where, text):
+        """R8.16 (REQ-LA-107/207/208/209/212), per paragraph."""
+        from hhsite import gaplang
+        for p in re.split(r"\n\s*\n", text):
+            for e in gaplang.errors([p], self.lex["gap_language"]):
+                self.find("lexicon", where, e)
+
     def text_surface(self, surf, kind, raw):
         cls = "post" if kind in POST_KINDS else kind
         kit = cls in RG.KIT_KINDS
@@ -218,6 +225,8 @@ class Audit(object):
             paras = N.paragraphs(post)
             self.lexicon(surf, " \n".join(N.MARKER.sub(" ", p.text)
                                           for p in paras), kit)
+            self.gap_language(surf, "\n\n".join(N.MARKER.sub(
+                " ", p.text) for p in paras))
             for p in paras:
                 scope = post if cls == "post" else _block(post, p.line)
                 self.paragraph(surf, cls, kind, p, scope)
@@ -350,6 +359,7 @@ class Audit(object):
                 self.row(surf, where, n, ["generated:%s" % tpl],
                          "ok" if ok else "recompute")
         self.lexicon(where, "\n".join(texts), cls in RG.KIT_KINDS)
+        self.gap_language(where, "\n\n".join(texts))
 
     def export_lines(self, bid):
         if self._export is None:

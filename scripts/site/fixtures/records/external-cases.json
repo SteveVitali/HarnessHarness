@@ -1,0 +1,787 @@
+{
+ "note": "R8.16 test cases (fixture-labelled; not measurements): codec mutations [record, pointer, value or {$del}, expected error], gap_language sentences",
+ "mutations": [
+  [
+   "ext",
+   "/release/space_commit",
+   {
+    "$del": true
+   },
+   "space_commit"
+  ],
+  [
+   "ext",
+   "/release/id",
+   {
+    "$del": true
+   },
+   "'id'"
+  ],
+  [
+   "ext",
+   "/index/bytes",
+   {
+    "$del": true
+   },
+   "bytes"
+  ],
+  [
+   "ext",
+   "/index/fetched_at",
+   "today",
+   "fetched_at"
+  ],
+  [
+   "ext",
+   "/files/0/sha256",
+   "00",
+   "not 64"
+  ],
+  [
+   "ext",
+   "/files/1/bytes",
+   0,
+   "positive"
+  ],
+  [
+   "ext",
+   "/producer/sha256",
+   "x",
+   "$.producer"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/per_task/0/state",
+   "unavailable{task_unscored_on_hf:x}",
+   "aggregate computed iff"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/per_task/0/state",
+   "missing",
+   ".state"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/per_task/0/passes",
+   4,
+   "inconsistent"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/interval/kind",
+   "wilson_fractional_passes",
+   "task_bootstrap"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/interval/draws",
+   9999,
+   "10,000"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/interval_hf_rule/label",
+   "interval",
+   "HF's own"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/0/pass_k_display",
+   "shown",
+   "context_only"
+  ],
+  [
+   "ext",
+   "/paired_differences/0/label",
+   "different",
+   "descriptive"
+  ],
+  [
+   "ext",
+   "/task_sets/1/source/field",
+   "",
+   "field required"
+  ],
+  [
+   "ext",
+   "/method_differences/6/hh_p4c",
+   "allowlisted",
+   "no network"
+  ],
+  [
+   "ext",
+   "/method_differences/0/hf",
+   "",
+   "empty"
+  ],
+  [
+   "ext",
+   "/method_differences/3",
+   {
+    "$del": true
+   },
+   "'effort' missing"
+  ],
+  [
+   "ext",
+   "/cells/1/run_id_span",
+   {},
+   "run_id_span"
+  ],
+  [
+   "ext",
+   "/cells/1/provider_mix",
+   [],
+   "provider_mix"
+  ],
+  [
+   "ext",
+   "/cells/1/mixed_trials",
+   "",
+   "mixed_trials"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/1/per_task/3/agent_limit_hits",
+   {
+    "$del": true
+   },
+   "missing"
+  ],
+  [
+   "ext",
+   "/cells/0/sets/1/per_task/3/output_tokens",
+   {
+    "$del": true
+   },
+   "missing"
+  ],
+  [
+   "ext",
+   "/cells/0/all_tasks/rate_ppm",
+   0.67,
+   "float"
+  ],
+  [
+   "ext",
+   "/label",
+   "HF board",
+   "fixed external-reference label"
+  ],
+  [
+   "extract",
+   "/sources/0/recompute",
+   "private",
+   "recompute"
+  ],
+  [
+   "extract",
+   "/sources/0/retained_root_label",
+   "a/b",
+   "label, not a path"
+  ],
+  [
+   "extract",
+   "/inputs/0/recompute",
+   {
+    "$del": true
+   },
+   "recompute"
+  ],
+  [
+   "extract",
+   "/slots/0/crash",
+   {
+    "exit": 1
+   },
+   "crash"
+  ],
+  [
+   "extract",
+   "/slots/0/net_failure",
+   "no",
+   "net_failure"
+  ],
+  [
+   "extract",
+   "/slots/0/transcript",
+   "text",
+   "unknown member"
+  ],
+  [
+   "extract",
+   "/slots/0/task",
+   "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+   "no transcript text"
+  ],
+  [
+   "extract",
+   "/slots/0/files/0/sha256",
+   "",
+   "not 64"
+  ],
+  [
+   "extract",
+   "/slots/0/files/0/name",
+   "~/x/f",
+   "hygiene"
+  ],
+  [
+   "gap",
+   "/label",
+   "gap analysis",
+   "descriptive"
+  ],
+  [
+   "gap",
+   "/labels/2",
+   {
+    "$del": true
+   },
+   "no network"
+  ],
+  [
+   "gap",
+   "/labels/4",
+   {
+    "$del": true
+   },
+   "operator-archive"
+  ],
+  [
+   "gap",
+   "/causes/5",
+   {
+    "$del": true
+   },
+   "'serving_route' missing"
+  ],
+  [
+   "gap",
+   "/causes/0/evidence_class",
+   "proven",
+   "evidence_class"
+  ],
+  [
+   "gap",
+   "/causes/0/can_establish",
+   "",
+   "can_establish"
+  ],
+  [
+   "gap",
+   "/causes/0/settling_experiment",
+   {
+    "$del": true
+   },
+   "settling_experiment"
+  ],
+  [
+   "gap",
+   "/absences/2",
+   {
+    "$del": true
+   },
+   "untested{serving_route}"
+  ],
+  [
+   "gap",
+   "/absences/3",
+   {
+    "$del": true
+   },
+   "untested{harness_version}"
+  ],
+  [
+   "gap",
+   "/absences/5/facts",
+   "a flag",
+   "outcome-correlated"
+  ],
+  [
+   "gap",
+   "/gap/0/interval/seed",
+   "",
+   "seed"
+  ],
+  [
+   "gap",
+   "/gap/0/interval/quantile_rule",
+   "",
+   "quantile rule"
+  ],
+  [
+   "gap",
+   "/per_task/0/contribution_ppm",
+   1.5,
+   "float"
+  ],
+  [
+   "gap",
+   "/per_task/0/hf/infra_excluded",
+   {
+    "$del": true
+   },
+   "missing"
+  ],
+  [
+   "ext",
+   "/files/5",
+   {
+    "$del": true
+   },
+   "six pinned cells"
+  ],
+  [
+   "ext",
+   "/files/0/path",
+   "",
+   "path"
+  ],
+  [
+   "ext",
+   "/computation",
+   {},
+   "$.computation"
+  ],
+  [
+   "ext",
+   "/computation/interval_primary/seed",
+   "",
+   "seed"
+  ],
+  [
+   "ext",
+   "/cells/5",
+   {
+    "$del": true
+   },
+   "six cells"
+  ],
+  [
+   "ext",
+   "/cells/0/sets",
+   [],
+   "task sets"
+  ],
+  [
+   "ext",
+   "/attribution",
+   "",
+   "attribution"
+  ],
+  [
+   "ext",
+   "/paired_differences",
+   [],
+   "six cells"
+  ],
+  [
+   "ext",
+   "/cells/1/run_id_span",
+   {
+    "first": "",
+    "last": null
+   },
+   "ordered days"
+  ],
+  [
+   "ext",
+   "/cells/1/run_id_span",
+   {
+    "first": "20261119",
+    "last": "20261018"
+   },
+   "ordered days"
+  ],
+  [
+   "ext",
+   "/cells/1/provider_mix/0/scored_trials",
+   -4,
+   "not positive"
+  ],
+  [
+   "extract",
+   "/slots/0/egress/agent_said",
+   "text",
+   "unknown member"
+  ],
+  [
+   "extract",
+   "/slots/0/egress",
+   null,
+   "egress"
+  ],
+  [
+   "extract",
+   "/slots/0/model_calls",
+   null,
+   "model_calls"
+  ],
+  [
+   "extract",
+   "/slots/0/model_calls/said",
+   "text",
+   "unknown member"
+  ],
+  [
+   "extract",
+   "/slots/0/agent_end_cause",
+   null,
+   "agent_end_cause"
+  ],
+  [
+   "extract",
+   "/slots/0/agent_end_cause",
+   "the agent said hello",
+   "agent_end_cause"
+  ],
+  [
+   "extract",
+   "/slots/0/files/0/manifest",
+   "other",
+   "manifest"
+  ],
+  [
+   "extract",
+   "/slots/0/files/0/manifest",
+   {
+    "$del": true
+   },
+   "manifest"
+  ],
+  [
+   "extract",
+   "/arms",
+   [],
+   "$.arms"
+  ],
+  [
+   "gap",
+   "/causes/0/measures/3/label",
+   {
+    "$del": true
+   },
+   "post hoc"
+  ],
+  [
+   "gap",
+   "/causes/0/measures/3/label",
+   "outcome-correlated",
+   "post hoc"
+  ],
+  [
+   "gap",
+   "/causes/0/measures/3/value_ppm",
+   209000,
+   "carries a value"
+  ],
+  [
+   "gap",
+   "/causes/0/residual_gap/3/label",
+   {
+    "$del": true
+   },
+   "post hoc"
+  ],
+  [
+   "gap",
+   "/causes/0/residual_gap/0/interval",
+   {
+    "$del": true
+   },
+   "residual without"
+  ],
+  [
+   "gap",
+   "/causes/0/residual_gap/0/label",
+   "descriptive",
+   "residual without"
+  ],
+  [
+   "gap",
+   "/disclosures",
+   [],
+   "$.disclosures"
+  ],
+  [
+   "gap",
+   "/disclosures/0",
+   {
+    "$del": true
+   },
+   "$.disclosures"
+  ],
+  [
+   "gap",
+   "/time_limits",
+   [],
+   "$.time_limits"
+  ],
+  [
+   "gap",
+   "/classification_rules",
+   {},
+   "$.classification_rules"
+  ],
+  [
+   "gap",
+   "/gap/4",
+   {
+    "$del": true
+   },
+   "$.gap"
+  ],
+  [
+   "gap",
+   "/per_task/0",
+   {
+    "$del": true
+   },
+   "$.per_task"
+  ]
+ ],
+ "banned": [
+  [
+   "REQ-LA-209",
+   "the gap comes from HH's 900 s verifier cap"
+  ],
+  [
+   "REQ-LA-209",
+   "rc −15 timeouts explain it"
+  ],
+  [
+   "REQ-LA-212",
+   "slow serving caused the timeouts"
+  ],
+  [
+   "REQ-LA-212",
+   "Ollama latency caused the timeouts"
+  ],
+  [
+   "REQ-LA-107",
+   "HH's effort result diverges from the HF board"
+  ],
+  [
+   "REQ-LA-207",
+   "pass^5 of 40% against pass^3 of 60%"
+  ],
+  [
+   "REQ-LA-207",
+   "fewer attempts bias HF's level upward"
+  ],
+  [
+   "REQ-LA-107",
+   "The result diverges from the HF board (interval not computed, 37 tasks)."
+  ],
+  [
+   "REQ-LA-107",
+   "HF differs from HH. The HH effort result diverges from it."
+  ],
+  [
+   "REQ-LA-207",
+   "pass^5 is 40%. HF pass^3 is 60%."
+  ]
+ ],
+ "required": [
+  [
+   "REQ-LA-208",
+   "The gap to the HF board is 25 points."
+  ],
+  [
+   "REQ-LA-208",
+   "P4-C sits below the HF board; its arm is the HH-native port."
+  ]
+ ],
+ "allowed": [
+  "HF and HH diverge (95% interval [−2.7, 12.6] pp)",
+  "agents hit 900 s limits",
+  "invalid{replay_diverged} is returned",
+  "attempt counts are not a level bias",
+  "The gap to the HF board is 25 points; descriptive; not causal.",
+  "P4-C sits below the HF board: HH's arm is the HH-native port and its agent had no network."
+ ],
+ "golden": {
+  "note": "frozen: note 45 F2 per-task contributions (points x 10); note 44 F8 intervals and F11 limit totals; note 45 F3 tasks at 0/5 in both arms",
+  "contributions": {
+   "mini-swe-agent": {
+    "build-cython-ext": 80,
+    "overfull-hbox": 80,
+    "sanitize-git-repo": 40,
+    "regex-log": -33,
+    "largest-eigenval": 13,
+    "write-compressor": -27
+   },
+   "pi": {
+    "build-cython-ext": 100,
+    "write-compressor": 100,
+    "overfull-hbox": 40,
+    "largest-eigenval": 20,
+    "headless-terminal": -13
+   },
+   "claude-code": {
+    "build-cython-ext": 100,
+    "overfull-hbox": 40,
+    "write-compressor": 33,
+    "gcode-to-text": 13,
+    "largest-eigenval": -20,
+    "sanitize-git-repo": -33
+   }
+  },
+  "rates": {
+   "P2-10": {
+    "mini-swe-agent/high": [
+     733,
+     500,
+     933,
+     427,
+     910,
+     600,
+     900
+    ],
+    "mini-swe-agent/low": [
+     633,
+     433,
+     833,
+     340,
+     853,
+     300,
+     900
+    ],
+    "pi/high": [
+     867,
+     667,
+     1000,
+     559,
+     971,
+     800,
+     900
+    ],
+    "pi/low": [
+     833,
+     700,
+     967,
+     524,
+     958,
+     600,
+     1000
+    ],
+    "claude-code/high": [
+     733,
+     500,
+     933,
+     427,
+     910,
+     600,
+     900
+    ],
+    "claude-code/low": [
+     833,
+     700,
+     967,
+     524,
+     958,
+     600,
+     1000
+    ]
+   },
+   "P4-C-37": {
+    "mini-swe-agent/high": [
+     721,
+     595,
+     838,
+     561,
+     839,
+     595,
+     865
+    ],
+    "mini-swe-agent/low": [
+     676,
+     550,
+     793,
+     515,
+     804,
+     486,
+     865
+    ],
+    "pi/high": [
+     730,
+     604,
+     847,
+     570,
+     846,
+     622,
+     838
+    ],
+    "pi/low": [
+     730,
+     613,
+     838,
+     570,
+     846,
+     541,
+     919
+    ],
+    "claude-code/high": [
+     712,
+     586,
+     838,
+     551,
+     832,
+     595,
+     838
+    ],
+    "claude-code/low": [
+     757,
+     649,
+     856,
+     599,
+     866,
+     541,
+     919
+    ]
+   }
+  },
+  "bootstrap_order_note": "P2-10 pi/low lo is 700 here against note 44's 667: the committed record's task order differs from the note's hand-ordered list",
+  "limit_hits": {
+   "P4-C-37": {
+    "mini-swe-agent": [
+     36,
+     23
+    ],
+    "pi": [
+     26,
+     15
+    ],
+    "claude-code": [
+     23,
+     13
+    ]
+   },
+   "P2-10": {
+    "mini-swe-agent": [
+     13,
+     7
+    ],
+    "pi": [
+     6,
+     4
+    ],
+    "claude-code": [
+     7,
+     5
+    ]
+   }
+  },
+  "p4c_zero": [
+   "configure-git-webserver",
+   "count-dataset-tokens",
+   "kv-store-grpc",
+   "nginx-request-logging",
+   "hf-model-inference",
+   "pypi-server",
+   "build-cython-ext"
+  ]
+ }
+}

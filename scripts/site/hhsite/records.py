@@ -5,8 +5,9 @@ Producers validate through it before writing; ``packets.Input`` calls it
 at load, so a malformed record refuses the build (exit 2). Rust-produced
 schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
 summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017),
-``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336); R8.16 and R8.21 add their
-four schemas here, never as a second codec (split review SR-03).
+``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336), ``hh-external-reference/1``,
+``hh-gap-extract/1`` and ``hh-gap-analysis/1`` (R8.16); R8.21 adds its
+schema here, never as a second codec (split review SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
 ``values.canonical`` bytes, a ``<sha>  <repo-path>`` sidecar, the
@@ -646,15 +647,483 @@ def validate_deploy_verify(doc):
     return errs
 
 
+# ── hh-external-reference/1 (R8.16; REQ-LA-101…116/214; note 44 F13) ──
+# The HF board as a labelled external reference. Shape and the typed
+# states only; the aggregates are proven by the producer's recompute
+# (``hf_reference.py --check-offline``). A record that lacks a pin, a
+# method dimension, either interval family or the label refuses.
+
+EXTERNAL_SCHEMA = "hh-external-reference/1"
+EXTERNAL_LABEL = ("external reference — different serving setup, 3 "
+                  "attempts, HF's harness versions; not an HH measurement")
+METHOD_DIMENSIONS = (
+    "task tree", "attempts per task", "model and serving", "effort",
+    "harness versions", "Claude Code wire", "network", "agent time limit",
+    "verifier time limit", "context and reply limits", "sampling",
+    "infra handling", "integrity rule", "estimator and interval",
+    "concurrency", "execution environment", "run dates", "cost basis")
+EXT_STATES = re.compile(
+    r"^(computed|scored|unavailable\{(task_absent_on_hf|task_unscored_on_hf|"
+    r"cell_absent):[^}]+\}|partial\{attempts_lt_3:[^}]+\}|"
+    r"refused\{(set_has_unavailable_task|cell_absent)\})$")
+EXT_CELLS = [(h, e) for h in ("mini-swe-agent", "pi", "claude-code")
+             for e in ("high", "low")]
+_DAY = re.compile(r"^\d{8}$")
+_TALLY = ("agent_limit_hits", "agent_limit_passes", "calls",
+          "infra_excluded", "output_tokens", "passes", "scored")
+
+
+def _hex_errs(obj, where, *keys):
+    return ["%s.%s: not 64 lowercase hex" % (where, k) for k in keys
+            if not (isinstance(obj.get(k), str) and _HEX64.match(obj[k]))]
+
+
+def _texts(obj, where, *keys):
+    return ["%s.%s: empty" % (where, k) for k in keys
+            if not _text(obj.get(k))]
+
+
+def _rows(obj, where, required, optional=()):
+    """A non-empty list of closed objects: (errors, usable rows)."""
+    if not (isinstance(obj, list) and obj):
+        return ["%s: empty" % where], []
+    errs, good = [], []
+    for i, row in enumerate(obj):
+        e = _keys(row, "%s[%d]" % (where, i), required, optional)
+        errs.extend(e)
+        if not e:
+            good.append(("%s[%d]" % (where, i), row))
+    return errs, good
+
+
+def _floats(node, where="$"):
+    if isinstance(node, float):
+        return ["%s: float leaf (integer units only)" % where]
+    items = node.items() if isinstance(node, dict) else enumerate(node) \
+        if isinstance(node, list) else ()
+    return [e for k, v in items for e in _floats(v, "%s/%s" % (where, k))]
+
+
+def _pins_errs(doc):
+    """producer + inputs with recompute classes (REQ-LB-306/LA-215)."""
+    errs = _ref_errs(doc["producer"], "$.producer", False)
+    if not (isinstance(doc["inputs"], list) and doc["inputs"]):
+        return [*errs, "$.inputs: empty"]
+    for i, ref in enumerate(doc["inputs"]):
+        errs.extend(_ref_errs(ref, "$.inputs[%d]" % i, True))
+    return errs
+
+
+def _iv_errs(iv, where, kind):
+    if not isinstance(iv, dict) or iv.get("kind") != kind:
+        return ["%s: kind is not %r" % (where, kind)]
+    if not (_is_int(iv.get("lo_ppm")) and _is_int(iv.get("hi_ppm"))
+            and iv["lo_ppm"] <= iv["hi_ppm"]):
+        return ["%s: lo_ppm/hi_ppm not ordered integers" % where]
+    if kind == "task_bootstrap" and not (
+            _is_int(iv.get("draws")) and iv["draws"] >= 10000):
+        return ["%s: fewer than 10,000 draws" % where]
+    if kind == "wilson_fractional_passes" and "HF's own rule" not in str(
+            iv.get("label")):
+        return ["%s: not labelled as HF's own rule" % where]
+    return []
+
+
+def _ext_set_errs(where, st):
+    errs, rows = _rows(st.get("per_task"), where + ".per_task",
+                       (*_TALLY, "state", "task"))
+    bad = []
+    for w, r in rows:
+        if not all(_nonneg(r[k]) for k in _TALLY):
+            errs.append("%s: tallies not non-negative integers" % w)
+        elif not (r["passes"] <= r["scored"]
+                  and r["agent_limit_passes"] <= r["agent_limit_hits"]
+                  <= r["scored"]):
+            errs.append("%s: tallies inconsistent" % w)
+        if not EXT_STATES.match(str(r["state"])):
+            errs.append("%s.state: %r" % (w, r["state"]))
+        if r["state"] != "scored":
+            bad.append(r["task"])
+    if (st.get("state") == "computed") == bool(bad):
+        errs.append("%s: aggregate computed iff every task is scored "
+                    "(%s)" % (where, bad))
+    if st.get("state") == "computed":
+        errs.extend(_iv_errs(st.get("interval"), where + ".interval",
+                             "task_bootstrap"))
+        errs.extend(_iv_errs(st.get("interval_hf_rule"),
+                             where + ".interval_hf_rule",
+                             "wilson_fractional_passes"))
+        if st.get("pass_k_display") != "context_only":
+            errs.append("%s: pass_all3/pass_any3 without display "
+                        "context_only" % where)
+        errs.extend("%s.%s: not an integer" % (where, k) for k in (
+            "rate_ppm", "pass_all3_ppm", "pass_any3_ppm", "scored",
+            "infra_excluded", "agent_limit_hits") if not _nonneg(st.get(k)))
+    return errs
+
+
+@register(EXTERNAL_SCHEMA)
+def validate_external_reference(doc):
+    errs = _keys(doc, "$", (
+        "attribution", "benchmark", "cells", "computation",
+        "effort_framing", "files", "index", "ingest", "inputs", "label",
+        "labels", "licence", "method_differences", "paired_differences",
+        "producer", "recorded_at", "release", "rows", "schema",
+        "task_sets", "ticket"))
+    if errs:
+        return errs
+    errs = [*_floats(doc), *_pins_errs(doc)]
+    if doc["label"] != EXTERNAL_LABEL or EXTERNAL_LABEL not in doc["labels"]:
+        errs.append("$.label: not the fixed external-reference label")
+    rel = doc["release"]
+    e = _keys(rel, "$.release", ("board", "bucket", "date", "id",
+                                 "space_commit", "space_tag"))
+    errs.extend(e or _texts(rel, "$.release", *rel))
+    if not e and not _HEX40.match(rel["space_commit"]):
+        errs.append("$.release.space_commit: not a 40-hex commit")
+    idx = doc["index"]
+    e = _keys(idx, "$.index", ("bytes", "fetched_at", "sha256", "url"))
+    errs.extend(e or _hex_errs(idx, "$.index", "sha256"))
+    if not e and not (_nonneg(idx["bytes"]) and _UTC.match(
+            str(idx["fetched_at"])) and str(idx["url"]).startswith(
+                "https://")):
+        errs.append("$.index: bytes/fetched_at/url not pinned")
+    e, files = _rows(doc["files"], "$.files", ("bytes", "effort", "harness",
+                                               "path", "sha256"))
+    errs.extend(e)
+    if [(f["harness"], f["effort"]) for _w, f in files] != EXT_CELLS:
+        errs.append("$.files: not the six pinned cells")
+    for w, f in files:
+        errs.extend([*_hex_errs(f, w, "sha256"), *_texts(f, w, "path")])
+        if not (_nonneg(f["bytes"]) and f["bytes"] >= 1):
+            errs.append("%s.bytes: not a positive integer" % w)
+    ing = doc["ingest"]
+    errs.extend(_keys(ing, "$.ingest", (
+        "bytes_from", "class", "index_rechecked", "index_verification",
+        "observed", "state")))
+    if isinstance(ing, dict) and (ing.get("class") != "online-while-served"
+                                  or not _text(ing.get("state"))):
+        errs.append("$.ingest: class/state")
+    errs.extend(_texts(doc, "$", "attribution", "effort_framing"))
+    errs.extend(_keys(doc["computation"], "$.computation", (
+        "agent_limit_rule", "estimator", "interval_hf_rule",
+        "interval_primary", "paired", "recompute")))
+    prim = doc["computation"].get("interval_primary", {})
+    errs.extend(_texts(prim, "$.computation.interval_primary", "seed",
+                       "quantile_rule"))
+    if [(c.get("harness"), c.get("effort")) for c in doc["cells"]] \
+            != EXT_CELLS or len(doc["paired_differences"]) != 6:
+        errs.append("$.cells/$.paired_differences: not the six cells and "
+                    "pairs")
+    e, sets = _rows(doc["task_sets"], "$.task_sets", ("id", "source",
+                                                      "tasks"))
+    errs.extend(e)
+    for w, s in sets:
+        src = s["source"]
+        if not (isinstance(src, dict) and _text(src.get("path"))
+                and _text(src.get("field")) and isinstance(
+                    src.get("sha256"), str) and _HEX64.match(src["sha256"])):
+            errs.append("%s.source: path, sha256 and field required" % w)
+    if not (isinstance(doc["cells"], list) and doc["cells"]):
+        errs.append("$.cells: empty")
+    for i, c in enumerate(doc["cells"] if isinstance(doc["cells"], list)
+                          else ()):
+        w = "$.cells[%d]" % i
+        if not isinstance(c, dict) or not EXT_STATES.match(
+                str(c.get("state"))):
+            errs.append("%s: no typed state" % w)
+        elif c["state"] == "computed":
+            e = _keys(c, w, (
+                "all_tasks", "effort", "harness", "harness_version_hf",
+                "mixed_trials", "model", "provider_mix", "run_id_span",
+                "sets", "state", "trial_medians"))
+            errs.extend(e)
+            if e:
+                continue
+            span = c["run_id_span"]
+            if not (isinstance(span, dict) and all(_DAY.match(str(
+                    span.get(k))) for k in ("first", "last"))
+                    and span["first"] <= span["last"]):
+                errs.append("%s.run_id_span: not ordered days" % w)
+            e, mix = _rows(c["provider_mix"], w + ".provider_mix",
+                           ("provider", "scored_trials"))
+            errs.extend([*e, *("%s: not positive" % mw for mw, m in mix
+                               if not _nonneg(m["scored_trials"]))])
+            if [s.get("set") for s in c["sets"]] != [
+                    s["id"] for _w, s in sets]:
+                errs.append("%s.sets: not the record's task sets" % w)
+            errs.extend(_texts(c, w, "mixed_trials", "harness_version_hf"))
+            for st in c["sets"]:
+                errs.extend(_ext_set_errs("%s/%s" % (w, st.get("set")), st))
+    for i, p in enumerate(doc["paired_differences"]):
+        w = "$.paired_differences[%d]" % i
+        if p.get("state") == "computed" and (
+                not str(p.get("label", "")).startswith("descriptive")
+                or not _is_int(p.get("diff_ppm"))
+                or _iv_errs(p.get("interval"), w, "task_bootstrap")):
+            errs.append("%s: not a descriptive paired difference" % w)
+    e, rows = _rows(doc["method_differences"], "$.method_differences",
+                    ("dimension", "hf", "hh_p2", "hh_p4c", "source"))
+    errs.extend(e)
+    for w, m in rows:
+        errs.extend(_texts(m, w, *m))
+        if m["dimension"] == "network" and m["hh_p4c"] != "no network":
+            errs.append("%s: the P4-C network cell reads 'no network'" % w)
+    errs.extend("$.method_differences: dimension %r missing" % d
+                for d in METHOD_DIMENSIONS
+                if d not in [m["dimension"] for _w, m in rows])
+    errs.extend(_rows(doc["rows"], "$.rows", (
+        "effort", "harness", "harness_name", "hf_version", "hh_arm_kind",
+        "hh_interval", "hh_source", "hh_theta_ppm", "hh_version",
+        "interval", "rate_ppm", "set", "tasks"))[0])
+    return errs
+
+
+# ── hh-gap-extract/1 (R8.16; REQ-LA-201/215, REQ-LB-342; note 45 F11) ──
+# Per-slot derived evidence from retained, manifest-pinned files. Labels
+# and manifest-relative names only — no retained-root path and no
+# transcript text: every object is closed and every string is bounded.
+
+GAP_EXTRACT_SCHEMA = "hh-gap-extract/1"
+GAP_FILE_ROLES = ("agent_stderr", "agent_stdout", "cell_report",
+                  "mediator_wal", "slot_result", "slot_store_set")
+GAP_MANIFESTS = ("p4c", "p4c-completion", "w4", "w4x")
+GAP_MAX_STRING = 400
+_CALLS = ("completion_tokens_sum", "effort_applied", "effort_requested",
+          "latency_ms_median", "n", "queue_wait_ms_max", "served_model")
+_END = re.compile(r"^(agent_timeout|exited\{\d+\}|drive_rc\{-?\d+\})$")
+_TYPED = re.compile(r"^(not_applicable|unavailable)\{[a-z_]+\}$")
+_SLOT_KEYS = ("agent_end_cause", "arm", "crash", "egress", "files",
+              "model_calls", "net_failure", "replicate", "slot_id", "task",
+              "verify_attempts", "window")
+
+
+def _long(node):
+    if isinstance(node, str):
+        return [node[:60]] if len(node) > GAP_MAX_STRING else []
+    vals = node.values() if isinstance(node, dict) else node \
+        if isinstance(node, list) else ()
+    return [x for v in vals for x in _long(v)]
+
+
+def _typed_or(obj, where, required, optional=()):
+    """A typed absence, or a closed object."""
+    if isinstance(obj, str) and _TYPED.match(obj):
+        return []
+    return _keys(obj, where, required, optional)
+
+
+@register(GAP_EXTRACT_SCHEMA)
+def validate_gap_extract(doc):
+    errs = _keys(doc, "$", (
+        "arms", "dated_notes", "inputs", "labels", "patterns", "producer",
+        "recorded_at", "refusal_vocabulary", "schema", "slots", "sources",
+        "ticket"))
+    if errs:
+        return errs
+    errs = [*_floats(doc), *_pins_errs(doc)]
+    errs.extend("string longer than %d characters (no transcript text): "
+                "%r…" % (GAP_MAX_STRING, s) for s in _long(doc))
+    e, srcs = _rows(doc["sources"], "$.sources", (
+        "manifests", "recompute", "retained_root_label", "slots", "state",
+        "window"), ("proxy",))
+    errs.extend(e)
+    for w, s in srcs:
+        if s["recompute"] not in RECOMPUTE_CLASSES:
+            errs.append("%s.recompute: %r" % (w, s["recompute"]))
+        if "/" in s["retained_root_label"]:
+            errs.append("%s: a label, not a path" % w)
+        e, mans = _rows(s["manifests"], w + ".manifests",
+                        ("chain", "committed", "id", "sha256"))
+        errs.extend(e)
+        for mw, m in mans:
+            errs.extend(_hex_errs(m, mw, "sha256"))
+    errs.extend(_rows(doc["arms"], "$.arms", (
+        *_CALLS, "arm", "completion_tokens_per_call_median_x2",
+        "effort_set_via", "window"))[0])
+    ids = [p.get("id") for p in doc["patterns"]]
+    e, slots = _rows(doc["slots"], "$.slots", _SLOT_KEYS)
+    errs.extend(e)
+    seen = {}
+    for w, s in slots:
+        key = (s["window"], s["slot_id"])
+        if key in seen:
+            errs.append("%s: duplicate slot" % w)
+        seen[key] = True
+        e, files = _rows(s["files"], w + ".files", ("manifest", "name", "role", "sha256"), ("members",))
+        errs.extend(e)
+        for fw, f in files:
+            errs.extend(_hex_errs(f, fw, "sha256"))
+            if f["role"] not in GAP_FILE_ROLES or not str(
+                    f["name"]).startswith("./") or f["manifest"] \
+                    not in GAP_MANIFESTS:
+                errs.append("%s: role/name/manifest" % fw)
+        eg = s["egress"]
+        errs.extend(_typed_or(eg, w + ".egress", (
+            "agent_phase_denied_hosts", "decided_rows", "deny_rows",
+            "phase_basis", "verify_phase_denied_hosts")))
+        errs.extend(e for h in (eg.get("agent_phase_denied_hosts", ())
+                                if isinstance(eg, dict) else ())
+                    for e in _keys(h, w + ".egress", ("host", "rows")))
+        errs.extend(_typed_or(s["model_calls"], w + ".model_calls",
+                              ("latency_ms_median", "n"), _CALLS))
+        if not _END.match(str(s["agent_end_cause"])):
+            errs.append("%s.agent_end_cause" % w)
+        nf = s["net_failure"]
+        if not (isinstance(nf, str) and nf.startswith(
+                ("not_applicable{", "unavailable{"))) and not (
+                isinstance(nf, dict) and nf.get("regex_id") in ids
+                and isinstance(nf.get("matched"), bool)):
+            errs.append("%s.net_failure: no pinned pattern or typed state"
+                        % w)
+        cr = s["crash"]
+        if cr != "none" and not (isinstance(cr, str) and cr.startswith(
+                "unavailable{")) and not (isinstance(cr, dict) and cr.get(
+                    "marker_id") in ids and _is_int(cr.get("exit"))):
+            errs.append("%s.crash" % w)
+        if isinstance(cr, dict):
+            errs.extend(_keys(cr, w + ".crash", (
+                "exit", "marker_id", "marker_in", "marker_matched")))
+    return errs
+
+
+# ── hh-gap-analysis/1 (R8.16; REQ-LA-202…215; note 45 F10/F11) ────────
+
+GAP_ANALYSIS_SCHEMA = "hh-gap-analysis/1"
+GAP_LABELS = (
+    "descriptive; not causal", EXTERNAL_LABEL,
+    "P4-C's HH arm is the HH-native port and its agent had no network",
+    "post hoc — hypotheses generated from these data",
+    "P2 egress and timeout evidence is operator-archive-verified; the "
+    "W4/W4x archive is private")
+GAP_CAUSES = (
+    "agent_network_restriction", "harness_crash_scored_fail",
+    "small_sample_uncertainty", "agent_time_limit", "hh_native_port",
+    "serving_route", "harness_version", "verifier_timeouts",
+    "attempt_counts", "hf_side_corrections")
+GAP_EVIDENCE = ("mechanism_observed", "association", "computation",
+                "facts_only", "ruled_out")
+GAP_ABSENCES = (
+    "not_recorded{p2_verifier_deadline}", "unmetered{pi,claude-code:tokens}",
+    "untested{serving_route}", "untested{harness_version}",
+    "external{hf_corrections}", "post_hoc{p4c_net_failure_flag}")
+
+
+GAP_FLAG = "post_hoc{p4c_net_failure_flag}"
+GAP_DISCLOSURES = ["N-5", "N-2", "rc-15", "operator-archive"]
+
+
+def _net_errs(cause):
+    """REQ-LA-206: a P4-C network figure is typed or a pinned-store count,
+    labelled post hoc and outcome-correlated; a residual has its interval
+    and says it is never an effect."""
+    errs = []
+    for m in [*cause["measures"], *cause["residual_gap"]]:
+        lab = str(m.get("label"))
+        if ("state" in m or "pinned" in str(m.get("name"))) and not (
+                GAP_FLAG in lab and "outcome-correlated" in lab):
+            errs.append("P4-C network figure not labelled post hoc and "
+                        "outcome-correlated")
+        if "P4-C" in str(m.get("name")) + str(m.get("set")) \
+                or "name" in m and m["name"].startswith("network share"):
+            if "value_ppm" in m or "gap_ppm" in m:
+                errs.append("P4-C network share carries a value")
+        if "name" not in m and "state" not in m and not (
+                isinstance(m.get("interval"), dict)
+                and "never an effect" in lab):
+            errs.append("residual without interval or label")
+    return errs
+
+
+@register(GAP_ANALYSIS_SCHEMA)
+def validate_gap_analysis(doc):
+    errs = _keys(doc, "$", (
+        "absences", "causes", "classification_rules", "dated_notes",
+        "disclosures", "gap", "inputs", "label", "labels", "per_task",
+        "producer", "recorded_at", "schema", "sets", "ticket",
+        "time_limits"))
+    if errs:
+        return errs
+    errs = [*_floats(doc), *_pins_errs(doc)]
+    if doc["label"] != GAP_LABELS[0]:
+        errs.append("$.label: not %r" % GAP_LABELS[0])
+    errs.extend("$.labels: %r missing" % x for x in GAP_LABELS
+                if x not in doc["labels"])
+    ids = [a.get("id") for a in doc["absences"]]
+    errs.extend("$.absences: %r missing" % a for a in GAP_ABSENCES
+                if a not in ids)
+    for i, a in enumerate(doc["absences"]):
+        errs.extend(_keys(a, "$.absences[%d]" % i, ("facts", "id")))
+    net = [a for a in doc["absences"]
+           if a.get("id") == "post_hoc{p4c_net_failure_flag}"]
+    if net and "outcome-correlated" not in str(net[0].get("facts")):
+        errs.append("$.absences: the P4-C flag is not labelled "
+                    "outcome-correlated")
+    e, causes = _rows(doc["causes"], "$.causes", (
+        "can_establish", "cannot_establish", "caption", "evidence_class",
+        "id", "measures", "rank", "residual_gap", "scope",
+        "settling_experiment", "status_class", "status_token"))
+    errs.extend(e)
+    for w, c in causes:
+        errs.extend(_texts(c, w, "can_establish", "cannot_establish",
+                           "caption", "scope", "settling_experiment",
+                           "status_class", "status_token"))
+        if c["evidence_class"] not in GAP_EVIDENCE:
+            errs.append("%s.evidence_class: %r" % (w, c["evidence_class"]))
+        if not (_nonneg(c["rank"]) or c["rank"] == "unranked"):
+            errs.append("%s.rank" % w)
+        for m in c["measures"]:
+            errs.extend(_keys(m, w + ".measures", ("derivation", "name"),
+                              ("count", "label", "of", "state",
+                               "value_ppm")))
+        if c["id"] == GAP_CAUSES[0]:
+            errs.extend("%s: %s" % (w, x) for x in _net_errs(c))
+    if [d.get("id") for d in doc["disclosures"]] != GAP_DISCLOSURES:
+        errs.append("$.disclosures: not %s" % GAP_DISCLOSURES)
+    for key, n in (("gap", 5), ("time_limits", 5), ("per_task", 104)):
+        if len(doc[key]) != n:
+            errs.append("$.%s: not %d rows" % (key, n))
+    errs.extend(_keys(doc["classification_rules"], "$.classification_rules",
+                      ("harness_internal_deny", "harness_internal_hits",
+                       "task_network_flag")))
+    errs.extend("$.causes: %r missing" % x for x in GAP_CAUSES
+                if x not in [c["id"] for _w, c in causes])
+    e, rows = _rows(doc["per_task"], "$.per_task", (
+        "contribution_ppm", "diff_ppm", "hf", "hh", "pair", "set", "task"))
+    errs.extend(e)
+    for w, r in rows:
+        errs.extend(_keys(r["hf"], w + ".hf", (
+            "agent_limit_hits", "infra_excluded", "k", "scored")))
+        errs.extend(_keys(r["hh"], w + ".hh", (
+            "crash_slots", "deny_slots", "k", "n", "net_failure_slots",
+            "timeouts")))
+        if not (_is_int(r["diff_ppm"]) and _is_int(r["contribution_ppm"])):
+            errs.append("%s: ppm not integers" % w)
+    e, gaps = _rows(doc["gap"], "$.gap", ("gap_ppm", "interval", "pair",
+                                          "set"))
+    errs.extend(e)
+    for w, g in gaps:
+        iv = g["interval"]
+        if not (isinstance(iv, dict) and iv.get("kind")
+                == "two_stage_bootstrap" and _text(iv.get("seed"))
+                and _text(iv.get("quantile_rule")) and _nonneg(
+                    iv.get("draws")) and _is_int(iv.get("lo_ppm"))
+                and _is_int(iv.get("hi_ppm"))):
+            errs.append("%s.interval: seed, draws and quantile rule "
+                        "required" % w)
+    return errs
+
+
 # ── REQ-LH-009 producer records (R8.8 contributor; CAP8.1 owns) ───────
 # Producer records — the external reference, the gap extract/analysis,
 # the spend rollup, the dataset scans and the corrections note — land as
 # build records under docs/build/reports/ before their publication batch
 # and are not site inputs until the landing commit (R8.23/R8.38) adds
 # them to inputs.json together with the publication record that pins
-# them (split review SR-07). R8.16/R8.21 append their schemas here.
+# them (split review SR-07). R8.21 appends its schema here.
 PRODUCER_ROOT = "docs/build/reports/"
-PRODUCER_SCHEMAS = frozenset({SPEND_SCHEMA})
+PRODUCER_SCHEMAS = frozenset({
+    SPEND_SCHEMA, EXTERNAL_SCHEMA, GAP_EXTRACT_SCHEMA, GAP_ANALYSIS_SCHEMA})
 PRODUCER_NOTE_SUFFIXES = ("-launch-record-corrections.md",)
 # validator fixtures carry producer schemas by design — never records
 PRODUCER_FIXTURE_ROOTS = ("scripts/site/fixtures/",)

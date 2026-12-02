@@ -1030,6 +1030,17 @@ K=$(r815 r815-ae hhsite/reader.py '"no_claude_account", "black_box_arm_only")) e
 pmut "$K/crates/hh-runner/tests/fixtures/r6_22/claude-code.json" '"no_claude_account": true' '"no_claude_account": false'
 expect_leg "disclosures" "(r815-ae) 'no Claude account' without the attestation" "$K"
 
+# (r816-a…c) R8.16 (ADR-0470): the HF-comparison language on a page
+K=$(r815 r816-a hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">The 900 s verifier cap did it. Each value on ')
+expect_leg "lexicon" "(r816-a) the verifier-cap cause on a page (REQ-LA-209)" "$K"
+K=$(r815 r816-b hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">Slow serving did it. Each value on ')
+expect_leg "lexicon" "(r816-b) slow serving as a cause (REQ-LA-212)" "$K"
+K=$(r815 r816-c hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">The result diverges from the HF board. Each value on ')
+expect_leg "lexicon" "(r816-c) 'diverges' without an interval (REQ-LA-107)" "$K"
+
+K=$(r815 r816-d hhsite/pages.py '("not_yet_available", "hh-external-reference/1", "GATE-G43"), "external"),' '("not_yet_available", "hh-external-reference/1; P4-C sits below HF", "GATE-G43"), "external"),')
+expect_leg "labels" "(r816-d) a P4-C to HF statement without no-network (REQ-LA-208)" "$K"
+
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
 

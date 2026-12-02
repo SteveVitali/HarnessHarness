@@ -141,6 +141,10 @@ M=$(seed hf); edit "$M/docs/launch/kit.md" 's + "\nA planted hf_ fixture token w
 expect_leg lexicon "'leaked' near hf_ (REQ-LE-113)" "$M"
 M=$(seed curse); edit "$M/docs/launch/kit.md" 's + "\nThe winner\x27s curse struck again.\n"'
 expect_leg lexicon "the winner's curse" "$M"
+M=$(seed cap); edit "$M/README.md" 's + "\nThe 900 s verifier cap explains part of it.\n"'
+expect_leg lexicon "R8.16: gap_language on a README (REQ-LA-209)" "$M"
+M=$(seed net); edit "$M/README.md" 's + "\nP4-C sits below the HF leaderboard.\n"'
+expect_leg lexicon "R8.16: a P4-C to HF statement without no-network (REQ-LA-208)" "$M"
 M=$(seed better); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged; V1 is better. <!-- cl:CL-15 -->")'
 expect_leg lexicon "plain_banned 'better' in a marked sentence" "$M"
 M=$(seed tail); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged. In short, V1 costs less. <!-- cl:CL-15 -->")'

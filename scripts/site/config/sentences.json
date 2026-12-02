@@ -326,6 +326,18 @@
    "clauses": [{"A": "A2", "src": "/rows/{i}/rate_ppm"}]
   },
   {
+   "id": "ext.p4c@2",
+   "kind": "K8",
+   "role": "headline",
+   "inputs": {"main": "hh-external-reference/1"},
+   "bind": {"i": {"param": 0}},
+   "when": {"eq": ["/rows/{i}/hh_arm_kind", "native_port"]},
+   "string": "For reference, the HF Harness Leaderboard (release {rel}, {rd}) — {lbl} — reported {rate} for {h} at {eff} effort on the same {T} tasks ({ph} {r}), with {h} {hv} where HarnessHarness ran {hhv}; HarnessHarness measured {th} on these tasks; HarnessHarness's arm here is its native HIR port, not the original harness, and its agent had no network.",
+   "slots": {"rel": {"fmt": "txt", "ptr": "/release/id"}, "rd": {"fmt": "date", "ptr": "/release/date"}, "lbl": {"fmt": "txt", "ptr": "/label"}, "rate": {"fmt": "pct", "ptr": "/rows/{i}/rate_ppm", "gov": "/rows/{i}/interval"}, "h": {"fmt": "txt", "ptr": "/rows/{i}/harness_name"}, "eff": {"fmt": "txt", "ptr": "/rows/{i}/effort"}, "T": {"fmt": "n", "ptr": "/rows/{i}/tasks"}, "ph": {"fmt": "ivphrase", "ptr": "/rows/{i}/interval"}, "r": {"fmt": "rng", "ptr": "/rows/{i}/interval"}, "hv": {"fmt": "txt", "ptr": "/rows/{i}/hf_version"}, "hhv": {"fmt": "txt", "ptr": "/rows/{i}/hh_version"}, "th": {"fmt": "pct", "ptr": "/rows/{i}/hh_theta_ppm", "gov": "/rows/{i}/hh_interval"}},
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "external"},
+   "clauses": [{"A": "A2", "src": "/rows/{i}/rate_ppm"}]
+  },
+  {
    "id": "gap.summary@1",
    "kind": "K9",
    "role": "headline",
