@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.16
-lastCompleted:   R8.15
+nextTicket: R8.17
+lastCompleted:   R8.16
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.15
+chainTip:        claude/harnessharness-r8.16
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-02T16:52:14Z
+updatedAt:       2026-12-02T21:52:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1713,3 +1713,4 @@ updatedAt:       2026-12-02T16:52:14Z
 - 2026-12-02 — R8.15 repair — return pass on PR #450 (GATE DECISIONS 2026-12-02T17:41:14Z): the /how-to-read/ specimen is internal-profile only and labelled fixture-labelled; both REQ-XF-142 refusals unchanged; public leak check and tests added; dated note in the claude-code-llm-gateway terms entry; dated corrections in runs/R8.15.md and pr/R8.15.md and, as ADR bodies are immutable, the new ADR-0469 (ADR-0468 stays Proposed) (doc checkers: five ran with --head; only the file count is a cited span; REQ-LB-238 is met-engineered(DF-R8.15-3), which also corrects BUILD_INDEX row 360's deferrals cell) · **Verify:** site batteries 19/19; check-site 21/21 both profiles; test-check-site 127 ok, 0 fail; fresh-context review no blockers, details in runs/R8.15.md · **Deferrals:** opened DF-R8.15-3 · CURRENT STATE untouched · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-02T19:52:11Z · **R8.15 close confirmed; three operator rulings recorded.** Coordinator §2.3 on the return pass: CURRENT STATE R8.15→R8.16, chainTip claude/harnessharness-r8.15; BUILD_INDEX + runs/R8.15.md present; ci: pass #450@8802852 (all four checks, run 46946053965); #450 merged by the operator 2026-12-02T19:31:57Z (ac719d0a, same tree as 88028528); pages deploy of ac719d0a succeeded and the live /how-to-read/ holds no specimen text; validator tree mode 0 violations; history bb755a47..c4d0a363 clean under the PR #16 validator, stock reports one finding (DEFERRALS line 189, the DF-R8.3-1 status flip it cannot judge; expected). External state: origin/main ac719d0a. Rulings: legend key deferral (DF-R8.13-2); ADR-0468 and ADR-0469 accepted; page defects deferral (DF-R8.15-4).
 - 2026-12-02T20:00:10Z · **R8.13 repair — dated record corrections (runs/R8.13.md "Corrections", pr/R8.13.md and PR #447 body note).** Worker self-report after #447 merged: screenshot claim (no 560 light shot before the merge; last shots predate kit.css; four shots of 0960ef25 taken 2026-12-02, two opened); size 1,497, not 1,500; estimated times (end of the first implementation pass unknown); claims audit 366 was read before the final fixes, re-run over an export of 0960ef25 reads 366, still fail{untraced,lexicon}; mutation suite locally one full run with one failure then the seven r813 cases, whole suite green in CI runs 46773513366 and 46779512093; the "pages byte-identical" statement is unsupported. This corrects the R8.13 done entry of 2026-12-02. DF-R8.13-1 not edited (closes on R8.18's probe); DF-R8.13-2 untouched. Docs only. harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-02 — R8.16 done — claude/harnessharness-r8.16 · PR #451 · base claude/harnessharness-r8.15 @ 35c6fbdc · hh-external-reference/1 (HF v0.1.12, derived only; six sha256-pinned files via --ingest, HF now serves 0.1.13), hh-gap-extract/1 (150 P2 + 370 P4-C slots, manifest-verified) and hh-gap-analysis/1 with producers (scripts/external/), codecs, three REQ-LB-341 CI entries, gap_language, K8/K9 bindings (ext.p4c@2), CL-19, NR-02 · **Verify:** site batteries 20/20 incl. new test_external; offline recomputes green; check-site 21/21 both profiles, working tree and --head; test-check-site 131 ok, 0 fail; --check-online exit 3 unavailable{pinned_bytes_not_served}; gitleaks clean; fresh-context review 15 findings closed · **Deferrals:** opened DF-R8.16-1 · closed none (DF-R8.10-3 K8/K9 share delivered, stays OPEN for R8.35) · **Deviations:** ADR-0470 (two operator rulings relayed 2026-12-02, GATE DECISIONS rows pending; rc -15 sentence scoped to fence slots; 220 unpinned P4-C stores unavailable) · chainTip → claude/harnessharness-r8.16 · next → R8.17 · ci: pass #451@2505c6e (build · test · fmt · drift (ubuntu-latest) 46972106924; cargo-deny (licenses · advisories · bans · sources) 46972106924; gitleaks (full history + PR diff) 46972106924; build · test · fmt · drift (macos-latest) 46972106924) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
