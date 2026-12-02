@@ -65,9 +65,10 @@ def shape(name, x0, x1, y):
         return ('<rect x="%s" y="%s" width="80" height="80"/>'
                 % (P(x0 - 40), P(y - 40)) + _line(x0 - 40, y + 40, x0 + 40,
                                                   y - 40))
-    if name == "arrow":
-        return _line(x0, y, x1, y) + _line(x1 - 50, y - 30, x1, y) + \
-            _line(x1 - 50, y + 30, x1, y)
+    if name == "arrow":  # the head points the way the reading runs
+        h = 50 if x1 >= x0 else -50
+        return _line(x0, y, x1, y) + _line(x1 - h, y - 30, x1, y) + \
+            _line(x1 - h, y + 30, x1, y)
     if name == "absent":
         return _circle(x0, y, 50)
     raise GuardError("mark %r is outside the closed vocabulary" % name)
@@ -80,8 +81,9 @@ def mark(name, x0, y, obj=None, x1=None):
     src = (obj or {}).get("src")
     if name not in NON_VALUE and not src:
         raise GuardError("value mark %r without data-src" % name)
-    return '<g class="m-%s"%s>%s</g>' % (
-        name, prov_attrs(src), shape(name, x0, x0 if x1 is None else x1, y))
+    return '<g class="m-%s"%s>%s</g>' % (  # R8.14: non-value marks cite none
+        name, "" if name in NON_VALUE else prov_attrs(src),
+        shape(name, x0, x0 if x1 is None else x1, y))
 
 
 def legend_icon(name):

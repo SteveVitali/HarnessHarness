@@ -23,8 +23,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import (components, derive, glossary, origins, pages, publication,
-               raster, scope, sentences, sitekeys, tokparse)
+from . import (components, derive, glossary, origins, pages, phasefigs,
+               publication, raster, scope, sentences, sitekeys, tokparse)
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
                          stamp)
@@ -2099,6 +2099,9 @@ def _tree_cell(o):
     absent-state span (plus any members the marker still carries), a
     value/text object gets data-src provenance, a container recurses."""
     if isinstance(o, dict):
+        if o.get("token") is True:  # R8.14: a cited basis token (D-13)
+            return '<code class="tok"%s data-fmt="token">%s</code>' % (
+                prov_attrs(o["src"]), ESC(o["text"]))
         if "absent_state" in o and isinstance(o["absent_state"], str):
             extra = "".join(
                 ' <span class="micro"><span>%s</span> %s</span>'
@@ -2111,16 +2114,16 @@ def _tree_cell(o):
             if isinstance(o.get("text"), str) \
                     and len(o["text"]) > 240 \
                     and o["text"][:1] in ("{", "["):
-                return ('<details class="micro"><summary>raw '
-                        '(%d&nbsp;B)</summary>%s</details>'
-                        % (len(o["text"]), _span(o)))
+                # R8.14 (REQ-LA-001): no uncited byte count
+                return ('<details class="micro"><summary>raw packet text'
+                        '</summary>%s</details>' % _span(o))
             return _span(o)
         if o.get("derived"):
             blob = json.dumps(o["v"])
             if len(blob) > 240:
-                return ('<details class="micro"><summary>raw '
-                        '(%d&nbsp;B)</summary><span class="micro">%s'
-                        '</span></details>' % (len(blob), ESC(blob)))
+                return ('<details class="micro"><summary>raw derived '
+                        'value</summary><span class="micro">%s'
+                        '</span></details>' % ESC(blob))
             return '<span class="micro">%s</span>' % ESC(blob)
         return "".join(
             '<div class="kv"><span>%s</span>%s</div>'
@@ -2167,44 +2170,35 @@ def _baseline_block(p):
     return ('<div class="kv"><span>baseline label</span>%s</div>' % cell)
 
 
-def _verdict_stamp(verdict):
-    if verdict.startswith("withheld{") or verdict.startswith("refused"):
-        return stamp("withheld", verdict)
-    if verdict == "inconclusive":
-        return stamp("inconclusive", "inconclusive")
-    if verdict == "equivalent":
-        return stamp("verified", "equivalent")
-    return stamp("inconclusive", verdict)
+_verdict_stamp = components.verdict_stamp
+
+
+def _cited_stamp(o):
+    """A verdict stamp whose verbatim text cites its packet member
+    (R8.14, REQ-LA-001): the wrapper's text is the stamp text."""
+    return '<span%s>%s</span>' % (prov_attrs(o.get("src")),
+                                  _verdict_stamp(o["text"]))
 
 
 def _fp_withheld_page(sd, pkts, commit, title, path):
-    """A /phase-2/fp/ page over a frozen withheld packet: the packet's
-    full computed structure, typed markers verbatim — the same shape and
-    prominence a computed packet would get (REQ-XH-020)."""
+    """A /phase-2/fp/ page over the frozen packet (REQ-XH-020): typed
+    markers verbatim. R8.14 (REQ-LB-204/227/230/234, REQ-LA-005; note 48
+    F4, F10, F12, F15): `fp/` carries the arm table and the Full record
+    (the overview owns the integrity panel and the Holm table — never
+    duplicated); `noise/` charts (c) and (h); `frontier/` the cost strip
+    and the frontier refusal; every P2 page carries the N-5 caveat."""
     claims = json.loads(sd["claims.json"])["body"]
     p = json.loads(sd["tfp.json"])["body"]
+    pre = pages._prefix(path)
+    rc = _receipt(pkts["p2-fp"], commit)
 
-    fam_html = _holm_table(p["family"])
-
-    arm_sections = []
-    for r in p["harnesses"]:
-        arm_sections.append("".join([
+    def arm_trees(skip=()):
+        return "".join("".join([
             '<div class="arm-card"><h3>%s</h3><div>%s</div>'
             % (ESC(r["id"]), _verdict_stamp(r["disposition"]["text"])),
-            _tree_table(r["completion"], "completion"),
-            _tree_table(r["theta"], "θ — finite-manifest rate"),
-            _tree_table(r["delta_vs_ref"], "Δ vs reference"),
-            _tree_table(r["cost"], "cost"),
-            _tree_table(r["counts"], "counts"),
-            _tree_table(r["integrity"], "integrity"),
-            _tree_table(r["pass_at"], "pass@k"),
-            _tree_table(r["flips"], "flips"),
-            _tree_table(r["leader_group"], "observed-leader group"),
-            _tree_table(r["secondary_populations"],
-                        "secondary populations"),
-            "</div>"]))
-
-    labels = _labels(claims, results=True)
+            "".join(_tree_table(_RECORD_SUBS.get(k, _same)(r[k]), lbl)
+                    for k, lbl in _ARM_TREES
+                    if k not in skip), "</div>"]) for r in p["harnesses"])
 
     body = [
         '<h1 class="display-2">%s</h1>' % ESC(title),
@@ -2212,30 +2206,132 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
         'metric %s</p>'
         % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
            _span(p["metric"])),
-        '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
-        '<p class="meta">%s</p>' % ESC(p["executed_evidence"]["text"]),
-        _pkt_cite(pkts, ("p2-fp",)),
-        "<h2>Family</h2>", fam_html,
-        '<h2>Exploratory family</h2>',
-        '<p class="meta">%s · %s</p>'
-        % (_tree_cell(p["exploratory_family"].get("id")),
-           _tree_cell(p["exploratory_family"].get("method"))),
-        "<h2>Arms</h2>", "".join(arm_sections),
-        "<h2>Tranche</h2>", _tree_table(p["tranche"]),
-        "<h2>Packet sources</h2>",
-        "".join('<div class="kv"><span><code>%s</code></span>'
-                '<code>%s</code></div>'
-                % (_span(s["path"]), _span(s["sha256"]))
-                for s in p["sources"]),
-        '<div class="kv"><span>seal/open</span>%s</div>'
-        % _tree_cell(p["seal_open_ref"]),
-    ]
+        '<p class="meta">%s</p>' % _span(p["expected_precision"]),
+        '<p class="meta">%s</p>' % _span(p["executed_evidence"]),
+        _pkt_cite(pkts, ("p2-fp",)), phasefigs.n5_caveat(),
+        '<p class="small"><a href="%sphase-2/">Phase 2 overview</a> — the '
+        'plain-language result, chart and integrity panel</p>' % pre]
+    if path in ("phase-2/fp/", "phase-2/fp/tasks/"):
+        if path != "phase-2/fp/":
+            body.append('<p class="small">the per-task grid awaits the '
+                        'per-trial outcome records; the packet structure '
+                        'follows</p>')
+        body.extend(["<h2>Arms</h2>", _p2_arm_table(p), _full_record([
+            '<h3>Exploratory family</h3><p class="meta">%s · %s</p>'
+            % (_tree_cell(p["exploratory_family"].get("id")),
+               _tree_cell(p["exploratory_family"].get("method"))),
+            arm_trees(skip=("integrity",)),
+            "<h3>Tranche</h3>", _tree_table(p["tranche"]),
+            "<h3>Packet sources</h3>", _sources(p)])])
+    elif path == "phase-2/fp/noise/":
+        body.extend(["<h2>Reliability</h2>",
+                     phasefigs.fig_reliability_p2(p, rc),
+                     "<h2>Noise</h2>", phasefigs.fig_noise_p2(p, rc)])
+    elif path == "phase-2/fp/frontier/":
+        body.extend(["<h2>Cost</h2>", phasefigs.fig_cost_p2(p, rc),
+                     "<h2>Frontier</h2>", phasefigs.frontier_refusal(p)])
+    else:
+        body.extend(["<h2>Arms</h2>", _p2_arm_table(p), _full_record([
+            "<h3>Family</h3>", _holm_table(p["family"]), arm_trees(),
+            "<h3>Tranche</h3>", _tree_table(p["tranche"]),
+            "<h3>Packet sources</h3>", _sources(p)])])
     if "/tasks/" in path or "/trial/" in path:
         body.append(_canary_note())
-    return pages.shell(title, path, "".join(body), labels, "phase-2",
+    return pages.shell(title, path, "".join(body),
+                       _labels(claims, results=True), "phase-2",
                        calib=_calib(pkts["_digest"], len(pkts["inputs"]),
                                     commit),
                        noindex="/trial/" in path)
+
+
+_ARM_TREES = (("completion", "completion"),
+              ("theta", "θ — finite-manifest rate"),
+              ("delta_vs_ref", "Δ vs reference"), ("cost", "cost"),
+              ("counts", "counts"), ("integrity", "integrity"),
+              ("pass_at", "pass@k"), ("flips", "flips"),
+              ("leader_group", "observed-leader group"),
+              ("secondary_populations", "secondary populations"))
+
+
+def _same(o):
+    return o
+
+
+def _delta_tree(d):
+    """REQ-LA-003 (R8.14): a Δ whose packet interval is the degenerate
+    all-planned bound shows no interval — its bounds are a typed absence
+    in the record too (note N-3 of the launch record corrections)."""
+    lo, hi = (d.get("low"), d.get("high")) if isinstance(d, dict) \
+        else (None, None)
+    if not (isinstance(lo, dict) and isinstance(hi, dict)
+            and lo.get("v") == hi.get("v")):
+        return d
+    gone = {"state": "not_computed", "reason": "the packet records only "
+            "the degenerate all-planned bound; no Δ interval is shown"}
+    return dict(d, low=gone, high=gone)
+
+
+def _leader_tree(lg):
+    """REQ-LA-003: ``diff_interval`` repeats the arm's own θ interval
+    (RC-6); the record never shows it as a difference interval."""
+    if not isinstance(lg, dict) or "diff_interval" not in lg:
+        return lg
+    return dict(lg, diff_interval={
+        "state": "not_computed", "reason": "not a difference interval: "
+        "the packet repeats the arm's own θ interval here (RC-6)"})
+
+
+def _cost_tree(cost):
+    """REQ-LA-005 (R8.14): an arm whose per-attempt basis is unmetered
+    shows that basis token — cited to ``cost/per_trial/basis`` — in
+    place of every cost amount, never a $0."""
+    basis = (cost.get("per_trial") or {}).get("basis") \
+        if isinstance(cost, dict) else None
+    if not (isinstance(basis, dict) and sentences.is_absent(
+            {"basis": basis.get("text", "")})):
+        return cost
+    tok = {"src": basis["src"], "token": True, "text": derive.DERIVATIONS[
+        "D-13"]["token_head"](basis["text"]) or basis["text"]}
+
+    def sub(o):
+        if isinstance(o, dict) and o.get("unit") == "micros_usd":
+            return tok
+        if isinstance(o, dict):
+            return {k: sub(v) for k, v in o.items()}
+        return o
+    return sub(cost)
+
+
+_RECORD_SUBS = {"cost": _cost_tree, "delta_vs_ref": _delta_tree,
+                "leader_group": _leader_tree}
+
+
+def _sources(p):
+    out = ['<div class="kv"><span><code>%s</code></span><code>%s</code>'
+           '</div>' % (_span(s["path"]), _span(s["sha256"]))
+           for s in p["sources"]]
+    if "seal_open_ref" in p:
+        out.append('<div class="kv"><span>seal/open</span>%s</div>'
+                   % _tree_cell(p["seal_open_ref"]))
+    return "".join(out)
+
+
+def _p2_arm_table(p):
+    """The P2 arm table (admission order, no rank): disposition, θ with
+    its interval, pass^k, pass@k — on `/phase-2/fp/` only (REQ-LB-204)."""
+    arm_rows = p.get("harnesses") or p.get("rows") or []
+    rows = "".join(
+        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+        % (ESC(r["id"]), _verdict_stamp(r["disposition"]["text"])
+           if "text" in (r.get("disposition") or {})
+           else _tree_cell(_key(r, "/disposition")),
+           _tree_cell(_key(r, "/theta/point")),
+           _ppm_cell(_key(r, "/pass_at/all_ppm"), percent=True),
+           _ppm_cell(_key(r, "/pass_at/any_ppm"), percent=True))
+        for r in arm_rows)
+    return ('<table class="data"><thead><tr><th>arm</th><th>disposition'
+            '</th><th>θ (interval)</th><th>pass^k</th><th>pass@k</th></tr>'
+            '</thead><tbody>%s</tbody></table>' % rows)
 
 
 def _holm_table(fam):
@@ -2325,11 +2421,25 @@ def _verbatim88(cl):
                   ESC(cl["statement_exploratory"]["text"]))))
 
 
+P2_CARDS = (
+    ("Reliability", "pass^k to pass@k per arm: solved every time vs solved "
+     "at least once", "fp/noise/#fig-rel-p2"),
+    ("Noise", "does swapping the harness flip more tasks than rerunning "
+     "the same one?", "fp/noise/#fig-noise-p2"),
+    ("Per task", "the per-task grid awaits the per-trial outcome "
+     "records; the packet structure is there now", "fp/tasks/"),
+    ("Cost", "model spend per attempt; the frontier and why it refuses",
+     "fp/frontier/"),
+    ("First-pass tranche", "the arm table and the full record", "fp/"))
+
+
 def phase2_page(sd, pkts, commit):
-    """`/phase-2/` — the minimal overview (REQ-LB-003, R8.8; note 46
-    F10): per arm θ with its interval, pass^k / pass@k, the Holm family
-    and the integrity panel, every number from ``tfp.json`` with its
-    provenance; the full designed overview is R8.14's (REQ-LB-204)."""
+    """`/phase-2/` — the phase-2 overview (REQ-LB-204, R8.14; note 48 F4,
+    F5, F8): the N-5 caveat, the K1 result block (headline → details →
+    figures), chart (a) HH-only with its external-absence line, summary
+    cards to the `fp/` sub-pages, the integrity panel and the Holm table.
+    It never repeats `/phase-2/fp/`'s tables; every number comes from
+    ``tfp.json`` with its provenance (REQ-LB-003, R8.8)."""
     claims = json.loads(sd["claims.json"])["body"]
     p = json.loads(sd["tfp.json"])["body"]
     # the frozen packet projects verbatim `harnesses`; a declared
@@ -2347,33 +2457,25 @@ def phase2_page(sd, pkts, commit):
             return node  # a container; a malformed key refuses in _key
         return _key(o, "/" + "/".join(keys))
 
-    arms = []
-    for r in arm_rows:
-        disp = member(r, "disposition")
-        arms.append(
-            '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
-            '</tr>' % (ESC(r["id"]),
-                       _verdict_stamp(disp["text"]) if "text" in disp
-                       else _tree_cell(disp),
-                       _tree_cell(member(r, "theta", "point")),
-                       _ppm_cell(member(r, "pass_at", "all_ppm"),
-                                 percent=True),
-                       _ppm_cell(member(r, "pass_at", "any_ppm"),
-                                 percent=True)))
-    arm_tbl = ('<table class="data"><thead><tr><th>arm</th>'
-               '<th>disposition</th><th>θ (interval)</th>'
-               '<th>pass^k</th><th>pass@k</th></tr></thead><tbody>%s'
-               '</tbody></table>' % "".join(arms))
-    first = arm_rows[0] if arm_rows else {}
-    notes = "".join('<p class="meta">%s</p>' % _tree_cell(member(first, *k))
-                    for k in (("theta", "label"), ("pass_at", "label")))
     integ = "".join(
         '<div class="arm-card"><h3>%s</h3>%s</div>'
         % (ESC(r["id"]), _tree_table(member(r, "integrity")))
         for r in arm_rows)
-    labels = _labels(claims, results=True)
+    cards = "".join(
+        '<a class="fig-card p2-card" href="%s"><h3>%s</h3><p class="small">'
+        '%s</p></a>' % (ESC(href), ESC(h), ESC(d)) for h, d, href in P2_CARDS)
+    chart = phasefigs.fig_rates_p2(p, _receipt(pkts["p2-fp"], commit)) \
+        if p.get("harnesses") else phasefigs.refusal(
+            "chart (a) reads the frozen packet's per-arm members; this "
+            "packet shape does not carry them")
+    figs = "".join([
+        "<h2>Success rate on the same tasks</h2>", chart,
+        "<h2>Reliability, noise, per task and cost</h2>",
+        '<div class="findings-grid">%s</div>' % cards,
+        "<h2>Integrity</h2>", integ,
+        "<h2>Family</h2>", _holm_table(p["family"])])
     body = [
-        '<h1 class="display-2">Phase 2 — comparative overview</h1>',
+        '<h1 class="display-2">Phase 2 — three harnesses on one model</h1>',
         '<p class="meta">claim <code>%s</code> · packet disposition %s · '
         'metric %s</p>'
         % (_tree_cell(member(p, "claim")),
@@ -2381,16 +2483,11 @@ def phase2_page(sd, pkts, commit):
            _span(p["metric"])),
         '<p class="meta">%s</p>' % _tree_cell(member(p,
                                                      "expected_precision")),
-        _pkt_cite(pkts, ("p2-fp",)),
-        _plain(pkts, "p2-fp"),
-        "<h2>Arms</h2>", notes, arm_tbl,
-        "<h2>Family</h2>", _holm_table(p["family"]),
-        "<h2>Integrity</h2>", integ,
-        '<p class="small">first pass: <a href="fp/">tranche</a> · '
-        '<a href="fp/frontier/">frontier</a> · <a href="fp/noise/">noise'
-        '</a> · <a href="fp/tasks/">per-task grid</a></p>']
-    return pages.shell("Phase 2 — comparative overview", "phase-2/",
-                       "".join(body), labels, "phase-2",
+        _pkt_cite(pkts, ("p2-fp",)), phasefigs.n5_caveat(),
+        _plain(pkts, "p2-fp", record=figs) or figs]
+    return pages.shell("Phase 2 — three harnesses on one model", "phase-2/",
+                       "".join(body), _labels(claims, results=True),
+                       "phase-2",
                        calib=_calib(pkts["_digest"], len(pkts["inputs"]),
                                     commit))
 
@@ -2441,6 +2538,8 @@ def phase3_page(sd, pkts, commit):
     labels = _labels(claims, results=True)
     if fixture:
         labels.append(pages.fixture_label())
+    ladder = "".join(("<h2>The parity ladder</h2>", phasefigs.ladder_p3(
+        p, _receipt(pkts["p3-l2"], commit)))) if "p3-l2" in pkts else ""
 
     body = [
         '<h1 class="display-2">Phase 3 — HIR parity%s</h1>'
@@ -2450,9 +2549,11 @@ def phase3_page(sd, pkts, commit):
         % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
            _span(p["epsilon_ppm"]), _span(p["planned_n"]),
            _span(p["served_n"])),
-        '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
+        '<p class="meta">%s</p>' % _span(p["expected_precision"]),
         _pkt_cite(pkts, ("p3-l1", "p3-l2", "p3-l3")),
-        _plain(pkts, "p3-l1"), _plain(pkts, "p3-l2"),
+        _plain(pkts, "p3-l1"),
+        # R8.14 (REQ-LB-236; note 48 F15): chart (j) closes the L2 block
+        _plain(pkts, "p3-l2", record=ladder) or ladder,
         "<h2>L1 — conformance report</h2>",
         '<p class="meta">%s</p>' % ESC(l1["label"]["text"]),
         '<dl class="card">'
@@ -2562,7 +2663,7 @@ def _p4c_bound_cell(b):
 def _p4c_section(p, pkts, key="p4c",
                  heading="Second pass — P4-C held-out confirmation",
                  cite=("p4c-confirm",), note=None, transcripts=None,
-                 dating=None, publications=()):
+                 dating=None, publications=(), figures="", correction=""):
     """The phase-4 second pass — the GATE-G38-authorized
     hh-p4-c-confirmation/1 fold rendered verbatim (R7.7): the §8.8
     two-statement claims, the typed dispositions, resolved/unresolved
@@ -2578,7 +2679,7 @@ def _p4c_section(p, pkts, key="p4c",
     disp = "".join(
         '<div class="verdict-row"><span class="micro">%s</span> %s</div>'
         % (ESC(d["member"]["text"]),
-           _verdict_stamp(d["disposition"]["text"]))
+           _cited_stamp(d["disposition"]))
         for d in c["dispositions"])
 
     # resolved/unresolved accounting
@@ -2632,7 +2733,7 @@ def _p4c_section(p, pkts, key="p4c",
         member_cards.append("".join([
             '<div class="arm-card"><h3>%s — %s</h3><div>%s</div>'
             % (ESC(m["member"]["text"]), ESC(m["factor"]["text"]),
-               _verdict_stamp(m["disposition"]["text"])),
+               _cited_stamp(m["disposition"])),
             '<div class="kv"><span>Δ̂ vs control (%s)</span>%s</div>'
             % (ESC(c["estimand"]["contrast"]["direction"]["text"]),
                _ppm_cell(m["delta_ppm"], percent=True, sign=True)),
@@ -2683,7 +2784,7 @@ def _p4c_section(p, pkts, key="p4c",
     # REQ-LB-120/121: the family verdicts and the member stamps stay
     # visible; the Full record closes the result block
     verdicts = [
-        "<h3>Family</h3>",
+        "<h2>Family verdict</h2>" if figures else "", "<h3>Family</h3>",
         '<p class="meta">family %s · method %s · α %s · note %s</p>'
         % (_tree_cell(fam.get("id")), _tree_cell(fam.get("method")),
            _ppm_cell(fam.get("alpha_ppm")),
@@ -2731,7 +2832,7 @@ def _p4c_section(p, pkts, key="p4c",
         "<h3>Terminal state</h3>",
         _tree_table(c["terminal_state"]),
         "<h3>Input manifest</h3>",
-        _tree_table(c["input_manifest"]),
+        _tree_table(c["input_manifest"]), correction,
         '<p class="meta">%s</p>' % ESC(
             transcripts or
             'transcripts — packet-only; the sanitized archive upload '
@@ -2755,8 +2856,9 @@ def _p4c_section(p, pkts, key="p4c",
         '<p class="meta">claims form %s · estimand use %s</p>'
         % (_span(cl["form"]), _span(c["estimand"]["use_as"])),
         _plain(pkts, cite[0], publications, _verbatim88(cl),
-               "".join((*verdicts, _full_record(record))))
-        or "".join((_verbatim88(cl), *verdicts, _full_record(record)))])
+               "".join((figures, *verdicts, _full_record(record))))
+        or "".join((_verbatim88(cl), figures, *verdicts,
+                    _full_record(record)))])
 
 
 def _full_record(parts):
@@ -2794,7 +2896,7 @@ def _publication_dating(publications, pkts, input_id):
                (" · %s" % ESC(gate.group(0))) if gate else ""))
 
 
-def _p4c_completion_section(p, pkts, publications=()):
+def _p4c_completion_section(p, pkts, publications=(), commit=None):
     """The GATE-G39 completion-window amended fold — the page's lead
     result (REQ-LB-007, R8.8), labelled post-hoc and dated by its
     publication record, rendered through the same verbatim path as the
@@ -2806,15 +2908,40 @@ def _p4c_completion_section(p, pkts, publications=()):
         heading="P4-C held-out confirmation — GATE-G39 completion fold "
                 "(post-hoc amended fold)",
         cite=("p4c-confirm-completion",),
-        note="post-hoc: the GATE-G39 completion window re-executed the 3 "
-             "unresolved slots — 370/370 recorded; the executed 11-26 "
-             "fold below is history and is never rewritten",
+        note="post-hoc: the GATE-G39 completion window re-executed the "
+             "unresolved slots, so every planned slot is recorded (the "
+             "counts are under Population); the executed 11-26 fold "
+             "below is history and is never rewritten",
         transcripts="transcripts — the sanitized p4c run-root archive "
                     "landed on the public HF dataset "
                     "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)",
         dating=_publication_dating(publications, pkts,
                                    "p4c-confirm-completion"),
-        publications=publications)
+        publications=publications, figures=_p4c_figures(p, pkts, commit),
+        correction=(  # R8.14: DF-R8.8-1's dated correction, cited here
+            '<p class="meta" data-correction="RC-14">Record correction '
+            'RC-14 (dated 2026-12-02): the input-manifest pin for the r5c '
+            'window record names that record\'s pre-elision bytes, which '
+            'were never committed; the committed bytes, the evidence and '
+            'the disposition are in %s. The packet is untouched.</p>'
+            % _repo_link(commit, RC14_NOTE)))
+
+
+RC14_NOTE = "docs/build/reports/2026-12-02-launch-record-corrections.md"
+
+
+def _p4c_figures(p, pkts, commit):
+    """R8.14 (REQ-LB-228/229/230/227; note 48 F10–F12): the completion
+    block's bands — chart (d) in minimal mode, chart (e)'s paired
+    readout, and chart (c)'s refusal (the packet computes no
+    pass^k/pass@k)."""
+    rc = _receipt(pkts["p4c-confirm-completion"], commit)
+    return "".join([
+        "<h2>Exploration and confirmation</h2>",
+        phasefigs.fig_shrinkage(p, rc),
+        "<h2>Success and cost</h2>", phasefigs.fig_cost_p4c(p, rc),
+        "<h2>Reliability</h2>", phasefigs.refusal(
+            "pass^k and pass@k are not computed by the packet")])
 
 
 def phase4_page(sd, pkts, commit, publications=()):
@@ -2854,12 +2981,12 @@ def phase4_page(sd, pkts, commit, publications=()):
         'metric %s</p>'
         % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
            _span(p["metric"])),
-        '<p class="meta">%s</p>' % ESC(p["expected_precision"]["text"]),
-        '<p class="meta">%s</p>' % ESC(p["executed_evidence"]["text"]),
+        '<p class="meta">%s</p>' % _span(p["expected_precision"]),
+        '<p class="meta">%s</p>' % _span(p["executed_evidence"]),
         _pkt_cite(pkts, ("p4-fp", "p3-l2", "p4c-confirm",
                          "p4c-confirm-completion")),
         _baseline_block(p),
-        _p4c_completion_section(p, pkts, publications),
+        _p4c_completion_section(p, pkts, publications, commit),
         _p4c_section(
             p, pkts,
             heading=("History — the executed 11-26 P4-C fold"

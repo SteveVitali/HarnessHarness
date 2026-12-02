@@ -60,6 +60,18 @@ def stamp(kind, text, sprite=GLYPH_SPRITE):
     return out
 
 
+def verdict_stamp(verdict):
+    """A packet verdict as its glyph stamp, text verbatim (R8.14 moved it
+    here from sitepages so the phase figures share one mapping)."""
+    if verdict.startswith("withheld{") or verdict.startswith("refused"):
+        return stamp("withheld", verdict)
+    if verdict == "inconclusive":
+        return stamp("inconclusive", "inconclusive")
+    if verdict == "equivalent":
+        return stamp("verified", "equivalent")
+    return stamp("inconclusive", verdict)
+
+
 def validate_stamp(fragment):
     """Mutation (p) hook: a colour-only stamp raises GuardError."""
     m = _STAMP_RE.search(fragment)

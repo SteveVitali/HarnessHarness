@@ -173,7 +173,8 @@ def shell(title, path, body, labels, section="", calib=None,
                p, THEME_INIT, p, p, p, p, p,
                ('<link rel="stylesheet" href="%sassets/kit.css">' % p  # R8.13
                 if re.search(r'class="(ck[ -]|display-0|strip|findings-grid|'
-                             r'band|fig-card)', body) else "") + (
+                             r'band|fig-card|caveat|refusal|ladder)', body)
+                else "") + (
                    '<script src="%sassets/viewer.js" defer></script>' % p
                    if viewer else ""),
                p or "./", p, nav, banner, body, calib, p, p, p))

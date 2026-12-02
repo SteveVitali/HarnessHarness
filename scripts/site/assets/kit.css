@@ -47,3 +47,23 @@
 @media (min-width: 1024px) { .findings-grid { grid-template-columns: repeat(3, 1fr); } }
 .band { margin-top: var(--sp-10); }
 .fig-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: var(--sp-5); }
+/* R8.14 (ADR-0467): phase-page figures — group headers, the selected box,
+   the dumbbell rule, stacked panels (type never shrinks below 13 px),
+   captions, text-only notes and the parity ladder */
+.ck .ck-group { font-weight: 600; fill: var(--ink-2); }
+.ck-sel { fill: none; stroke: var(--needle); stroke-width: 1; stroke-dasharray: 4 3; }
+.ck-conn { stroke: var(--ink); stroke-width: 2; }
+.ck-panels { display: grid; gap: var(--sp-4); }
+.ck-cap, .ck-absence { font: 400 0.8125rem/1.5 var(--sans); color: var(--ink-2); margin: var(--sp-2) 0; max-width: 70ch; }
+.ck-notes { font: 400 0.8125rem/1.5 var(--sans); color: var(--ink-2); margin: var(--sp-2) 0; padding-left: var(--sp-5); }
+.ladder { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-3); }
+.ladder .station { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+.ladder .station + .station::before { content: "↓"; color: var(--ink-3); }
+.station-name { font: 600 0.875rem/1.4 var(--mono); }
+.station-read { font: 400 0.875rem/1.5 var(--sans); }
+.p2-card { display: block; color: inherit; text-decoration: none; }
+.p2-card:hover h3 { text-decoration: underline; }
+/* the P2 task-list caveat (N-5) and typed refusals in place of a chart;
+   kept here so pages without them (trial pages) never carry the bytes */
+.caveat { font: 400 0.875rem/1.5 var(--sans); max-width: 70ch; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--st-inconclusive); background: var(--panel); }
+.refusal { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; font: 400 0.875rem/1.5 var(--sans); padding: var(--sp-3); border: 1px dashed var(--rule); border-radius: 6px; }
