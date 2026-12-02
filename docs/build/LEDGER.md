@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.14
+nextTicket: R8.13a
 lastCompleted:   R8.13
 blockedOn:       (none)
 pauseRequested:  false
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-02T00:23:55Z
+updatedAt:       2026-12-02T05:58:15Z
 ```
 
 ## OPEN FINDINGS
@@ -1688,3 +1688,4 @@ updatedAt:       2026-12-02T00:23:55Z
 - 2026-12-01T21:32:20Z · **R8.13 dispatch held, then cleared by an operator-ruled baseline amendment.** The R8.13 worker's open-boundary stock guard read FAIL (one unexplained gate-kind warning caused by the coordinator's own 2026-12-01T21:11:07Z GATE DECISIONS row, which contains an escaped pipe); the worker made no product change and pushed only a block digest (227419bc). Operator ruled "Baseline amendment (Recommended)" (GATE DECISIONS 2026-12-01T21:32:20Z); amendment `ledger-gate-kind-escaped-pipe-1` appended. External state: operator merged #446 (2026-12-01T21:27:25Z); no open chain PR.
 - 2026-12-02 — R8.13 done — claude/harnessharness-r8.13 · PR #447 · base claude/harnessharness-r8.12 @ c858743c · chart kit and identity tokens (S-1; REQ-LB-210…216, 218…222, 239…241; alias REQ-LB-013): hhsite/charts/ (geom, axes, marks, place, kernel, envelope, audit); chart numerals as registered presentations; ticks and desc recomputed by check-site (strict REQ-LA-001); --heat-0…5; kit.css + per-page budgets; 21 goldens; specimen · **Verify:** test_charts OK (16 audit mutations, Pi $0 mutation, numerals 16 identical, trace 0 untraced); site batteries 17/17; check-site 19/19 both profiles + --head; test-check-site green after the r813-f pattern fix (r813 7/7); claims self-tests OK, trace unchanged at 366; doc checkers working tree + --head; size 1,500 (M ≤ 1,500); fresh-context review 2 blockers/9 should-fix fixed · **Deferrals:** opened DF-R8.13-1; closed none · **Deviations:** ADR-0466 (engineering choices, for acknowledgement) · chainTip → claude/harnessharness-r8.13 · next → R8.14 · ci: pass #447@173c85b (build · test · fmt · drift (macos-latest) 46773513366; cargo-deny (licenses · advisories · bans · sources) 46773513366; gitleaks (full history + PR diff) 46773513366; build · test · fmt · drift (ubuntu-latest) 46773513366) · stack: #447 only (origin/main 12ace98e unchanged — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-02T05:40:01Z · **R8.13 close confirmed; nine operator rulings recorded; row 358a (R8.13a) authorized for insertion.** Coordinator §2.3: CURRENT STATE R8.13→R8.14, chainTip claude/harnessharness-r8.13; BUILD_INDEX + runs/R8.13.md present; worker ci: pass #447@173c85b; guard PASS route DISPATCH — R8.14; DF-R8.13-1 opened. External state: operator merged #447 (origin/main 402d30ac); no open chain PR. Next: insert 358a R8.13a (HarnessHarness DEFERRALS reconciliation) before R8.14, then dispatch it.
+- 2026-12-02 — R8.13a inserted — branch claude/harnessharness-r8.13 · PR none (records-only insertion commit on the chain tip; the R8.13a PR carries it) · base c41964bd · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), scoped to one ticket: row 358a `358a_R8.13a__deferrals-reconciliation.md` after R8.13 — DEFERRALS.md format reconciliation (32 agent-skills PR #16 validator findings + 19 misread-status rows; additive dated edits only; findings copy docs/build/planning/2026-12-02_R8.13a-deferrals-findings.md) under GATE DECISIONS rows received 2026-12-01T22:21:39Z and 2026-12-02T05:40:01Z. Phase-4 fresh-context review: revise, 9 findings folded; 2 escalated — DF-R7.1-2 was discharged 2026-11-26 (R7.9) and DF-R6.32-1 on 2026-11-10 (R6.32b), so the OPEN and WONTFIX rulings rest on a misread; the contract makes a recorded re-ruling a dispatch precondition (recommended DONE for both) · **Verify:** check-build-memory 0 violations (73 warnings, baseline 73); history --range c41964bd..HEAD 0 violations; guard --no-checker PASS route DISPATCH — R8.13a; full stock guard FAIL route DISPATCH — R8.13a on one unexplained stock warning pre-existing at c41964bd (LEDGER line 374, the 2026-12-02T05:40:01Z pre-authorization row lacks expires:/voided-by: tokens) — operator decision owed · **Deferrals:** none opened or closed by the insertion · **Deviations:** none · chainTip → claude/harnessharness-r8.13 (unchanged) · next → R8.13a · harness: claude-code/claude-opus-5-5/coordinator
