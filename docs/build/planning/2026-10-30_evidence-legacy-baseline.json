@@ -435,6 +435,25 @@
     "message_pattern": "GATE DECISIONS kind 'decision—coordinatoraddsaDF-/prefixed-id",
     "max_emitted": 1
    }
+  },
+  {
+   "id": "ledger-preauth-tokens-r813a-1",
+   "date": "2026-12-02",
+   "recorded_by": "coordinator (Claude Code orchestrator session, Round 8) — append-only amendment on the operator's ruling (LEDGER GATE DECISIONS 2026-12-02T06:40:10Z); the standing `legacy` classes and their required-emission rule are unchanged",
+   "kind": "bounded-family-classification",
+   "emission": "version-dependent — never required. The coordinator's GATE DECISIONS pre-authorization row of 2026-12-02T05:40:01Z (R8.13a, commit c41964bd) lacks the expires and voided-by tokens (BM-GATE-09); a corrected row with the tokens follows it (2026-12-02T06:40:10Z). The append-only ledger forbids rewriting the original; any further missing-token warning still fails unexplained-diagnostic",
+   "provenance": {
+    "finding": "R8.13a insert (commit 3888c4c6) full stock guard FAIL — one unexplained gate warning on the R8.13a pre-authorization row; reported by the insert worker",
+    "committed_by": "coordinator commit c41964bd (2026-12-02T05:40:01Z)",
+    "gate": "operator ruling \"Baseline amendment (Recommended)\" — LEDGER GATE DECISIONS 2026-12-02T06:40:10Z",
+    "precedent": "ledger-gate-kind-escaped-pipe-1 (2026-12-01) — the same bounded-family disposition for a coordinator ledger row that cannot be rewritten"
+   },
+   "family": {
+    "check": "gate",
+    "file_pattern": "LEDGER\\.md$",
+    "message_pattern": "a pre-authorization row lacks expires: and/or voided-by:",
+    "max_emitted": 1
+   }
   }
  ]
 }
