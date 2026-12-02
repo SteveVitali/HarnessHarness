@@ -69,8 +69,9 @@ and 20 `disclosures`.
   calls at load (a malformed record refuses, exit 2), plus the shared
   producer conventions (canonical bytes, `<sha>  <repo-path>` sidecar,
   producer and input pins with a recompute class; REQ-LB-306). Registered:
-  `hh-spend-summary/1`, `hh-terms-record/1`, `hh-site-deploy-verify/1`;
-  later rows add their schemas here, never a second codec. `origins`
+  `hh-spend-summary/1`, `hh-terms-record/1`, `hh-site-deploy-verify/1`,
+  `hh-external-reference/1`, `hh-gap-extract/1`, `hh-gap-analysis/1`
+  (R8.16; producers in `scripts/external/`); later rows add their schemas here, never a second codec. `origins`
   (R8.9) is the one loader and matcher of the declared origin set.
 - `config/harnesses.json` — two-character monograms + display names
   (admission-record order; no measurement values).
@@ -114,6 +115,11 @@ bash scripts/check-site.sh --profile public   # the same legs on the deployable 
 bash scripts/check-publication.sh             # hh-site-publication/1 + strict legs + manifest rows + producer-record leg
 bash scripts/ci/test-check-publication.sh     # its mutation battery (token, units, strict, disclose)
 python3 scripts/spend/spend_summary.py --check  # hh-spend-summary/1 recompute byte-equality
+python3 scripts/external/hf_reference.py --check-offline   # hh-external-reference/1 recompute
+python3 scripts/external/hf_reference.py --check-online    # agent act: re-fetch; exit 3 once HF moves on
+python3 scripts/external/gap_extract.py --check-manifests  # hh-gap-extract/1 pins against committed manifests
+python3 scripts/external/gap_analysis.py --check           # hh-gap-analysis/1 recompute
+python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs, producers, gap_language
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock
 python3 scripts/site/build_mock.py --out <dir> --profile all-absent \

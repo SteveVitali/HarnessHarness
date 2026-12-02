@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_253 ADRs: 201 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_254 ADRs: 202 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -237,6 +237,7 @@ _253 ADRs: 201 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0467 | Reopen when the external record is pinned (chart (a) sub-rows, chart (c)'s k = 3 table rows), when B4 pins the exploration record (chart (d) full mode from the record, not the fixture), when site-data gives typed markers a pointer, or when R8.18's probe measures any of these charts below the REQ-LB-212 thresholds. |
 | ADR-0468 | Reopen when the external unit is published (home card 1's HF markers, the teaser's live body), when R8.18's probe measures A1 or A11 failing, when the terms record is re-read (the gateway entry's date wording may change), when a new results page joins the labels map (the F5 template check applies to it), or when the site origin changes (`origins.json` `site_origin`). |
 | ADR-0469 | Reopen when GATE-G41 rules on the public specimen, or when a real result equals a specimen value. |
+| ADR-0470 | Reopen when the operator authorizes a pin for the 220 stores, when a newer HF release is adopted through its gate, when `p4c-main-driver.py` changes, or when GAP-DX1 results land. |
 
 ## Fired-and-answered triggers (BL-48)
 

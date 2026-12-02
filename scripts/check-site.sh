@@ -408,6 +408,15 @@ for where, t in hay.items():
     if where.startswith("page:"):
         hits.extend("%s: REQ-LB-208 form %r" % (where, x)
                     for x in sitemeta.forbidden_hits(t))
+# R8.16 (REQ-LA-107/207/209/212; ADR-0470): the HF-comparison bans on
+# every page; the required wording (REQ-LA-208) binds live external pages
+# and fragments under the labels leg
+from hhsite import gaplang  # noqa: E402
+GAP_LANG = lex["gap_language"]
+for where, t in hay.items():
+    if where.startswith("page:"):
+        hits.extend("%s: %s" % (where, x)
+                    for x in gaplang.banned_errors([t], GAP_LANG))
 if hits:
     for h in hits[:8]:
         fail("lexicon", h)
@@ -1064,6 +1073,11 @@ for rel, u, inner in fragments:
         if u in req.get("units", ()) and lab is not None and lab not in ft:
             bad.append("%s: live %s fragment lacks required label %r (%s)"
                        % (rel, u, lab, req["name"]))
+    if u == "external":
+        bad += gaplang.page_errors(rel, inner, page_text, GAP_LANG)
+for rel, h in own.items():
+    if rel.startswith("external/"):
+        bad += gaplang.page_errors(rel, h, page_text, GAP_LANG)
 # REQ-XD-126/REQ-XH-122: 'parity-verified' never appears beside a
 # first-pass L2 surface except inside the REQ-XH-122 label's
 # 'not parity-verified' clause; a positive parity-verified rendering
