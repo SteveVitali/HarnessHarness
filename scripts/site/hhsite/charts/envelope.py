@@ -4,7 +4,7 @@ aria-labelledby → <title> + <desc data-desc="table">, the legend
 (aria-hidden keys), the figure envelope v2 (REQ-XF-109) and the heatmap
 scroll region (note 48 F7 rules 2, 9, 10; REQ-LB-211/219/220).
 """
-from ..components import ESC, receipt_rail
+from ..components import ESC, GuardError, receipt_rail
 from . import geom, kernel, marks
 
 
@@ -37,11 +37,37 @@ def pair(fid, title, spec):
     return '<div class="ck-pair">%s</div>' % "".join(out), rows
 
 
+def panels(fid, title, specs):
+    """R8.14 (F12): side-by-side panels sharing one row set — each panel a
+    wide + compact pair; one merged data table (cells in panel order)."""
+    tabs = [kernel.table_rows(s) for _pid, _cap, s in specs]
+    if any([l for l, _ in tb] != [l for l, _ in tabs[0]] for tb in tabs):
+        raise GuardError("panels of %s do not share their rows" % fid)
+    rows = [(lbl, [c for tb in tabs for c in tb[i][1]])
+            for i, (lbl, _c) in enumerate(tabs[0])]
+    out = []
+    for pid, cap, s in specs:
+        pair_ = []
+        for render in ("wide", "compact"):
+            w, h, body = kernel.row_chart(s, render)
+            pair_.append(svg(pid, render, title, rows, (w, h), body))
+        out.append('<div class="ck-panel"><p class="ck-cap">%s</p><div '
+                   'class="ck-pair">%s</div></div>' % (ESC(cap),
+                                                      "".join(pair_)))
+    return '<div class="ck-panels">%s</div>' % "".join(out), rows
+
+
 def legend(names):
-    """Legend items: a decorative key (aria-hidden) + the meaning."""
+    """Legend items: a decorative key (aria-hidden) + the meaning; an item
+    may be (mark, meaning) when a figure's reading differs from the kit's
+    default (R8.14)."""
+    items = [n if isinstance(n, tuple) else (n, marks.MARKS[n])
+             for n in names]
+    for n, _m in items:
+        if n not in marks.MARKS:
+            raise GuardError("legend mark %r is not in the vocabulary" % n)
     return '<ul class="ck-legend">%s</ul>' % "".join(
-        '<li>%s%s</li>' % (marks.legend_icon(n), ESC(marks.MARKS[n]))
-        for n in names)
+        '<li>%s%s</li>' % (marks.legend_icon(n), ESC(m)) for n, m in items)
 
 
 def table(rows, head=("arm", "value", "interval")):
@@ -56,9 +82,13 @@ def table(rows, head=("arm", "value", "interval")):
 
 
 def figure(fid, title, subtitle, spec, howto, receipt, legend_names=(),
-           head=("arm", "value", "interval"), prefix=""):
-    """The figure envelope v2 around one row chart."""
-    chart, rows = pair(fid, title, spec)
+           head=("arm", "value", "interval"), prefix="", after=""):
+    """The figure envelope v2 around one row chart, or around panels
+    (``spec`` a list of (panel id, caption, spec)); ``after`` is
+    numberless or cited HTML placed under the chart (captions, notes)."""
+    chart, rows = panels(fid, title, spec) if isinstance(spec, list) \
+        else pair(fid, title, spec)
+    chart = "".join((chart, after))
     dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), ESC(v))
                  for k, v in howto)
     return ('<figure class="fig ck-fig" id="%s"><h3>%s</h3>'

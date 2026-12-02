@@ -90,12 +90,17 @@ def main():
             if not no or _disp(tfpb2) not in no:
                 fail("noise", "W4 verbatim noise page lacks the typed "
                      "dispositions")
-            elif 'class="absent-token"' not in no:
-                fail("noise", "W4 verbatim noise page lacks typed "
-                     "marker cells")
+            # R8.14 (REQ-LB-227/234): the noise page is charts (c) and
+            # (h) over the packet — the verbatim cells live in /fp/'s
+            # Full record
+            elif 'id="fig-rel-p2"' not in no or \
+                    'id="fig-noise-p2"' not in no or \
+                    "descriptive flip diagnostics" not in no:
+                fail("noise", "W4 noise page lacks charts (c)/(h) or the "
+                     "verbatim flip label")
             else:
-                ok("noise", "W4 verbatim noise page carries the typed "
-                   "dispositions")
+                ok("noise", "W4 noise page carries the typed "
+                   "dispositions and charts (c) and (h)")
         elif not no:
             fail("noise", "noise page absent")
         else:

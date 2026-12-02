@@ -1,0 +1,217 @@
+{
+ "fixture": true,
+ "levels": [
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/0/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 45455
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/0/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 159091
+   },
+   "level_id": "V1",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/0/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -45454
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/1/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -127273
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/1/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -27272
+   },
+   "level_id": "V2",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/1/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -222726
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/2/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -22727
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/2/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 81818
+   },
+   "level_id": "V3",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/2/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -127272
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/3/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -22727
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/3/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 86364
+   },
+   "level_id": "V4",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/3/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -131817
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/4/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -81818
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/4/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 27273
+   },
+   "level_id": "V5",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/4/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -177272
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/5/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -18182
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/5/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 68182
+   },
+   "level_id": "V6",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/5/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -104545
+   }
+  },
+  {
+   "delta": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/6/delta",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -18182
+   },
+   "high": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/6/high",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": 113636
+   },
+   "level_id": "V7",
+   "low": {
+    "src": {
+     "path": "scripts/site/fixtures/phase4-exploration.json",
+     "ptr": "/levels/6/low",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "ppm",
+    "v": -131817
+   }
+  }
+ ],
+ "note": "R8.14 chart-(d) full-mode fixture (stand-in; capture_kind: stand-in): the seven exploration levels as note 48 F11 quotes them from 2026-11-24-fp-p4x-exploration.json, which is not a site input until B4 pins it. Never a result; golden input only.",
+ "selected": "V1"
+}

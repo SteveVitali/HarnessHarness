@@ -18,7 +18,8 @@
 # links, budgets, determinism, drift, hygiene, logos (R6.22); R8.10
 # adds leg 16 `sentences` and the `verbatim88` provenance sub-check
 # (REQ-XF-135 as amended by ADR-0463 / Appendix F F-09); R8.11 adds
-# leg 17 `labels-once` and leg 18 `gloss` (REQ-LB-118/125).
+# leg 17 `labels-once` and leg 18 `gloss` (REQ-LB-118/125); R8.14 adds
+# the REQ-LA-003 Δ-interval refusal under provenance (ADR-0467).
 set -euo pipefail
 
 MODE=work
@@ -874,6 +875,15 @@ if "phase-4" in published_here and "phase-4/index.html" in htmls:
                 bad.append("phase-4/index.html: §8.8 %s.%s not rendered "
                            "verbatim with provenance" % (key, st))
 bad.extend(CHARTS["provenance"])
+# R8.14 (REQ-LA-003 → REQ-LB-105; note 43 F2): no P2 Δ interval without
+# a registered source — on every phase-2 page outside its verbatim Full
+# record, a Δ interval element from delta_vs_ref/interval with lo == hi,
+# or diff_interval under a difference label, fails
+_tfp = sd_docs.get("tfp.json", {}).get("body", {})
+for _rel, _h in sorted(htmls.items()):
+    if _rel.startswith("phase-2/"):
+        bad.extend("%s: %s" % (_rel, w)
+                   for w in sp.phasefigs.delta_guard(_h, _tfp))
 if bad:
     for b in bad[:8]:
         fail("provenance", b)
@@ -1484,9 +1494,12 @@ if preg is not None:
         secs = [(m.group(1), m.group(2)) for m in SEC_RE.finditer(h)]
         inside = sum(len(PLAIN_RE.findall(body)) for _, body in secs)
         outside = SEC_RE.sub("", h)
-        if 'class="plain' in outside or "data-slot=" in outside:
+        # R8.14: figures now sit inside a result block, so a slot is
+        # judged against the plain sentences themselves, not the section
+        unplain = re.sub(r'<p class="plain"[^>]*>.*?</p>', "", h, flags=re.S)
+        if 'class="plain' in outside or "data-slot=" in unplain:
             bad.append("%s: a plain sentence, plain region or slot outside "
-                       "any section[data-result]" % rel)
+                       "any section[data-result]'s plain sentences" % rel)
         if len(re.findall(r'<p class="plain"', h)) != inside:
             bad.append("%s: a malformed plain sentence element" % rel)
         # (d) every pinned, recorded block renders exactly once on its page

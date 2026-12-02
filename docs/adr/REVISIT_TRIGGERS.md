@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_250 ADRs: 198 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_251 ADRs: 199 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -234,6 +234,7 @@ _250 ADRs: 198 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0464 | Revisit when any of these happens: - R8.15 lands the `/glossary/` layout and navigation; - R8.20 lands `docs/glossary.md`, which discharges DF-R8.11-1; - a new label source or result page appears without a map entry; - a second producer label suffix; - B3's screenshot protocol finds the collapsed or expanded disclosure unreadable; - an assistive-technology test shows the collapsed summary is not read. |
 | ADR-0465 | Reopen this ADR in any of these cases: - R8.15 fixes a different Claude Code disclosure anchor; - R8.19 defines the reader set or `docs_banned` differently from decisions 5 and 6; - a launch-surface owner needs a numeral class the tokenizer misreads; - twitter-text publishes a v4 weight table. |
 | ADR-0466 | Reopen when a page needs an axis kind or render the registry lacks, when R8.18's probe measures chart text below the REQ-LB-212 thresholds at the fixed 13 font units, or when the sentence engine's governing-interval rule changes (the numerals leg will fail first). |
+| ADR-0467 | Reopen when the external record is pinned (chart (a) sub-rows, chart (c)'s k = 3 table rows), when B4 pins the exploration record (chart (d) full mode from the record, not the fixture), when site-data gives typed markers a pointer, or when R8.18's probe measures any of these charts below the REQ-LB-212 thresholds. |
 
 ## Fired-and-answered triggers (BL-48)
 

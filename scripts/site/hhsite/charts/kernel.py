@@ -3,8 +3,13 @@
 track), D-2 labels under the sentences' governing-interval rule, and
 typed absences in place of marks (note 48 F7 rules 1, 2, 8, 9, 11;
 REQ-LB-210/211/218/219/221). A row: {mono, name, point, low?, high?,
-kind? (int | int-open | bound | ext-int), point_mark?, fmt? (pct | pts |
-usd), gov?, basis?, status?, extra? [(mark, value obj)]}.
+kind? (int | int-open | bound | ext-int | floor), point_mark?, fmt? (pct |
+pts | usd), gov?, basis?, status?, extra? [(mark, value obj)]}. R8.14
+(ADR-0467) adds: low/high as two bare bound objects (each cited apart),
+``pair`` (a second value labelled "a → b", ``connect`` draws the rule),
+``no_note``, ``bound_only`` (the interval is the value), ``group`` (a
+numberless header above the row), ``selected`` (a decorative box), a
+ranged ``floor`` extra and an ``arrow`` extra ("arrow", from, to).
 """
 from .. import derive, sitekeys
 from .. import sentences as S
@@ -93,7 +98,7 @@ def no_interval(row):
     lo, hi = row.get("low"), row.get("high")
     if sitekeys.kind_of(lo) != "value" or sitekeys.kind_of(hi) != "value":
         return True
-    if _iv(lo) != (lo["v"], hi["v"]) or row.get("fmt") == "usd":
+    if _iv(lo) not in (None, (lo["v"], hi["v"])) or row.get("fmt") == "usd":
         raise GuardError("interval ends disagree with their lo/hi, or a "
                          "ranged usd row (no D-2 usd range)")
     kind = ((row.get("point") or {}).get("interval") or {}).get("kind")
@@ -112,9 +117,35 @@ def _value(row):
         tok, src = ab
         return tok, "tok", ((prov_attrs(src["src"]) + ' data-fmt="token"')
                             if src else ' data-absent="%s"' % ESC(tok))
+    if row.get("bound_only"):  # the bound itself is the row's value
+        text, key = interval_label(row["low"], row.get("fmt", "pct"))
+        return text, "num", '%s data-fmt="%s"' % (
+            prov_attrs(row["low"]["src"]), key)
     text, key = label(row["point"], row.get("fmt", "pct"), gov_of(row))
     return text, "num", '%s data-fmt="%s"' % (
         prov_attrs(row["point"]["src"]), key)
+
+
+def _values(row):
+    """[(text, class, attrs)]: the value, then a ``pair`` value as "→ b"."""
+    out = [_value(row)]
+    if row.get("pair") is not None and not absence(row):
+        text, key = label(row["pair"], row.get("fmt", "pct"), gov_of(row))
+        out.append(("→ " + text, "num", '%s data-fmt="%s"' % (
+            prov_attrs(row["pair"]["src"]), key)))
+    return out
+
+
+def bare_interval(row):
+    """(text, html) of an interval given as two bare bound objects: each
+    end cited apart under its own D-2 key ("−7 to +6")."""
+    lo, hi, f = row["low"], row["high"], row.get("fmt", "pct")
+    d = D2["plain_decimals"](lo["v"], hi["v"])
+    parts = [(sitekeys.PRESENTATIONS["%s@%d" % (f, d)](o), o)
+             for o in (lo, hi)]
+    return (" to ".join(t for t, _ in parts), " to ".join(
+        '<span class="num"%s data-fmt="%s@%d">%s</span>'
+        % (prov_attrs(o["src"]), f, d, ESC(t)) for t, o in parts))
 
 
 SECOND, GROW = 220, 180  # a second line's offset under the track; row growth
@@ -130,12 +161,19 @@ def _row(row, axis, r, top, track):
     cx, grew = r["chip"], False
     if row["mono"] not in monograms():
         raise GuardError("monogram %r is not registered" % row["mono"])
-    out = ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
-           % (geom.px(cx), geom.px(y_lab - 120)),
-           _text("mono", cx + 110, y_lab, row["mono"]),
-           _text("ck-name", cx + 300, y_lab, row["name"])]
-    text, cls, attrs = _value(row)
-    w = geom.text_width(text, SIZE)
+    out = ['<rect class="ck-sel" x="%s" y="%s" width="%s" height="%s"/>'
+           % (geom.px(cx - 60), geom.px(top + 10), geom.px(
+               r["w"] - cx + 20), geom.px(r["row_h"] - 20))
+           ] if row.get("selected") else []
+    out += ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
+            % (geom.px(cx), geom.px(y_lab - 120)),
+            _text("mono", cx + 110, y_lab, row["mono"]),
+            _text("ck-name", cx + 300, y_lab, row["name"])]
+    vals = _values(row)
+    gap = geom.text_width(" ", SIZE)
+    ws = [geom.text_width(v[0], SIZE) for v in vals]
+    w = geom.text_width(" ".join(v[0] for v in vals), SIZE)
+    text, cls, attrs = vals[0]
     if absence(row):  # glyph + verbatim token in place of the mark
         out.append(marks.mark("absent", x0 + 60, y_trk, absence(row)[1]))
         if w > x1 - x0 - 180:
@@ -148,31 +186,50 @@ def _row(row, axis, r, top, track):
     lo = max(r["value"][0], cx + 300 + geom.text_width(row["name"], SIZE))
     (vx, vrow, _l), = place.place(
         [(r["value"][1] - w if r["align"] == "end" else r["value"][0],
-          text)], SIZE, lo, r["value"][1])
+          " ".join(v[0] for v in vals))], SIZE, lo, r["value"][1])
     grew = vrow == 1
-    out.append(_text(cls, x0 if grew else vx, y_trk + SECOND if grew
-                     else y_lab, text, attrs))
+    vx, vy = (x0, y_trk + SECOND) if grew else (vx, y_lab)
+    for (t, c, a), wi in zip(vals, ws):
+        out.append(_text(c, vx, vy, t, a))
+        vx = vx + wi + gap
     p = row["point"]
-    if no_interval(row):
-        nw = geom.text_width(NO_INTERVAL, SIZE)
+    exs = row.get("extra", ())
+    for name, o in [e[:2] for e in exs if e[0] == "floor"]:  # under all
+        out.append(marks.mark(name, pos({"v": _iv(o)[0]}), y_trk, o,
+                              pos({"v": _iv(o)[1]})))
+    if row.get("connect") and row.get("pair") is not None:
+        out.append('<line class="ck-conn" x1="%s" y1="%s" x2="%s" y2="%s"/>'
+                   % (geom.px(pos(p)), geom.px(y_trk),
+                      geom.px(pos(row["pair"])), geom.px(y_trk)))
+    if row.get("no_note"):
+        pass
+    elif no_interval(row):
+        note = row.get("note_text", NO_INTERVAL)
+        nw = geom.text_width(note, SIZE)
         nx = place.beside(pos(p), nw, x0, x1)
         if nx is None or grew:  # second line, with a leader to the mark
-            (nx, _r, _l), = place.place([(pos(p), NO_INTERVAL)], SIZE,
+            (nx, _r, _l), = place.place([(pos(p), note)], SIZE,
                                         x0 + (w + 160 if grew else 0), x1)
             out.append('<line class="ck-leader" x1="%s" y1="%s" x2="%s" '
                        'y2="%s"/>' % (geom.px(pos(p)), geom.px(y_trk + 70),
                                       geom.px(pos(p)),
                                       geom.px(y_trk + SECOND - 110)))
-            out.append(_text("ck-note", nx, y_trk + SECOND, NO_INTERVAL))
+            out.append(_text("ck-note", nx, y_trk + SECOND, note))
             grew = True
         else:
-            out.append(_text("ck-note", nx, y_trk + 40, NO_INTERVAL))
+            out.append(_text("ck-note", nx, y_trk + 40, note))
     else:
         out.append(marks.mark(row.get("kind", "int"), pos(row["low"]), y_trk,
                               row["low"], pos(row["high"])))
-    for name, o in row.get("extra", ()):
-        out.append(marks.mark(name, pos(o), y_trk, o))
-    out.append(marks.mark(row.get("point_mark", "needle"), pos(p), y_trk, p))
+    for e in [e for e in exs if e[0] != "floor"]:
+        out.append(marks.mark("arrow", pos(e[1]), y_trk - 110, None,
+                              pos(e[2])) if e[0] == "arrow" else
+                   marks.mark(e[0], pos(e[1]), y_trk, e[1]))
+    if row.get("pair") is not None:
+        out.append(marks.mark("ring", pos(row["pair"]), y_trk, row["pair"]))
+    if not row.get("bound_only"):
+        out.append(marks.mark(row.get("point_mark", "needle"), pos(p), y_trk,
+                              p))
     return "".join(out), grew
 
 
@@ -195,6 +252,13 @@ def row_chart(spec, render):
         raise GuardError("a row name is wider than the compact render")
     body, top = [], r["top"]
     for row in spec["rows"]:
+        if row.get("group"):  # a numberless group header (F11)
+            if r["chip"] + geom.text_width(row["group"], SIZE) > r["w"]:
+                raise GuardError("group label %r wider than the %s render"
+                                 % (row["group"], render))
+            body.append(_text("ck-group", r["chip"], top + 170,
+                              row["group"]))
+            top += 240
         svg, grew = _row(row, spec["axis"], r, top, track)
         body.append(svg)
         top += r["row_h"] + (GROW if grew else 0)
@@ -203,29 +267,52 @@ def row_chart(spec, render):
     return r["w"], top + 300, "".join(body)
 
 
+def _cell(text, attrs, cls="num"):
+    return (text, '<span class="%s"%s>%s</span>' % (cls, attrs, ESC(text)))
+
+
 def table_rows(spec):
     """The data-table rows of a row chart: [(label text, [(cell text,
-    cell html)…])] — each value repeated with its provenance."""
+    cell html)…])] — each value repeated with its provenance; rows are
+    padded to one width."""
     rows = []
     for row in spec["rows"]:
-        text, cls, attrs = _value(row)
-        tag = "code" if cls == "tok" else "span"
-        cells = [(text, '<%s class="%s"%s>%s</%s>'
-                  % (tag, cls, attrs, ESC(text), tag))]
+        vals = _values(row)
+        tag = "code" if vals[0][1] == "tok" else "span"
+        cells = [(" ".join(v[0] for v in vals), " ".join(
+            '<%s class="%s"%s>%s</%s>' % (tag if c == "tok" else "span", c,
+                                          a, ESC(t), tag if c == "tok"
+                                          else "span") for t, c, a in vals))]
+        f = row.get("fmt", "pct")
         if absence(row):
             cells.append(("", ""))  # the token stands for the interval too
+        elif row.get("bound_only"):
+            cells.append((marks.MARKS["bound"], ESC(marks.MARKS["bound"])))
+        elif row.get("no_note"):
+            pass
+        elif no_interval(row):
+            note = row.get("note_text", NO_INTERVAL)
+            cells.append((note, ESC(note)))
+        elif _iv(row["low"]) is None:
+            cells.append(bare_interval(row))
         else:
-            f = row.get("fmt", "pct")
-            if no_interval(row):
-                cells.append((NO_INTERVAL, ESC(NO_INTERVAL)))
-            else:
-                t, k = interval_label(row["low"], f)
-                cells.append((t, '<span class="num"%s data-fmt="%s">%s'
-                              '</span>' % (prov_attrs(row["low"]["src"]), k,
-                                           ESC(t))))
-        for _name, o in row.get("extra", ()):  # every drawn value
-            t, k = label(o, row.get("fmt", "pct"), gov_of(row))
-            cells.append((t, '<span class="num"%s data-fmt="%s">%s</span>'
-                          % (prov_attrs(o["src"]), k, ESC(t))))
+            t, k = interval_label(row["low"], f)
+            cells.append(_cell(t, '%s data-fmt="%s"' % (
+                prov_attrs(row["low"]["src"]), k)))
+        for e in row.get("extra", ()):  # every drawn value
+            if e[0] == "arrow":
+                continue
+            t, k = label(e[1], f, gov_of(row))
+            cells.append(_cell(t, '%s data-fmt="%s"' % (prov_attrs(
+                e[1]["src"]), k)))
+            if e[0] == "floor":  # the interval cites its low bound (e[2])
+                lo = e[2] if len(e) > 2 else e[1]
+                t, k = interval_label(lo, f)
+                cells.append(_cell(t, '%s data-fmt="%s"' % (prov_attrs(
+                    lo["src"]), k)))
         rows.append(("%s %s" % (row["mono"], row["name"]), cells))
+    n = max([len(c) for _, c in rows], default=0)
+    for _lbl, c in rows:
+        while len(c) < n:
+            c.append(("", ""))
     return rows

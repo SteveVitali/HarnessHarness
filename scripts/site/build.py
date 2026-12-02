@@ -33,6 +33,11 @@ shell and components (one renderer — CC1).
         docs/glossary.md (or PATH) from scripts/glossary.json (R8.11,
         REQ-LB-123); --check also lints the glossary and reports the
         block's drift
+    python3 scripts/site/build.py --export-figures [DIR]
+        write the data-bearing docs figures (R8.14: chart (d) as a
+        light/dark SVG pair, shrinkage-{light,dark}.svg) from the committed
+        site-data into DIR (default docs/assets/generated/) — the hook
+        R8.20 commits and drift-checks (REQ-LC-238)
 
 Deterministic: no wall clock, no network. Exit 0 green; 1 a check or
 render failed; 2 usage or malformed input (unknown schema, missing
@@ -232,6 +237,10 @@ def main(argv=None):
                     const=str(ROOT / "docs" / "glossary.md"),
                     help="regenerate the glossary block of docs/glossary.md "
                          "(or PATH) from scripts/glossary.json (REQ-LB-123)")
+    ap.add_argument("--export-figures", nargs="?", metavar="DIR",
+                    const=str(ROOT / "docs" / "assets" / "generated"),
+                    help="write the docs figure SVG pairs from committed "
+                         "site-data (R8.14; consumer R8.20)")
     ap.add_argument("--inputs-overlay", metavar="FILE",
                     help="internal-only preview of an input-set change "
                          "(hh-site-inputs-overlay/1; REQ-LB-320)")
@@ -260,6 +269,16 @@ def main(argv=None):
             if why:
                 raise values.Refusal(why)
             print("build: glossary block current in %s" % args.glossary_md)
+            did = True
+        if args.export_figures:
+            from hhsite import phasefigs
+            sd = {n: (Path(args.site_data) / n).read_text()
+                  for n in ("phase4.json",)}
+            out = Path(args.export_figures)
+            out.mkdir(parents=True, exist_ok=True)
+            for name, svg in sorted(phasefigs.export_figures(sd).items()):
+                (out / name).write_text(svg)
+                print("build: exported %s" % (out / name))
             did = True
         if args.emit:
             names = run_emit(args.site_data, overlay, preview)

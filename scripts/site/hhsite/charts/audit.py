@@ -162,7 +162,8 @@ def audit(html, monos=None):
             lambda x: "ck-scroll" in x.cls())]
         renders = sorted(x for s in flat for x in s.cls()
                          if x in ("ck-wide", "ck-compact"))
-        if flat and renders != ["ck-compact", "ck-wide"]:
+        if flat and (renders.count("ck-wide") != renders.count(
+                "ck-compact") or "ck-wide" not in renders):  # R8.14 panels
             bad["a11y-static"].append("figure %s: wide and compact renders "
                                       "required, got %r"
                                       % (fig.a.get("id"), renders))

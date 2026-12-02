@@ -275,10 +275,14 @@ def leg_public(tmp):
         if "publication gate pending" not in h:
             fail("public", "fixture page %s not publication-pending" % rel)
     ov = texts.get("phase-2/index.html", "")
-    for want in ("θ (interval)", "pass^k", "pass@k", "<h2>Family</h2>",
-                 "<h2>Integrity</h2>"):
+    # R8.14 (REQ-LB-204): the overview is chart (a), the sub-page cards,
+    # the integrity panel and the Holm table; the arm table moved to fp/
+    for want in ('id="fig-dw-p2"', 'href="fp/noise/#fig-rel-p2"',
+                 "<h2>Family</h2>", "<h2>Integrity</h2>"):
         if want not in ov:
             fail("public", "/phase-2/ overview lacks %r" % want)
+    if "θ (interval)" not in texts.get("phase-2/fp/index.html", ""):
+        fail("public", "/phase-2/fp/ lacks the arm table")
     if fails == n0:
         ok("public", "frozen-packet pages live; fixture pages refused")
 

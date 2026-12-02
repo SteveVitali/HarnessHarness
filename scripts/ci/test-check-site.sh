@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -29,6 +29,8 @@ seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations
   cp "$ROOT/docs/results/phase1-execution-surface-replay.md" "$d/docs/results/"
   cp "$ROOT/docs/results/site-data/"*.json "$d/docs/results/site-data/"
   cp "$ROOT/docs/tickets/00_MANIFEST.md" "$d/docs/tickets/"
+  # R8.14: /phase-4/ links the dated corrections notes (RC-14)
+  cp "$ROOT"/docs/build/reports/*-launch-record-corrections.md "$d/docs/build/reports/"
   python3 - "$ROOT" "$d" "${2:-real}" <<'PY'
 import json, shutil, sys
 from pathlib import Path
@@ -728,7 +730,7 @@ pmut "$S/phase-4/index.html" 'class="verbatim" data-src="docs/build/reports/2026
 expect_leg "sentences" "(b2-f) §8.8 pair of another block" "$D" "$S"
 # (g) REQ-LA-004: a no-worse form on a non-plain visible string
 S=$(plain_site "$D" surf)
-pmut "$S/phase-2/index.html" '<h2>Arms</h2>' '<h2>Arms — as good as each other</h2>'
+pmut "$S/phase-2/index.html" '<h2>Integrity</h2>' '<h2>Integrity — as good as each other</h2>'
 expect_leg "sentences" "(b2-g) REQ-LA-004 form on a page string" "$D" "$S"
 # a data-slot outside a plain sentence never escapes the provenance compare
 S=$(plain_site "$D" slot)
@@ -888,7 +890,7 @@ PY
 K=$(kit_seed r813-a)
 expect ok "(r813-a) a kit figure on /phase-2/ passes every leg" "$K"
 K=$(kit_seed r813-b)
-pmut "$K/scripts/site/hhsite/charts/marks.py" 'name, prov_attrs(src),' 'name, "",'
+pmut "$K/scripts/site/hhsite/charts/marks.py" '"" if name in NON_VALUE else prov_attrs(src),' '"",'
 expect_leg "provenance" "(r813-b) chart marks without data-src" "$K"
 K=$(kit_seed r813-c)
 pmut "$K/scripts/site/hhsite/charts/kernel.py" 'sitekeys.PRESENTATIONS[key](obj), key' 'sitekeys.PRESENTATIONS[key](dict(obj, v=obj["v"] + 10000)), key'
@@ -905,6 +907,30 @@ expect_leg "a11y-static" "(r813-f) chart without role=img" "$K"
 K=$(kit_seed r813-g)
 pmut "$K/scripts/site/hhsite/charts/marks.py" "'<g class=\"m-%s\"%s>%s</g>'" "'<g class=\"m-%s series-1\"%s>%s</g>'"
 expect_leg "logos" "(r813-g) series token in a chart" "$K"
+
+# (r814-*) R8.14 (REQ-LA-003, ADR-0467): a P2 Δ interval element on
+# /phase-2/ without a registered source fails provenance — the degenerate
+# all-planned bound, or diff_interval under a difference label.
+delta_seed() {  # $1 = name, $2 = injected html → seed dir
+  local d; d=$(seed "$1")
+  python3 - "$d/scripts/site/hhsite/sitepages.py" "$2" <<'PY'
+import sys
+p, inj = sys.argv[1], sys.argv[2]
+t = open(p).read()
+old = "            phase2_page(bodies, pkts, commit),\n"
+assert t.count(old) == 1
+t = t.replace(old, "            phase2_page(bodies, pkts, commit).replace("
+              "'</main>', %r + '</main>', 1),\n" % inj)
+open(p, "w").write(t)
+PY
+  printf '%s' "$d"
+}
+P2F="docs/build/reports/2026-11-20-fp-w4x-results-p2-fp-frozen.json"
+P2S="1b011728dc7954a4a104a19e7a504dccb57ee2f6c28466258b1273e8f54c4eb3"
+K=$(delta_seed r814-a "<p>Δ vs mini-swe-agent <span class=\"num\" data-src=\"$P2F#/harnesses/pi/delta_vs_ref/interval/lo_ppm\" data-sha=\"$P2S\">4.0000%</span></p>")
+expect_leg "provenance" "(r814-a) a degenerate P2 Δ interval on /phase-2/" "$K"
+K=$(delta_seed r814-b "<p>difference interval <span class=\"num\" data-src=\"$P2F#/harnesses/pi/leader_group/diff_interval/lo_ppm\" data-sha=\"$P2S\">49.9415%</span></p>")
+expect_leg "provenance" "(r814-b) diff_interval under a difference label" "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
