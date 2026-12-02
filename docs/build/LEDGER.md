@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.15
-lastCompleted:   R8.14
+nextTicket: R8.16
+lastCompleted:   R8.15
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.14
+chainTip:        claude/harnessharness-r8.15
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-02T09:40:48Z
+updatedAt:       2026-12-02T16:52:14Z
 ```
 
 ## OPEN FINDINGS
@@ -1703,3 +1703,4 @@ updatedAt:       2026-12-02T09:40:48Z
 - 2026-12-02T07:55:00Z · **R8.13a close confirmed; two operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.13a→R8.14, chainTip claude/harnessharness-r8.13a; BUILD_INDEX + runs/R8.13a.md present; ci: pass #448@7296476; guard PASS route DISPATCH — R8.14; deferrals-open unchanged (12 OPEN). External state: operator merged #448 (merge commit 5bd94e6d, 2026-12-02T07:40:39Z); digest 834ae969 rides R8.14's PR. Rulings: agent-skills #16 hold lifted; D-1 accepted. R8.14–R8.18 continue under the re-confirmed pre-authorization of 2026-12-02T06:40:10Z.
 - 2026-12-02 — R8.14 done — claude/harnessharness-r8.14 · PR #449 · base claude/harnessharness-r8.13a @ c52a710c · phase 2–4 pages and charts (S-2 + S-3) on the R8.13 kit: /phase-2/ overview (K1 block, chart (a) HH-only with its external-absence line, five cards, integrity panel, Holm table; the arm table moved to fp/), fp/noise/ charts (c)+(h), fp/frontier/ cost strip + frontier refusal, /phase-3/ ladder (j), /phase-4/ completion bands (d) minimal mode, (e) paired readout with the cited Δ caption, (c) absence; N-5 caveat on five P2 pages; REQ-LA-003 refusal under check-site provenance; REQ-LA-005 tokens in every P2 record; build.py --export-figures (chart (d) light/dark pair for R8.20); RC-14 dated correction (docs/build/reports/2026-12-02-launch-record-corrections.md) cited on /phase-4/ · **Verify:** site batteries 18/18 OK incl. new test_phasepages (11 goldens, block order, delta, unmetered, optimism, export); check-site 19/19 internal + public, working tree and --head; test-check-site OK (96 ok, 0 fail; r814-a/b); claims trace 366 → 297 (DF-R8.12-1 share); records, publication, drift, doc checkers both modes, build-memory validator green; fresh-context review 1 blocker + 8 should-fix, all closed · **Deferrals:** opened none · closed DF-R8.8-1 · **Deviations:** ADR-0467 (HTML ladder, reused points axis, stacked P4-C panels, optimism caption from the exploratory statement, absent glyph uncited, declared-fixture diff_interval exemption) · chainTip → claude/harnessharness-r8.14 · next → R8.15 · ci: pass #449@b062235 (cargo-deny (licenses · advisories · bans · sources) 46847584168; gitleaks (full history + PR diff) 46847584168; build · test · fmt · drift (ubuntu-latest) 46847584168; build · test · fmt · drift (macos-latest) 46847584168) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-02T15:30:05Z · **R8.14 close confirmed; two operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.14→R8.15, chainTip claude/harnessharness-r8.14; BUILD_INDEX + runs/R8.14.md present; worker ci: pass #449@b062235; guard PASS route DISPATCH — R8.15; DF-R8.8-1 closed via RC-14 (inferred, not byte-verified: the fold read the r5c window before the credential redaction); stock history finding on DEFERRALS.md:191 expected (PR #16 validator clean). External state: origin/main 5bd94e6d (operator merge of #448); #449 open. Rulings: fixture exemption accepted; ADR-0467 accepted.
+- 2026-12-02 — R8.15 done — claude/harnessharness-r8.15 · PR #450 · base claude/harnessharness-r8.14 @ bb755a47 · S-4 + S-5: six-item nav, phase strip of cited dispositions, footer; home (F6 hero, three findings cards with registered sentences and kit minis, how-we-work strip, experiments list keeping REQ-LB-010's readings, external teaser fragment, don't-claim) from one linted copy table (config/copy.json); /how-to-read/ (confined specimen), family-indexed /glossary/, /404.html; About + Method Claude Code disclosure (#claude-code), terms table, non-affiliation; page-head kickers from the head publication record; F18 head set from origins.json site_origin, sitemap, robots, touch icon, numberless OG card in an own 5x7 font; History last on /phase-4/ · **Verify:** site batteries 19/19 OK incl. new test_reader; check-site 21/21 internal + public, working tree and --head (new legs 19 meta, 20 disclosures); test-check-site OK (119 ok, 0 fail; r815-a…w); claims trace 297 → 174 (site 222 → 99; DF-R8.12-1 share); records, drift, doc checkers, validator green; fresh-context review 2 blockers + 12 should-fix, all closed · **Deferrals:** opened DF-R8.15-1, DF-R8.15-2 · closed DF-R8.3-1 · **Deviations:** ADR-0468 (readings inside the experiments list, appended terms-record gateway entry, specimen confined by citation, History last on /phase-4/, no strip on trial pages, shared-chrome citations) · chainTip → claude/harnessharness-r8.15 · next → R8.16 · ci: pending #450@77c28f7 (both build legs pending after the 2700s wait in a GitHub Actions outage; cargo-deny and gitleaks pass; run 46931305647; detail in runs/R8.15.md) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
