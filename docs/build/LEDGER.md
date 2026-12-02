@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.13a
-lastCompleted:   R8.13
+nextTicket: R8.14
+lastCompleted:   R8.13a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.13
+chainTip:        claude/harnessharness-r8.13a
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-02T05:58:15Z
+updatedAt:       2026-12-02T07:16:35Z
 ```
 
 ## OPEN FINDINGS
@@ -1695,3 +1695,4 @@ updatedAt:       2026-12-02T05:58:15Z
 - 2026-12-02T05:40:01Z · **R8.13 close confirmed; nine operator rulings recorded; row 358a (R8.13a) authorized for insertion.** Coordinator §2.3: CURRENT STATE R8.13→R8.14, chainTip claude/harnessharness-r8.13; BUILD_INDEX + runs/R8.13.md present; worker ci: pass #447@173c85b; guard PASS route DISPATCH — R8.14; DF-R8.13-1 opened. External state: operator merged #447 (origin/main 402d30ac); no open chain PR. Next: insert 358a R8.13a (HarnessHarness DEFERRALS reconciliation) before R8.14, then dispatch it.
 - 2026-12-02 — R8.13a inserted — branch claude/harnessharness-r8.13 · PR none (records-only insertion commit on the chain tip; the R8.13a PR carries it) · base c41964bd · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), scoped to one ticket: row 358a `358a_R8.13a__deferrals-reconciliation.md` after R8.13 — DEFERRALS.md format reconciliation (32 agent-skills PR #16 validator findings + 19 misread-status rows; additive dated edits only; findings copy docs/build/planning/2026-12-02_R8.13a-deferrals-findings.md) under GATE DECISIONS rows received 2026-12-01T22:21:39Z and 2026-12-02T05:40:01Z. Phase-4 fresh-context review: revise, 9 findings folded; 2 escalated — DF-R7.1-2 was discharged 2026-11-26 (R7.9) and DF-R6.32-1 on 2026-11-10 (R6.32b), so the OPEN and WONTFIX rulings rest on a misread; the contract makes a recorded re-ruling a dispatch precondition (recommended DONE for both) · **Verify:** check-build-memory 0 violations (73 warnings, baseline 73); history --range c41964bd..HEAD 0 violations; guard --no-checker PASS route DISPATCH — R8.13a; full stock guard FAIL route DISPATCH — R8.13a on one unexplained stock warning pre-existing at c41964bd (LEDGER line 374, the 2026-12-02T05:40:01Z pre-authorization row lacks expires:/voided-by: tokens) — operator decision owed · **Deferrals:** none opened or closed by the insertion · **Deviations:** none · chainTip → claude/harnessharness-r8.13 (unchanged) · next → R8.13a · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-12-02T06:40:10Z · **R8.13a dispatch preconditions met (pending guard).** Operator re-ruled DF-R7.1-2 DONE (R7.9) and DF-R6.32-1 DONE (R6.32b), superseding the 2026-12-02T05:40:01Z rulings that rested on the coordinator's wrong summary (caught by R8.13a's fresh-context contract review); a corrected R8.13a pre-authorization row with scope tokens; baseline amendment `ledger-preauth-tokens-r813a-1` for the original row's missing-token warning; R8.14–R8.18 re-confirmed to continue after R8.13a.
+- 2026-12-02 — R8.13a done — claude/harnessharness-r8.13a · PR #448 · base claude/harnessharness-r8.13 @ 12d616cc · DEFERRALS.md format reconciliation (run-time insert 358a; findings #1–#32 + 19 appendix rows): 51 rows edited in place, additive only — 38 DONE 2026-12-02 prefixes and 32 pipe escapes in reconciliation commit 54379293; DF-R7.1-2 and DF-R6.32-1 written DONE per the 2026-12-02T06:40:10Z corrections · **Verify:** agent-skills PR #16 validator (ca71aed) tree 32 → 0 violations, 73 warnings unchanged; history 12d616cc..54379293 0 violations over 102 protected lines; stock (a135161) tree 0 violations, 73 warnings unchanged; stock history 51 expected append-only findings = the 51 touched lines, recorded verbatim; additivity 51/51 byte for byte; deferrals-open identical; check-bm-tools OK; bm-row DONE on 39 parents; guard PASS DISPATCH — R8.13a (open) and DISPATCH — R8.14 (close); fresh-context review revise, 1 major fixed (DF-S1.5-1 marker) · **Deferrals:** none opened or closed (owed set unchanged) · **Deviations:** D-1 note-row prefix wording on the two DF-R7.1-2 notes, per the recorded ruling · chainTip → claude/harnessharness-r8.13a · next → R8.14 · ci: pass #448@8480d8c (cargo-deny (licenses · advisories · bans · sources) 46829161806; gitleaks (full history + PR diff) 46829161806; build · test · fmt · drift (ubuntu-latest) 46829161806; build · test · fmt · drift (macos-latest) 46829161806) · stack: #448 only (origin/main 402d30ac unchanged — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
