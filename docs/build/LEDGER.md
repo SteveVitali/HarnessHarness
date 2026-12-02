@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.13
-lastCompleted:   R8.12
+nextTicket: R8.14
+lastCompleted:   R8.13
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.12
+chainTip:        claude/harnessharness-r8.13
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-01T21:05:03Z
+updatedAt:       2026-12-02T00:23:55Z
 ```
 
 ## OPEN FINDINGS
@@ -1677,3 +1677,4 @@ updatedAt:       2026-12-01T21:05:03Z
 - 2026-12-01 — R8.12 done — claude/harnessharness-r8.12 · PR #446 · base claude/harnessharness-r8.11 @ 01aebdfd · claims register + trace tool (E2-T1; REQ-LA-001, 013, 018; REQ-LE-002, 111…124; REQ-LH-044): register.json generated from Appendix B; shared tokenizer; trace.py + check-claims-trace.sh, eleven legs, hh-claims-trace/1 records + --verify-record; five @short variants; kit_banned; NR-01 + line census · **Verify:** test-check-claims-trace 43 OK (28 per-leg mutations, 9 invalidations); test_claims 7/7; register --check OK; site batteries OK; check-site 19/19 both profiles + --head; test-check-site 87 OK; doc checkers working tree + --head; validator OK; size 1,500 (M ≤ 1,500) · **Deferrals:** opened DF-R8.12-1; closed none (DF-R8.10-4 verification delivered, flip held — check-history reads DF- flips as rewrites; operator question) · **Deviations:** ADR-0465 (engineering choices, for acknowledgement) · chainTip → claude/harnessharness-r8.12 · next → R8.13 · ci: pass #446@a5bcbcc (build · test · fmt · drift (macos-latest) 46738530496; cargo-deny (licenses · advisories · bans · sources) 46738530496; gitleaks (full history + PR diff) 46738530496; build · test · fmt · drift (ubuntu-latest) 46738530496) · stack: #446 only (#444 merged 2026-12-01T19:33:05Z, #445 merged 2026-12-01T19:43:50Z; origin/main 6a62b312 = operator merges of chain PRs — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-01T21:11:07Z · **R8.12 close confirmed; three operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.12→R8.13, chainTip claude/harnessharness-r8.12; BUILD_INDEX + runs/R8.12.md present; ci: pass #446@a5bcbcc; guard PASS route DISPATCH — R8.13; DF-R8.12-1 opened. External state: operator merged #444 and #445 into main (origin/main 6a62b312); #446 retargeted to main. Rulings: DF-R8.10-4 via agent-skills PR #15 fix; ADR-0465 accepted; REQ-LA-001 strict (bind all numbers).
 - 2026-12-01T21:32:20Z · **R8.13 dispatch held, then cleared by an operator-ruled baseline amendment.** The R8.13 worker's open-boundary stock guard read FAIL (one unexplained gate-kind warning caused by the coordinator's own 2026-12-01T21:11:07Z GATE DECISIONS row, which contains an escaped pipe); the worker made no product change and pushed only a block digest (227419bc). Operator ruled "Baseline amendment (Recommended)" (GATE DECISIONS 2026-12-01T21:32:20Z); amendment `ledger-gate-kind-escaped-pipe-1` appended. External state: operator merged #446 (2026-12-01T21:27:25Z); no open chain PR.
+- 2026-12-02 — R8.13 done — claude/harnessharness-r8.13 · PR #447 · base claude/harnessharness-r8.12 @ c858743c · chart kit and identity tokens (S-1; REQ-LB-210…216, 218…222, 239…241; alias REQ-LB-013): hhsite/charts/ (geom, axes, marks, place, kernel, envelope, audit); chart numerals as registered presentations; ticks and desc recomputed by check-site (strict REQ-LA-001); --heat-0…5; kit.css + per-page budgets; 21 goldens; specimen · **Verify:** test_charts OK (16 audit mutations, Pi $0 mutation, numerals 16 identical, trace 0 untraced); site batteries 17/17; check-site 19/19 both profiles + --head; test-check-site green after the r813-f pattern fix (r813 7/7); claims self-tests OK, trace unchanged at 366; doc checkers working tree + --head; size 1,500 (M ≤ 1,500); fresh-context review 2 blockers/9 should-fix fixed · **Deferrals:** opened DF-R8.13-1; closed none · **Deviations:** ADR-0466 (engineering choices, for acknowledgement) · chainTip → claude/harnessharness-r8.13 · next → R8.14 · ci: pass #447@173c85b (build · test · fmt · drift (macos-latest) 46773513366; cargo-deny (licenses · advisories · bans · sources) 46773513366; gitleaks (full history + PR diff) 46773513366; build · test · fmt · drift (ubuntu-latest) 46773513366) · stack: #447 only (origin/main 12ace98e unchanged — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
