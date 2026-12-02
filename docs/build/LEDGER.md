@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.14
-lastCompleted:   R8.13a
+nextTicket: R8.15
+lastCompleted:   R8.14
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.13a
+chainTip:        claude/harnessharness-r8.14
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-02T07:16:35Z
+updatedAt:       2026-12-02T09:40:48Z
 ```
 
 ## OPEN FINDINGS
@@ -1699,3 +1699,4 @@ updatedAt:       2026-12-02T07:16:35Z
 - 2026-12-02T06:40:10Z · **R8.13a dispatch preconditions met (pending guard).** Operator re-ruled DF-R7.1-2 DONE (R7.9) and DF-R6.32-1 DONE (R6.32b), superseding the 2026-12-02T05:40:01Z rulings that rested on the coordinator's wrong summary (caught by R8.13a's fresh-context contract review); a corrected R8.13a pre-authorization row with scope tokens; baseline amendment `ledger-preauth-tokens-r813a-1` for the original row's missing-token warning; R8.14–R8.18 re-confirmed to continue after R8.13a.
 - 2026-12-02 — R8.13a done — claude/harnessharness-r8.13a · PR #448 · base claude/harnessharness-r8.13 @ 12d616cc · DEFERRALS.md format reconciliation (run-time insert 358a; findings #1–#32 + 19 appendix rows): 51 rows edited in place, additive only — 38 DONE 2026-12-02 prefixes and 32 pipe escapes in reconciliation commit 54379293; DF-R7.1-2 and DF-R6.32-1 written DONE per the 2026-12-02T06:40:10Z corrections · **Verify:** agent-skills PR #16 validator (ca71aed) tree 32 → 0 violations, 73 warnings unchanged; history 12d616cc..54379293 0 violations over 102 protected lines; stock (a135161) tree 0 violations, 73 warnings unchanged; stock history 51 expected append-only findings = the 51 touched lines, recorded verbatim; additivity 51/51 byte for byte; deferrals-open identical; check-bm-tools OK; bm-row DONE on 39 parents; guard PASS DISPATCH — R8.13a (open) and DISPATCH — R8.14 (close); fresh-context review revise, 1 major fixed (DF-S1.5-1 marker) · **Deferrals:** none opened or closed (owed set unchanged) · **Deviations:** D-1 note-row prefix wording on the two DF-R7.1-2 notes, per the recorded ruling · chainTip → claude/harnessharness-r8.13a · next → R8.14 · ci: pass #448@8480d8c (cargo-deny (licenses · advisories · bans · sources) 46829161806; gitleaks (full history + PR diff) 46829161806; build · test · fmt · drift (ubuntu-latest) 46829161806; build · test · fmt · drift (macos-latest) 46829161806) · stack: #448 only (origin/main 402d30ac unchanged — standing row 2026-12-01T04:47:06Z) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-02T07:55:00Z · **R8.13a close confirmed; two operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.13a→R8.14, chainTip claude/harnessharness-r8.13a; BUILD_INDEX + runs/R8.13a.md present; ci: pass #448@7296476; guard PASS route DISPATCH — R8.14; deferrals-open unchanged (12 OPEN). External state: operator merged #448 (merge commit 5bd94e6d, 2026-12-02T07:40:39Z); digest 834ae969 rides R8.14's PR. Rulings: agent-skills #16 hold lifted; D-1 accepted. R8.14–R8.18 continue under the re-confirmed pre-authorization of 2026-12-02T06:40:10Z.
+- 2026-12-02 — R8.14 done — claude/harnessharness-r8.14 · PR #449 · base claude/harnessharness-r8.13a @ c52a710c · phase 2–4 pages and charts (S-2 + S-3) on the R8.13 kit: /phase-2/ overview (K1 block, chart (a) HH-only with its external-absence line, five cards, integrity panel, Holm table; the arm table moved to fp/), fp/noise/ charts (c)+(h), fp/frontier/ cost strip + frontier refusal, /phase-3/ ladder (j), /phase-4/ completion bands (d) minimal mode, (e) paired readout with the cited Δ caption, (c) absence; N-5 caveat on five P2 pages; REQ-LA-003 refusal under check-site provenance; REQ-LA-005 tokens in every P2 record; build.py --export-figures (chart (d) light/dark pair for R8.20); RC-14 dated correction (docs/build/reports/2026-12-02-launch-record-corrections.md) cited on /phase-4/ · **Verify:** site batteries 18/18 OK incl. new test_phasepages (11 goldens, block order, delta, unmetered, optimism, export); check-site 19/19 internal + public, working tree and --head; test-check-site OK (96 ok, 0 fail; r814-a/b); claims trace 366 → 297 (DF-R8.12-1 share); records, publication, drift, doc checkers both modes, build-memory validator green; fresh-context review 1 blocker + 8 should-fix, all closed · **Deferrals:** opened none · closed DF-R8.8-1 · **Deviations:** ADR-0467 (HTML ladder, reused points axis, stacked P4-C panels, optimism caption from the exploratory statement, absent glyph uncited, declared-fixture diff_interval exemption) · chainTip → claude/harnessharness-r8.14 · next → R8.15 · ci: pass #449@b062235 (cargo-deny (licenses · advisories · bans · sources) 46847584168; gitleaks (full history + PR diff) 46847584168; build · test · fmt · drift (ubuntu-latest) 46847584168; build · test · fmt · drift (macos-latest) 46847584168) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
