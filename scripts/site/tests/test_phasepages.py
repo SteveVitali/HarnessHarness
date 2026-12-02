@@ -138,8 +138,8 @@ def build_site(tmp, profile="internal"):
 
 
 def _sections(h):
-    return re.findall(r'<section class="result" data-result="([^"]+)">'
-                      r'(.*?)</section>', h, re.S)
+    return re.findall(r'<section class="result" data-result="([^"]+)"'
+                      r'(?: id="result-[^"]+")?>(.*?)</section>', h, re.S)
 
 
 def block_order(h):

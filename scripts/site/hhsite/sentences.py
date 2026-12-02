@@ -1021,14 +1021,17 @@ def render_block(reg, block_id, inputs, records=None, with_records=True,
 def block_html(block_id, sents, verbatim="", record=""):
     """``<section data-result>`` with its plain region; ``verbatim`` (the
     §8.8 pair) sits between the headline and the details (note 47 F12);
-    ``record`` (the block's Full record) closes it (REQ-LB-121)."""
+    ``record`` (the block's Full record) closes it (REQ-LB-121); R8.15
+    gives the section ``id="result-<block>"``, the target of the home
+    findings cards' links (REQ-LB-129)."""
     ps = ['<p class="plain" data-role="%s" data-tpl="%s" '
           'data-tpl-sha="%s">%s</p>' % (s.role, ESC(s.tpl), s.sha, s.html)
           for s in sents]
-    return ('<section class="result" data-result="%s"><div '
+    return ('<section class="result" data-result="%s" id="result-%s"><div '
             'class="plain-region">%s</div>%s<div class="plain-region">%s'
             '</div>%s</section>'
-            % (ESC(block_id), ps[0], verbatim, "".join(ps[1:]), record))
+            % (ESC(block_id), ESC(block_id), ps[0], verbatim,
+               "".join(ps[1:]), record))
 
 
 def publication_records(root, inputs, publications):

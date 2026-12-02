@@ -44,3 +44,14 @@
     });
   });
 }());
+
+/* R8.15 (REQ-LB-248): #open=all opens every <details> */
+(function () {
+  function o() {
+    if (/(^|[#&])open=all(&|$)/.test(location.hash)) {
+      document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    }
+  }
+  addEventListener('hashchange', o);
+  o();
+}());

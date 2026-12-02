@@ -3,6 +3,7 @@
 ``/glossary/`` page, page term lists, CSP-neutral token tooltips (no
 script) and docs/glossary.md's generated block. A bad entry refuses."""
 
+import hashlib
 import html
 import json
 import re
@@ -40,8 +41,9 @@ TERMS_SLOT = "<!--glossary-terms-->"
 
 
 class Glossary(object):
-    def __init__(self, doc):
+    def __init__(self, doc, sha256=None):
         self.doc = doc
+        self.sha256 = sha256  # of the source file, when read from disk
         self.entries = {e["id"]: e for e in doc.get("entries", [])}
 
     def lookup(self, token):
@@ -129,15 +131,18 @@ def lint(doc, lexicon=None):
 
 def load(root, doc=None, lexicon=None):
     root = Path(root)
+    sha = None
     if doc is None:
-        doc = json.loads((root / GLOSSARY_REL).read_text())
+        raw = (root / GLOSSARY_REL).read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()
+        doc = json.loads(raw)
     if lexicon is None:
         lexicon = json.loads((root / "scripts/claims-lexicon.json")
                              .read_text())
     errs = lint(doc, lexicon)
     if errs:
         raise Refusal("glossary lint: " + "; ".join(errs[:6]))
-    return Glossary(doc)
+    return Glossary(doc, sha)
 
 
 # ── site markup (no script, CSP unchanged — REQ-LB-124) ────────────────
@@ -187,16 +192,47 @@ def terms_html(gl, ids):
         for i in ids)
 
 
+FAMILY_NAMES = {"token": "Typed tokens", "unit": "Units",
+                "interval": "Interval kinds", "method": "Methods",
+                "id-prefix": "Identifier prefixes",
+                "evidence-class": "Evidence classes", "label": "Labels"}
+
+
 def page_body(gl):
-    """The ``/glossary/`` source: every entry under its ``g-<id>``
-    anchor (R8.15 owns the page layout)."""
-    return ('<h1 class="display-2">Glossary</h1><p class="prose">Terms, '
-            'typed tokens and labels used on these pages, from the one '
-            'glossary source <code>%s</code>.</p><dl class="glossary">%s'
-            '</dl>' % (GLOSSARY_REL, "".join(
-                '<dt id="g-%s">%s</dt><dd>%s</dd>'
-                % (e["id"], ESC(e["term"]), ESC(e["short"]))
-                for e in gl.doc["entries"])))
+    """The ``/glossary/`` source (R8.15 layout, REQ-LB-238; note 48 F16):
+    a family index, then each family's entries under their ``g-<id>``
+    anchors — term, short, long, see-also links and spec sources. Each
+    definition cites its entry in the glossary source (``data-src`` at
+    the file's sha256), so its text is a generated region; no script —
+    the browser's find works because everything is text."""
+    fams = [f for f in FAMILIES if any(e["family"] == f
+                                       for e in gl.doc["entries"])]
+    out = ['<h1 class="display-2">Glossary</h1><p class="prose">Terms, '
+           'typed tokens and labels used on these pages, from the one '
+           'glossary source <code>%s</code>.</p><nav class="chips" '
+           'aria-label="Glossary families">%s</nav>'
+           % (GLOSSARY_REL, "".join(
+               '<a class="chip" href="#family-%s">%s</a>'
+               % (f, ESC(FAMILY_NAMES[f])) for f in fams))]
+    index = {e["id"]: n for n, e in enumerate(gl.doc["entries"])}
+    for f in fams:
+        rows = []
+        for e in [x for x in gl.doc["entries"] if x["family"] == f]:
+            src = (' data-src="%s#/entries/%d" data-sha="%s"'
+                   % (GLOSSARY_REL, index[e["id"]], gl.sha256)
+                   if gl.sha256 else "")
+            also = " · ".join('<a href="#g-%s">%s</a>'
+                              % (a, ESC(gl.entries[a]["term"]))
+                              for a in e["see_also"])
+            rows.append(
+                '<dt id="g-%s"><dfn>%s</dfn></dt><dd%s><p>%s</p><p>%s</p>'
+                '<p class="small">%s%s</p></dd>'
+                % (e["id"], ESC(e["term"]), src, ESC(e["short"]),
+                   ESC(e["long"]), "See also: %s · " % also if also else "",
+                   "Sources: %s" % ESC("; ".join(e["sources"]))))
+        out.append('<h2 id="family-%s">%s</h2><dl class="glossary">%s</dl>'
+                   % (f, ESC(FAMILY_NAMES[f]), "".join(rows)))
+    return "".join(out)
 
 
 # ── docs/glossary.md generated block (REQ-LB-123) ──────────────────────

@@ -246,7 +246,8 @@ def calibration_block(fields, record=False):
     class, recompute command. ``record`` marks the generator's block a
     record region (R8.11: outside the labels-once count, REQ-LB-118)."""
     rows = "".join('<div><dt>%s</dt><dd>%s</dd></div>'
-                   % (ESC(k), ESC(v)) for k, v in fields)
+                   % (ESC(k), v[0] if isinstance(v, tuple) else ESC(v))
+                   for k, v in fields)  # a 1-tuple is pre-rendered HTML
     return ('<footer class="calib"%s><div class="shell">'
             '<span class="calib-title">Calibration block</span>'
             '<dl>%s</dl></div></footer>'

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -28,6 +28,11 @@ seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations
   cp "$ROOT/docs/evidence.md" "$d/docs/"
   cp "$ROOT/docs/results/phase1-execution-surface-replay.md" "$d/docs/results/"
   cp "$ROOT/docs/results/site-data/"*.json "$d/docs/results/site-data/"
+  # R8.15: About cites the terms record and the Claude Code admission record
+  cp "$ROOT/docs/results/terms-record.json" "$d/docs/results/"
+  mkdir -p "$d/crates/hh-runner/tests/fixtures/r6_22"
+  cp "$ROOT/crates/hh-runner/tests/fixtures/r6_22/claude-code.json" \
+     "$d/crates/hh-runner/tests/fixtures/r6_22/"
   cp "$ROOT/docs/tickets/00_MANIFEST.md" "$d/docs/tickets/"
   # R8.14: /phase-4/ links the dated corrections notes (RC-14)
   cp "$ROOT"/docs/build/reports/*-launch-record-corrections.md "$d/docs/build/reports/"
@@ -375,20 +380,20 @@ D=$(seed mut-d)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = "keeps its receipts."
+old = '<p class="ctas">%s</p></div>'  # R8.15: the home hero's CTA row
 assert old in t
-open(p, "w").write(t.replace(old, "keeps its receipts and outperform.", 1))
+open(p, "w").write(t.replace(old, '<p class="ctas">outperform %s</p></div>', 1))
 PY
 expect_leg "lexicon" "(d) banned phrase inserted" "$D"
 
 # (e) "statistically tied" — lexicon (site_banned)
 D=$(seed mut-e)
-mutate "$D/scripts/site/hhsite/sitepages.py" 's|records-in cross-check confound|statistically tied records-in cross-check confound|'
+mutate "$D/scripts/site/hhsite/sitepages.py" 's|records-in cross-check: |statistically tied records-in cross-check: |'
 expect_leg "lexicon" "(e) 'statistically tied'" "$D"
 
 # (f) "significant" outside the Holm form — conditional
 D=$(seed mut-f)
-mutate "$D/scripts/site/hhsite/sitepages.py" 's|disposition `reported`|a significant disposition `reported`|'
+mutate "$D/scripts/site/hhsite/sitepages.py" 's|"study report: |"a significant study report: |'
 expect_leg "conditional" "(f) 'significant' outside Holm form" "$D"
 
 # (g) a displayed value off by one unit — provenance
@@ -535,9 +540,9 @@ D=$(seed mut-s)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = "keeps its receipts."
+old = '<p class="ctas">%s</p></div>'  # R8.15: the home hero's CTA row
 assert old in t
-open(p, "w").write(t.replace(old, "fixture · keeps its receipts.", 1))
+open(p, "w").write(t.replace(old, '<p class="ctas">fixture · %s</p></div>', 1))
 PY
 expect_leg "hygiene" "(s) fixture value in public" --profile public "$D"
 
@@ -566,16 +571,22 @@ D=$(seed head-dirty)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = "keeps its receipts."
+old = '<p class="ctas">%s</p></div>'  # R8.15: the home hero's CTA row
 assert old in t
-open(p, "w").write(t.replace(old, "keeps its receipts and outperform.", 1))
+open(p, "w").write(t.replace(old, '<p class="ctas">outperform %s</p></div>', 1))
 PY
 expect ok "--head ignores working-tree dirt" --head "$D"
 expect_leg "lexicon" "working-tree mode sees the dirt" "$D"
 
 # (w) a third-party logo mark without a recorded permission — logos
 D=$(seed mut-w)
-mutate "$D/scripts/site/hhsite/sitepages.py" 's|keeps its receipts.</h1>|keeps its receipts.</h1><img src="claude-logo.png" alt="vendor logo">|'
+python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+old = '<p class="ctas">%s</p></div>'  # R8.15: the home hero's CTA row
+assert old in t
+open(p, "w").write(t.replace(old, '<p class="ctas"><img src="claude-logo.png" alt="vendor logo">%s</p></div>', 1))
+PY
 expect_leg "logos" "(w) third-party logo mark" "$D"
 
 # usage / malformed input exits 2
@@ -931,6 +942,93 @@ K=$(delta_seed r814-a "<p>Δ vs mini-swe-agent <span class=\"num\" data-src=\"$P
 expect_leg "provenance" "(r814-a) a degenerate P2 Δ interval on /phase-2/" "$K"
 K=$(delta_seed r814-b "<p>difference interval <span class=\"num\" data-src=\"$P2F#/harnesses/pi/leader_group/diff_interval/lo_ppm\" data-sha=\"$P2S\">49.9415%</span></p>")
 expect_leg "provenance" "(r814-b) diff_interval under a difference label" "$K"
+
+# (r815-*) R8.15 (ADR-0468): home, IA, reader pages, metadata and
+# disclosures — each mutation fails its named leg.
+r815() {  # $1 = name, $2 = file under scripts/site, $3 = old, $4 = new
+  local d; d=$(seed "$1")
+  pmut "$d/scripts/site/$2" "$3" "$4"
+  printf '%s' "$d"
+}
+K=$(r815 r815-a hhsite/meta.py 'img = "%sassets/og.png" % origin' 'img = "assets/og.png"')
+expect_leg "meta" "(r815-a) a relative og:image" "$K"
+K=$(r815 r815-b hhsite/meta.py '% esc(desc),' '% esc(desc + " 58%"),')
+expect_leg "meta" "(r815-b) a result numeral in a meta description" "$K"
+K=$(r815 r815-c hhsite/meta.py 'return rel != NOT_FOUND and ' 'return True or ')
+expect_leg "meta" "(r815-c) trial pages in the sitemap" "$K"
+K=$(r815 r815-d hhsite/sitepages.py 'calib=calib, noindex=True, base=base)' 'calib=calib, noindex=True)')
+expect_leg "meta" "(r815-d) /404.html with relative links" "$K"
+K=$(r815 r815-e hhsite/meta.py '<link rel="canonical" href="%s">' '<link rel="canonical" href="https://example.org/%s">')
+expect_leg "no-third-party" "(r815-e) a canonical outside the declared origin" "$K"
+K=$(r815 r815-f hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">Every call receipted. Each value on ')
+expect_leg "lexicon" "(r815-f) 'every call receipted' on a page" "$K"
+K=$(r815 r815-g hhsite/reader.py 'these pages is rendered from a committed' 'these pages replicated from a committed')
+expect_leg "lexicon" "(r815-g) a replicat* form on a page" "$K"
+K=$(r815 r815-h hhsite/pages.py '(EXTERNAL_TITLE, "external/"), ("Method", "method/"),' '("HF board", "external/"), ("Method", "method/"),')
+expect_leg "labels" "(r815-h) a nav label naming the HF board" "$K"
+K=$(r815 r815-i hhsite/reader.py 'q["disclosure"], sha),' 'q["disclosure"].replace("support", "endorse"), sha),')
+expect_leg "disclosures" "(r815-i) Anthropic's statement paraphrased" "$K"
+K=$(r815 r815-j hhsite/reader.py '    for i, t in enumerate(doc["terms"]):' '    for i, t in list(enumerate(doc["terms"]))[1:]:')
+expect_leg "disclosures" "(r815-j) a terms-record entry missing from About" "$K"
+K=$(r815 r815-k hhsite/reader.py "'%s</p>' % ESC(copy" "'%s<img alt=\"Anthropic logo\" src=\"logo.png\"></p>' % ESC(copy")
+expect_leg "logos" "(r815-k) a vendor logo on About" "$K"
+K=$(r815 r815-l hhsite/sitepages.py 'ESC(card["block"]), ESC(card["link"]), receipt))' 'ESC(card["block"]) + "x", ESC(card["link"]), receipt))')
+expect_leg "sentences" "(r815-l) a findings card not linking its result block" "$K"
+K=$(r815 r815-m hhsite/sitepages.py 's.role, ESC(s.tpl), s.sha, s.html, mini,' 's.role, ESC(s.tpl), s.sha, s.html.replace("separated", "split"), mini,')
+expect_leg "sentences" "(r815-m) a findings sentence off its registered render" "$K"
+K=$(r815 r815-n hhsite/reader.py '"specimen-label">%s</p>%s</div>' '"specimen-label">%s</p></div>%s')
+expect_leg "provenance" "(r815-n) a fixture cited outside the specimen region" "$K"
+K=$(r815 r815-o hhsite/sitepages.py '        second if hist else "",' '        "",')
+pmut "$K/scripts/site/hhsite/sitepages.py" '        "" if hist else second,' '        second,'
+expect_leg "a11y-static" "(r815-o) /phase-4/ History before the first pass" "$K"
+K=$(r815 r815-p hhsite/sitepages.py 'tokens, lines=(og_tagline(), ' 'tokens, lines=(og_tagline()[:1], ')
+expect_leg "meta" "(r815-p) og.png not the raster regeneration" "$K"
+K=$(r815 r815-q hhsite/scope.py '% (" · ".join(_entry(e) for e in head), len(rest),' '% (" · ".join(_entry(e) for e in head), len(rest) + 1,')
+expect_leg "labels-once" "(r815-q) a disclosure count off its entries" "$K"
+K=$(seed r815-r)
+pmut "$K/scripts/site/assets/site.css" 'flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-left: 0;' 'margin-left: 0;'
+expect_leg "a11y-static" "(r815-r) the ≤ 600 px nav wraps" "$K"
+K=$(r815 r815-s hhsite/sitepages.py '        if path.startswith("phase-") and "/trial/" not in path:' '        if False:')
+expect_leg "a11y-static" "(r815-s) phase pages without the strip" "$K"
+K=$(seed r815-t pub-real)  # the committed records: the kicker cites a head
+pmut "$K/scripts/site/hhsite/reader.py" 'cite(rel, "/gate_row", doc["gate_row"], sha),' 'ESC(doc["gate_row"]),'
+expect_leg "provenance" "(r815-t) a phase kicker's gate not cited to its record" "$K"
+K=$(r815 r815-u hhsite/sitepages.py '% (ESC(cp["about"]["intro"]), reader.claude_code_section(terms),' '% (ESC(cp["about"]["intro"]), "",')
+expect_leg "disclosures" "(r815-u) About without its Claude Code disclosure" "$K"
+K=$(r815 r815-v hhsite/sitepages.py "body = ['<div class=\"hero\"><p class=\"eyebrow\">" "body = ['<div class=\"hero\" style=\"color:red\"><p class=\"eyebrow\">")
+expect_leg "no-third-party" "(r815-v) an inline style attribute" "$K"
+K=$(r815 r815-w hhsite/reader.py "'<h2>Typed absences</h2>" "'<script type=\"module\">void 0</script><h2>Typed absences</h2>")
+expect_leg "no-third-party" "(r815-w) an unhashed inline script" "$K"
+
+# (r815-x/y) the fixture-labelled specimen never reaches public
+# (REQ-XF-142): the public scan refuses its label; relabelled so that scan
+# cannot see it, the leak check still fails hygiene
+K=$(r815 r815-x hhsite/sitepages.py 'specimen=not public),' 'specimen=True),')
+expect_leg "hygiene" "(r815-x) the specimen in a public build" --profile public "$K"
+pmut "$K/scripts/site/hhsite/reader.py" 'specimen — fixture-labelled values, not a result' 'specimen — illustrative values'
+pmut "$K/scripts/site/hhsite/reader.py" 'scale — fixture-labelled values' 'scale'
+expect_leg "hygiene" "(r815-y) a relabelled specimen in a public build" --profile public "$K"
+
+# (r815-z…ad) the second review's guards
+K=$(seed r815-z pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'lastmod[path] = str(heads[unit][1].get("recorded_at"))[:10]' 'pass'
+expect_leg "meta" "(r815-z) a live phase page without lastmod" "$K"
+K=$(seed r815-aa pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'noindex="/trial/" in path or
+                       path in P2_FIXTURE_PATHS)' 'noindex="/trial/" in path)'
+expect_leg "meta" "(r815-aa) internal-only pages in the public sitemap" --profile public "$K"
+K=$(r815 r815-ab hhsite/reader.py 'cite(TERMS_REL, "/disclaimer", doc["disclaimer"], sha),' 'cite(TERMS_REL, "/terms", "a statement", sha),')
+expect_leg "provenance" "(r815-ab) a span citing a list member" "$K"
+K=$(seed r815-ac pub-real)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'disp[path.rstrip("/")])' 're.sub("<span data-src=[^>]*>", "<span>", disp[path.rstrip("/")]))'
+expect_leg "a11y-static" "(r815-ac) an uncited page-head stamp" "$K"
+K=$(r815 r815-ad hhsite/reader.py 'j, last = list(enumerate(t["retrievals"]))[-1]  # the latest read
+        rows' 'j, last = 0, t["retrievals"][0]
+        rows')
+expect_leg "disclosures" "(r815-ad) a stale terms retrieval" "$K"
+K=$(r815 r815-ae hhsite/reader.py '"no_claude_account", "black_box_arm_only")) else "")' '"black_box_arm_only",)) else "")')
+pmut "$K/crates/hh-runner/tests/fixtures/r6_22/claude-code.json" '"no_claude_account": true' '"no_claude_account": false'
+expect_leg "disclosures" "(r815-ae) 'no Claude account' without the attestation" "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

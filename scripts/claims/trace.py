@@ -428,9 +428,12 @@ class SiteText(HTMLParser):
     """Visible text outside generated regions, one string per block.
     R8.13: a chart's axis group (data-axis) and its <desc data-desc> are
     generated regions — check-site's chart audit recomputes the ticks
-    from the axis registry and the desc from the figure's data table."""
+    from the axis registry and the desc from the figure's data table.
+    R8.15: the disclosure's note count (data-count) — leg 17 recomputes
+    it from the disclosure's entries."""
     GENERATED = ("data-src", "data-inputs", "data-tpl", "data-slot",
-                 "data-label-srcs", "data-axis", "data-desc")
+                 "data-label-srcs", "data-axis", "data-desc",
+                 "data-count")  # R8.15: leg 17 recomputes the count
     BLOCKS = ("p", "li", "td", "th", "h1", "h2", "h3", "h4", "figcaption",
               "summary", "dt", "dd", "title", "desc", "caption", "div")
 

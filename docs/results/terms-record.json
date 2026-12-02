@@ -149,6 +149,24 @@
           "observed": "Effective Date: September 15, 2022"
         }
       ]
+    },
+    {
+      "id": "claude-code-llm-gateway",
+      "party": "Anthropic",
+      "document": "Claude Code — LLM gateway configuration",
+      "url": "https://code.claude.com/docs/en/llm-gateway.md",
+      "date_kind": "undated",
+      "date": null,
+      "date_text": "undated (no date recorded at retrieval)",
+      "reading": "States that Anthropic doesn't support routing Claude Code to non-Claude models through any gateway: the statement the site's About and Method pages quote verbatim from the admission record (Q-X26 condition 5; Q-L17; note 55 F8). Entry appended by R8.15 (2026-12-02; ADR-0468) from the launch research row E1 retrieval so the pages cite the statement's URL and retrieval date from a committed record; the next pre-launch re-read appends its own retrieval. Note 2026-12-02 (operator ruling, GATE DECISIONS 2026-12-02T17:41:14Z): \"undated\" is R8.15's label, not an observation — note 55 does not say whether the page carries a date, and R8.15 did not re-fetch the page.",
+      "retrievals": [
+        {
+          "from": "2026-11-29T19:41:20Z",
+          "to": "2026-11-29T19:44:28Z",
+          "by": "launch research row E1 (note 55, source S7)",
+          "observed": "undated (no date recorded at retrieval)"
+        }
+      ]
     }
   ]
 }

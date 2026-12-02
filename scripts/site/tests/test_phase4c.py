@@ -227,9 +227,13 @@ def leg_order(tmp):
                  if t.startswith("History — the executed 11-26")), -1)
     first = next((i for i, t in enumerate(heads)
                   if t.startswith("First pass")), -1)
-    if not (0 <= comp < hist < first):
-        fail("order", "section order %r — want completion < executed "
-             "history < first pass" % heads[:4])
+    # R8.15 (REQ-LB-205; note 48 F4/F5; ADR-0468): the completion leads,
+    # the executed fold sits beneath it as History — the page's last band,
+    # after the current first-pass block (REQ-LB-007/121 hold: it follows
+    # the completion; F5 puts history after every result block)
+    if not (0 <= comp < first < hist == len(heads) - 1):
+        fail("order", "section order %r — want completion < first pass < "
+             "executed history (last)" % heads)
     if comp >= 0 and "post-hoc" not in heads[comp]:
         fail("order", "completion heading not labelled post-hoc")
     recs, _e = publication.load_dir(ROOT)

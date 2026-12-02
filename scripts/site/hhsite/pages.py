@@ -29,11 +29,17 @@ CSP = ("default-src 'self'; script-src 'self' 'sha256-%s'; "
 # REQ-LH-021 (R8.9): the external-reference unit is /external/, labelled
 # "External reference" in navigation and headings (EXTERNAL_TITLE).
 EXTERNAL_TITLE = "External reference"
-NAV = [("Overview", ""), ("Phase 1", "phase-1/"), ("Phase 2", "phase-2/"),
-       ("Phase 3", "phase-3/"), ("Phase 4", "phase-4/"),
+# R8.15 (REQ-LB-202; note 48 F4): the six-item primary nav. Experiments
+# is the home page's experiments list; a phase page marks it current. No
+# nav label carries "HF … board" (leg 7 cannot label a nav item).
+NAV = [("Findings", ""), ("Experiments", "#experiments"),
        (EXTERNAL_TITLE, "external/"), ("Method", "method/"),
-       ("Spend", "spend/"), ("Limits", "limits/"), ("Data", "data/"),
-       ("About", "about/")]
+       ("Spend", "spend/"), ("Data", "data/")]
+# the footer (REQ-LB-202): the reader pages and the static pages
+FOOTER = [("How to read", "how-to-read/"), ("Glossary", "glossary/"),
+          ("Limits", "limits/"), ("Changelog", "changelog/"),
+          ("About", "about/")]
+REPO_URL = "https://github.com/SteveVitali/HarnessHarness"
 
 DONT_CLAIM = [
     "No rank ordering is claimed from a fixture or a single tranche.",
@@ -86,8 +92,14 @@ URL_MAP = [
     ("changelog/", "Changelog — site versions", None, "changelog"),
     ("data/", "Data and recompute", None, "data"),
     ("about/", "About HarnessHarness", None, "about"),
+    # R8.15 (REQ-LB-201; note 48 F4; Appendix F F-01): the reader pages
+    ("how-to-read/", "How to read this site", None, "how-to-read"),
+    ("glossary/", "Glossary", None, "glossary"),
     ("specimen/", "Specimen — identity fixture (internal)", None, "specimen"),
 ]
+# GitHub Pages serves /404.html for every missing path (REQ-LB-201/244):
+# a file, not a directory page, so it sits beside the URL map
+NOT_FOUND_PATH = "404.html"
 
 
 def _prefix(path):
@@ -101,8 +113,18 @@ def _script_hash():
         hashlib.sha256(THEME_INIT.encode()).digest()).decode()
 
 
+def _nav_current(href, path, section):
+    """aria-current: Findings on home, Experiments on a phase page, the
+    item whose path prefixes the page elsewhere."""
+    if href == "":
+        return path == ""
+    if href == "#experiments":
+        return section.startswith("phase-")
+    return bool(section) and path.startswith(href)
+
+
 def shell(title, path, body, labels, section="", calib=None,
-          noindex=False, viewer=False, connect_extra=""):
+          noindex=False, viewer=False, connect_extra="", base=None):
     """Base template: head (theme init + hashed CSP + stylesheet), header
     (glyph + wordmark + nav + theme toggle), label banner, main, footer
     with the calibration block. calib=None renders the mock's fields —
@@ -111,18 +133,25 @@ def shell(title, path, body, labels, section="", calib=None,
     mock output byte-identical. viewer=True loads the dormant
     transcript-viewer script; connect_extra appends the declared
     dataset origins to connect-src (the REQ-XF-132 exception — empty
-    while the index is private)."""
+    while the index is private). R8.15: the head carries the F18 set
+    from the copy table (``meta.head``), the nav is the six-item primary
+    nav and the footer links the reader pages; ``base`` (the 404 page,
+    served at any depth) makes every site link absolute under it."""
     csp = CSP % _script_hash()
     if connect_extra.strip():
         csp = csp.replace("connect-src 'self'",
                           "connect-src 'self' " + connect_extra.strip())
-    p = _prefix(path)
+    from . import meta
+    p = base if base is not None else _prefix(path)
     nav = "".join(
         '<a href="%s%s"%s>%s</a>'
-        % (p, href, ' aria-current="page"' if (section and href and
-           path.startswith(href)) or (not href and not section) else "",
-           name)
+        % (p or ("" if href.startswith("#") else "./"), href,
+           (' aria-current="page"' if path == href.lstrip("#") else
+            ' aria-current="true"') if _nav_current(href, path, section)
+           else "", name)  # "true": the page sits inside that item
         for name, href in NAV)
+    foot = "".join('<a href="%s%s">%s</a>' % (p, href, name)
+                   for name, href in FOOTER)
     banner = '<div class="banner"><div class="shell">%s</div></div>' % "".join(
         labels)
     calib = calibration_block(calib, record=True) if calib is not None \
@@ -137,12 +166,8 @@ def shell(title, path, body, labels, section="", calib=None,
     return ("<!doctype html><html lang=\"en\"><head>"
             "<meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>%s · HarnessHarness results</title>"
-            "<meta name=\"description\" content=\"%s\">"
-            "%s"
+            "%s%s"
             "<meta http-equiv=\"Content-Security-Policy\" content=\"%s\">"
-            "<meta property=\"og:title\" content=\"%s\">"
-            "<meta property=\"og:image\" content=\"%sassets/og.png\">"
             "<script>%s</script>"
             "<link rel=\"icon\" type=\"image/svg+xml\" href=\"%sassets/favicon.svg\">"
             "<link rel=\"icon\" type=\"image/png\" href=\"%sassets/favicon.png\">"
@@ -157,27 +182,28 @@ def shell(title, path, body, labels, section="", calib=None,
             "<use href=\"%sassets/glyphs.svg#hh-glyph\"/></svg>"
             "<span class=\"wordmark\">Harness<span class=\"w2\">Harness</span>"
             "<span class=\"wordmark-sub\">results</span></span></a>"
-            "<nav class=\"site-nav\" aria-label=\"site\">%s</nav>"
+            "<nav class=\"site-nav\" aria-label=\"Primary\">%s</nav>"
             "<button class=\"theme-toggle\" aria-pressed=\"false\" "
             "title=\"switch theme\">theme</button>"
             "</div></header>%s"
             "<main class=\"shell\">%s</main>%s"
             "<footer class=\"site-foot\"><div class=\"shell\">"
-            "<a href=\"%slimits/\">what we don't claim</a>"
-            "<a href=\"%sdata/\">data &amp; recompute</a>"
-            "<a href=\"%sabout/\">about</a>"
+            "<nav class=\"foot-nav\" aria-label=\"Reader\">%s"
+            "<a href=\"%s\">Repository ↗</a></nav>"
             "</div></footer></body></html>"
-            % (ESC(title), ESC(title),
+            % (meta.head(path, title, p),
                '<meta name="robots" content="noindex">' if noindex else "",
-               csp, ESC(title),
-               p, THEME_INIT, p, p, p, p, p,
+               csp, THEME_INIT, p, p, p, p, p,
                ('<link rel="stylesheet" href="%sassets/kit.css">' % p  # R8.13
                 if re.search(r'class="(ck[ -]|display-0|strip|findings-grid|'
-                             r'band|fig-card|caveat|refusal|ladder)', body)
+                             r'band|fig-card|caveat|refusal|ladder|theme-pair|'
+                             r'data lb|toggle-row|frontier-mark|glossary|'
+                             r'disclosure|hero|chips|stamp-filter|monogram|'
+                             r'floor-band)', body)
                 else "") + (
                    '<script src="%sassets/viewer.js" defer></script>' % p
                    if viewer else ""),
-               p or "./", p, nav, banner, body, calib, p, p, p))
+               p or "./", p, nav, banner, body, calib, foot, REPO_URL))
 
 
 def fixture_label():
@@ -293,7 +319,7 @@ def limits_page():
         "“descriptive, no margin registered” on every tranche-3 reading",
         "“exploratory; measures, never ranks” on pilot pages",
         "“undefined (0 solves)” wherever $/solve has no solves",
-        "“not computed — R=⟨k⟩” wherever noise lacks replicates"])
+        "“not computed — R=⟨k⟩” wherever noise lacks reruns"])
     body = ('<h1 class="display-2">Limits — what we don\'t claim</h1>'
             '<h2>Never claimed</h2><ul class="dont-claim">%s</ul>'
             '<h2>Mandatory labels</h2><ul class="dont-claim">%s</ul>'

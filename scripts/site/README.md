@@ -39,6 +39,21 @@ time) and the one glossary source `scripts/glossary.json`
 (`hhsite/glossary.py`: token anchors and titles, term lists, `/glossary/`,
 the `docs/glossary.md` block); check-site legs 17 `labels-once`, 18 `gloss`.
 
+R8.15 (ADR-0468) builds the home page (hero, three findings cards whose
+sentences come from the plain-sentence registry and whose mini-charts
+are the page charts' specs, the how-we-work strip, the experiments list
+with each published phase's readings, the external teaser), the six-item
+nav, the phase strip, the footer, `/how-to-read/` (its fixture-labelled
+specimen over `fixtures/specimen.json` is internal-profile only), the
+family-indexed `/glossary/`,
+`/404.html`, and About's terms table, Claude Code disclosure and
+non-affiliation sentence. `config/copy.json` (`hh-site-copy/1`) is the
+one generator-copy table; `hhsite/meta.py` lints it and writes the F18
+head set from `origins.json`'s `site_origin`, `sitemap.xml` and
+`robots.txt`; `raster.py` renders the numberless OG card in its own
+5 × 7 bitmap font and the apple-touch icon. check-site legs 19 `meta`
+and 20 `disclosures`.
+
 ## Layout
 
 - `assets/` — `tokens.css` (both themes, all token roles, 8-slot series

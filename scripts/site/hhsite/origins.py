@@ -10,6 +10,10 @@ checker's hygiene and no-third-party legs (CC1):
   reference_links   exact outbound URL prefixes (the HF board, the
                     dataset page) — anchors and text only, never a fetch
                     origin (ADR-0462; Appendix F F-04)
+  site_origin       the site's own declared origin (R8.15; REQ-LB-014/
+                    243; ADR-0468): canonical, og:url and og:image are
+                    absolute under it, and it is the one absolute origin
+                    the no-third-party leg accepts for an asset
 
 A dataset-host mention is declared iff the URL it belongs to starts with
 a declared prefix at a path boundary (``/``, ``?``, ``#`` or the end) and
@@ -27,7 +31,8 @@ from .values import Refusal
 SCHEMA = "hh-site-origins/1"
 REL = "scripts/site/config/origins.json"
 _KEYS = ("schema", "note", "asset_origins", "dataset_origins",
-         "dataset_hosts", "reference_links")
+         "dataset_hosts", "reference_links", "site_origin")
+_SITE_ORIGIN_RE = re.compile(r"^https://[a-z0-9.-]+/(?:[A-Za-z0-9._~-]+/)*$")
 _PREFIX_RE = re.compile(r"^https://([a-z0-9.-]+)(/[A-Za-z0-9._~/-]*)?$")
 # a URL-ish token: a run of characters that cannot end an href or a URL
 # written in text (quotes, brackets, whitespace end it)
@@ -58,6 +63,12 @@ def validate(doc):
     if doc["dataset_origins"]:
         errs.append("origins: dataset_origins must stay empty (Q-L21; "
                     "REQ-LB-337) — a declared origin wakes the viewer")
+    so = doc["site_origin"]
+    if not (isinstance(so, str) and _SITE_ORIGIN_RE.match(so)):
+        errs.append("origins: site_origin %r is not an https origin URL "
+                    "ending in '/' (no query or fragment)" % (so,))
+    elif any(h in so for h in doc["dataset_hosts"]):
+        errs.append("origins: site_origin is on a dataset host")
     refs = doc["reference_links"]
     if len(set(refs)) != len(refs):
         errs.append("origins: reference_links has a duplicate prefix")
@@ -83,6 +94,13 @@ def load(repo_root):
     if errs:
         raise Refusal("; ".join(errs))
     return doc
+
+
+def is_own(url, doc):
+    """True iff ``url`` lies under the declared site origin (R8.15)."""
+    so = doc.get("site_origin") or ""
+    return bool(so) and url.startswith(so) and not _DOTSEG_RE.search(
+        url.split("?", 1)[0].split("#", 1)[0])
 
 
 def declared_prefixes(doc):

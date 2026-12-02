@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from hhsite import pages, raster, tokparse  # noqa: E402
+from hhsite import glossary, pages, raster, reader, tokparse  # noqa: E402
 
 ASSETS = ("tokens.css", "site.css", "kit.css", "site.js", "glyphs.svg",
           "favicon.svg")
@@ -91,6 +91,15 @@ def build(out_dir, profile="internal"):
             html = pages.data_page(fixture)
         elif path == "about/":
             html = pages.about_page()
+        elif path == "how-to-read/":  # R8.15 reader pages, mock-labelled
+            html = pages.shell(title, path, reader.how_to_read_body(
+                json.loads((ROOT / "config" / "sentences.json").read_text())
+                ["absent_phrases"], "../", specimen=profile == "internal"),
+                [pages.mock_label()], section)
+        elif path == "glossary/":
+            html = pages.shell(title, path, glossary.page_body(
+                glossary.load(ROOT.parent.parent)), [pages.mock_label()],
+                section)
         else:
             reason, schema, gate = absent
             html = pages._absent_page(path, title, reason, schema, gate,

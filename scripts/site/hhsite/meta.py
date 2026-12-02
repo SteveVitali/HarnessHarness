@@ -1,0 +1,262 @@
+"""meta — the generator-copy table and the per-page head set (R8.15;
+launch spec §3.3 REQ-LB-207/208/243/244, §3.1 REQ-LB-014; note 48 F6,
+F18; ADR-0468).
+
+``scripts/site/config/copy.json`` (``hh-site-copy/1``) is the one table of
+generator copy: the home hero, CTAs, card kickers and titles, the
+how-we-work strip, the experiments list, the external teaser and every
+page's title and description. It is linted at load — a bad table refuses
+the build — and check-site's lexicon and labels legs scan it again.
+
+The head set (F18) is built from the table and the declared site origin
+(``origins.json`` ``site_origin``): canonical, Open Graph and Twitter
+fields with absolute URLs, two ``theme-color`` metas and the icons. Meta
+fields carry no numeral at all: they cannot carry ``data-src``, so a
+result number there would go stale silently. ``sitemap.xml`` lists the
+indexable pages; ``lastmod`` comes only from a publication record.
+"""
+import json
+import re
+from pathlib import Path
+
+from . import origins, tokparse
+from .values import Refusal
+
+SCHEMA = "hh-site-copy/1"
+COPY_REL = "scripts/site/config/copy.json"
+LEXICON_REL = "scripts/claims-lexicon.json"
+TITLE_MAX, DESC_MAX = 60, 160
+TITLE_SUFFIX = " · HarnessHarness results"
+OG_SIZE = (1200, 630)
+OG_TEXT_WIDTH = 760  # the card's text column at scale 5 (raster.og_png)
+TOUCH_ICON = 180
+NOT_FOUND = "404.html"
+# REQ-LB-208: never on the site — the record does not support either
+FORBIDDEN = (("every call receipted", False), ("replicat", True))
+_HF = re.compile(r"(?i)\b(hf|hugging\s?face)\b[^.]{0,200}")
+_ROOT = Path(__file__).resolve().parents[3]
+_CACHE = {}
+
+
+def _numerals(text):
+    """R8.12's one claims tokenizer (REQ-LH-044), loaded on first use."""
+    if "numerals" not in _CACHE:
+        import importlib.util
+        f = _ROOT / "scripts" / "claims" / "numerals.py"
+        spec = importlib.util.spec_from_file_location("hh_numerals", f)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _CACHE["numerals"] = mod.numerals
+    return _CACHE["numerals"](text)
+
+
+def forbidden_hits(text):
+    """REQ-LB-208's two forms on a visible string (prefix-aware)."""
+    out = []
+    for phrase, prefix in FORBIDDEN:
+        pat = r"(?i)\b%s%s" % (re.escape(phrase), r"\w*" if prefix else r"\b")
+        out.extend(m.group(0) for m in re.finditer(pat, text))
+    return out
+
+
+def hf_unlabelled(text):
+    """REQ-LB-209 / REQ-XC-014: an HF board/leaderboard/figure mention not
+    followed, inside its 200-character clause, by the external label's
+    'different serving setup' (or 'external prior')."""
+    out = []
+    for m in _HF.finditer(text):
+        ctx = m.group(0).lower()
+        if ("board" in ctx or "figure" in ctx) and not re.search(
+                r"external prior|different serving setup", ctx):
+            out.append(m.group(0)[:60])
+    return out
+
+
+def strings(doc):
+    """Every copy string with its JSON pointer (hrefs excluded)."""
+    out = []
+
+    def walk(o, ptr):
+        if isinstance(o, str):
+            if not ptr.endswith(("/href", "/block", "/pick", "/mini",
+                                 "/id", "/kind", "/schema", "/note")) \
+                    and not re.search(r"/links/\d+/1$", ptr):
+                out.append((ptr, o))
+        elif isinstance(o, dict):
+            for k in sorted(o):
+                walk(o[k], "%s/%s" % (ptr, k))
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, "%s/%d" % (ptr, i))
+    walk(doc, "")
+    return out
+
+
+def lint(doc, lexicon):
+    """Errors of an hh-site-copy/1 table ([] when clean)."""
+    from .sentences import _word_hits  # the plain lexicon's matcher
+    errs = []
+    if doc.get("schema") != SCHEMA:
+        return ["copy: schema %r != %s" % (doc.get("schema"), SCHEMA)]
+    for k in ("hero", "findings", "strip", "experiments", "teaser",
+              "dont_claim", "about", "not_found", "meta"):
+        if k not in doc:
+            errs.append("copy: missing %r" % k)
+    if errs:
+        return errs
+    pb = lexicon.get("plain_banned", {})
+    words = [*lexicon["banned"], *lexicon["record_banned"],
+             *lexicon["site_banned"], *pb.get("all", [])]
+    for ptr, s in strings(doc):
+        for e in words:
+            if _word_hits(e, s):
+                errs.append("copy%s: banned phrase %r" % (
+                    ptr, e if isinstance(e, str) else e["phrase"]))
+        for h in forbidden_hits(s):
+            errs.append("copy%s: REQ-LB-208 form %r" % (ptr, h))
+        for h in hf_unlabelled(s):
+            if not ptr.startswith("/hero/ctas/"):
+                errs.append("copy%s: HF board without the external label "
+                            "(REQ-LB-209): %r" % (ptr, h))
+        if _numerals(s):
+            errs.append("copy%s: numeral %r — numbers come from records, "
+                        "never copy" % (ptr, _numerals(s)[0].raw))
+    # the hero title is the OG card's tagline (REQ-LB-245): the bitmap font
+    # must carry every character and each sentence must fit the card
+    from . import raster
+    for line in doc["hero"]["title"].split(". "):
+        if any(ch not in raster.FONT for ch in line) or \
+                raster.text_width(line, 5) > OG_TEXT_WIDTH:
+            errs.append("copy: hero sentence %r has a character the OG font "
+                        "lacks or does not fit the card" % line)
+    for c in doc["hero"]["ctas"]:
+        if hf_unlabelled(c["text"]) and not c.get("external_label"):
+            errs.append("copy: CTA %r needs the external label" % c["text"])
+    pages = doc["meta"]["pages"]
+    table = [*pages.items(), *doc["meta"]["families"].items()]
+    for path, (title, desc) in table:
+        if len(title.replace("{id}", "")) > TITLE_MAX:
+            errs.append("copy: title of %r over %d characters"
+                        % (path, TITLE_MAX))
+        if len(desc.replace("{id}", "")) > DESC_MAX:
+            errs.append("copy: description of %r over %d characters"
+                        % (path, DESC_MAX))
+    for which in (0, 1):
+        vals = [v[which] for v in pages.values()]
+        dup = sorted({v for v in vals if vals.count(v) > 1})
+        if dup:
+            errs.append("copy: %s not unique: %r"
+                        % (("title", "description")[which], dup[0]))
+    return errs
+
+
+def load(root=None):
+    """The linted copy table (cached per checkout); a bad table refuses."""
+    root = Path(root or _ROOT)
+    key = ("copy", str(root))
+    if key not in _CACHE:
+        doc = json.loads((root / COPY_REL).read_text())
+        lex = json.loads((root / LEXICON_REL).read_text())
+        errs = lint(doc, lex)
+        if errs:
+            raise Refusal("copy table: %s" % "; ".join(errs[:3]))
+        _CACHE[key] = doc
+    return _CACHE[key]
+
+
+def site_origin(root=None):
+    """The declared own origin (``origins.json`` ``site_origin``)."""
+    root = Path(root or _ROOT)
+    key = ("origin", str(root))
+    if key not in _CACHE:
+        _CACHE[key] = origins.load(root)["site_origin"]
+    return _CACHE[key]
+
+
+def _paper(root):
+    key = ("paper", str(root))
+    if key not in _CACHE:
+        t = tokparse.parse((root / "scripts" / "site" / "assets" /
+                            "tokens.css").read_text())
+        _CACHE[key] = (t["light"]["paper"], t["dark"]["paper"])
+    return _CACHE[key]
+
+
+def page_meta(path, fallback_title, root=None):
+    """(title, description) of a page path: the table entry, else its
+    family's pattern filled with the path's own identifier."""
+    m = load(root)["meta"]
+    if path in m["pages"]:
+        return tuple(m["pages"][path])
+    for pre, (t, d) in sorted(m["families"].items(), key=lambda x:
+                              (len(x[0]), x[0]), reverse=True):
+        if path.startswith(pre) and path != pre:
+            ident = path[len(pre):].strip("/")
+            return t.replace("{id}", ident), d.replace("{id}", ident)
+    # a path outside the table (a unit test's ad-hoc page): the caller's
+    # title and the site description — the meta leg fails a duplicate
+    # description on any built page, so a real page cannot ship this
+    return fallback_title, m["pages"][""][1]
+
+
+def head(path, fallback_title, prefix, root=None):
+    """The F18 head set for one page (REQ-LB-243): every URL absolute
+    from the declared origin, the icons relative to the page."""
+    from html import escape as esc
+    root = Path(root or _ROOT)
+    origin = site_origin(root)
+    title, desc = page_meta(path, fallback_title, root)
+    url = "%s%s" % (origin, path)
+    img = "%sassets/og.png" % origin
+    alt = load(root)["meta"]["image_alt"]
+    light, dark = _paper(root)
+    tags = [
+        "<title>%s%s</title>" % (esc(title), TITLE_SUFFIX),
+        '<meta name="description" content="%s">' % esc(desc),
+        '<link rel="canonical" href="%s">' % esc(url),
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="%s">'
+        % esc(load(root)["meta"]["site_name"]),
+        '<meta property="og:title" content="%s">' % esc(title),
+        '<meta property="og:description" content="%s">' % esc(desc),
+        '<meta property="og:url" content="%s">' % esc(url),
+        '<meta property="og:image" content="%s">' % esc(img),
+        '<meta property="og:image:width" content="%d">' % OG_SIZE[0],
+        '<meta property="og:image:height" content="%d">' % OG_SIZE[1],
+        '<meta property="og:image:alt" content="%s">' % esc(alt),
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content="%s">' % esc(title),
+        '<meta name="twitter:description" content="%s">' % esc(desc),
+        '<meta name="twitter:image" content="%s">' % esc(img),
+        '<meta name="theme-color" media="(prefers-color-scheme: light)" '
+        'content="%s">' % light,
+        '<meta name="theme-color" media="(prefers-color-scheme: dark)" '
+        'content="%s">' % dark,
+        '<link rel="apple-touch-icon" href="%sassets/apple-touch-icon.png">'
+        % prefix]
+    return "".join(tags)
+
+
+# ── sitemap.xml and robots.txt (REQ-LB-244) ────────────────────────────
+def indexable(rel, html):
+    """A written page that belongs in the sitemap: not noindex (trial
+    pages), not the 404 page."""
+    return rel != NOT_FOUND and 'name="robots" content="noindex"' not in html
+
+
+def sitemap(origin, pages, lastmod):
+    """``pages``: page paths ('' for home); ``lastmod``: path → a
+    publication record's ``recorded_at`` (absent → no lastmod)."""
+    rows = []
+    for p in sorted(pages):
+        lm = lastmod.get(p)
+        rows.append("<url><loc>%s%s</loc>%s</url>"
+                    % (origin, p, "<lastmod>%s</lastmod>" % lm if lm else ""))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://'
+            'www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n'
+            % "\n".join(rows))
+
+
+def robots(origin):
+    return ("User-agent: *\nAllow: /\nDisallow: /*/trial/\n"
+            "Sitemap: %ssitemap.xml\n" % origin)

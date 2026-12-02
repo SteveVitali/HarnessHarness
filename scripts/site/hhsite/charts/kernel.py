@@ -58,7 +58,7 @@ def monograms():
     from pathlib import Path
     cfg = json.loads(Path(__file__).resolve().parents[2].joinpath(
         "config", "harnesses.json").read_text())
-    return {h["monogram"] for k in ("harnesses", "arms")
+    return {h["monogram"] for k in ("harnesses", "arms", "specimen")
             for h in cfg.get(k, {}).values()} | set(cfg.get("levels", ()))
 
 

@@ -86,6 +86,13 @@ def validate_harnesses(cfg):
             errs.append("arm monogram %r for %r: not unique/2-char" % (m, arm))
     if cfg.get("levels") != ["V%d" % i for i in range(1, 8)]:
         errs.append("exploration level ids are not V1…V7")
+    # R8.15 (REQ-LB-238): the /how-to-read/ specimen's fixture arms —
+    # two characters, unique against every other mark
+    for arm, h in cfg.get("specimen", {}).items():
+        m = h.get("monogram", "")
+        if len(m) != 2 or seen.setdefault(m, arm) != arm or not h.get("name"):
+            errs.append("specimen monogram %r for %r: not unique/2-char"
+                        % (m, arm))
     return errs
 
 

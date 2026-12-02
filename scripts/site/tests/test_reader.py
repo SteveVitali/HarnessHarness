@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""test_reader.py — R8.15 (launch spec §3.3 REQ-LB-201…209/238/243…245/248,
+§3.1 REQ-LB-014/015/025/129, §6.1 REQ-LE-008/010; note 48 F4–F6, F16,
+F18; ADR-0468): home, IA, reader pages, metadata and disclosures.
+
+Legs over a real internal and public build:
+  url-map    the F4 page map: §9.2 + /external/, /how-to-read/, /glossary/,
+             /404.html; Appendix F F-01's manifest line
+  nav        six-item primary nav, footer, aria-current; no "HF … board"
+  strip      a phase strip with four stamps on every phase page only
+  home       hero, three findings cards (registered sentence, mini-chart,
+             block link, receipt), strip, experiments list, teaser
+  copy       the copy table lints; each REQ-LB-208/209 mutation refuses
+  reader     /how-to-read/ specimen, absences, stamps; /glossary/ families
+  public-specimen  nothing of the fixture-labelled specimen (marks, names,
+             values, citations) in any public file; the public scan and the
+             leak check each refuse a forced leak
+  about      terms entries, Claude Code disclosure, names; /404.html
+  meta       head set, sitemap, robots, OG card and touch icon
+  template   F5 order on every results page; History last
+  css-js     ≤ 600 px nav row, the mini render, #open=all, CSP unchanged
+Exit 0 green, 1 a leg failed.
+"""
+import html
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parent.parent
+ROOT = SITE.parent.parent
+sys.path.insert(0, str(SITE))
+
+from hhsite import meta, pages, raster, reader, sitepages, tokparse  # noqa
+from hhsite.values import Refusal  # noqa: E402
+import build  # noqa: E402
+
+fails = 0
+
+
+def expect(name, cond, msg):
+    global fails
+    if cond:
+        print("test_reader: ok [%s] %s" % (name, msg))
+    else:
+        fails += 1
+        print("test_reader: FAIL [%s] %s" % (name, msg), file=sys.stderr)
+
+
+def render(tmp, profile):
+    inputs, digest, bodies = build.emit_bodies()
+    out = Path(tmp) / profile
+    sitepages.build(out, inputs, digest, bodies, profile=profile,
+                    publications=build.load_publications(inputs))
+    return out, {str(p.relative_to(out)): p.read_text()
+                 for p in out.rglob("*.html")}
+
+
+def leg_url_map(t):
+    paths = [u for u, _t, _a, _s in pages.URL_MAP]
+    for need in ("external/", "how-to-read/", "glossary/"):
+        expect("url-map", need in paths and need + "index.html" in t,
+               "%s in URL_MAP and built" % need)
+    expect("url-map", pages.NOT_FOUND_PATH == "404.html" and "404.html" in t,
+           "/404.html built beside the URL map")
+    man = (ROOT / "docs/tickets/00_MANIFEST.md").read_text()
+    expect("url-map", re.search(r"F-01.*REQ-XF-114", man) is not None,
+           "Appendix F F-01 (REQ-XF-114 amendment) line in the manifest")
+
+
+def leg_nav(t):
+    expect("nav", [n for n, _h in pages.NAV] == [
+        "Findings", "Experiments", "External reference", "Method", "Spend",
+        "Data"], "primary nav: Findings · Experiments · External reference "
+           "· Method · Spend · Data")
+    expect("nav", [n for n, _h in pages.FOOTER] == [
+        "How to read", "Glossary", "Limits", "Changelog", "About"],
+        "footer: How to read · Glossary · Limits · Changelog · About")
+    nav = lambda h: re.search(r'<nav class="site-nav".*?</nav>', h).group(0)
+    expect("nav", 'href="./" aria-current="page">Findings' in nav(
+        t["index.html"]) and 'aria-current="true">Experiments' in nav(
+        t["phase-2/index.html"]) and 'aria-current="page"' not in nav(
+        t["phase-2/index.html"]), "Findings is the page on home; a phase "
+        "page sits inside Experiments (aria-current=true)")
+    expect("nav", not any(re.search(r"(?i)\bhf\b.*board", n)
+                          for n, _h in pages.NAV + pages.FOOTER),
+           "no nav label names the HF board")
+    expect("nav", all('<nav class="foot-nav"' in h and 'how-to-read/">How '
+                      'to read' in h for h in t.values()),
+           "every page's footer links the reader pages")
+
+
+def leg_strip(t):
+    for rel, h in t.items():
+        has = '<nav class="phase-strip"' in h
+        if rel.startswith("phase-") and "/trial/" not in rel:
+            m = re.search(r'<nav class="phase-strip".*?</nav>', h, re.S)
+            cur = "page" if rel.count("/") == 1 else "true"
+            ok_ = m and len(re.findall(r'class="stamp ', m.group(0))) == 4 \
+                and 'href="%s%s/" aria-current="%s">P%s' % (
+                    pages._prefix(rel[:-10]), rel.split("/")[0], cur,
+                    rel[6]) in m.group(0) \
+                and m.group(0).count("aria-current") == 1 \
+                and h.find("</header>") < m.start() < h.find('class="banner"')
+            if not ok_:
+                expect("strip", False, "%s: strip with four stamps, its "
+                       "phase current, between header and banner" % rel)
+                return
+        elif has:
+            expect("strip", False, "%s: a strip off a phase page" % rel)
+            return
+    expect("strip", True, "every phase page carries P1–P4 with stamps; no "
+           "other page (trial records included) does")
+
+
+def leg_home(t, tp):
+    h = t["index.html"]
+    cp = meta.load()
+    expect("home", "<h1 class=\"display-1\">%s</h1>" % cp["hero"]["title"]
+           in h and cp["hero"]["eyebrow"] in h, "the F6 hero from the copy "
+           "table")
+    expect("home", sitepages.EXTERNAL_LABEL in h.split("</div>", 30)[0] or
+           h.find(sitepages.EXTERNAL_LABEL) - h.find("the HF board →") < 200,
+           "the HF-board CTA is followed by A2's external label")
+    cards = re.findall(r'<article class="card finding"(.*?)</article>', h,
+                       re.S)
+    expect("home", len(cards) == 3, "three findings cards")
+    for c, spec in zip(cards, cp["findings"]["cards"]):
+        good = (spec["kicker"] in c and spec["title"] in c and
+                'data-pick="%s"' % spec["pick"] in c and
+                '<figure class="fig ck-fig ck-mini"' in c and
+                'href="%s#result-%s"' % (spec["href"], spec["block"]) in c
+                and 'class="receipt"' in c)
+        tgt = t[spec["href"] + "index.html"]
+        expect("home", good and 'id="result-%s"' % spec["block"] in tgt,
+               "card %s: kicker, title, %s sentence, mini, block link "
+               "(target id present), receipt" % (spec["id"], spec["pick"]))
+    order = [h.find(x) for x in ('id="findings"', 'class="strip steps"',
+                                 'id="experiments"', 'data-unit="external"',
+                                 'class="dont-claim"')]
+    expect("home", -1 not in order and order == sorted(order),
+           "order: findings, how we work, experiments, external teaser, "
+           "don't-claim")
+    expect("home", "Channels" not in h and "<h2>Readings" not in h and
+           len(re.findall(r'<section class="card span-3 tile"><h3>P\d', h))
+           == 4, "the experiments list replaces Channels/Readings")
+    expect("home", '<ul class="readings">' in h and "slot " in h,
+           "each published phase's readings inside its experiment")
+    pub = tp["index.html"]
+    expect("home", pub.count('<article class="card finding"') == 3,
+           "public: the three cards render (live or typed absent)")
+
+
+def leg_copy():
+    lex = json.loads((ROOT / meta.LEXICON_REL).read_text())
+    doc = json.loads((ROOT / meta.COPY_REL).read_text())
+    expect("copy", meta.lint(doc, lex) == [], "the committed copy lints")
+    muts = (("every call receipted", "the REQ-LB-208 hero wording"),
+            ("results that replicated", "a replicat* form"),
+            ("did not hold up, the best arm", "a plain_banned word"),
+            ("guaranteed recompute", "a banned word"),
+            ("an HF board comparison", "an HF board without its label"),
+            ("Try it in five minutes, 5 steps", "a numeral in copy"))
+    for text, what in muts:
+        bad = json.loads(json.dumps(doc))
+        bad["strip"]["steps"][0]["text"] = text
+        expect("copy", meta.lint(bad, lex) != [], "mutation refuses: %s"
+               % what)
+    bad = json.loads(json.dumps(doc))
+    bad["meta"]["pages"]["phase-1/"][0] = "x" * 61
+    expect("copy", meta.lint(bad, lex) != [], "mutation refuses: a title "
+           "over sixty characters")
+    bad = json.loads(json.dumps(doc))
+    bad["meta"]["pages"]["phase-1/"][1] = bad["meta"]["pages"]["data/"][1]
+    expect("copy", meta.lint(bad, lex) != [], "mutation refuses: a shared "
+           "description")
+
+
+def leg_reader(t):
+    h = t["how-to-read/index.html"]
+    spec = re.search(r'<div class="specimen" data-specimen="fixture">(.*?)'
+                     r'</div><ol class="anatomy">', h, re.S)
+    expect("reader", spec and reader.SPECIMEN_LABEL in spec.group(1) and
+           'id="fig-specimen"' in spec.group(1) and
+           h.count(reader.SPECIMEN_REL) == spec.group(1).count(
+               reader.SPECIMEN_REL) > 0, "the fixture-labelled specimen "
+           "figure; the fixture cited only inside it")
+    expect("reader", len(re.findall(r"<li>", h.split('class="anatomy"')[1]
+                                    .split("</ol>")[0])) == 8,
+           "eight numbered callouts")
+    expect("reader", "fixture-labelled" in reader.SPECIMEN_LABEL,
+           "the internal specimen says fixture-labelled in words")
+    absent = json.loads((SITE / "config/sentences.json").read_text())[
+        "absent_phrases"]
+    expect("reader", all(">%s</code>" % k in h for k in absent),
+           "the typed-absence table covers every absent phrase")
+    expect("reader", len(re.findall(r'class="stamp ', h.split(
+        "Stamps legend")[1])) == 8 and "Reading a result" in h,
+           "the reading guide and all eight stamps")
+    g = t["glossary/index.html"]
+    entries = json.loads((ROOT / "scripts/glossary.json").read_text())[
+        "entries"]
+    expect("reader", all('id="g-%s"' % e["id"] in g for e in entries) and
+           'aria-label="Glossary families"' in g and
+           all('id="family-%s"' % e["family"] in g for e in entries) and
+           g.count('data-src="scripts/glossary.json#/entries/') ==
+           len(entries), "/glossary/: family index, every entry under "
+           "#g-<id>, each definition cited")
+
+
+def leg_public_specimen(out):
+    files = {str(p.relative_to(out)): p.read_text(errors="replace")
+             for p in out.rglob("*") if p.is_file()}
+    expect("public-specimen", reader.specimen_leaks(files) == [],
+           "no specimen mark, name, citation or value in %d public files"
+           % len(files))
+    h = files["how-to-read/index.html"]
+    expect("public-specimen", "fixture" not in h.split("<main", 1)[1].split(
+        "</main>", 1)[0].lower() and all(x in h for x in (
+            "Typed absences", "Reading a result", "Stamps legend")),
+        "public /how-to-read/ keeps the absence table, guide and legend")
+    leak = "<main>%s</main>" % reader.how_to_read_body(
+        {}, "../", specimen=True)
+    try:
+        sitepages._public_scan(leak, "how-to-read/")
+        refused = False
+    except Refusal:
+        refused = True
+    expect("public-specimen", refused and reader.specimen_leaks(dict(
+        files, **{"how-to-read/index.html": leak})) != [],
+        "a forced leak: the REQ-XF-142 scan refuses it, the test names it")
+    for what, rel, text in (
+            ("a relabelled specimen", "how-to-read/index.html", re.sub(
+                r'<p class="specimen-label">.*?</p>', "", leak).replace(
+                "fixture-labelled", "").replace(' data-specimen="fixture"',
+                                                "")),
+            ("a value in text on another page", "404.html", "84% (71% to "
+             "93%)"), ("a value split by markup", "404.html",
+             "<b>84</b>&#37;"),
+            ("a value in an attribute", "how-to-read/index.html",
+                       '<p title="51%">x</p>'),
+            ("a raw value in data", "site-data/x.json", "[510000]")):
+        expect("public-specimen", reader.specimen_leaks({rel: text}) != [],
+               "caught: %s" % what)
+
+
+def leg_fixes(t):
+    """Behaviours the two reviews asked to be guarded by a test."""
+    inputs, _d, bodies = build.emit_bodies()
+    card = meta.load()["findings"]["cards"][0]
+    live = {"phase-2": True}
+    expect("fixes", "data-absent=\"external\"" in sitepages._mini(
+        card, bodies, live) and "data-absent=\"external\"" not in
+        sitepages._mini(card, bodies, live, ext_live=True),
+        "card 1's absence line shows only while the external unit is not "
+        "live")
+    h = t["how-to-read/index.html"]
+    absent = json.loads((SITE / "config/sentences.json").read_text())[
+        "absent_phrases"]
+    expect("fixes", all(re.search(r'<a class="gloss"[^>]*><code class="tok">'
+                                  r'%s</code></a>' % re.escape(k), h)
+                        for k in absent), "every typed-absence token links "
+           "to its glossary entry")
+
+
+def leg_about(t):
+    a = t["about/index.html"]
+    terms = json.loads((ROOT / reader.TERMS_REL).read_text())["terms"]
+    expect("about", all('href="%s"' % x["url"] in a and x["date_text"] in a
+                        for x in terms), "every terms-record entry by URL "
+           "with its date (DF-R8.3-1)")
+    adm = json.loads((ROOT / reader.ADMISSION_REL).read_text())
+    cc = a[a.find('id="claude-code"'):]
+    expect("about", adm["harness"]["version"] in cc and reader.UNMODIFIED
+           in cc and html.escape(adm["harness"]["legal"]["qx26"][
+               "disclosure"]) in cc
+           and "not affiliated with, endorsed by or partnered with "
+           "Anthropic" in cc and "llm-gateway.md" in cc,
+           "#claude-code: version, run unmodified, statement verbatim, "
+           "non-affiliation, URL and retrieval date")
+    expect("about", 'id="claude-code"' in t["method/index.html"],
+           "Method carries the disclosure too (REQ-LE-008)")
+    expect("about", "<img" not in a and not re.search(
+        r'(?:class|id|src|alt)="[^"]*logo', a, re.I),
+           "no logo or wordmark image")
+    nf = t["404.html"]
+    expect("about", all(u.startswith(("https://", "#")) for u in re.findall(
+        r'(?<![-\w])(?:href|src)="([^"]+)"', nf)),
+        "/404.html links only absolutely (served at any depth)")
+
+
+def leg_meta(out, t, tmp):
+    origin = meta.site_origin()
+    h = t["phase-2/index.html"]
+    for tag in ('<link rel="canonical" href="%sphase-2/">' % origin,
+                '<meta property="og:url" content="%sphase-2/">' % origin,
+                '<meta property="og:image" content="%sassets/og.png">'
+                % origin, 'twitter:card" content="summary_large_image"',
+                'media="(prefers-color-scheme: dark)"', "apple-touch-icon"):
+        expect("meta", tag in h, "head carries %s" % tag[:48])
+    sm = (out / "sitemap.xml").read_text()
+    locs = set(re.findall(r"<loc>%s([^<]*)</loc>" % re.escape(origin), sm))
+    want = {(r[:-10] if r.endswith("index.html") else r)
+            for r, x in t.items() if r != "404.html"
+            and 'content="noindex"' not in x}
+    expect("meta", locs == want and not any("/trial/" in u for u in locs),
+           "sitemap = the indexable pages (%d), no trial page" % len(want))
+    rob = (out / "robots.txt").read_text().splitlines()
+    expect("meta", "Sitemap: %ssitemap.xml" % origin in rob and
+           "Disallow: /*/trial/" in rob, "robots: sitemap line, trial "
+           "disallow")
+    og = (out / "assets/og.png").read_bytes()
+    tok = tokparse.parse((SITE / "assets/tokens.css").read_text())
+    again = raster.og_png(tok, lines=(sitepages.og_tagline(),
+                                      origin.split("://")[1].rstrip("/")))
+    expect("meta", og == again and og[16:24] == (1200).to_bytes(4, "big") +
+           (630).to_bytes(4, "big"), "og.png 1200×630, byte-stable")
+    try:
+        raster.og_png(tok, lines=(["Keep the 58 receipts."], "x"))
+        digit = False
+    except ValueError:
+        digit = True
+    expect("meta", digit, "the OG font has no digit: a numeral refuses")
+    ti = (out / "assets/apple-touch-icon.png").read_bytes()
+    expect("meta", ti[16:24] == (180).to_bytes(4, "big") * 2,
+           "apple-touch-icon 180×180")
+    head = meta.head("phase-2/", "x", "../")
+    mut = head.replace("%sassets/og.png" % origin, "assets/og.png")
+    expect("meta", 'og:image" content="https://' in head and
+           'og:image" content="https' not in mut, "the relative og:image "
+           "mutation is visible to the meta leg (absolute required)")
+
+
+def leg_template(t):
+    for rel, h in t.items():
+        if 'class="scope"' not in h:
+            continue
+        marks = [h.find('class="site-head"'), h.find('<details class="scope"'),
+                 h.find("<h1"), h.find('<footer class="calib"')]
+        if -1 in marks or marks != sorted(marks):
+            expect("template", False, "%s: F5 order" % rel)
+            return
+    h2 = re.findall(r"<h2[^>]*>(.*?)</h2>", sitepages.strip_unit_fragments(
+        t["phase-4/index.html"]))
+    expect("template", h2[-1].startswith("History"), "F5 order on every "
+           "results page; /phase-4/'s History band is last")
+
+
+def leg_kicker(t):
+    from hhsite import publication
+    recs, _e = publication.load_dir(ROOT)
+    heads = publication.chain_heads(recs)
+    good = True
+    for n in (1, 2, 3, 4):
+        h = t["phase-%d/index.html" % n]
+        k = re.search(r'<p class="page-kicker">(.*?)</p><h1', h, re.S)
+        st = re.search(r'</h1><p class="page-stamps"><span data-src="([^"#]+)'
+                       r'#[^"]*"[^>]*><span class="stamp ', h)
+        good = good and st is not None
+        rel, doc = heads["phase-%d" % n]
+        good = good and k is not None and all(
+            'data-src="%s#/%s"' % (rel, m) in k.group(1) and
+            html.escape(str(doc[m])) in k.group(1)
+            for m in ("recorded_at", "gate_row"))
+    expect("kicker", good, "each phase overview's kicker cites its head "
+           "publication record's date and gate, above the h1; a cited "
+           "disposition stamp under it")
+    strip = re.search(r'<nav class="phase-strip".*?</nav>',
+                      t["phase-4/index.html"], re.S).group(0)
+    expect("kicker", strip.count('data-src="') == 4 and
+           "not confirmed; interval includes 0" in strip,
+           "the strip's stamps are the phases' cited dispositions")
+
+
+def leg_css_js():
+    css = (SITE / "assets/site.css").read_text()
+    kit = (SITE / "assets/kit.css").read_text()
+    expect("css-js", re.search(r"@media \(max-width: 600px\) \{ \.site-nav "
+                               r"\{[^}]*nowrap[^}]*overflow-x: auto", css)
+           and ".ck-mini .ck-compact { display: block; }" in kit,
+           "≤ 600 px: one scrollable nav row; minis show the compact render")
+    js = (SITE / "assets/site.js").read_text()
+    expect("css-js", "open=all" in js and "hashchange" in js and
+           "d.open = true" in js, "site.js opens every <details> on "
+           "#open=all")
+    expect("css-js", pages.CSP.startswith("default-src 'self'; script-src "
+                                          "'self' 'sha256-%s'") and
+           pages.THEME_INIT.count(";") == 3, "CSP and the one hashed inline "
+           "script unchanged")
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="hh-reader-test.") as tmp:
+        out, t = render(tmp, "internal")
+        pub, tp = render(tmp, "public")
+        leg_url_map(t)
+        leg_nav(t)
+        leg_strip(t)
+        leg_home(t, tp)
+        leg_copy()
+        leg_reader(t)
+        leg_public_specimen(pub)
+        leg_fixes(t)
+        leg_about(t)
+        leg_meta(out, t, tmp)
+        leg_template(t)
+        leg_kicker(t)
+        leg_css_js()
+    print("test_reader: %s" % ("FAIL" if fails else "OK"))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
