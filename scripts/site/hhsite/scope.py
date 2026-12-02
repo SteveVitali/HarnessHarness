@@ -155,8 +155,11 @@ def disclosure(ents, items, terms=""):
     rest = [e for e in ents if not e["summary"]]
     record = "".join('<li><span data-label-srcs="%s"%s>%s</span></li>'
                      % (ESC(r), _prov(s), ESC(t)) for t, r, s, _g in items)
+    # R8.15 (REQ-LA-001; DF-R8.12-1): the count is a generated region the
+    # labels-once leg recomputes from the list below
     return ('<details class="scope" id="scope"><summary>Scope &amp; '
-            'caveats · %s · %d more note%s</summary><ul class="scope-list">'
+            'caveats · %s · <span class="num" data-count="scope-list">%d'
+            '</span> more note%s</summary><ul class="scope-list">'
             '%s</ul>%s<details class="record" data-region="record">'
             '<summary>Full record — every label verbatim</summary><ul>%s'
             '</ul></details></details>'

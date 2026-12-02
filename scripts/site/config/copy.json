@@ -1,0 +1,92 @@
+{
+  "schema": "hh-site-copy/1",
+  "note": "R8.15 (REQ-LB-207/208/243; note 48 F6, F18; ADR-0468): the one generator-copy table. The home hero, CTAs, findings-card kickers and titles, the how-we-work strip, the experiments list and the external teaser live here, with every page's <title> and description. hhsite.meta lints it at load (banned, record_banned, site_banned and plain_banned phrases; REQ-LB-208's 'every call receipted' and any replicat* form; the HF-board proximity rule; no numerals; title and description caps) and check-site's lexicon and labels legs scan it. Numbers never live here: a finding card's sentence comes from the plain-sentence registry and its mini-chart from site-data.",
+  "hero": {
+    "eyebrow": "Open-source Rust runtime and experiment lab · not a leaderboard",
+    "title": "Swap the harness. Keep the model. Keep the receipts.",
+    "lede": "HarnessHarness treats the agent harness as a typed, swappable experimental variable. We ran three harnesses on one open model, pre-registered a held-out test, and kept every number recomputable from committed records — including the result that did not hold up.",
+    "ctas": [
+      {"text": "See the findings", "href": "#findings", "kind": "primary"},
+      {"text": "External reference: the HF board →", "href": "external/", "kind": "secondary", "external_label": true},
+      {"text": "Try it yourself ↗", "href": "https://github.com/SteveVitali/HarnessHarness#readme", "kind": "tertiary"}
+    ]
+  },
+  "findings": {
+    "heading": "What we found so far",
+    "cards": [
+      {"id": "p2", "kicker": "Finding · Phase 2", "title": "Three harnesses on one model: the test separated none", "block": "p2-fp", "pick": "headline", "mini": "rates-p2", "link": "See Phase 2 →", "href": "phase-2/"},
+      {"id": "p4c", "kicker": "Finding · Phase 4", "title": "An exploration estimate that did not hold up on held-out tasks", "block": "p4c-confirm-completion", "pick": "headline", "mini": "shrinkage", "link": "See Phase 4 →", "href": "phase-4/"},
+      {"id": "cost", "kicker": "Finding · Phase 4 · descriptive", "title": "Low effort: less recorded model spend per trial", "block": "p4c-confirm-completion", "pick": "p4c.cost@1", "mini": "cost-p4c", "link": "See the cost →", "href": "phase-4/"}
+    ]
+  },
+  "strip": {
+    "heading": "How we work",
+    "link": "Method →",
+    "steps": [
+      {"name": "Pre-register", "text": "Freeze the question — tasks, arms, attempts and the test are hashed before any outcome exists."},
+      {"name": "Run", "text": "Swap only the harness — same model, same tasks, every model call through the HarnessHarness proxy."},
+      {"name": "Seal", "text": "Fold, then look — outcomes are sealed and folded by the registered analysis, negative results included."},
+      {"name": "Publish", "text": "Receipts for every number — each figure links to a hash-pinned record you can recompute."}
+    ]
+  },
+  "experiments": {
+    "heading": "Experiments",
+    "open": "open →",
+    "questions": {
+      "phase-1": "Does the runner reproduce a reference runner's task outcomes?",
+      "phase-2": "Three harnesses on one model and the same held-out tasks.",
+      "phase-3": "Does the native port reproduce the harness it models?",
+      "phase-4": "Does lower reasoning effort change success?"
+    }
+  },
+  "teaser": {
+    "heading": "External reference",
+    "text": "The HF Harness Leaderboard's published trials on the same tasks, shown as an external reference from a different serving setup, never as an HH measurement.",
+    "link": "External reference →"
+  },
+  "dont_claim": {"heading": "What we don't claim", "link": "limits"},
+  "about": {
+    "intro": "HarnessHarness is a Rust runtime and experiment lab for building and evaluating agent harnesses. This site publishes its measured results — each figure backed by a committed record you can recompute.",
+    "non_affiliation": "HarnessHarness is an independent project. It is not affiliated with, endorsed by or sponsored by the author of the Harness Leaderboard, Anthropic, Ollama, Earendil (the Pi authors), the mini-swe-agent authors, the Terminal-Bench or Harbor maintainers, or Hugging Face. Their names appear in plain text only, to identify what we ran and what we compare against, and no logo or wordmark of theirs appears on this site or its social image."
+  },
+  "not_found": {
+    "title": "Not found",
+    "text": "This page does not exist on the HarnessHarness results site.",
+    "links": [["Findings", ""], ["How to read this site", "how-to-read/"], ["Glossary", "glossary/"]]
+  },
+  "meta": {
+    "site_name": "HarnessHarness results",
+    "image_alt": "HarnessHarness wordmark and tagline",
+    "pages": {
+      "": ["Swap the harness, keep the model, keep the receipts", "Results from HarnessHarness, an open-source lab that treats the agent harness as an experimental variable: pre-registered, recomputable, not a leaderboard."],
+      "phase-1/": ["Phase 1 — execution-surface replay", "Does the runner reproduce a reference runner's task outcomes? An oracle-participant replay; it tests the execution surface, not agent quality."],
+      "phase-1/tasks/": ["Phase 1 — task grid", "Per-task outcomes of the phase 1 execution-surface replay, each cell linking to its trial record."],
+      "phase-2/": ["Phase 2 — three harnesses on one model", "mini-swe-agent, Pi and Claude Code on one open model and the same held-out Terminal-Bench tasks, with intervals and a pre-registered test."],
+      "phase-2/pilot/": ["Phase 2 — pilot", "The exploratory pilot that sized the comparison: it measures, never ranks."],
+      "phase-2/quote/": ["Phase 2 — quote menu", "The pre-run quote of tasks, attempts and spend that an operator gate approved before any outcome existed."],
+      "phase-2/fp/": ["Phase 2 — first-pass tranche detail", "The first-pass arm table and full record: per-arm rates with finite-manifest intervals, the family test, cost basis and integrity accounting."],
+      "phase-2/fp/frontier/": ["Phase 2 — cost", "Recorded model spend per attempt for each arm, and the rule that decides when an accuracy-versus-cost frontier can be drawn."],
+      "phase-2/fp/noise/": ["Phase 2 — reliability and noise", "Reliability over repeated attempts per arm, and whether swapping the harness flips more tasks than rerunning the same one."],
+      "phase-2/fp/tasks/": ["Phase 2 — per task", "The per-task view of the first pass and the per-trial outcome records behind it."],
+      "phase-2/fp/trial/": ["Phase 2 — trial index", "The index of first-pass trial records and their receipts."],
+      "phase-3/": ["Phase 3 — does the native port reproduce the harness?", "The request-level gate and the verdict-level parity test for the HarnessHarness-native port of mini-swe-agent."],
+      "phase-4/": ["Phase 4 — does lower reasoning effort change success?", "An exploration estimate, a pre-registered held-out confirmation and the recorded cost of each arm."],
+      "external/": ["External reference: the HF board, different serving setup", "The HF Harness Leaderboard's published trials on the same tasks: an external reference from a different serving setup, beside our own records."],
+      "method/": ["Method — how a result gets here", "Pre-registration, quotes, operator gates, sealed windows, registered analysis, review and publication records."],
+      "spend/": ["Spend — what the experiments cost", "Recorded model and compute spend per round against each authorized envelope, with the basis of every figure."],
+      "limits/": ["Limits — what we don't claim", "The claims this site never makes, the mandatory labels, and how refusals and negative results render."],
+      "changelog/": ["Changelog — site versions", "Every publication record behind the site, current or superseded, with its archive marker."],
+      "data/": ["Data and recompute", "The packet set behind every figure, with hashes, publication records and the command that recomputes the site."],
+      "about/": ["About HarnessHarness", "What HarnessHarness is, the terms it cites with their dates, the Claude Code disclosure and the non-affiliation statement."],
+      "how-to-read/": ["How to read this site", "Every number here has a receipt: an annotated figure, the typed absences, how to read a result and the stamps legend."],
+      "glossary/": ["Glossary", "Typed tokens, units, interval kinds, methods, identifier prefixes and evidence classes used on these pages."],
+      "specimen/": ["Specimen — identity fixture", "The internal identity specimen: every signature element on presentation fixtures, never results."],
+      "404.html": ["Not found", "This page does not exist on the HarnessHarness results site; start from the findings, the reading guide or the glossary."]
+    },
+    "families": {
+      "archive/": ["Archive — {id}", "The archive marker for publication record {id}: whether it is current or superseded, and the record it points to."],
+      "phase-1/trial/": ["Phase 1 trial — {id}", "The phase 1 replay record for task {id}: its recorded outcome and receipt."],
+      "phase-2/fp/trial/": ["Phase 2 trial — {id}", "The first-pass trial record for slot {id}."]
+    }
+  }
+}

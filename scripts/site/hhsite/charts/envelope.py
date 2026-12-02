@@ -101,6 +101,23 @@ def figure(fid, title, subtitle, spec, howto, receipt, legend_names=(),
                table(rows, head), receipt_rail(receipt, prefix)))
 
 
+def mini(fid, title, spec, howto, legend_names=(), head=("arm", "value",
+                                                       "interval"),
+         after=""):
+    """R8.15 (note 48 F6): a findings card's mini-chart — the page chart's
+    spec in the same pair (the card shows the compact render at every
+    width), its legend, and "How to read this" holding the data table.
+    The card's own h3 is the title; the receipt sits in the card foot."""
+    chart, rows = pair(fid, title, spec)
+    dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), ESC(v))
+                 for k, v in howto)
+    return ('<figure class="fig ck-fig ck-mini" id="%s">%s%s%s'
+            '<details class="howto"><summary>How to read this</summary>'
+            '<dl>%s</dl><div class="table-wrap">%s</div></details></figure>'
+            % (ESC(fid), chart, legend(legend_names) if legend_names else "",
+               after, dl, table(rows, head)))
+
+
 def scroll_region(label, inner):
     """The heatmap's labelled, focusable scroll region (REQ-LB-211)."""
     return ('<div class="ck-scroll" role="region" tabindex="0" '

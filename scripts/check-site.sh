@@ -19,7 +19,10 @@
 # adds leg 16 `sentences` and the `verbatim88` provenance sub-check
 # (REQ-XF-135 as amended by ADR-0463 / Appendix F F-09); R8.11 adds
 # leg 17 `labels-once` and leg 18 `gloss` (REQ-LB-118/125); R8.14 adds
-# the REQ-LA-003 Δ-interval refusal under provenance (ADR-0467).
+# the REQ-LA-003 Δ-interval refusal under provenance (ADR-0467); R8.15
+# adds leg 19 `meta` and leg 20 `disclosures` and the home findings,
+# copy-table, own-origin, template-order and record-verbatim sub-checks
+# (REQ-LB-014/025/129/202/205/208/243/244/245, REQ-LE-008/010; ADR-0468).
 set -euo pipefail
 
 MODE=work
@@ -144,6 +147,8 @@ class TextParse(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.skip += 1
+        if tag == "meta" and dict(attrs).get("name") == "theme-color":
+            return  # R8.15: a colour token (#0F1418), never visible text
         for k, v in attrs:
             if k in ATTR_TEXT and v:
                 self.parts.append(" " + v + " ")
@@ -389,12 +394,27 @@ for where, t in hay.items():
     for entry in BANNED + RECORD_BANNED + SITE_BANNED:
         for phrase, ex in banned_hits(entry, t):
             hits.append("%s: banned phrase %r (%s…)" % (where, phrase, ex))
+# R8.15 (REQ-LB-208; note 48 F6): the generator-copy table is linted
+# (banned, record_banned, site_banned, plain_banned, the HF-label rule,
+# no numerals) and REQ-LB-208's two forms never appear on any page
+from hhsite import meta as sitemeta  # noqa: E402
+try:
+    COPY = json.loads(read_rel(sitemeta.COPY_REL))
+    hits.extend(sitemeta.lint(COPY, lex))
+except (OSError, ValueError, KeyError) as e:
+    COPY = None
+    hits.append("copy table unreadable: %s" % e)
+for where, t in hay.items():
+    if where.startswith("page:"):
+        hits.extend("%s: REQ-LB-208 form %r" % (where, x)
+                    for x in sitemeta.forbidden_hits(t))
 if hits:
     for h in hits[:8]:
         fail("lexicon", h)
 else:
     ok("lexicon", "no banned / record_banned / site_banned phrase on "
-       "any visible string (%d surfaces)" % len(hay))
+       "any visible string (%d surfaces); the copy table lints clean"
+       % len(hay))
 
 # ── leg 2: conditional — allowed forms only ────────────────────────────
 units = []
@@ -770,8 +790,23 @@ for (p, ptr), (obj, s) in sd_vals.items():
         if "text" in obj and obj["text"] != raw:
             bad.append("site-data %s#%s: text != packet" % (p, ptr))
 
+# R8.15: the committed records a span may cite verbatim (sitepages and
+# reader own the set — one definition)
+VERBATIM_RECORDS = frozenset((sp.reader.TERMS_REL, sp.reader.ADMISSION_REL,
+                              sp.MANIFEST_REL))
+SPEC_RE = re.compile(r'<div class="specimen" data-specimen="fixture">'
+                     r'(.*?)</div><ol class="anatomy">', re.S)
+FIX_SRC = re.compile(r'data-src="(scripts/site/fixtures/[^"#]+)#')
 # (b) rendered [data-src] elements: file sha + formatted value in text
 for rel, h in htmls.items():
+    # R8.15 (REQ-LB-238; note 48 F16): a presentation fixture that is not
+    # a declared input is cited only inside /how-to-read/'s specimen
+    stray = [m for m in FIX_SRC.findall(h) if m not in _inputs]
+    inside = [m for g in SPEC_RE.findall(h) for m in FIX_SRC.findall(g)] \
+        if rel == "how-to-read/index.html" else []
+    if len(stray) != len(inside):
+        bad.append("%s: a presentation fixture cited outside the "
+                   "/how-to-read/ specimen region" % rel)
     pp = ProvParse()
     pp.feed(h)
     for src, sha in pp.slots:  # R8.10 plain slots: resolve + sha only
@@ -816,6 +851,24 @@ for rel, h in htmls.items():
                            % (rel, src))
                 continue
             if text != str(node):
+                bad.append("%s: %r is not record value %r (%s)"
+                           % (rel, text[:40], str(node)[:40], src))
+            continue
+        if obj is None and inp is None and p in VERBATIM_RECORDS:
+            # R8.15 (REQ-LA-001, REQ-LE-008/017): a span citing a committed
+            # non-packet record (the terms record, the admission record,
+            # the site-data manifest) displays its member verbatim
+            try:
+                node = json.loads(f.read_text())
+                for tok in [t for t in ptr.split("/") if t]:
+                    node = node[int(tok)] if isinstance(node, list) \
+                        else node[tok]
+            except (ValueError, KeyError, IndexError, TypeError):
+                bad.append("%s: data-src %s misses in its record"
+                           % (rel, src))
+                continue
+            if isinstance(node, (str, int)) and not isinstance(node, bool) \
+                    and text != str(node):
                 bad.append("%s: %r is not record value %r (%s)"
                            % (rel, text[:40], str(node)[:40], src))
             continue
@@ -874,6 +927,24 @@ if "phase-4" in published_here and "phase-4/index.html" in htmls:
                     not in cited:
                 bad.append("phase-4/index.html: §8.8 %s.%s not rendered "
                            "verbatim with provenance" % (key, st))
+# R8.15 (REQ-LB-206; note 48 F5): a live phase overview page's head
+# kicker dates and gates the page from its phase's head publication
+# record — spans citing that record's recorded_at and gate_row (the
+# publication branch above pins the bytes), never packet metadata
+_heads = publication.chain_heads(records)
+for _n in (1, 2, 3, 4):
+    _rel = "phase-%d/index.html" % _n
+    _h = own.get(_rel, "")
+    if not _h or 'class="absent"' in _h:
+        continue
+    _k = re.search(r'<p class="page-kicker">(.*?)</p>', _h, re.S)
+    _hd = _heads.get("phase-%d" % _n)
+    if not _k or _h.find('<p class="page-kicker">') > _h.find("<h1"):
+        bad.append("%s: no page-head kicker above the h1 (REQ-LB-206)" % _rel)
+    elif _hd and not all('data-src="%s#/%s"' % (_hd[0], m) in _k.group(1)
+                         for m in ("recorded_at", "gate_row")):
+        bad.append("%s: the kicker's date and gate do not cite the head "
+                   "publication record %s" % (_rel, _hd[0]))
 bad.extend(CHARTS["provenance"])
 # R8.14 (REQ-LA-003 → REQ-LB-105; note 43 F2): no P2 Δ interval without
 # a registered source — on every phase-2 page outside its verbatim Full
@@ -1014,6 +1085,14 @@ for rel, t in texts.items():
             bad.append("%s: parity-verified claim without the full "
                        "frozen-H record (REQ-XD-126)" % rel)
             break
+# R8.15 (REQ-LB-202/209): no nav label carries "HF … board" (a nav item
+# cannot carry the external label); the copy table's HF strings carry it
+for rel, h in htmls.items():
+    for nav in re.findall(r'<nav class="(?:site-nav|foot-nav|phase-strip)"'
+                          r'.*?</nav>', h, re.S):
+        for lab in re.findall(r"<a [^>]*>([^<]*)</a>", nav):
+            if re.search(r"(?i)\b(hf|hugging\s?face)\b.*board", lab):
+                bad.append("%s: nav label %r names the HF board" % (rel, lab))
 if bad:
     for b in bad[:8]:
         fail("labels", b)
@@ -1032,7 +1111,10 @@ CSS_URL = re.compile(r"(?:@import\s+[^;]*|url\(\s*['\"]?)([^'\")\s>]+)",
 
 
 def ext(u):
-    return u.startswith(("http://", "https://", "//"))
+    """An external URL — R8.15 (REQ-LB-014): the declared own origin
+    (origins.json site_origin) is the site itself, exactly that prefix."""
+    return u.startswith(("http://", "https://", "//")) and \
+        not origins.is_own(u, ORIGINS)
 
 
 for rel, b in tree.items():
@@ -1065,6 +1147,19 @@ for rel, b in tree.items():
                 if tok != "'self'" and tok not in DATASET_ORIGINS:
                     bad.append("%s: connect-src %r outside the declared "
                                "origin set" % (rel, tok))
+# R8.15 (REQ-LB-025): no inline style attribute or <style> element, and
+# every inline <script> is hashed into the page's CSP
+for rel, h in htmls.items():
+    if re.search(r"<[a-zA-Z][^>]*\sstyle=", h) or "<style" in h:
+        bad.append("%s: inline style — CSP style-src 'self' only" % rel)
+    csp = re.search(r'Content-Security-Policy" content="([^"]*)"', h)
+    for body in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>",
+                           h, re.S):
+        import base64
+        dig = base64.b64encode(hashlib.sha256(
+            html_mod.unescape(body).encode()).digest()).decode()
+        if not csp or "'sha256-%s'" % dig not in csp.group(1):
+            bad.append("%s: inline script not hashed into the CSP" % rel)
 for rel in tree:
     if re.search(r"\.(woff2?|ttf|otf|eot)$", rel):
         bad.append("%s: font file — v1 loads no font" % rel)
@@ -1129,8 +1224,56 @@ for rel, h in htmls.items():
                        % (rel, prev, lv))
             break
         prev = max(prev, lv)
+# R8.15 (REQ-LB-205; note 48 F5): every results page (its Scope &
+# caveats disclosure present) follows header → phase strip (phase pages)
+# → disclosure → page head (h1) → result blocks and bands → calibration;
+# a History band, when present, is the page's last h2
+for rel, h in htmls.items():
+    if 'class="scope"' not in h:
+        continue
+    marks = [h.find('class="site-head"'), h.find('class="phase-strip"'),
+             h.find('<details class="scope"'), h.find("<h1"),
+             h.find('<footer class="calib"')]
+    if not rel.startswith("phase-") or "/trial/" in rel:
+        marks.pop(1)
+    elif marks[1] < 0:
+        bad.append("%s: phase page without its phase strip" % rel)
+        continue
+    if any(m < 0 for m in marks) or marks != sorted(marks):
+        bad.append("%s: not in the F5 order (header, strip, Scope & "
+                   "caveats, page head, blocks, calibration)" % rel)
+    h2s = re.findall(r"<h2[^>]*>(.*?)</h2>", own[rel], re.S)
+    hist = [i for i, t in enumerate(h2s) if t.startswith("History")]
+    if hist and hist[0] != len(h2s) - 1:
+        bad.append("%s: the History band is not the last band" % rel)
+    first = min([i for i in (h.find('<section class="result"'),
+                             h.find("<h2")) if i > -1] or [len(h)])
+    if first < marks[-2]:
+        bad.append("%s: a result block or band before the page head" % rel)
+    # the page head of a live phase overview: kicker, h1, stamp(s)
+    if re.fullmatch(r"phase-[1-4]/index\.html", rel) and \
+            'class="absent"' not in own[rel]:
+        k_, h1_ = h.find('<p class="page-kicker">'), h.find("<h1")
+        st_ = h.find('<p class="page-stamps">', h1_)
+        if not (-1 < k_ < h1_ < st_ < first) or \
+                'class="stamp ' not in h[st_:h.find("</p>", st_)]:
+            bad.append("%s: the page head is not kicker, h1, disposition "
+                       "stamp (F5)" % rel)
+    # one h2 band per figure (mini-charts live in cards)
+    seen_h2 = set()
+    for m_f in re.finditer(r'<figure class="fig ck-fig"', own[rel]):
+        h2_at = own[rel].rfind("<h2", 0, m_f.start())
+        if h2_at < 0 or h2_at in seen_h2:
+            bad.append("%s: a figure without its own h2 band" % rel)
+            break
+        seen_h2.add(h2_at)
 css = b"".join(v for k, v in tree.items() if k.endswith(".css")) \
     .decode("utf-8", errors="replace")
+# REQ-LB-203: at ≤ 600 px the primary nav is one scrollable row
+if not re.search(r"@media \(max-width: 600px\) \{ \.site-nav \{[^}]*"
+                 r"flex-wrap: nowrap;[^}]*overflow-x: auto;[^}]*"
+                 r"white-space: nowrap", css):
+    bad.append("css: the ≤ 600 px nav is not one scrollable row")
 if "prefers-reduced-motion" not in css:
     bad.append("css: no prefers-reduced-motion rule")
 if ":focus-visible" not in css:
@@ -1189,10 +1332,28 @@ for rel, h in htmls.items():
                 bad.append("%s: repository link names absent path %s"
                            % (rel, p))
             continue
+        if origins.is_own(u, ORIGINS):  # R8.15: own-origin links resolve
+            own_rel = u[len(ORIGINS["site_origin"]):]
+            if not resolve_link("index.html", own_rel or "./"):
+                bad.append("%s: own-origin link %r does not resolve"
+                           % (rel, u))
+            continue
         if u.startswith(("http://", "https://", "//")):
             continue
         if not resolve_link(rel, u):
             bad.append("%s: internal link %r does not resolve" % (rel, u))
+        elif ("#result-" in u or "#g-" in u or "#claude-code" in u) and \
+                not u.split("#", 1)[0].endswith((".svg", ".css", ".js")):
+            # R8.15 (REQ-LB-129): a block, glossary or disclosure anchor
+            # names an id on its target page
+            path_, frag = u.split("#", 1)
+            tgt = os.path.normpath(os.path.join(os.path.dirname(rel),
+                                                path_ or ".")) if path_ \
+                else rel
+            tgt = tgt if tgt.endswith(".html") else (
+                "index.html" if tgt in (".", "") else tgt + "/index.html")
+            if 'id="%s"' % frag not in htmls.get(tgt, ""):
+                bad.append("%s: link %r names no id on its page" % (rel, u))
 if "robots.txt" not in tree or "trial" not in \
         tree.get("robots.txt", b"").decode():
     bad.append("robots.txt absent or does not disallow trial paths")
@@ -1458,8 +1619,13 @@ class PlainParse(HTMLParser):
             self.cur["free"].append(d.strip())
 
 
-SEC_RE = re.compile(r'<section class="result" data-result="([^"]*)">'
-                    r'(.*?)</section>', re.S)
+SEC_RE = re.compile(r'<section class="result" data-result="([^"]*)"'
+                    r'(?: id="result-[^"]*")?>(.*?)</section>', re.S)
+# R8.15 (REQ-LB-129): a home findings card's picked sentence(s) from a
+# registered block — recomputed like a section's, never free text
+FIND_RE = re.compile(r'<div class="finding-plain plain-region" '
+                     r'data-result-ref="([^"]*)" data-pick="([^"]*)">'
+                     r'(.*?)</div>', re.S)
 PLAIN_RE = re.compile(r'<p class="plain" data-role="([^"]*)" data-tpl="'
                       r'([^"]*)" data-tpl-sha="([^"]*)">(.*?)</p>', re.S)
 SLOT_ATTR_RE = re.compile(r'<(?:span|code) class="(?:slot|tok)" '
@@ -1481,6 +1647,9 @@ if preg is not None:
         bad.append("publication records unreadable: %s" % e)
     want_cache = {}
 
+    def blk_page(bid):
+        return preg.blocks[bid]["page"].rstrip("/")
+
     def recompute(bid):
         if bid not in want_cache:
             try:
@@ -1490,7 +1659,47 @@ if preg is not None:
                 want_cache[bid] = e
         return want_cache[bid]
 
+    COPY_CARDS = {(c["block"], c["pick"]) for c in
+                  json.loads(read_rel("scripts/site/config/copy.json"))
+                  ["findings"]["cards"]}
     for rel, h in sorted(htmls.items()):
+        for m in FIND_RE.finditer(h):
+            bid, pick, inner = m.groups()
+            if rel != "index.html" or (bid, pick) not in COPY_CARDS:
+                bad.append("%s: findings sentence %s/%s is not a copy-"
+                           "table card (REQ-LB-129)" % (rel, bid, pick))
+                continue
+            want = recompute(bid) if bid in preg.blocks else None
+            if isinstance(want, Exception) or not want or \
+                    blk_page(bid) not in published_here:
+                bad.append("%s [%s]: findings sentence over a block that "
+                           "is not live" % (rel, bid))
+                continue
+            exp = [x for i, x in enumerate(want) if (pick == "headline" and
+                                                    i == 0) or x.tpl == pick]
+            raw = PLAIN_RE.findall(inner)
+            if len(exp) != 1 or len(raw) != 1:
+                bad.append("%s [%s]: findings card picks %r — %d rendered, "
+                           "%d registered" % (rel, bid, pick, len(raw),
+                                               len(exp)))
+                continue
+            n_sent += 1
+            role, tpl, sha, got = raw[0]
+            e = exp[0]
+            e_html = e.html if GL is None else glossary.link(GL, e.html,
+                                                             "")[0]
+            if (role, tpl, sha) != (e.role, e.tpl, preg.sha(e.tpl)) or \
+                    got != e_html:
+                bad.append("%s [%s]: findings sentence %s differs from the "
+                           "recomputation" % (rel, bid, tpl))
+            for e2 in plainsent.banned_errors(preg, re.sub("<[^>]+>", " ",
+                                                           got)):
+                bad.append("%s [%s]: (c) %s — %s" % (rel, bid, tpl, e2))
+            if 'href="%s#result-%s"' % (preg.blocks[bid]["page"], bid) \
+                    not in h[m.end():h.find("</article>", m.end())]:
+                bad.append("%s [%s]: findings card does not link its "
+                           "result block" % (rel, bid))
+        h = FIND_RE.sub("", h)
         secs = [(m.group(1), m.group(2)) for m in SEC_RE.finditer(h)]
         inside = sum(len(PLAIN_RE.findall(body)) for _, body in secs)
         outside = SEC_RE.sub("", h)
@@ -1745,6 +1954,14 @@ for rel, h in sorted(htmls.items()) if LMAP else []:
     if not re.fullmatch(r"Scope&caveats\d+morenotes?",
                         re.sub(r"[\s·]+", "", rest)):
         bad.append("%s: free text in the disclosure: %r" % (rel, rest[:60]))
+    # R8.15 (DF-R8.12-1): the summary's count is the list's entry count
+    m_n = re.search(r'data-count="scope-list">(\d+)</span>', box)
+    ul = box[box.find('<ul class="scope-list">'):]
+    n_li = len(re.findall(r"<li>", ul[:ul.find('<dl class="terms">')]
+                          if '<dl class="terms">' in ul else ul))
+    if not m_n or int(m_n.group(1)) != n_li:
+        bad.append("%s: the disclosure's note count is not its %d entries"
+                   % (rel, n_li))
     n_ent += len(got)
     try:
         items = scope.sources(LMAP, path, p_inputs, claims_body, vars(sp))
@@ -1771,8 +1988,8 @@ for rel, h in sorted(htmls.items()) if LMAP else []:
         bad.append("%s: the Full record is not every label source verbatim"
                    % rel)
     # REQ-LB-121: headline, the §8.8 pair, details, then the Full record
-    for m in re.finditer(r'<section class="result" data-result="([^"]*)">',
-                         h):
+    for m in re.finditer(r'<section class="result" data-result="([^"]*)"'
+                         r'(?: id="result-[^"]*")?>', h):
         sec = h[m.end():h.find('<section class="result"', m.end()) % len(h)]
         r_ = sec.find('data-region="record"')
         if r_ > -1 and not (-1 < sec.find('data-role="headline"') < r_ and
@@ -1821,9 +2038,9 @@ else:
 # aria-describedby target exists; every other token carries that title;
 # the glossary lints (required set, short rules, plain_banned); the
 # /glossary/ page and docs/glossary.md's block equal their regeneration.
-GLOSS_RE = re.compile(r'<a class="gloss" href="([^"]*)" title="([^"]*)" '
-                      r'aria-describedby="([^"]*)"><code class="tok"[^>]*>'
-                      r'([^<]*)</code></a>')
+GLOSS_RE = re.compile(r'<a class="gloss" href="([^"]*)" title="([^"]*)"'
+                      r'(?: aria-describedby="([^"]*)")?><code class="tok"'
+                      r'[^>]*>([^<]*)</code></a>')
 TITLED_RE = glossary.LEAF_RE
 bad = []
 n_tok = 0
@@ -1844,8 +2061,12 @@ for rel, h in sorted(htmls.items()) if GL is not None else []:
         if html_mod.unescape(title) != e["short"]:
             bad.append("%s: title of %r is not its glossary short" % (rel,
                                                                        tok))
+        # ADR-0464 decision 7: off a results page (no term list) the
+        # anchor carries no aria-describedby; on one it must (R8.15 — the
+        # /how-to-read/ specimen is the first off-results kit token)
+        want_desc = "gl-%s" % e["id"] if '<dl class="terms">' in h else ""
         if href != "%sglossary/#g-%s" % (pre, e["id"]) or \
-                desc != "gl-%s" % e["id"]:
+                (desc or "") != want_desc:
             bad.append("%s: token %r anchors %s / %s, not entry %s"
                        % (rel, tok, href, desc, e["id"]))
     for _tag, attrs, txt in TITLED_RE.findall(h):
@@ -1877,6 +2098,221 @@ if bad:
 else:
     ok("gloss", "%d token(s) glossed; %d entries lint clean; /glossary/ "
        "and the docs block current" % (n_tok, len(GL.entries)))
+
+# ── leg 19: meta — the F18 head set, sitemap, robots, icons, 404 ──────
+# R8.15 (REQ-LB-014/243/244/245; note 48 F18; ADR-0468): every page
+# carries the head set from the declared origin (absolute og:url, og:image
+# with size and alt, canonical, twitter card, two theme-colors, the touch
+# icon); titles and descriptions unique and within their caps; no numeral
+# in any meta field; sitemap.xml lists exactly the indexable pages with
+# lastmod only from a publication record; robots names the sitemap; the
+# OG card is the raster regeneration (numberless, byte-stable); /404.html
+# links only absolutely.
+bad = []
+from hhsite import raster, tokparse  # noqa: E402
+ORIGIN = ORIGINS.get("site_origin", "")
+META_RE = re.compile(r'<meta (?:property|name)="([^"]+)"(?: media="([^"]*)")?'
+                     r' content="([^"]*)">')
+titles, descs = {}, {}
+indexable = set()
+for rel, h in sorted(htmls.items()):
+    head_ = h.split("</head>", 1)[0]
+    path_ = "" if rel == "index.html" else (
+        rel[:-len("index.html")] if rel.endswith("/index.html") else rel)
+    m_t = re.search(r"<title>(.*?) · HarnessHarness results</title>", head_)
+    m_d = re.search(r'<meta name="description" content="([^"]*)">', head_)
+    m_c = re.search(r'<link rel="canonical" href="([^"]*)">', head_)
+    metas = {}
+    for k, media, v in META_RE.findall(head_):
+        metas.setdefault(k, []).append((media, html_mod.unescape(v)))
+    one = lambda k: (metas.get(k) or [("", None)])[0][1]  # noqa: E731
+    if not (m_t and m_d and m_c):
+        bad.append("%s: title, description or canonical absent" % rel)
+        continue
+    title, desc = html_mod.unescape(m_t.group(1)), html_mod.unescape(
+        m_d.group(1))
+    titles.setdefault(title, []).append(rel)
+    descs.setdefault(desc, []).append(rel)
+    # a family page (trial, archive) names its own identifier; the caps
+    # (F18: 60 / 160) apply to the rest
+    ident = path_.rstrip("/").rsplit("/", 1)[-1] \
+        if "/trial/" in rel or rel.startswith("archive/") else ""
+    strip_id = (lambda x: x.replace(ident, "")) if ident else (lambda x: x)
+    if len(strip_id(title)) > 60 or len(strip_id(desc)) > 160:
+        bad.append("%s: title or description over its cap" % rel)
+    url = ORIGIN + path_
+    want = {"og:type": "website", "og:url": url, "og:title": title,
+            "og:description": desc, "og:image": ORIGIN + "assets/og.png",
+            "og:image:width": "1200", "og:image:height": "630",
+            "twitter:card": "summary_large_image", "twitter:title": title,
+            "twitter:description": desc,
+            "twitter:image": ORIGIN + "assets/og.png"}
+    for k, v in want.items():
+        if one(k) != v:
+            bad.append("%s: %s is %r, not %r" % (rel, k, one(k), v[:60]))
+    if not one("og:image:alt") or not one("og:site_name"):
+        bad.append("%s: og:image:alt or og:site_name absent" % rel)
+    if m_c.group(1) != url or not ORIGIN:
+        bad.append("%s: canonical %r is not the absolute own URL"
+                   % (rel, m_c.group(1)))
+    if sorted(md for md, _v in metas.get("theme-color", [])) != [
+            "(prefers-color-scheme: dark)", "(prefers-color-scheme: light)"]:
+        bad.append("%s: two theme-color metas (light, dark) required" % rel)
+    if 'rel="apple-touch-icon"' not in head_:
+        bad.append("%s: apple-touch-icon link absent" % rel)
+    for k, vs in metas.items():
+        if not k.startswith(("og:", "twitter:", "description")) or \
+                k.startswith("og:image:") and k != "og:image:alt":
+            continue
+        for _md, v in vs:
+            if v.startswith("http"):
+                continue
+            nums = sitemeta._numerals(v.replace(ident, " ") if ident
+                                      else v)
+            if nums:
+                bad.append("%s: numeral %r in meta %s — meta fields carry "
+                           "no result numerals" % (rel, nums[0].raw, k))
+    if rel != "404.html" and 'name="robots" content="noindex"' not in h:
+        indexable.add(path_)
+for which, d in (("title", titles), ("description", descs)):
+    for v, rels in d.items():
+        if len(rels) > 1:
+            bad.append("%s %r shared by %s" % (which, v[:40], rels[:3]))
+sm = tree.get("sitemap.xml", b"").decode()
+locs = re.findall(r"<loc>([^<]*)</loc>", sm)
+if {u[len(ORIGIN):] for u in locs if u.startswith(ORIGIN)} != indexable \
+        or len(locs) != len(indexable):
+    bad.append("sitemap.xml is not exactly the indexable pages")
+# lastmod: a W3C date, the governing record's (the phase's or unit's
+# chain head for its pages; an archive marker's own record)
+_hd = publication.chain_heads(records)
+_own = {"archive/%s/" % r.rsplit("/", 1)[-1][:-5]: d for r, d in records}
+for loc, lm in re.findall(r"<loc>([^<]*)</loc><lastmod>([^<]*)</lastmod>",
+                          sm):
+    pth = loc[len(ORIGIN):]
+    gov = _own.get(pth) or (_hd.get("external", (0, {}))[1] if
+                            pth.startswith("external/") else
+                            _hd.get(pth.split("/", 1)[0], (0, {}))[1])
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lm) or \
+            str(gov.get("recorded_at", ""))[:10] != lm:
+        bad.append("sitemap lastmod %r for %s is not its governing "
+                   "publication record's date" % (lm, pth or "/"))
+rob = tree.get("robots.txt", b"").decode()
+for line in ("Allow: /", "Disallow: /*/trial/",
+             "Sitemap: %ssitemap.xml" % ORIGIN):
+    if line not in rob.splitlines():
+        bad.append("robots.txt lacks %r" % line)
+
+
+def png_size(b):
+    return (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")) \
+        if b[:8] == b"\x89PNG\r\n\x1a\n" else None
+
+
+_tok = tokparse.parse(read_rel("scripts/site/assets/tokens.css"))
+og_want = raster.og_png(_tok, lines=(sp.og_tagline(), ORIGIN.split(
+    "://", 1)[-1].rstrip("/")))
+if png_size(tree.get("assets/og.png", b"")) != (1200, 630) or \
+        tree.get("assets/og.png") != og_want:
+    bad.append("assets/og.png is not the 1200×630 raster regeneration "
+               "(numberless wordmark card)")
+if png_size(tree.get("assets/apple-touch-icon.png", b"")) != (180, 180):
+    bad.append("assets/apple-touch-icon.png is not 180×180")
+nf = htmls.get("404.html")
+if nf is None:
+    bad.append("404.html absent")
+else:
+    for u in re.findall(r'(?<![-\w])(?:href|src)="([^"]+)"', nf):
+        if not (u.startswith(("#", "mailto:")) or ext(u) or
+                origins.is_own(u, ORIGINS)):
+            bad.append("404.html: relative link %r (served at any depth)"
+                       % u)
+            break
+if bad:
+    for b in bad[:8]:
+        fail("meta", b)
+else:
+    ok("meta", "%d page(s): head set from %s, unique titles and "
+       "descriptions, no meta numerals; sitemap = %d indexable page(s); "
+       "robots, OG card, touch icon, 404" % (len(htmls), ORIGIN,
+                                             len(indexable)))
+
+# ── leg 20: disclosures — About's terms, Claude Code and names ─────────
+# R8.15 (REQ-LE-008/010/017; DF-R8.3-1; note 55 F8, F14): About cites
+# every terms-record entry by URL with its date (each cell the record
+# member verbatim — the provenance leg pins the bytes); whenever a Claude
+# Code result renders anywhere, About (and Method, where it renders)
+# carries #claude-code: the version and Anthropic's statement from the
+# admission record, "run unmodified as published by Anthropic" (only
+# while the record attests it), non-affiliation, and the statement's URL
+# and retrieval date from the terms record; one non-affiliation sentence
+# names every vendor and project; no logo (leg 15).
+bad = []
+R = sp.reader
+terms_doc = json.loads(read_rel(R.TERMS_REL))
+adm = json.loads(read_rel(R.ADMISSION_REL))
+about = htmls.get("about/index.html", "")
+for i, t in enumerate(terms_doc["terms"]):
+    row = re.search(r'<tr data-term="%s">(.*?)</tr>' % re.escape(t["id"]),
+                    about, re.S)
+    if not row or 'href="%s"' % html_mod.escape(t["url"]) not in row.group(1) \
+            or 'data-src="%s#/terms/%d/date_text"' % (R.TERMS_REL, i) \
+            not in row.group(1):
+        bad.append("about: terms entry %s not cited by URL with its date"
+                   % t["id"])
+# About carries the disclosure while the admission record is committed
+# (whether or not a Claude Code result renders in this profile); Method
+# carries it wherever Method renders its sections
+for rel in ("about/index.html", "method/index.html"):
+    h = htmls.get(rel, "")
+    if rel == "method/index.html" and (not h or 'class="absent"' in own[rel]
+                                       and "<h2" not in own[rel]):
+        continue
+    sec = h[h.find('id="claude-code"'):] if 'id="claude-code"' in h else ""
+    sec = sec[:sec.find("(the terms record)")] if sec else ""
+    gi = next((j for j, t in enumerate(terms_doc["terms"])
+               if t["id"] == R.GATEWAY_TERM), None)
+    gj = len(terms_doc["terms"][gi]["retrievals"]) - 1 if gi is not None \
+        else None
+    need = [('data-src="%s#%s"' % (R.ADMISSION_REL, R.CC_VERSION),
+             "the version from the admission record"),
+            ('data-src="%s#%s"' % (R.ADMISSION_REL, R.CC_STATEMENT),
+             "Anthropic's statement from the admission record"),
+            ("not affiliated with, endorsed by or partnered with Anthropic",
+             "the non-affiliation and non-endorsement sentence"),
+            ('data-src="%s#/terms/%s/url"' % (R.TERMS_REL, gi),
+             "the statement's URL from the terms record"),
+            ('data-src="%s#/terms/%s/retrievals/%s/to"' % (R.TERMS_REL, gi,
+                                                             gj),
+             "the statement's latest retrieval date")]
+    if adm["harness"]["legal"]["qx26"].get("unmodified_pinned_binary") is True:
+        need.append((R.UNMODIFIED, "'run unmodified as published by "
+                     "Anthropic'"))
+    elif R.UNMODIFIED in sec:
+        bad.append("%s: says %r without the record's attestation"
+                   % (rel, R.UNMODIFIED))
+    for needle, what in need:
+        if needle not in sec:
+            bad.append("%s: the Claude Code disclosure lacks %s" % (rel, what))
+    if "doesn't support routing Claude Code to non-Claude models through " \
+            "any gateway" not in page_text(sec):
+        bad.append("%s: Anthropic's statement is not verbatim" % rel)
+na = re.search(r'<h2 id="non-affiliation">.*?<p class="prose">(.*?)</p>',
+               about, re.S)
+for name in ("Anthropic", "Ollama", "Hugging Face", "Earendil",
+             "mini-swe-agent", "Terminal-Bench", "Harbor",
+             "Harness Leaderboard"):
+    if not na or name not in html_mod.unescape(na.group(1)):
+        bad.append("about: the non-affiliation sentence does not name %r"
+                   % name)
+if bad:
+    for b in bad[:8]:
+        fail("disclosures", b)
+else:
+    ok("disclosures", "About cites %d terms entries by URL and date; the "
+       "Claude Code disclosure from the admission and terms records; one "
+       "non-affiliation sentence names every vendor"
+       % len(terms_doc["terms"]))
 
 # ── summary ────────────────────────────────────────────────────────────
 if fails:

@@ -1,12 +1,14 @@
 {
   "schema": "hh-site-origins/1",
-  "note": "R6.6 (F2-f/F2-g) — the declared origin set the no-third-party and hygiene legs enforce (REQ-XF-009, REQ-XF-132). Pages load assets only from the Pages origin itself. dataset_origins is the REQ-XF-132 runtime fetch exception — empty by decision (Q-L21): the receipt dataset is public since HUMAN-H17 (2026-11-19), but declaring its origin would wake the dormant transcript viewer, an operator decision outside Round 8 (launch spec §7.6.2). reference_links (R8.9, REQ-LB-021/REQ-LB-337, ADR-0462 / Appendix F F-04) are exact outbound URL prefixes — the HF board Space and its results bucket, and the dataset page — allowed in anchors and text, never a fetch origin. Any other dataset-host URL anywhere in the site or its site-data fails the leg.",
+  "note": "R6.6 (F2-f/F2-g) — the declared origin set the no-third-party and hygiene legs enforce (REQ-XF-009, REQ-XF-132). Pages load assets only from the Pages origin itself. dataset_origins is the REQ-XF-132 runtime fetch exception — empty by decision (Q-L21): the receipt dataset is public since HUMAN-H17 (2026-11-19), but declaring its origin would wake the dormant transcript viewer, an operator decision outside Round 8 (launch spec §7.6.2). reference_links (R8.9, REQ-LB-021/REQ-LB-337, ADR-0462 / Appendix F F-04) are exact outbound URL prefixes — the HF board Space and its results bucket, and the dataset page; R8.15 adds Hugging Face's terms of service, the About page's terms-record link (ADR-0468) — allowed in anchors and text, never a fetch origin. Any other dataset-host URL anywhere in the site or its site-data fails the leg. site_origin (R8.15, REQ-LB-014/243, ADR-0468) is the site's own declared origin: canonical, og:url and og:image are absolute under it, and it is the only absolute origin the no-third-party leg accepts for an asset or icon.",
   "asset_origins": [],
   "dataset_origins": [],
   "dataset_hosts": ["huggingface.co", "hf.co"],
+  "site_origin": "https://stevevitali.github.io/HarnessHarness/",
   "reference_links": [
     "https://huggingface.co/spaces/joelniklaus/harness-leaderboard",
     "https://huggingface.co/buckets/joelniklaus/harness-leaderboard",
-    "https://huggingface.co/datasets/SteveVitali/harnessharness-archive"
+    "https://huggingface.co/datasets/SteveVitali/harnessharness-archive",
+    "https://huggingface.co/terms-of-service"
   ]
 }

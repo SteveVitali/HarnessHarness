@@ -1,0 +1,21 @@
+{
+  "fixture": true,
+  "note": "R8.15 (REQ-LB-238; note 48 F16): the /how-to-read/ annotated specimen of chart (a). Presentation fixture values, never results: no packet backs them. The page cites this file at its own sha256 inside its specimen region only; check-site refuses a fixture citation anywhere else.",
+  "schema": "hh-chart-fixture/1",
+  "rows": [
+    {"mono": "SA", "name": "specimen arm A, not separated", "kind": "int-open",
+     "point": {"v": 580000, "unit": "ppm", "lo": 410000, "hi": 740000},
+     "low": {"v": 410000, "unit": "ppm", "lo": 410000, "hi": 740000},
+     "high": {"v": 740000, "unit": "ppm", "lo": 410000, "hi": 740000}},
+    {"mono": "SB", "name": "specimen arm B, separated", "kind": "int",
+     "point": {"v": 820000, "unit": "ppm", "lo": 700000, "hi": 920000},
+     "low": {"v": 700000, "unit": "ppm", "lo": 700000, "hi": 920000},
+     "high": {"v": 920000, "unit": "ppm", "lo": 700000, "hi": 920000}},
+    {"mono": "SX", "name": "specimen external reference", "kind": "ext-int", "point_mark": "ext-pt",
+     "point": {"v": 730000, "unit": "ppm", "lo": 600000, "hi": 860000},
+     "low": {"v": 600000, "unit": "ppm", "lo": 600000, "hi": 860000},
+     "high": {"v": 860000, "unit": "ppm", "lo": 600000, "hi": 860000}},
+    {"mono": "SZ", "name": "specimen arm, value absent",
+     "point": {"state": "not_computed", "reason": "specimen: a typed absence"}}
+  ]
+}

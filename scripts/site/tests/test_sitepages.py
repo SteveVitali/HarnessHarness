@@ -148,8 +148,9 @@ def leg_pages(tmp):
             if field_ not in html_:
                 fail("calibration", "%s lacks %r" % (name, field_))
                 return
-        if want_digest not in html_ or want_count + " file(s)" \
-                not in html_:
+        # R8.15: the digest and count are cited spans (DF-R8.12-1 share)
+        if want_digest not in strip_tags(html_) or want_count + \
+                " file(s)" not in strip_tags(html_):
             fail("calibration", "%s digest/count mismatch" % name)
             return
     ok("calibration", "block complete; digest + file count recompute "
@@ -160,10 +161,14 @@ def leg_pages(tmp):
         if "unmet{s1_failed}" not in texts[frag_name]:
             fail("dispositions", "%s lacks unmet{s1_failed}" % frag_name)
             return
-    tile_structs = re.findall(r'<section class="card span-6 tile">',
+    # R8.15 (REQ-LB-207; ADR-0468): the experiments list replaced the
+    # Readings grid — every phase, whatever its disposition, is the same
+    # tile component, its readings inside it (REQ-XH-020 unchanged)
+    tile_structs = re.findall(r'<section class="card span-3 tile"><h3>P\d',
                             texts["index.html"])
-    if len(tile_structs) < 5:
-        fail("dispositions", "fewer than five same-structure tiles")
+    if len(tile_structs) != 4:
+        fail("dispositions", "the four experiments are not one tile "
+             "component (%d)" % len(tile_structs))
         return
     ok("dispositions", "typed dispositions share one tile component; "
        "unmet{s1_failed} on / and /phase-1/")

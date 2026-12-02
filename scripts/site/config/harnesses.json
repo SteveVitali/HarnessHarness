@@ -26,5 +26,12 @@
     "baseline": {"monogram": "HB", "name": "baseline (HH-native, high effort)"},
     "V1": {"monogram": "V1", "name": "V1 (low effort)"}
   },
-  "levels": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
+  "levels": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"],
+  "specimen_note": "R8.15 (REQ-LB-238; note 48 F16): the /how-to-read/ specimen's rows — presentation fixture arms, never a harness.",
+  "specimen": {
+    "A": {"monogram": "SA", "name": "specimen arm A"},
+    "B": {"monogram": "SB", "name": "specimen arm B"},
+    "X": {"monogram": "SX", "name": "specimen external reference"},
+    "Z": {"monogram": "SZ", "name": "specimen arm, value absent"}
+  }
 }
