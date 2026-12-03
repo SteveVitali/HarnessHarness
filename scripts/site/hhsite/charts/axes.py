@@ -27,6 +27,17 @@ AXES = {
     "usd-log": {"scale": "log", "lo": 1000, "hi": 10000000, "unit":
                 "micros_usd", "ticks": _ticks((1000, 10000, 100000, 1000000,
                                                10000000), _D2["usd"])},
+    # R8.17 (REQ-LB-235; note 48 F15 (i)): the gap ledger's HH − HF
+    # points, wide enough for its two-stage intervals (to +52 points)
+    "gap-points": {"scale": "lin", "lo": -200000, "hi": 600000,
+                   "unit": "ppm", "ticks": _ticks(range(-200000, 600001,
+                                                        200000),
+                                                  lambda v: _D2["pts"](v, 0))},
+    # R8.17 (REQ-LB-232; note 48 F13): chart (f)'s cumulative spend,
+    # $1…$200 log; decade ticks (1–2–5 labels collide at 390 px)
+    "usd-cum": {"scale": "log", "lo": 1000000, "hi": 200000000, "unit":
+                "micros_usd", "ticks": _ticks((1000000, 10000000,
+                                               100000000), _D2["usd"])},
 }
 
 

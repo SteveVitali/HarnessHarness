@@ -126,6 +126,110 @@ def _chart(s, fig, monos, bad):
                                  "registered axis or monogram" % (w, t))
 
 
+def key_overflow(key):
+    """R8.17 (DF-R8.13-2): what a legend key (``svg.ck-key`` node) draws
+    outside its viewBox — every primitive's extent, and any text (a key
+    is a glyph; its meaning is the legend text beside it)."""
+    try:
+        _x, _y, w, h = [float(v) for v in key.a.get("viewbox", "").split()]
+    except ValueError:
+        return ["legend key without a four-number viewBox"]
+    out, f = [], lambda n, k: float(n.a.get(k, "0"))  # noqa: E731
+    for n in key.all():
+        if n.tag == "text":
+            out.append("legend key draws text %r" % n.txt())
+        boxes = {"line": lambda: [(f(n, "x1"), f(n, "y1")),
+                                  (f(n, "x2"), f(n, "y2"))],
+                 "circle": lambda: [(f(n, "cx") - f(n, "r"),
+                                     f(n, "cy") - f(n, "r")),
+                                    (f(n, "cx") + f(n, "r"),
+                                     f(n, "cy") + f(n, "r"))],
+                 "rect": lambda: [(f(n, "x"), f(n, "y")),
+                                  (f(n, "x") + f(n, "width"),
+                                   f(n, "y") + f(n, "height"))],
+                 "path": lambda: [tuple(float(v) for v in m) for m in
+                                  re.findall(r"(-?[\d.]+)[ ,](-?[\d.]+)",
+                                             n.a.get("d", ""))],
+                 "polygon": lambda: [tuple(float(v) for v in m) for m in
+                                     re.findall(r"(-?[\d.]+)[ ,](-?[\d.]+)",
+                                                n.a.get("points", ""))],
+                 "ellipse": lambda: [(f(n, "cx") - f(n, "rx"),
+                                      f(n, "cy") - f(n, "ry")),
+                                     (f(n, "cx") + f(n, "rx"),
+                                      f(n, "cy") + f(n, "ry"))]}
+        boxes["polyline"] = boxes["polygon"]
+        for x, y in boxes.get(n.tag, list)():
+            if not (0 <= x <= w and 0 <= y <= h):
+                out.append("legend key <%s> point (%s, %s) outside its "
+                           "viewBox 0 0 %s %s" % (n.tag, x, y, w, h))
+    return out
+
+
+_EXT_CLS = re.compile(r"(?:^|-)ext-")
+_P5 = re.compile(r"pass[\^@]5")
+_P3 = re.compile(r"pass[\^@]3|pass_(?:all|any)3|all three attempts passed|"
+                 r"any attempt passed")
+
+
+_HF_PTR = re.compile(r"/hf(?:/|$)")
+
+
+def external(html, is_ext):
+    """R8.17's external-styling sub-check (REQ-LB-217/231/250/339). In
+    scope: a value element (``num`` or a mark group) citing an
+    ``hh-external-reference/1`` record, and any element citing an HF
+    member (``/hf``) of that record or of an ``hh-gap-analysis/1`` record
+    — ``is_ext(path)`` names the record's kind ("ext", "gap" or None).
+    Each carries an ``ext-`` class and sits in a row labelled
+    "(external)" (an SVG ``g.ck-ext-row`` or a table row); a chart drawing
+    external marks has no connector, step, shading or band and no cost
+    axis; no figure holds HF's pass^3 family beside HH's pass^5/pass@5.
+    Header text outside tables and figures (the labels, the attribution)
+    is the label itself, not a drawn value (ADR-0471 decision 5)."""
+    bad = []
+    if "data-src" not in html:
+        return bad
+    tree = _Tree()
+    tree.feed(html)
+    for n in tree.root.all():
+        src = n.a.get("data-src") or ""
+        c = n.cls()
+        path, _h, ptr = src.partition("#")
+        kind = is_ext(path) if src else None
+        if not kind or not (kind == "ext" and (
+                "num" in c or any(x.startswith("m-") for x in c))
+                or _HF_PTR.search(ptr)):
+            continue
+        what = "%s (%s)" % (src.split("#", 1)[-1], n.tag)
+        if not any(_EXT_CLS.search(x) for x in c):
+            bad.append("external value %s lacks an ext- class" % what)
+        row = n.up(lambda x: "ck-ext-row" in x.cls() or x.tag == "tr")
+        label = "" if row is None else (
+            row.txt() if row.tag == "g" else next(
+                (k.txt() for k in row.kids if isinstance(k, _Node)), ""))
+        if "(external)" not in label:
+            bad.append("external value %s sits outside a row labelled "
+                       "'(external)'" % what)
+    for s in [n for n in tree.root.all() if n.tag == "svg"
+              and "data-chart" in n.a]:
+        kids = list(s.all())
+        if not any(x.startswith("m-ext-") for k in kids for x in k.cls()):
+            continue
+        w = s.a.get("aria-labelledby", "?")
+        if any(set(k.cls()) & {"ck-conn", "ck-step", "m-floor", "m-range"}
+               for k in kids):
+            bad.append("chart %s links external marks by a connector, step "
+                       "or shading" % w)
+        if any(k.a.get("data-axis", "").startswith("usd") for k in kids):
+            bad.append("chart %s draws external values on a cost axis" % w)
+    for f in [n for n in tree.root.all() if n.tag == "figure"]:
+        t = f.txt()
+        if _P5.search(t) and _P3.search(t):
+            bad.append("figure %s holds HF's pass^3 family beside HH's "
+                       "pass^5/pass@5" % f.a.get("id"))
+    return bad
+
+
 def audit(html, monos=None):
     """{leg: [finding…]} over one rendered page."""
     bad = {k: [] for k in ("provenance", "a11y-static", "no-third-party",
@@ -138,6 +242,8 @@ def audit(html, monos=None):
     for n in nodes:
         if "ck-key" in n.cls() and n.a.get("aria-hidden") != "true":
             bad["a11y-static"].append("legend key without aria-hidden")
+        if "ck-key" in n.cls():
+            bad["a11y-static"].extend(key_overflow(n))
         if "ck-scroll" in n.cls() and not (
                 n.a.get("role") == "region" and n.a.get("tabindex") == "0"
                 and n.a.get("aria-label")):

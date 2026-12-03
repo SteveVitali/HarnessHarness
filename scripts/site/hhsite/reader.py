@@ -83,8 +83,11 @@ def kicker(n, head):
                 'record</p>' % n)
     rel, doc = head
     sha = _sha(rel)
-    return ('<p class="page-kicker">Phase %d · published %s · gate %s · '
-            'record <code>%s</code></p>'
+    # R8.17 (DF-R8.15-4): the date is the head record's recorded_at —
+    # when that record was written (a restore or a supersession can
+    # postdate the first publication), so the lead word says so
+    return ('<p class="page-kicker">Phase %d · current publication record, '
+            'recorded %s · gate %s · <code>%s</code></p>'
             % (n, cite(rel, "/recorded_at", doc["recorded_at"], sha),
                cite(rel, "/gate_row", doc["gate_row"], sha),
                ESC(rel.rsplit("/", 1)[-1])))

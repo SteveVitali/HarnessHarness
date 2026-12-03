@@ -36,6 +36,12 @@ generator/test level):
              provenance leg; a bare-'leader' label (dropping the
              packet's exact explanatory wording) trips the banned
              lexicon leg                                         (AC-2)
+  metadata   R8.17 REQ-LB-304: the LP1 register (fixtures/overlay-lp1.json)
+             names the six phase-4 inputs and the Q-L32 P4-C window record
+             with id, path, schema, unit and codec home; the completion's
+             gate, date, window and quote render from the authorization
+             record (provenance resolves there), never from the packet;
+             absent until GATE-G43 pins it
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
@@ -310,6 +316,54 @@ def leg_mutations(tmp):
         ok("mutations", "bare-'leader' wording fails [lexicon]")
 
 
+def leg_metadata(tmp):
+    import re
+    reg = json.loads((SITE / "fixtures" / "overlay-lp1.json").read_text())
+    ent = {e["id"]: e for e in reg["add"]}
+    need = {"p4c-prereg", "p4-levels-gen3", "p4x-selection",
+            "p4x-exploration", "p4-activation-refold", "p4c-completion-auth",
+            "p4c-window-r5c"}
+    n0 = fails
+    for i in sorted(need):
+        e = ent.get(i)
+        if e is None or e.get("phase") != "phase-4" or not e.get("codec"):
+            fail("metadata", "register lacks %s with unit phase-4 and a "
+                 "codec home" % i)
+            continue
+        doc = json.loads((ROOT / e["path"]).read_text())
+        if (doc.get("schema") or doc.get("version")) != e["schema"]:
+            fail("metadata", "%s: schema %r is not the record's" % (
+                i, e["schema"]))
+    auth = ent["p4c-completion-auth"]["path"]
+    comp = "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json"
+    r = subprocess.run([sys.executable, str(SITE / "build.py"),
+                        "--inputs-overlay", str(SITE / "fixtures" /
+                                                "overlay-lp1.json"),
+                        "--out", str(Path(tmp) / "ov")],
+                       capture_output=True, text=True)
+    h = (Path(tmp) / "ov" / "phase-4" / "index.html").read_text() \
+        if r.returncode == 0 else ""
+    m = re.search(r'<span data-auth="completion">(.*?)</span>(?=</p>)', h,
+                  re.S)
+    span = m.group(1) if m else ""
+    cited = re.findall(r'data-src="([^"#]+)#(/[a-z_]+)"', span)
+    adoc = json.loads((ROOT / auth).read_text())
+    if sorted(p for p, _ in cited) != [auth] * 4 or comp in span or any(
+            adoc[ptr[1:]] not in span for _p, ptr in cited):
+        fail("metadata", "the completion's gate/date/window/quote do not "
+             "all cite the authorization record: %r" % cited)
+    stage0 = _page(tmp, "public").get("phase-4/index.html", "")
+    if 'data-auth="completion">authorization record: <code' not in stage0 \
+            or "hh-fp-authorization/1" not in stage0 or auth in stage0:
+        fail("metadata", "stage 0: the authorization line is not its typed "
+             "absence")
+    if fails == n0:
+        ok("metadata", "register: 7 phase-4 entries with schema and codec "
+           "home; the completion line cites %s four times (%s); stage 0 "
+           "renders its typed absence" % (auth.rsplit("/", 1)[-1], ", ".join(
+               ptr for _p, ptr in cited)))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="t4c-")
     leg_claims(tmp)
@@ -321,6 +375,7 @@ def main():
     leg_public(tmp)
     leg_order(tmp)
     leg_mutations(tmp)
+    leg_metadata(tmp)
     if fails:
         print("test_phase4c: %d failure(s)" % fails, file=sys.stderr)
         return 1

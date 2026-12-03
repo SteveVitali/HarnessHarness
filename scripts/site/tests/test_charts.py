@@ -422,6 +422,35 @@ def leg_css():
            "6 px radius, system fonts, 120 ms motion, no series token")
 
 
+def leg_keys():
+    """R8.17 (DF-R8.13-2): every legend key draws inside its 24 × 12
+    viewBox — no primitive point outside and no text; the pre-fix bound
+    key (its note at y 18) and a tall needle fail the same check."""
+    from hhsite.charts import marks
+    bad = []
+    for name in marks.MARKS:
+        t = audit._Tree()
+        t.feed(marks.legend_icon(name))
+        key = next(n for n in t.root.all() if "ck-key" in n.cls())
+        bad.extend("%s: %s" % (name, f) for f in audit.key_overflow(key))
+    old = [('<svg class="ck-key" aria-hidden="true" viewBox="0 0 24 12">'
+            '<g class="m-%s">%s</g></svg>' % (n, marks.shape(n, x0, x1, 60)))
+           for n, x0, x1 in (("bound", 40, 200), ("needle", 120, 120),
+                             ("floor", 40, 200))]
+    caught = 0
+    for h in old:
+        t = audit._Tree()
+        t.feed(h)
+        caught += bool(audit.key_overflow(next(
+            n for n in t.root.all() if "ck-key" in n.cls())))
+    if caught != len(old):
+        bad.append("the pre-fix bound/needle/floor keys pass key_overflow")
+    if not audit.audit(old[0])["a11y-static"]:
+        bad.append("the page audit misses an overflowing key")
+    report("keys", bad, "%d legend keys inside their viewBox; the pre-fix "
+           "bound, needle and floor keys fail" % len(marks.MARKS))
+
+
 def main(argv):
     if argv not in ([], ["--update-goldens"]):
         print("test_charts: usage: test_charts.py [--update-goldens]",
@@ -432,7 +461,7 @@ def main(argv):
         return 0
     for leg in (leg_determinism, leg_code_audit, leg_geometry, leg_placer,
                 leg_absence, leg_provenance, leg_numerals, leg_trace,
-                leg_css):
+                leg_css, leg_keys):
         leg()
     if fails:
         print("test_charts: FAIL — %s" % ", ".join(fails), file=sys.stderr)

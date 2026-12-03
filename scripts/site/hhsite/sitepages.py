@@ -23,9 +23,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import (components, derive, glossary, meta, origins, pages,
-               phasefigs, publication, raster, reader, records, scope,
-               sentences, sitekeys, tokparse)
+from . import (components, derive, extpages, glossary, meta, origins,
+               pages, phasefigs, publication, raster, reader, records,
+               scope, sentences, sitekeys, tokparse)
 from .charts import envelope
 from .components import (ESC, absent_block, cost_axis_svg, figure,
                          interval_svg, prov_attrs, receipt_rail,
@@ -878,7 +878,7 @@ def _method_values(v):
     return _tree_table(v)
 
 
-def method_page(sd, pkts, commit, live=None, public=False):
+def method_page(sd, pkts, commit, live=None, public=False, heads=None):
     """`/method/` — each section renders from its pinned input or its
     designed absent state; in the public profile a section whose phase
     is not live (no pinning record) renders gated (REQ-LB-006)."""
@@ -908,6 +908,10 @@ def method_page(sd, pkts, commit, live=None, public=False):
         body.append('<section class="card span-6"><h2>%s</h2>%s'
                     '</section>' % (ESC(s["name"]), inner))
     body.append('</div>')
+    # R8.17 (REQ-LB-233; note 48 F14): chart (g), the pipeline with its
+    # phase × station instance rows
+    body.append(extpages.pipeline_figure(m, heads or {}, live, public,
+                                         commit, "../"))
     # REQ-LE-008 (Q-L17): the Claude Code disclosure on Method as on About
     body.append(reader.claude_code_section(_terms_record()))
     return pages.shell("Method", "method/", "".join(body),
@@ -916,7 +920,7 @@ def method_page(sd, pkts, commit, live=None, public=False):
                                     commit))
 
 
-def spend_page(sd, pkts, commit):
+def spend_page(sd, pkts, commit, rollup_live=False, p2_live=False):
     claims = json.loads(sd["claims.json"])["body"]
     sp = json.loads(sd["spend.json"])["body"]
     rows = []
@@ -952,6 +956,15 @@ def spend_page(sd, pkts, commit):
             absent_block(sp["compute"]["reason"], sp["compute"]["awaits"],
                          "a compute-cost schema landing",
                          bars=("w-wide", "w-mid")),
+            # R8.17 (REQ-LB-232/012; note 48 F13): with no rollup, the
+            # per-arm model spend already pinned, labelled partial
+            "" if rollup_live or not p2_live else "".join((
+                "<h2>Partial: per-arm model spend only</h2>",
+                '<p class="prose">The program rollup is not yet published; '
+                'until it is, the per-arm model spend of phase 2 is the only '
+                'later spend shown, and it is not a round total.</p>',
+                phasefigs.fig_cost_p2(json.loads(sd["tfp.json"])["body"],
+                                      _receipt(pkts["p2-fp"], commit)))),
             '<h2>Bound 10 — verbatim from the record</h2>',
             '<p class="prose">%s</p>' % _span(sp["bound_10"]),
             '<p class="prose">Re-attempt share (descriptive, no '
@@ -1180,44 +1193,62 @@ def unit_fragment(unit, live, public, render_live, heading):
     return _FRAGMENT % (unit, inner)
 
 
-def external_panel(live, public, prefix):
+def external_panel(live, public, prefix, sd=None, which="phase-2"):
     """The External-reference panel on /phase-2/ and /phase-4/ (note 49
-    F14 (4)). Live content is the label and the way to the unit's page;
-    the HF values are R8.17's (from external.json)."""
+    F14 (4)). Live content is the label, the record's release (and on
+    phase 4 its native-port statement, REQ-LA-112) and the way to the
+    unit's page (R8.17)."""
     return unit_fragment(
         "external", live, public,
         lambda: ('<h2>%s</h2><p class="prose">%s</p>'
-                 '<p class="small"><a href="%sexternal/">%s →</a></p>'
+                 '<p class="small"><a href="%sexternal/">%s →</a></p>%s'
                  % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL), prefix,
-                    ESC(pages.EXTERNAL_TITLE))),
+                    ESC(pages.EXTERNAL_TITLE),
+                    extpages.external_panel_body(sd, which))),
         pages.EXTERNAL_TITLE)
 
 
-def spend_rollup_fragment(live, public, heads):
+def spend_rollup_fragment(live, public, heads, sd=None, pkts=None,
+                          commit=None):
     """The /spend/ rollup section, gated on the `spend` unit (note 49
-    F14 (4)); the phase-1 sections stay on the phase-1 record. The
-    rollup's lines and totals are R8.17's (from the spend rollup)."""
+    F14 (4)); the phase-1 sections stay on the phase-1 record. R8.17
+    (REQ-LB-232): chart (f) and the ledger from the committed rollup."""
     head = heads.get("spend")
     return unit_fragment(
         "spend", live, public,
-        lambda: ('<h2>Program spend rollup</h2><p class="prose">'
-                 'published under %s</p>'
-                 % (ESC(head[0]) if head else "no publication record "
-                    "(internal)")),
+        lambda: '%s<p class="small">%s</p>' % (
+            extpages.spend_body(sd, pkts, commit),
+            ESC("published under %s" % head[0]) if head else
+            "internal — no publication record"),
         "Program spend rollup")
 
 
-def external_page(claims, heads, calib):
-    """`/external/` while live (REQ-LH-021): the heading, A2's label and
-    the record that publishes the unit. R8.17 renders the reference."""
+def external_page(sd, pkts, commit, heads, calib):
+    """`/external/` while live (REQ-LH-021): the heading, A2's label, the
+    record that publishes the unit and R8.17's reference renders."""
+    claims = json.loads(sd["claims.json"])["body"]
     head = heads.get("external")
     body = ('<h1 class="display-2">%s</h1><p class="prose">%s</p>'
-            '<p class="small">%s</p>'
+            '<p class="small">%s</p>%s'
             % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL),
                ESC("published under %s" % head[0]) if head
-               else "internal — no publication record"))
+               else "internal — no publication record",
+               extpages.external_body(sd, pkts, commit, "../")))
     return pages.shell(pages.EXTERNAL_TITLE, "external/", body,
                        _labels(claims), "external", calib=calib)
+
+
+def _with_ext_group(html, sd, ext_live, public):
+    """R8.17 (REQ-LB-225; note 48 F9): the P2 grid's separated external
+    group — the HF board's counts on the same task rows — as an
+    ``external`` unit fragment, only beside a rendered grid."""
+    if not isinstance(json.loads(sd["phase2.json"])["body"]["per_task"],
+                      list):
+        return html
+    return with_fragment(html, unit_fragment(
+        "external", ext_live, public,
+        lambda: extpages.p2_external_group(sd), "External reference · "
+        "same tasks"))
 
 
 HISTORY_BAND = '<h2>History — '
@@ -1452,7 +1483,7 @@ def _lb_data_table(rows):
     lines = []
     for r in rows:
         th, pops, cst = r["theta"], r["populations"], r["costs"]
-        lines.append(("<b>%s</b> — θ (joint)" % r["id"], _iv_text(th)))
+        lines.append(("%s — θ (joint)" % r["id"], _iv_text(th)))
         lines.append(("  θ bounds (all-planned)",
                       '<span class="micro">[%s, %s]</span>'
                       % (_span(th["bounds"]["low"]),
@@ -1599,9 +1630,7 @@ def frontier_page(sd, pkts, commit):
     trows = []
     for e in entries:
         r = by_id[e["id"]]
-        trows.append(("<b>%s</b> %s"
-                      % (e["id"], components.monogram(e["monogram"],
-                                                    e["name"])),
+        trows.append(("%s %s" % (e["id"], e["monogram"]),  # plain key
                       "%s · %s · pareto %s"
                       % (_span(r["theta"]["point"]),
                          _span(r["costs"]["model_spend_only"]
@@ -1813,7 +1842,7 @@ def pilot_page(sd, pkts, commit):
     for e in ordered:
         a = e["body"]
         drows.extend([
-            ("<b>%s</b> — tokens / calls" % e["arm"],
+            ("%s — tokens / calls" % e["arm"],
              '%s / %s' % (_span(a["tokens"]), _span(a["calls"]))),
             ("  cached share / proxy rewrites",
              '%s / %s' % (_span(a["cached_share_ppm"]),
@@ -1887,7 +1916,7 @@ def quote_page(sd, pkts, commit):
              '</table>' % "".join(rows))
     drows = []
     for r in q["rows"]:
-        drows.append(("<b>%s</b> — arms" % r["row_id"]["text"],
+        drows.append(("%s — arms" % r["row_id"]["text"],
                       ", ".join(a["text"] for a in r["arms"])))
     for c in q["compute"]:
         drows.append(("compute — %s" % c["window"]["text"],
@@ -2171,7 +2200,7 @@ def fp_trial_page(trial, ds, scans, claims, pkts, commit):
              if "text" in trial["repair_class"]
              else _absent_span(trial["repair_class"]))]
     for a in trial["attempts"]:
-        rows.append(("<b>attempt %s</b> — verdict" % a["attempt"]["v"],
+        rows.append(("attempt %s — verdict" % a["attempt"]["v"],
                      _span(a["verdict"])))
         rows.append(("  disposition", _span(a["disposition"])))
         rows.append(("  phases", " · ".join(
@@ -2377,9 +2406,7 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
         'plain-language result, chart and integrity panel</p>' % pre]
     if path in ("phase-2/fp/", "phase-2/fp/tasks/"):
         if path != "phase-2/fp/":
-            body.append('<p class="small">the per-task grid awaits the '
-                        'per-trial outcome records; the packet structure '
-                        'follows</p>')
+            body.append(_p2_grid(sd, pre))
         body.extend(["<h2>Arms</h2>", _p2_arm_table(p), _full_record([
             '<h3>Exploratory family</h3><p class="meta">%s · %s</p>'
             % (_tree_cell(p["exploratory_family"].get("id")),
@@ -2406,6 +2433,23 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
                        calib=_calib(pkts["_digest"], len(pkts["inputs"]),
                                     commit),
                        noindex="/trial/" in path)
+
+
+def _p2_grid(sd, pre):
+    """R8.17 (REQ-LB-303/225/226; note 48 F9): the P2 per-task grid from
+    the outcome records, or its typed absence (reason · awaits · gate) as
+    an inline line — a live first-pass page carries no absent block
+    (REQ-LB-002)."""
+    pt = json.loads(sd["phase2.json"])["body"]["per_task"]
+    if isinstance(pt, list):
+        return "".join((
+            "<h2>Per-task grid</h2>",
+            '<p class="prose">Tasks in byte-lexicographic order, never '
+            'sorted by outcome; five attempts per cell in slot order '
+            '(filled solved, hollow not solved, hatched an unscored slot); '
+            'the cell tint repeats the count of filled pips.</p>',
+            extpages.p2_grid(sd, pre)))
+    return extpages.absence_line(pt, "per-task grid")
 
 
 _ARM_TREES = (("completion", "completion"),
@@ -3079,8 +3123,9 @@ def _p4c_completion_section(p, pkts, publications=(), commit=None):
         transcripts="transcripts — the sanitized p4c run-root archive "
                     "landed on the public HF dataset "
                     "(docs/build/reports/archive/2026-11-28-p4-p4c-*.json)",
-        dating=_publication_dating(publications, pkts,
-                                   "p4c-confirm-completion"),
+        dating="%s%s" % (_publication_dating(publications, pkts,
+                                             "p4c-confirm-completion"),
+                         extpages.completion_auth_line(p)),
         publications=publications, figures=_p4c_figures(p, pkts, commit),
         correction=(  # R8.14: DF-R8.8-1's dated correction, cited here
             '<p class="meta" data-correction="RC-14">Record correction '
@@ -3418,10 +3463,12 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "glossary/": lambda: glossary_page(claims, calib()),
         "phase-1/": lambda: phase1_page(bodies, pkts, commit),
         "method/": lambda: method_page(bodies, pkts, commit, live=live,
-                                       public=public),
+                                       public=public, heads=heads),
         "spend/": lambda: with_fragment(
-            spend_page(bodies, pkts, commit),
-            spend_rollup_fragment(ulive["spend"], public, heads)),
+            spend_page(bodies, pkts, commit, rollup_live=ulive["spend"],
+                       p2_live=fp_live),
+            spend_rollup_fragment(ulive["spend"], public, heads, bodies,
+                                  pkts, commit)),
         "limits/": lambda: limits_page(bodies, pkts, commit),
         "changelog/": lambda: changelog_page(bodies, pkts, commit,
                                              publications),
@@ -3429,12 +3476,15 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "about/": lambda: about_page(bodies, pkts, commit),
         "phase-2/": lambda: with_fragment(
             phase2_page(bodies, pkts, commit),
-            external_panel(ulive["external"], public, "../")),
+            external_panel(ulive["external"], public, "../", bodies,
+                           "phase-2")),
         "phase-2/fp/": lambda: leaderboard_page(bodies, pkts, commit),
         "phase-2/fp/frontier/": lambda: frontier_page(bodies, pkts,
                                                      commit),
         "phase-2/fp/noise/": lambda: noise_page(bodies, pkts, commit),
-        "phase-2/fp/tasks/": lambda: fp_tasks_page(bodies, pkts, commit),
+        "phase-2/fp/tasks/": lambda: _with_ext_group(
+            fp_tasks_page(bodies, pkts, commit), bodies, ulive["external"],
+            public),
         "phase-2/fp/trial/": lambda: fp_trial_index(bodies, pkts,
                                                    commit),
         "phase-2/pilot/": lambda: pilot_page(bodies, pkts, commit),
@@ -3443,8 +3493,10 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "phase-3/": lambda: phase3_page(bodies, pkts, commit),
         "phase-4/": lambda: with_fragment(
             phase4_page(bodies, pkts, commit, publications=publications),
-            external_panel(ulive["external"], public, "../")),
-        "external/": lambda: external_page(claims, heads, calib()),
+            external_panel(ulive["external"], public, "../", bodies,
+                           "phase-4")),
+        "external/": lambda: external_page(bodies, pkts, commit, heads,
+                                           calib()),
     }
     for path, title, absent, section in pages.URL_MAP:
         if path == "specimen/":

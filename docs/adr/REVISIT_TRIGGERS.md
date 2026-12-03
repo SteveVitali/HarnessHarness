@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_254 ADRs: 202 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_255 ADRs: 203 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -238,6 +238,7 @@ _254 ADRs: 202 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0468 | Reopen when the external unit is published (home card 1's HF markers, the teaser's live body), when R8.18's probe measures A1 or A11 failing, when the terms record is re-read (the gateway entry's date wording may change), when a new results page joins the labels map (the F5 template check applies to it), or when the site origin changes (`origins.json` `site_origin`). |
 | ADR-0469 | Reopen when GATE-G41 rules on the public specimen, or when a real result equals a specimen value. |
 | ADR-0470 | Reopen when the operator authorizes a pin for the 220 stores, when a newer HF release is adopted through its gate, when `p4c-main-driver.py` changes, or when GAP-DX1 results land. |
+| ADR-0471 | Reopen when DF-R8.17-1's new external-record version is pinned, when GATE-G43 lands the batch-1 inputs, or when GAP-DX1 results land. |
 
 ## Fired-and-answered triggers (BL-48)
 

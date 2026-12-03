@@ -33,5 +33,12 @@
     "B": {"monogram": "SB", "name": "specimen arm B"},
     "X": {"monogram": "SX", "name": "specimen external reference"},
     "Z": {"monogram": "SZ", "name": "specimen arm, value absent"}
+  },
+  "spend_note": "R8.17 (REQ-LB-232; note 48 F13): chart (f)'s row marks, keyed by the spend rollup's round text, plus the program total and the authorized envelopes — never a harness.",
+  "spend": {
+    "6": {"monogram": "R6", "name": "Round 6"},
+    "7": {"monogram": "R7", "name": "Round 7"},
+    "program": {"monogram": "PT", "name": "program total"},
+    "envelope": {"monogram": "EN", "name": "authorized envelope"}
   }
 }

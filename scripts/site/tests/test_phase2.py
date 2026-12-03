@@ -15,6 +15,10 @@ check-site.sh's — proven here at generator/test level):
   public      frozen p2-fp + record: /phase-2/ + fp pages live; the
               fixture-backed pages stay publication-pending (R8.8)
   conditional a dropped-'descriptive' band label fails the leg      (AC-2)
+  per-task    R8.17 (REQ-LA-002, REQ-LB-303/225/226): the grid projected
+              from the W4/W4x outcome records equals p2-fp seed_material
+              under lexicographic task order; a permuted record refuses;
+              rendered rows stay lexicographic, never by outcome
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
@@ -309,6 +313,71 @@ def leg_goldens(tmp):
             ok("goldens-%s" % name, "byte-equal committed golden")
 
 
+OVERLAY = SITE / "fixtures" / "overlay-lp1.json"
+
+
+def leg_per_task(tmp):
+    """R8.17: the P2 per-task grid's order proof on the committed
+    records (through the internal-only LP1 register overlay)."""
+    from hhsite import unitdata
+    ov = json.loads(OVERLAY.read_text())
+    _cfg, ins = packets.load_inputs(SITE / "config" / "inputs.json", ROOT,
+                                    overlay=ov)
+    by = {i.id: i for i in ins}
+    rows = unitdata.phase2(ins)["per_task"]
+    tasks = [r["task"]["text"] for r in rows]
+    if tasks != sorted(tasks) or len(tasks) != 10:
+        fail("per-task", "rows not the ten tasks in byte order: %r" % tasks)
+    for arm, iid in unitdata.P2_ARMS:
+        cells, _src = unitdata._seed_cells(by["p2-fp"], arm)
+        got = [[len([c for c in r["arms"][arm] if c["outcome"].get("v")
+                     is True]), len(r["arms"][arm])] for r in rows]
+        if got != cells:
+            fail("per-task", "%s cells %r != seed_material %r"
+                 % (arm, got, cells))
+        reps = [[c["replicate"]["v"] for c in r["arms"][arm]] for r in rows]
+        if any(x != sorted(x) for x in reps):
+            fail("per-task", "%s pips not in replicate order" % arm)
+    # a permuted record: two tasks' slots swap labels for one arm — the
+    # projection refuses (the order key changed), never renders
+    w4x = by["p2-w4x-outcomes"]
+    orig = w4x.doc
+    w4x.doc = json.loads(json.dumps(orig))
+    a, b_ = tasks[0], tasks[3]
+    for s_ in w4x.doc["slots"].values():
+        if s_["arm"] == "pi" and s_["task"] in (a, b_):
+            s_["task"] = b_ if s_["task"] == a else a
+    try:
+        unitdata.phase2(ins)
+        fail("per-task", "a permuted outcome record was projected")
+    except values.Refusal as e:
+        ok("per-task-mutation", "permuted record refused: %s" % str(e)[:70])
+    w4x.doc = orig
+    # an outcome-sorted order would differ from the byte order the page
+    # renders (REQ-LB-226): the rendered grid's rows are the sorted ids
+    import subprocess
+    out = Path(tmp) / "pt"
+    r = subprocess.run([sys.executable, str(SITE / "build.py"),
+                        "--inputs-overlay", str(OVERLAY), "--out",
+                        str(out)], capture_output=True, text=True)
+    h = (out / "phase-2" / "fp" / "tasks" / "index.html").read_text() \
+        if r.returncode == 0 else ""
+    grid = h.split('aria-label="phase 2 per-task grid"', 1)[-1]
+    shown = re.findall(r'<th scope="row" class="name"><span[^>]*>([^<]+)'
+                       r'</span>', grid.split("</table>", 1)[0])
+    by_outcome = sorted(tasks, key=lambda t: -sum(
+        c[0] for arm, _i in unitdata.P2_ARMS for c in [unitdata._seed_cells(
+            by["p2-fp"], arm)[0][tasks.index(t)]]))
+    if shown != tasks or by_outcome == tasks:
+        fail("per-task", "rendered rows %r are not the byte order" % shown)
+    elif 'data-unit="external"' not in h:
+        fail("per-task", "the grid's external group fragment is missing")
+    else:
+        ok("per-task", "10 tasks in byte order; cells == seed_material for "
+           "3 arms; pips in replicate order; the page renders that order "
+           "with its external group")
+
+
 def main():
     if len(sys.argv) > 1:
         print("test_phase2: usage: test_phase2.py", file=sys.stderr)
@@ -319,6 +388,7 @@ def main():
         leg_pages(tmp)
         leg_public(tmp)
         leg_goldens(tmp)
+        leg_per_task(tmp)
     print("test_phase2: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

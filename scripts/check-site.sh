@@ -953,6 +953,12 @@ for _n in (1, 2, 3, 4):
                          for m in ("recorded_at", "gate_row")):
         bad.append("%s: the kicker's date and gate do not cite the head "
                    "publication record %s" % (_rel, _hd[0]))
+    # R8.17 (DF-R8.15-4): the head record's recorded_at is when that
+    # record was written (a restore or supersession), not the phase's
+    # first publication — the kicker never leads it with "published"
+    elif _hd and re.search(r"published\s*<span", _k.group(1)):
+        bad.append("%s: the kicker calls the head record's recorded_at a "
+                   "publication date" % _rel)
 bad.extend(CHARTS["provenance"])
 # R8.14 (REQ-LA-003 → REQ-LB-105; note 43 F2): no P2 Δ interval without
 # a registered source — on every phase-2 page outside its verbatim Full
@@ -963,6 +969,29 @@ for _rel, _h in sorted(htmls.items()):
     if _rel.startswith("phase-2/"):
         bad.extend("%s: %s" % (_rel, w)
                    for w in sp.phasefigs.delta_guard(_h, _tfp))
+# R8.17 (REQ-LB-217/231/250/339; ADR-0471): the external-styling sub-check
+# — an element citing an hh-external-reference/1 record is drawn in the
+# outline register in a row labelled "(external)", never linked to an HH
+# mark, never on a cost axis, never beside HH pass^5/pass@5
+_EXT_SCHEMA = {}
+
+
+def _is_ext(path):
+    """"ext" | "gap" | None — the record kind a data-src path names."""
+    if path not in _EXT_SCHEMA:
+        f = root / path
+        try:
+            sch = json.loads(f.read_text()).get("schema") \
+                if f.suffix == ".json" else None
+        except (OSError, ValueError, AttributeError):
+            sch = None
+        _EXT_SCHEMA[path] = {"hh-external-reference/1": "ext",
+                             "hh-gap-analysis/1": "gap"}.get(sch)
+    return _EXT_SCHEMA[path]
+
+
+for _rel, _h in sorted(htmls.items()):
+    bad.extend("%s: %s" % (_rel, w) for w in chart_audit.external(_h, _is_ext))
 if bad:
     for b in bad[:8]:
         fail("provenance", b)
@@ -1478,7 +1507,7 @@ else:
 # ── leg 14: hygiene — no local paths, fixtures in public, secrets ──────
 bad = []
 NAMED_DS = publication.named_dataset_refs(records)
-ESCAPED_MARKUP = re.compile(r"&lt;/?(span|b|svg|a|code)\b")
+ESCAPED_MARKUP = re.compile(r"&lt;/?(span|b|svg|a|code|i|em|strong)\b")
 SECRET_RES = [
     r"ghp_[A-Za-z0-9]{20,}", r"gho_[A-Za-z0-9]{20,}",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"AKIA[0-9A-Z]{16}",
@@ -1517,6 +1546,14 @@ for where, t in scan.items():
     for m in re.finditer(
             r"mock preview|internal preview|INTERNAL PREVIEW", t):
         bad.append("%s: preview marker %r" % (where, m.group(0)))
+    # R8.8 (REQ-LB-011; note 46 F16): escaped tag markup in a rendered
+    # page is markup passed into an escaping parameter. R8.17 (DF-R8.15-4):
+    # every page, fixture pages included — the whole-page skip below hid
+    # the internal /phase-2/pilot/ and /phase-2/quote/ tables.
+    if where.endswith(".html"):
+        for m in ESCAPED_MARKUP.finditer(t):
+            bad.append("%s: escaped markup %r in visible text"
+                       % (where, m.group(0)))
     # R8.15: /how-to-read/ is excused its label only — the scans below
     # still read it; the phase fixture pages keep their whole-page skip
     if where in FIXTURE_PAGES and where != "site:how-to-read/index.html":
@@ -1539,12 +1576,6 @@ for where, t in scan.items():
     for u in publication.unnamed_dataset_refs(hay, NAMED_DS)[:1]:
         bad.append("%s: dataset %s named by no publication record"
                    % (where, u[:80]))
-    # R8.8 (REQ-LB-011; note 46 F16): escaped tag markup in a rendered
-    # page is markup passed into an escaping parameter
-    if where.endswith(".html"):
-        for m in ESCAPED_MARKUP.finditer(t):
-            bad.append("%s: escaped markup %r in visible text"
-                       % (where, m.group(0)))
 if bad:
     for b in bad[:8]:
         fail("hygiene", b)

@@ -146,7 +146,8 @@ import sys
 p = sys.argv[1]; t = open(p).read()
 old = ('        "phase-2/": lambda: with_fragment(\n'
        '            phase2_page(bodies, pkts, commit),\n'
-       '            external_panel(ulive["external"], public, "../")),\n')
+       '            external_panel(ulive["external"], public, "../", bodies,\n'
+       '                           "phase-2")),\n')
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, ""))
 PY
@@ -241,7 +242,8 @@ import sys
 p = sys.argv[1]; t = open(p).read()
 old = ('        "phase-2/": lambda: with_fragment(\n'
        '            phase2_page(bodies, pkts, commit),\n'
-       '            external_panel(ulive["external"], public, "../")),\n')
+       '            external_panel(ulive["external"], public, "../", bodies,\n'
+       '                           "phase-2")),\n')
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, ""))
 PY
@@ -278,7 +280,8 @@ python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
 old = ('            phase4_page(bodies, pkts, commit, publications=publications),\n'
-       '            external_panel(ulive["external"], public, "../")),')
+       '            external_panel(ulive["external"], public, "../", bodies,\n'
+       '                           "phase-4")),')
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, '            phase4_page(bodies, pkts, commit, publications=publications),\n            ""),'))
 PY

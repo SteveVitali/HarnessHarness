@@ -20,6 +20,12 @@
 .m-ext-pt path { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
 .m-ext-int line { stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 3; }
 .m-floor rect { fill: var(--floor); stroke: var(--floor-edge); stroke-width: 1; }
+/* R8.17 (note 48 F13): chart (f) — the cumulative step, its range band
+   and the envelope caps; (REQ-LB-217) an external row's numerals */
+.ck-step { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.m-range rect { fill: var(--floor); stroke: var(--floor-edge); stroke-width: 1; stroke-dasharray: 3 2; }
+.m-cap line { stroke: var(--floor-edge); stroke-width: 2; stroke-dasharray: 3 2; }
+.ck .ext-v { fill: var(--ink-2); }
 .m-pip-on circle, .m-dot circle { fill: var(--ink); }
 .m-pip-off circle { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 .m-ring circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
@@ -42,7 +48,7 @@
 .display-0 { font: 600 2.75rem/1.08 var(--mono); letter-spacing: -0.025em; margin: 0 0 var(--sp-4); }
 @media (max-width: 600px) { .display-0 { font-size: 1.875rem; } }
 .strip { display: grid; grid-auto-flow: column; gap: var(--sp-4); }
-@media (max-width: 767px) { .strip { grid-auto-flow: row; } }
+@media (max-width: 767px) { .strip { grid-auto-flow: row; } .pipeline { grid-template-columns: 1fr; } }
 .findings-grid { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
 @media (min-width: 1024px) { .findings-grid { grid-template-columns: repeat(3, 1fr); } }
 .band { margin-top: var(--sp-10); }
@@ -132,3 +138,12 @@ blockquote.disclosure { margin: var(--sp-3) 0; padding-left: var(--sp-4); border
 /* monogram chip — 20×20 rounded, 2 chars, mono (REQ-XF-107) */
 .monogram { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--ink-2); border-radius: 5px; font: 600 0.6875rem/1 var(--mono); color: var(--ink); vertical-align: -5px; margin-right: var(--sp-1); }
 .page-kicker { font: 500 0.75rem/1.5 var(--mono); letter-spacing: 0.04em; color: var(--ink-3); margin: 0 0 var(--sp-2); max-width: 90ch; }
+/* R8.17 (note 48 F14): chart (g) — eight numbered stations in a row that
+   becomes a vertical rail at phone width; a gated station is square and
+   carries the needle edge; the instance table follows */
+.pipeline { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-2); padding: 0; margin: var(--sp-3) 0; }
+.pipeline .station { counter-increment: st; border-top: 2px solid var(--axis); padding-top: var(--sp-2); }
+.pipeline .station::before { content: counter(st); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: var(--sp-1); border: 1px solid var(--ink-3); border-radius: 50%; font: 600 0.6875rem/1 var(--mono); }
+.pipeline .station.gated::before { border-radius: 0; border: 2px solid var(--needle); }
+.pipeline .station .small { display: block; }
+.absence-line code { font-size: 0.8125rem; }
