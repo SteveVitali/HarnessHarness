@@ -602,6 +602,42 @@ def leg_producer_records():
                                      len(cases)))
 
 
+def leg_review():
+    """R8.18: hh-site-review/1 (REQ-LB-247) — good fixture + mutations."""
+    good_r = json.loads((FIX / "site-review-good.json").read_text())
+    expect("review", records.validate(good_r) == [], "good review validates")
+    fail = {"A5": ["p 3.10"]}
+    cases = [
+        ("a failing shot under a green verdict", [("/shots/0/fail", fail)],
+         "verdict"),
+        ("a red verdict that misnames its criteria",
+         [("/shots/0/fail", fail), ("/verdict", "red{A1}")], "verdict"),
+        ("five PNGs (Q-L40)", [("/pngs", good_r["pngs"] * 5)], "pngs"),
+        ("a PNG that is not a shot of the record",
+         [("/pngs/0/sha256", "f" * 64)], "pngs"),
+        ("an unknown criterion", [("/shots/0/fail", {"A13": ["x"]})],
+         "fail"),
+        ("a malformed shot id", [("/shots/0/id", "public@390")], "id"),
+        ("a rubric pass over a failing row",
+         [("/rubric/rows/9/pass", False)], "rubric"),
+        ("criteria without L", [("/criteria/L", DEL)], "criteria"),
+        ("a page missing one of its 12 shots", [("/shots/11", DEL)],
+         "12"),
+        ("a phone-layout pass at score 0",
+         [("/rubric/rows/9/score", 0)], "rubric"),
+        ("a renamed rubric dimension",
+         [("/rubric/rows/0/dimension", "x")], "rubric"),
+        ("a PNG path leaving the review directory",
+         [("/pngs/0/path", "docs/build/reports/site-review/../x.png")],
+         "pngs"),
+        ("a rubric that is not an object", [("/rubric", [])], "rubric"),
+    ]
+    for name, edits, needle in cases:
+        hit, errs = errs_contain(_mutate(copy.deepcopy(good_r), edits),
+                                 needle)
+        expect("review", hit, "%s refuses (%s)" % (name, errs[:1]))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="trec-")
     mod = _load_producer()
@@ -617,6 +653,7 @@ def main():
     leg_corrections_successors()
     leg_terms()
     leg_producer_records()
+    leg_review()
     if fails:
         print("test_records: %d failure(s)" % fails, file=sys.stderr)
         return 1

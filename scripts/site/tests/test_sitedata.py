@@ -514,8 +514,10 @@ def leg_figures():
         fail("figures", "unseparated interval is not an outline")
     cost = components.cost_axis_svg([(1.72, "x")])
     if "$0.01" not in cost or "$1" not in cost or "$100" not in cost \
-            or "cost-axis" not in cost:
-        fail("figures", "cost axis lacks labelled log ticks")
+            or "cost-axis" not in cost or not all(
+                28 <= float(v) <= 392 for v in re.findall(
+                    r'<text x="([^"]+)"', cost)):
+        fail("figures", "cost axis lacks labelled log ticks inside it")
     if components.PARETO_CAPTION.find("descriptive") < 0 \
             or "complete entries" not in components.PARETO_CAPTION:
         fail("figures", "Pareto caption not descriptive/complete-only")

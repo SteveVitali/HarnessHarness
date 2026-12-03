@@ -123,6 +123,15 @@ def _nav_current(href, path, section):
     return bool(section) and path.startswith(href)
 
 
+# R8.13: a page links kit.css only when its body uses a kit class
+# (REQ-LB-025); R8.18 — fragments spliced in later test the same set
+KIT_CLASSES = re.compile(r'class="(ck[ -]|display-0|strip|findings-grid|'
+                         r'band|fig-card|caveat|refusal|ladder|theme-pair|'
+                         r'data lb|toggle-row|frontier-mark|glossary|'
+                         r'disclosure|hero|chips|stamp-filter|monogram|'
+                         r'floor-band)')
+
+
 def shell(title, path, body, labels, section="", calib=None,
           noindex=False, viewer=False, connect_extra="", base=None):
     """Base template: head (theme init + hashed CSP + stylesheet), header
@@ -179,6 +188,7 @@ def shell(title, path, body, labels, section="", calib=None,
             "<header class=\"site-head\"><div class=\"shell\">"
             "<a class=\"brand\" href=\"%s\">"
             "<svg class=\"glyph\" role=\"img\" aria-label=\"HarnessHarness glyph\">"
+            "<title>HarnessHarness glyph</title>"  # R8.18 (F19 A6)
             "<use href=\"%sassets/glyphs.svg#hh-glyph\"/></svg>"
             "<span class=\"wordmark\">Harness<span class=\"w2\">Harness</span>"
             "<span class=\"wordmark-sub\">results</span></span></a>"
@@ -195,12 +205,7 @@ def shell(title, path, body, labels, section="", calib=None,
                '<meta name="robots" content="noindex">' if noindex else "",
                csp, THEME_INIT, p, p, p, p, p,
                ('<link rel="stylesheet" href="%sassets/kit.css">' % p  # R8.13
-                if re.search(r'class="(ck[ -]|display-0|strip|findings-grid|'
-                             r'band|fig-card|caveat|refusal|ladder|theme-pair|'
-                             r'data lb|toggle-row|frontier-mark|glossary|'
-                             r'disclosure|hero|chips|stamp-filter|monogram|'
-                             r'floor-band)', body)
-                else "") + (
+                if KIT_CLASSES.search(body) else "") + (
                    '<script src="%sassets/viewer.js" defer></script>' % p
                    if viewer else ""),
                p or "./", p, nav, banner, body, calib, foot, REPO_URL))

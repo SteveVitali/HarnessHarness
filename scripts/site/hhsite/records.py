@@ -6,7 +6,8 @@ at load, so a malformed record refuses the build (exit 2). Rust-produced
 schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
 summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017),
 ``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336), ``hh-external-reference/1``,
-``hh-gap-extract/1`` and ``hh-gap-analysis/1`` (R8.16); R8.21 adds its
+``hh-gap-extract/1`` and ``hh-gap-analysis/1`` (R8.16), ``hh-site-review/1``
+(R8.18; REQ-LB-247); R8.21 adds its
 schema here, never as a second codec (split review SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
@@ -646,6 +647,124 @@ def validate_deploy_verify(doc):
                     " | inconclusive{pages_unreachable}" % (v,))
     return errs
 
+
+# ── hh-site-review/1 (R8.18; REQ-LB-246/247; note 48 F19) ─────────────
+# The screenshot review record that scripts/site/review/shoot.py writes:
+# the probe findings of every shot (A1–A12, the breakpoint leg L, the
+# harness check H) with PNG hashes, the 320 px reflow probes, the
+# agent-read HF rubric and at most four committed PNGs (Q-L40). The
+# verdict is green only when no shot, reflow probe or rubric row fails.
+
+REVIEW_SCHEMA = "hh-site-review/1"
+REVIEW_KEYS = ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10",
+               "A11", "A12", "L")
+_FAIL_KEYS = ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10",
+              "A11", "A12", "H", "L")  # the verdict's order
+# F19's HF rubric: (dimension, HF baseline, HH target, must score 2 —
+# phone layout, typed absences, receipts, weight, accessibility)
+REVIEW_RUBRIC = (
+    ("First screen answers \"what did it find\"", 2, "2 at 1440 and 390",
+     False),
+    ("Uncertainty on every estimate", 2, "2", False),
+    ("Separation/tie semantics explicit and honest", 1, "2", False),
+    ("Per-task drill-down", 2, "2 once pinned", False),
+    ("Reliability view", 2, "2", False),
+    ("Noise view", 2, "2", False),
+    ("Cost view", 2, "2 (refusals where unmetered)", False),
+    ("Method transparency", 2, "2", False),
+    ("Visual polish", 2, ">= 2 (judged at the mock gate)", False),
+    ("Phone layout", 0, "2", True),
+    ("Typed absences and negative results at equal prominence", 1, "2", True),
+    ("Receipts per figure", 0, "2", True),
+    ("Weight and no-JS readability", 1, "2", True),
+    ("Accessibility", 0, "2", True),
+)
+REVIEW_CELLS = frozenset("@%s/%s/%s" % (w, t, st) for w in ("390", "768",
+                         "1440") for t in ("light", "dark")
+                         for st in ("collapsed", "expanded"))
+_SHOT_ID = re.compile(r"^[a-z]+:/\S*@\d+/(light|dark)/(collapsed|expanded)$")
+
+
+def _fail_errs(f, where):
+    if not isinstance(f, dict) or not all(
+            k in _FAIL_KEYS and isinstance(v, list) and v
+            and all(_text(x) for x in v) for k, v in f.items()):
+        return ["%s.fail: not a map of criterion → non-empty findings" % where]
+    return []
+
+
+@register(REVIEW_SCHEMA)
+def validate_site_review(doc):
+    errs = _keys(doc, "record", (
+        "browser", "commit", "criteria", "pngs", "probe", "producer",
+        "recipe", "recorded_at", "reflow", "rubric", "run", "schema",
+        "shot_window", "shots", "trees", "verdict"))
+    if errs:
+        return errs
+    if not (isinstance(doc["commit"], str) and _HEX40.match(doc["commit"])):
+        errs.append("commit: not a 40-hex commit")
+    stamps = list(doc["shot_window"] or [None])
+    stamps.append(doc["recorded_at"])
+    if not all(isinstance(t, str) and _UTC.match(t) for t in stamps):
+        errs.append("recorded_at/shot_window: not date -u timestamps")
+    errs.extend(_ref_errs(doc["producer"], "producer", False))
+    errs.extend(_ref_errs(doc["probe"], "probe", False))
+    if sorted(doc["criteria"]) != sorted(REVIEW_KEYS):
+        errs.append("criteria: not A1–A12 and L")
+    shas, bad, cells = {}, set(), {}
+    for n, s in enumerate(doc["shots"] or [None]):
+        w = "shots[%d]" % n
+        e = _keys(s, w, ("fail", "id", "m", "page_h", "png_sha256", "size"))
+        if not e and not (_SHOT_ID.match(str(s["id"]))
+                          and _HEX64.match(str(s["png_sha256"]))):
+            e.append("%s: id or png_sha256 malformed" % w)
+        e.extend([] if e else _fail_errs(s["fail"], w))
+        errs.extend(e)
+        if not e:
+            shas[s["id"]] = s["png_sha256"]
+            bad.update(s["fail"])
+            page, cell = s["id"].rsplit("@", 1)
+            cells.setdefault(page, set()).add("@" + cell)
+    if any(c != REVIEW_CELLS for c in cells.values()):
+        errs.append("shots: a page lacks one of its 12 width × theme × "
+                    "state shots")
+    for n, s in enumerate(doc["reflow"]):
+        e = _keys(s, "reflow[%d]" % n, ("fail", "id"))
+        e.extend([] if e else _fail_errs(s["fail"], "reflow[%d]" % n))
+        errs.extend(e)
+        bad.update([] if e else s["fail"])
+    rub = doc["rubric"] if isinstance(doc["rubric"], dict) else {}
+    errs.extend(_keys(doc["rubric"], "rubric",
+                      ("note", "pass", "rows", "scorer")))
+    rows = rub.get("rows")
+    if not (isinstance(rows, list) and len(rows) == len(REVIEW_RUBRIC)
+            and all(not _keys(r, "row", ("basis", "dimension",
+                                         "hf_baseline", "hh_target", "pass",
+                                         "score"))
+                    and [r["dimension"], r["hf_baseline"], r["hh_target"]]
+                    == [d, b, t] and r["score"] in (0, 1, 2)
+                    and r["pass"] is (r["score"] >= b
+                                      and (r["score"] == 2 or not m2))
+                    for r, (d, b, t, m2) in zip(rows, REVIEW_RUBRIC))
+            and rub.get("pass") is all(r["pass"] for r in rows)):
+        errs.append("rubric: 14 scored rows whose pass flags give its pass")
+    pngs = doc["pngs"]
+    if not isinstance(pngs, list) or len(pngs) > 4 or any(
+            _keys(p, "png", ("path", "sha256", "shot"))
+            or not isinstance(p["path"], str) or ".." in p["path"]
+            or not p["path"].startswith("docs/build/reports/site-review/")
+            or not p["path"].endswith(".png")
+            or shas.get(p["shot"]) != p["sha256"] for p in pngs):
+        errs.append("pngs: at most four (Q-L40), each a shot of this record "
+                    "under docs/build/reports/site-review/")
+    named = [k for k in _FAIL_KEYS if k in bad]
+    if rub.get("pass") is not True:
+        named.append("rubric")
+    want = "red{%s}" % ",".join(named) if named else "green"
+    if doc["verdict"] != want:
+        errs.append("verdict %r != %r from the shots and rubric"
+                    % (doc["verdict"], want))
+    return errs
 
 # ── hh-external-reference/1 (R8.16; REQ-LA-101…116/214; note 44 F13) ──
 # The HF board as a labelled external reference. Shape and the typed

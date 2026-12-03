@@ -454,7 +454,13 @@ def leg_goldens(live, stage0, update):
     """Fragments compare with the source commit of their receipt links
     normalized — a golden pins the render, not the commit it ran at."""
     bad = []
-    for name, frag in sorted(fragments(live, stage0).items()):
+    frags = fragments(live, stage0)
+    for svg in re.findall(r"<svg class=\"ck .*?</svg>",
+                          frags["fig-spend-steps.html"], re.S):
+        if not -1 < svg.find('class="ck-step"') < svg.find('class="num"'):
+            bad.append("fig-spend-steps: the step is not drawn beneath "
+                       "its row labels (R8.18)")
+    for name, frag in sorted(frags.items()):
         frag = BLOB.sub("/blob/<commit>/", frag)
         f = GOLD / name
         if not frag:

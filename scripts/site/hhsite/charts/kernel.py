@@ -163,11 +163,13 @@ def _row(row, axis, r, top, track):
     cx, grew = r["chip"], False
     if row["mono"] not in monograms():
         raise GuardError("monogram %r is not registered" % row["mono"])
-    out = ['<rect class="ck-sel" x="%s" y="%s" width="%s" height="%s"/>'
-           % (geom.px(cx - 60), geom.px(top + 10), geom.px(
-               r["w"] - cx + 20), geom.px(r["row_h"] - 20))
-           ] if row.get("selected") else []
-    out += ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
+    box = ['<rect class="ck-sel" x="%s" y="%s" width="%s" height="%s"/>'
+           % (geom.px(cx - 60), geom.px(top + 10), geom.px(r["w"] - cx + 20),
+              geom.px(r["row_h"] + g - 20)) for g in (0, GROW)]
+
+    def sel(grown):  # R8.18: the box grows with its row (second-line note)
+        return [box[grown]] if row.get("selected") else []
+    out = ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
             % (geom.px(cx), geom.px(y_lab - 120)),
             _text("mono", cx + 110, y_lab, row["mono"]),
             _text("ck-name", cx + 300, y_lab, row["name"])]
@@ -184,7 +186,7 @@ def _row(row, axis, r, top, track):
         grew = trow == 1
         out.append(_text(cls, x0 if grew else tx,
                          y_trk + (SECOND if grew else 40), text, attrs))
-        return "".join(out), grew
+        return "".join(sel(grew) + out), grew
     lo = max(r["value"][0], cx + 300 + geom.text_width(row["name"], SIZE))
     (vx, vrow, _l), = place.place(
         [(r["value"][1] - w if r["align"] == "end" else r["value"][0],
@@ -233,7 +235,7 @@ def _row(row, axis, r, top, track):
     if not row.get("bound_only"):
         out.append(marks.mark(row.get("point_mark", "needle"), pos(p), y_trk,
                               p))
-    return "".join(out), grew
+    return "".join(sel(grew) + out), grew
 
 
 def row_chart(spec, render):
@@ -272,8 +274,9 @@ def row_chart(spec, render):
                                         *track),
                           top + (140 if r["align"] == "start" else 300)))
         top += r["row_h"] + (GROW if grew else 0)
-    if len(steps) > 1:  # R8.17 (note 48 F13): a cumulative step line
-        body.append('<path class="ck-step" d="M%s %s%s"/>' % (
+    if len(steps) > 1:  # R8.17 (note 48 F13): a cumulative step line,
+        # drawn beneath the rows so no label is struck through (R8.18)
+        body.insert(0, '<path class="ck-step" d="M%s %s%s"/>' % (
             geom.px(steps[0][0]), geom.px(steps[0][1]), "".join(
                 "V%sH%s" % (geom.px(y), geom.px(x)) for x, y in steps[1:])))
     body.insert(0, axes.axis_svg(spec["axis"], track[0], track[1], r["top"],

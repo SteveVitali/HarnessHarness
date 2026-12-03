@@ -308,13 +308,14 @@ def cost_axis_svg(marks, lo_usd=0.01, hi_usd=100.0, label="cost — log scale",
         raise GuardError("log cost axis needs 0 < lo < hi")
     lo_l, hi_l = math.log10(lo_usd), math.log10(hi_usd)
     span = hi_l - lo_l
-    x = lambda v: 8 + (math.log10(v) - lo_l) / span * (width - 16)
+    pad = 28  # R8.18: an end label centred on its tick stays inside
+    x = lambda v: pad + (math.log10(v) - lo_l) / span * (width - 2 * pad)
     y = height - 18
     parts = ['<svg class="needle-fig cost-axis" width="%d" height="%d" '
              'role="img" aria-label="%s" viewBox="0 0 %d %d">'
              % (width, height, ESC(label), width, height)]
-    parts.append('<line x1="8" y1="%.1f" x2="%d" y2="%.1f" '
-                 'stroke="var(--ink-2)" stroke-width="1"/>' % (y, width - 8, y))
+    parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var('
+                 '--ink-2)" stroke-width="1"/>' % (pad, y, width - pad, y))
     e0, e1 = int(math.floor(lo_l)), int(math.ceil(hi_l))
     for e in range(e0, e1 + 1):
         usd = 10.0 ** e

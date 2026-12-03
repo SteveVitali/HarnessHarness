@@ -1260,6 +1260,12 @@ def with_fragment(html, fragment):
     band, after every current block and fragment)."""
     if html.count("</main>") != 1:
         raise Refusal("unit fragment: page lacks one </main>")
+    kit = re.search(r'href="([^"]*)assets/site\.css">', html)
+    if pages.KIT_CLASSES.search(fragment) and kit \
+            and 'assets/kit.css"' not in html:  # R8.18: chart (f) on /spend/
+        html = html.replace(kit.group(0), '%s<link rel="stylesheet" href='
+                            '"%sassets/kit.css">' % (kit.group(0),
+                                                     kit.group(1)), 1)
     if html.count(HISTORY_BAND) == 1:
         return html.replace(HISTORY_BAND, "%s%s" % (fragment, HISTORY_BAND))
     return html.replace("</main>", "%s</main>" % fragment)

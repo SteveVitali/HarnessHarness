@@ -66,6 +66,18 @@ equals `p2-fp`'s `seed_material` in byte task order), chart (f) on
 batch-1 register as an internal-only overlay; check-site's provenance leg
 runs the external-styling sub-check (`charts.audit.external`).
 
+R8.18 adds the screenshot review tool `review/shoot.py` (note 48 F2,
+F19; REQ-LB-246/247): stdlib Python driving an operator-installed
+headless Chrome over the DevTools pipe — outside CI and the site build,
+not a repository dependency. Every page renders in a same-origin iframe
+of 390/768/1440 px (the window never below 500 px) × `#theme=` ×
+`#open=all`, served on 127.0.0.1 only; `review/probe.js` measures A1–A8,
+A11, A12 and the breakpoint leg L, A9 is check-site's budgets leg, A10
+the console's CSP messages, and a 320 px probe records reflow. `record`
+folds the agent-read HF rubric and at most four PNGs (Q-L40) into
+`docs/build/reports/site-review/<date>-review.json` (`hh-site-review/1`,
+codec in `records.py`). No Chrome → `skipped(chrome_absent)`, exit 3.
+
 ## Layout
 
 - `assets/` — `tokens.css` (both themes, all token roles, 8-slot series
@@ -135,6 +147,9 @@ python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs,
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/build.py --inputs-overlay scripts/site/fixtures/overlay-lp1.json --out <dir>  # the post-LP1 preview (internal)
 python3 scripts/site/tests/test_extpages.py   # R8.17 battery (--update-goldens rewrites golden/r817/)
+python3 scripts/site/review/shoot.py shoot --work <dir>     # review run: PNGs + run.json (all profiles)
+python3 scripts/site/review/shoot.py record --work <dir> --rubric <file> [--png <shot id>]…  # the record
+python3 scripts/site/review/test_shoot.py                    # tool battery + fixture self-test (local)
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock
 python3 scripts/site/build_mock.py --out <dir> --profile all-absent \
     --manifest scripts/site/golden/all-absent.manifest          # regen golden

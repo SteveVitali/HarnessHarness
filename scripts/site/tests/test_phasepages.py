@@ -302,6 +302,17 @@ def leg_optimism():
     if "m-floor" in h or "optimism" in "".join(re.findall(
             r"<svg .*?</svg>", h, re.S)):
         bad.append("an optimism band or text drawn as geometry")
+    # R8.18: the selection box holds its second-line note (the box's
+    # bottom edge struck the note's text before)
+    boxes = [float(y) + float(hh) for y, hh in re.findall(
+        r'<rect class="ck-sel" x="[^"]+" y="([^"]+)" width="[^"]+" '
+        r'height="([^"]+)"', h)]
+    notes = [float(y) for y in re.findall(
+        r'<text class="ck-note" x="[^"]+" y="([^"]+)">no interval', h)]
+    if len(boxes) != 2 or len(notes) != 2 or any(
+            b < n + 4 for b, n in zip(boxes, notes)):
+        bad.append("the selection box edge crosses its note %r %r"
+                   % (boxes, notes))
     # label-only fixture: a label carrying a range still renders as text
     lab = dict(p4, p4c_completion=dict(p4["p4c_completion"], claims=dict(
         p4["p4c_completion"]["claims"], statement_exploratory=dict(
