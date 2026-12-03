@@ -58,7 +58,7 @@ def monograms():
     from pathlib import Path
     cfg = json.loads(Path(__file__).resolve().parents[2].joinpath(
         "config", "harnesses.json").read_text())
-    return {h["monogram"] for k in ("harnesses", "arms", "specimen")
+    return {h["monogram"] for k in ("harnesses", "arms", "specimen", "spend")
             for h in cfg.get(k, {}).values()} | set(cfg.get("levels", ()))
 
 
@@ -127,13 +127,15 @@ def _value(row):
 
 
 def _values(row):
-    """[(text, class, attrs)]: the value, then a ``pair`` value as "→ b"."""
+    """[(text, class, attrs)]: the value, then a ``pair`` value as "→ b".
+    R8.17 (REQ-LB-250): an ``external`` row's numerals carry ``ext-v``."""
     out = [_value(row)]
     if row.get("pair") is not None and not absence(row):
         text, key = label(row["pair"], row.get("fmt", "pct"), gov_of(row))
         out.append(("→ " + text, "num", '%s data-fmt="%s"' % (
             prov_attrs(row["pair"]["src"]), key)))
-    return out
+    return [(t, c + " ext-v" if row.get("external") and c == "num" else c,
+             a) for t, c, a in out]
 
 
 def bare_interval(row):
@@ -194,9 +196,10 @@ def _row(row, axis, r, top, track):
         vx = vx + wi + gap
     p = row["point"]
     exs = row.get("extra", ())
-    for name, o in [e[:2] for e in exs if e[0] == "floor"]:  # under all
-        out.append(marks.mark(name, pos({"v": _iv(o)[0]}), y_trk, o,
-                              pos({"v": _iv(o)[1]})))
+    for e in [e for e in exs if e[0] in ("floor", "range")]:  # under all
+        lo, hi = (e[1], e[2]) if e[0] == "range" else \
+            ({"v": _iv(e[1])[0]}, {"v": _iv(e[1])[1]})
+        out.append(marks.mark(e[0], pos(lo), y_trk, e[1], pos(hi)))
     if row.get("connect") and row.get("pair") is not None:
         out.append('<line class="ck-conn" x1="%s" y1="%s" x2="%s" y2="%s"/>'
                    % (geom.px(pos(p)), geom.px(y_trk),
@@ -221,7 +224,7 @@ def _row(row, axis, r, top, track):
     else:
         out.append(marks.mark(row.get("kind", "int"), pos(row["low"]), y_trk,
                               row["low"], pos(row["high"])))
-    for e in [e for e in exs if e[0] != "floor"]:
+    for e in [e for e in exs if e[0] not in ("floor", "range")]:
         out.append(marks.mark("arrow", pos(e[1]), y_trk - 110, None,
                               pos(e[2])) if e[0] == "arrow" else
                    marks.mark(e[0], pos(e[1]), y_trk, e[1]))
@@ -250,7 +253,7 @@ def row_chart(spec, render):
     elif any(r["chip"] + 300 + geom.text_width(row["name"], SIZE) > track[1]
              for row in spec["rows"]):
         raise GuardError("a row name is wider than the compact render")
-    body, top = [], r["top"]
+    body, top, steps = [], r["top"], []
     for row in spec["rows"]:
         if row.get("group"):  # a numberless group header (F11)
             if r["chip"] + geom.text_width(row["group"], SIZE) > r["w"]:
@@ -260,8 +263,19 @@ def row_chart(spec, render):
                               row["group"]))
             top += 240
         svg, grew = _row(row, spec["axis"], r, top, track)
-        body.append(svg)
+        # R8.17 (REQ-LB-250): an external row is one group the external
+        # sub-check finds by its class; its label names "(external)"
+        body.append('<g class="ck-ext-row">%s</g>' % svg
+                    if row.get("external") else svg)
+        if row.get("step") and not absence(row):  # chart (f)'s path
+            steps.append((axes.position(spec["axis"], row["point"]["v"],
+                                        *track),
+                          top + (140 if r["align"] == "start" else 300)))
         top += r["row_h"] + (GROW if grew else 0)
+    if len(steps) > 1:  # R8.17 (note 48 F13): a cumulative step line
+        body.append('<path class="ck-step" d="M%s %s%s"/>' % (
+            geom.px(steps[0][0]), geom.px(steps[0][1]), "".join(
+                "V%sH%s" % (geom.px(y), geom.px(x)) for x, y in steps[1:])))
     body.insert(0, axes.axis_svg(spec["axis"], track[0], track[1], r["top"],
                                  top, SIZE))
     return r["w"], top + 300, "".join(body)
@@ -305,11 +319,21 @@ def table_rows(spec):
             t, k = label(e[1], f, gov_of(row))
             cells.append(_cell(t, '%s data-fmt="%s"' % (prov_attrs(
                 e[1]["src"]), k)))
+            if e[0] == "range":  # R8.17: two usd ends, each cited apart
+                cells[-1] = (" to ".join(D2["usd"](o["v"]) for o in e[1:3]),
+                             " to ".join('<span class="num"%s data-fmt="usd">'
+                                         '%s</span>' % (prov_attrs(o["src"]),
+                                                        D2["usd"](o["v"]))
+                                         for o in e[1:3]))
+                continue
             if e[0] == "floor":  # the interval cites its low bound (e[2])
                 lo = e[2] if len(e) > 2 else e[1]
                 t, k = interval_label(lo, f)
                 cells.append(_cell(t, '%s data-fmt="%s"' % (prov_attrs(
                     lo["src"]), k)))
+        if row.get("external"):  # R8.17 (REQ-LB-250): every cited cell
+            cells = [(t, h.replace('class="num"', 'class="num ext-v"'))
+                     for t, h in cells]
         rows.append(("%s %s" % (row["mono"], row["name"]), cells))
     n = max([len(c) for _, c in rows], default=0)
     for _lbl, c in rows:

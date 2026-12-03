@@ -45,6 +45,19 @@
     "link": "External reference →"
   },
   "dont_claim": {"heading": "What we don't claim", "link": "limits"},
+  "pipeline": {
+    "note": "R8.17 (REQ-LB-233; note 48 F14): chart (g)'s eight stations, in order; a gated station is an operator decision.",
+    "stations": [
+      {"id": "prereg", "name": "Pre-register", "text": "The design, tasks and analysis are frozen in a committed record before any outcome exists."},
+      {"id": "quote", "name": "Quote", "text": "The expected cost is quoted against the spend envelope."},
+      {"id": "gate", "name": "Gate", "text": "The operator authorizes the run and its spend.", "gated": true},
+      {"id": "window", "name": "Window", "text": "The run executes; its window record lists every slot."},
+      {"id": "seal", "name": "Seal", "text": "Outcomes stay sealed until the fold is frozen."},
+      {"id": "fold", "name": "Fold", "text": "A deterministic fold computes the packet from the committed records."},
+      {"id": "review", "name": "Review", "text": "The operator reviews flagged trials and the fold.", "gated": true},
+      {"id": "publish", "name": "Publish", "text": "A publication record pins the exact input set this site renders.", "gated": true}
+    ]
+  },
   "about": {
     "intro": "HarnessHarness is a Rust runtime and experiment lab for building and evaluating agent harnesses. This site publishes its measured results — each figure backed by a committed record you can recompute.",
     "non_affiliation": "HarnessHarness is an independent project. It is not affiliated with, endorsed by or sponsored by the author of the Harness Leaderboard, Anthropic, Ollama, Earendil (the Pi authors), the mini-swe-agent authors, the Terminal-Bench or Harbor maintainers, or Hugging Face. Their names appear in plain text only, to identify what we ran and what we compare against, and no logo or wordmark of theirs appears on this site or its social image."

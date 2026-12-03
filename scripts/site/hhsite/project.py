@@ -18,7 +18,7 @@ Files emitted (design/39 F8; REQ-XF-120):
 """
 import re
 
-from . import derive
+from . import derive, unitdata
 from .packets import field
 from .values import Refusal, absent, derived, text, value
 
@@ -466,6 +466,8 @@ def spend(inputs):
             "ratio": derive.DERIVATIONS["D-6"]["ratio"](reattempt_raw,
                                                       slots_raw),
         },
+        # R8.17 (REQ-LB-232/012): the program rollup, or its absence
+        "rollup": unitdata.rollup(inputs),
     }
 
 
@@ -575,6 +577,8 @@ def method(inputs):
              "values": {"departures": departures,
                         "repairs": repairs_reg}},
         ],
+        # R8.17 (REQ-LB-233; note 48 F14): chart (g)'s instance rows
+        "pipeline": unitdata.pipeline(inputs),
     }
 
 
@@ -1564,6 +1568,9 @@ def phase4(inputs):
         "p4c": _p4c(i["p4c-confirm"]),
         "p4c_completion": _p4c(i["p4c-confirm-completion"])
         if "p4c-confirm-completion" in i else None,
+        # R8.17 (REQ-LB-304): the completion's ticket, gate and date from
+        # its authorization record (absent until GATE-G43 pins it)
+        "completion_auth": unitdata.completion_auth(inputs),
         "baseline_label": _baseline_label(l2),
         "claim": _t(pkt, "/claim"),
         "executed_evidence": _t(pkt, "/executed_evidence"),
@@ -1700,6 +1707,14 @@ def plain(inputs):
     return {"blocks": blocks}
 
 
+def consumed_ids(ids, have):
+    """R8.17: a FILES id ending in "?" names an optional input (a record
+    GATE-G43 pins later) — consumed only when declared; its projection
+    then renders the designed absence (REQ-LB-249/322)."""
+    return [k.rstrip("?") for k in ids
+            if not k.endswith("?") or k.rstrip("?") in have]
+
+
 # file name -> (projection, consumed input ids). The envelope records the
 # inputs each file consumed; manifest consumes all.
 FILES = {
@@ -1707,15 +1722,25 @@ FILES = {
                             "xcheck", "estimators", "deviations",
                             "record")),
     "spend.json": (spend, ("parity-t3", "s4-repairs", "study-r559",
-                           "deviations", "record")),
+                           "deviations", "record", "spend-summary?")),
     "method.json": (method, ("s4-repairs", "deviations", "p3-l1", "p2-fp",
-                             "p4c-confirm")),
+                             "p4c-confirm", "p3-l2",
+                             "p4c-confirm-completion", "p2-prereg?",
+                             "p2-w4x-outcomes?", "p4c-prereg?",
+                             "p4c-window-r5c?")),
     "claims.json": (claims, ("estimators", "record")),
     "tfp.json": (tfp, ("p2-fp",)),
     "phase3.json": (phase3, ("p3-l1", "p3-l2", "p3-l3")),
     "plain.json": (plain, PLAIN_INPUTS),
     "phase4.json": (phase4, ("p4-fp", "p3-l2", "p4c-confirm",
-                             "p4c-confirm-completion")),
+                             "p4c-confirm-completion",
+                             "p4c-completion-auth?")),
+    # R8.17 (note 49 F19): the GATE-G43 inputs' keys behind absent states
+    "external.json": (unitdata.external, ("p2-fp", "p4c-confirm-completion",
+                                          "ext-hf-ref?", "gap-extract?",
+                                          "gap-analysis?")),
+    "phase2.json": (unitdata.phase2, ("p2-fp", "p2-w4-outcomes?",
+                                      "p2-w4x-outcomes?")),
     "pilot.json": (pilot, ("p2-pilot",)),
     "quote.json": (quote, ("p2-quote",)),
     "trials-fp.json": (trials_fp, ("p2-fp", "p2-index")),

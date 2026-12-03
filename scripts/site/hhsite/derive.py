@@ -379,7 +379,9 @@ LAYOUT_FUNCS = frozenset({
     *[("charts." + m, f) for m, fs in (
         ("geom", "half_up lin log_pos px text_width"), ("axes", "axis_svg"),
         ("marks", "_diamond shape"), ("place", "_hits place beside"),
-        ("kernel", "_row row_chart")) for f in fs.split()],
+        ("kernel", "_row row_chart"),
+        # R8.17 (DF-R8.13-2): a legend key's extents against its viewBox
+        ("audit", "key_overflow")) for f in fs.split()],
 })
 # The auditor's own public API — scanned differently (it formats violation
 # strings; it never transforms packet values). Not a derivation.

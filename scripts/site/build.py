@@ -82,14 +82,16 @@ def emit_bodies(repo_root=ROOT, cfg_path=None, overlay=None):
     by_id = {i.id: i for i in inputs}
     bodies = {}
     for name, (fn, ids) in sorted(project.FILES.items()):
-        bodies[name] = fn([by_id[k] for k in ids])
+        bodies[name] = fn([by_id[k] for k in
+                           project.consumed_ids(ids, by_id)])
     bodies["manifest.json"] = project.manifest(inputs, digest)
     bodies["changelog.json"] = project.changelog(
         inputs, values.GENERATOR_VERSION)
 
     out = {}
     for name, body in bodies.items():
-        consumed = [by_id[k] for k in dict(project.FILES)[name][1]] \
+        consumed = [by_id[k] for k in project.consumed_ids(
+            dict(project.FILES)[name][1], by_id)] \
             if name in project.FILES else inputs
         env = values.envelope(name, body, packets.input_rows(consumed),
                               digest)

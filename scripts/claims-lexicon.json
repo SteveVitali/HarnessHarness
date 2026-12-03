@@ -174,7 +174,7 @@
       {"id": "rc-15-timeouts", "requirement": "REQ-LA-209", "pattern": "\\brc\\s*=?\\s*[\u2212-]15\\s+time-?outs?\\b"},
       {"id": "slow-serving", "requirement": "REQ-LA-212", "pattern": "\\bslow(er)?[\\s-]+(serving|provider|ollama)\\b|\\b(ollama|provider|serving)('s)?[\\s-]+latency\\b"},
       {"id": "diverges", "requirement": "REQ-LA-107", "pattern": "\\bdiverg\\w*", "near": ["(?-i:\\bHF\\b)|leaderboard"], "unless": "\\[[^\\]]*\\d[^\\]]*[,\u2013][^\\]]*\\d"},
-      {"id": "pass-k-cross", "requirement": "REQ-LA-207", "pattern": "pass[\\^@]5", "near": ["pass[\\^@]3|pass_(all|any)3"]},
+      {"id": "pass-k-cross", "requirement": "REQ-LA-207", "pattern": "pass[\\^@]5", "near": ["pass[\\^@]3|pass_(all|any)3|all three attempts passed|any attempt passed"]},
       {"id": "attempts-bias", "requirement": "REQ-LA-207", "pattern": "\\battempts?\\b[^.]*\\bbias", "unless": "\\b(not|no)\\b[^.]*\\bbias"}
     ],
     "required": [

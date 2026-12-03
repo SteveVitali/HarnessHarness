@@ -54,6 +54,18 @@ head set from `origins.json`'s `site_origin`, `sitemap.xml` and
 5 × 7 bitmap font and the apple-touch icon. check-site legs 19 `meta`
 and 20 `disclosures`.
 
+R8.17 (ADR-0471) lands the renders of the inputs GATE-G43 (LP1) pins,
+behind their designed absent states: `hhsite/unitdata.py` projects the
+F19 keys (`external.json`, `phase2.json`, `spend.json#/rollup`,
+`phase4.json#/completion_auth`, `method.json#/pipeline`; a `project.FILES`
+id ending in `?` is an optional input) and `hhsite/extpages.py` draws
+`/external/` (charts (a′), (b) excerpt, (i), (k), the method-differences
+matrix, the GAP-DX1 pending line), the P2 per-task grid (refused unless it
+equals `p2-fp`'s `seed_material` in byte task order), chart (f) on
+`/spend/` and chart (g) on `/method/`. `fixtures/overlay-lp1.json` is the
+batch-1 register as an internal-only overlay; check-site's provenance leg
+runs the external-styling sub-check (`charts.audit.external`).
+
 ## Layout
 
 - `assets/` — `tokens.css` (both themes, all token roles, 8-slot series
@@ -121,6 +133,8 @@ python3 scripts/external/gap_extract.py --check-manifests  # hh-gap-extract/1 pi
 python3 scripts/external/gap_analysis.py --check           # hh-gap-analysis/1 recompute
 python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs, producers, gap_language
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
+python3 scripts/site/build.py --inputs-overlay scripts/site/fixtures/overlay-lp1.json --out <dir>  # the post-LP1 preview (internal)
+python3 scripts/site/tests/test_extpages.py   # R8.17 battery (--update-goldens rewrites golden/r817/)
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock
 python3 scripts/site/build_mock.py --out <dir> --profile all-absent \
     --manifest scripts/site/golden/all-absent.manifest          # regen golden

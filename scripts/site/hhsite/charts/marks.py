@@ -18,6 +18,8 @@ MARKS = {
     "ext-pip-off": "one HF scored attempt not solved",
     "infra": "infra-excluded, unscored",
     "arrow": "reading path, not a quantity",
+    # R8.17 (REQ-LB-232; note 48 F13): chart (f)'s range and envelope cap
+    "range": "range across cost bases", "cap": "an envelope's cap",
     "absent": "typed absence: the token stands in place of the mark"}
 NON_VALUE = frozenset({"arrow", "absent"})
 
@@ -52,7 +54,9 @@ def shape(name, x0, x1, y):
     if name == "int-open":
         return (_line(x0, y - 20, x1, y - 20) + _line(x0, y + 20, x1, y + 20)
                 + _line(x0, y - 30, x0, y + 30) + _line(x1, y - 30, x1, y + 30))
-    if name == "floor":
+    if name == "cap":
+        return _line(x0, y - 90, x0, y + 90)
+    if name in ("floor", "range"):
         P = geom.px
         return '<rect x="%s" y="%s" width="%s" height="%s"/>' % (
             P(x0), P(y - 80), P(x1 - x0), P(160))
@@ -62,9 +66,9 @@ def shape(name, x0, x1, y):
         return _circle(x0, y, 40)
     if name == "infra":
         P = geom.px
-        return ('<rect x="%s" y="%s" width="80" height="80"/>'
-                % (P(x0 - 40), P(y - 40)) + _line(x0 - 40, y + 40, x0 + 40,
-                                                  y - 40))
+        return ('<rect x="%s" y="%s" width="%s" height="%s"/>'  # tenths
+                % (P(x0 - 40), P(y - 40), P(80), P(80)) +
+                _line(x0 - 40, y + 40, x0 + 40, y - 40))
     if name == "arrow":  # the head points the way the reading runs
         h = 50 if x1 >= x0 else -50
         return _line(x0, y, x1, y) + _line(x1 - h, y - 30, x1, y) + \
@@ -86,10 +90,23 @@ def mark(name, x0, y, obj=None, x1=None):
         shape(name, x0, x0 if x1 is None else x1, y))
 
 
+# R8.17 (DF-R8.13-2): a key draws inside its 24 × 12 viewBox — the
+# needle, floor and bound primitives are taller than a key (the bound's
+# note fell at y 18), so a key draws these fitted forms; the meaning is
+# the legend text beside the key. audit.key_overflow checks every key.
+_KEY_FIT = {
+    "needle": '<line x1="12" y1="0" x2="12" y2="12"/>',
+    "floor": '<rect x="4" y="2" width="16" height="8"/>',
+    "bound": '<line x1="4" y1="6" x2="20" y2="6"/>',
+    "cap": '<line x1="12" y1="0" x2="12" y2="12"/>',
+    "range": '<rect x="4" y="2" width="16" height="8"/>'}
+
+
 def legend_icon(name):
     """A decorative legend key (aria-hidden, REQ-LB-220)."""
     return ('<svg class="ck-key" aria-hidden="true" viewBox="0 0 24 12">'
             '<g class="m-%s">%s</g></svg>'
-            % (name, shape(name, 40, 200, 60) if name in (
-                "int", "int-open", "bound", "ext-int", "floor", "arrow")
+            % (name, _KEY_FIT[name] if name in _KEY_FIT else
+               shape(name, 40, 200, 60) if name in (
+                   "int", "int-open", "ext-int", "arrow")
                else shape(name, 120, 120, 60)))
