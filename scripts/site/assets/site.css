@@ -120,7 +120,7 @@ table.data th button { font: inherit; color: inherit; background: none; border: 
 /* receipt rail — narrow left gutter; folds to one line under 900px */
 .figure-row { display: flex; gap: var(--sp-4); align-items: stretch; }
 .figure-row .receipt-rail { flex: 0 0 var(--rail); border-left: 1px solid var(--rule); padding: var(--sp-2) 0 var(--sp-2) var(--sp-3); font: 500 0.75rem/1.5 var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
-.figure-row .figure-body { flex: 1; min-width: 0; }
+.figure-row .figure-body { flex: 1; min-width: 0; overflow-x: auto; }
 @media (max-width: 899px) {
   .figure-row { flex-direction: column; gap: var(--sp-2); }
   .figure-row .receipt-rail { flex-basis: auto; border-left: 0; border-top: 1px solid var(--rule); padding: var(--sp-2) 0 0; }
@@ -142,7 +142,7 @@ figure.fig summary { font: 500 0.8125rem/1.5 var(--mono); color: var(--ink-2); c
 .calib dd { font: 400 0.8125rem/1.4 var(--mono); color: var(--ink-2); display: inline; margin-left: .5em; }
 .calib dd::after { content: "\A"; white-space: pre; }
 main { overflow-wrap: break-word; }
-.calib, .banner, .stamp-text, table.data td:not(.num) { overflow-wrap: anywhere; }
+.calib, .banner, :not(td) > .stamp > .stamp-text { overflow-wrap: anywhere; }
 @media (max-width: 1079px) { :not(.table-wrap) > table.data { display: block; overflow-x: auto; } }
 
 /* footer */

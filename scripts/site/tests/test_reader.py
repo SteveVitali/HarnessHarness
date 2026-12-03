@@ -397,8 +397,11 @@ def leg_review_fixes(t):
     rendered proof is scripts/site/review/shoot.py, outside CI)."""
     css = (SITE / "assets/site.css").read_text()
     kit = (SITE / "assets/kit.css").read_text()
-    expect("r818", "main { overflow-wrap: break-word; }\n.calib, .banner, .stamp-text, "
-           "table.data td:not(.num) { overflow-wrap: anywhere; }" in css and
+    expect("r818", "main { overflow-wrap: break-word; }\n.calib, .banner, :not(td) > "
+           ".stamp > .stamp-text { overflow-wrap: anywhere; }" in css
+           and "table.data td" not in css.split("overflow-wrap: anywhere")[0]
+           .rsplit("\n", 1)[-1] and ".figure-body { flex: 1; min-width: 0; "
+           "overflow-x: auto; }" in css and
            "@media (max-width: 1079px) { :not(.table-wrap) > table.data { "
            "display: block; overflow-x: auto; } }" in css and
            "background: var(--panel); max-width: 100%; }" in css and
