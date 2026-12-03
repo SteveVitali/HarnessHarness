@@ -447,9 +447,15 @@ def fragments(live, stage0):
     return out
 
 
+BLOB = re.compile(r"/blob/[0-9a-f]{7,40}/")
+
+
 def leg_goldens(live, stage0, update):
+    """Fragments compare with the source commit of their receipt links
+    normalized — a golden pins the render, not the commit it ran at."""
     bad = []
     for name, frag in sorted(fragments(live, stage0).items()):
+        frag = BLOB.sub("/blob/<commit>/", frag)
         f = GOLD / name
         if not frag:
             bad.append("%s: fragment not found" % name)
