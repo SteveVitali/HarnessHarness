@@ -94,6 +94,12 @@
 .anatomy li, .reading-guide dd, .stamps dd { font: 400 0.875rem/1.5 var(--sans); max-width: 70ch; }
 .reading-guide dt, .stamps dt { font: 600 0.875rem/1.5 var(--sans); margin-top: var(--sp-3); }
 .specimen { border: 1px dashed var(--rule); border-radius: 6px; padding: var(--sp-4); }
+/* R8.18 (review run 1, rubric: polish): a packet member table reads as
+   rows — the key in the micro face over its value, a hairline under */
+.subsec .kv { padding: var(--sp-1) 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.subsec .kv .kv { padding-left: var(--sp-3); border-bottom: 0; }
+.subsec .kv > span:first-child:not(:last-child) { display: block; font: 500 0.75rem/1.5 var(--mono); color: var(--ink-3); }
+.arm-card + .arm-card { margin-top: var(--sp-5); }
 /* R8.18 (A7): below 1080 px a chart figure in a padded box (the /spend/
    rollup card, the specimen) spans the padding so its wide render is 1:1
    (13 px type at 768); its text keeps the inset */

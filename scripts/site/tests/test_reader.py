@@ -403,9 +403,13 @@ def leg_review_fixes(t):
            "display: block; overflow-x: auto; } }" in css and
            "background: var(--panel); max-width: 100%; }" in css and
            ".stamp {" in css and "nowrap" not in css.split(".stamp {")[1]
-           .split("}")[0] and "svg.needle-fig { max-width: 100%; height: auto; }"
+           .split("}")[0] and ".needle-fig { display: inline-block; max-width: 100%; height: auto; }"
            in css, "A1/A2: tokens wrap, bare data tables scroll below "
            "1080 px, stamps and needle figures fit their box")
+    expect("r818", ".subsec .kv { padding: var(--sp-1) 0;" in kit and "margin: 0 0 "
+           "0 .5em; }" in css.split(".calib dd {")[1].split("\n")[0],
+           "polish: packet member tables read as rows; calibration labels "
+           "and values never run together")
     expect("r818", ".needle-fig .axis-label { fill: var(--ink-2); }" in css,
            "A5: needle-figure axis labels are inked in both themes")
     rail = "@media (max-width: 767px) { .pipeline { grid-template-columns: 1fr"
