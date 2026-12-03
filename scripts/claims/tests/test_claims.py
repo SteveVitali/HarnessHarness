@@ -154,9 +154,12 @@ def leg_kit_lexicon():
             .get(d.get("near"), " the HF board ")
         check("kit-lexicon", hits("A%s%s here." % (near, word), True),
               "kit phrase %r not caught" % d["phrase"])
-        check("kit-lexicon", d.get("near") or e in base or not hits(
-            "A%s%s here." % (near, word), False), "%r fired outside the kit"
-              % d["phrase"])
+        # outside the kit only banned/record_banned/docs_banned may fire;
+        # docs_banned (R8.19) overlaps kit_banned by design (ADR-0465 d5)
+        check("kit-lexicon", d.get("near") or e in base or not [
+            f for f in hits("A%s%s here." % (near, word), False)
+            if not f[2].startswith("docs_banned ")],
+            "%r fired outside the kit" % d["phrase"])
         check("kit-lexicon", not d.get("near") or not hits(
             "A %s here.%s" % (word, " x" * 150 + near), True),
             "%r fired beyond 200 characters" % d["phrase"])

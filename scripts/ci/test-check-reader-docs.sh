@@ -1,0 +1,367 @@
+#!/usr/bin/env bash
+# test-check-reader-docs.sh — self-test for scripts/check-reader-docs.sh
+# (R8.19; launch spec §4.3 REQ-LC-209/218/225/237/240–243/257/258,
+# REQ-LH-023; ADR-0472). Seeds throwaway fixture repos from the real
+# checkout's reader set (the docs, the files they link, scripts/, the CLI
+# dispatch table, the workspace manifests with test-target placeholders
+# and the site inputs) and drives the checker over them: the seeded tree
+# passes in both modes; one mutation per leg fails on that leg's id;
+# --head tests committed HEAD, never working-tree dirt; no docs_banned
+# entry matches a registered sentence; stripping the ci-mode annotation
+# fails the step-mode lint.
+set -euo pipefail
+
+ROOT=$(git rev-parse --show-toplevel)
+CHK="$ROOT/scripts/check-reader-docs.sh"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+fails=0
+say() { echo "test-check-reader-docs: $*"; }
+bad() { echo "test-check-reader-docs: FAIL — $*" >&2; fails=$((fails + 1)); }
+
+# the seed file list is computed once from the real checkout
+python3 - "$ROOT" > "$TMP/seed.list" <<'PY'
+import json, os, re, subprocess, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "scripts"))
+sys.path.insert(0, str(root / "scripts/site"))
+import readerdocs as R
+from hhsite import docblocks
+docs, _ = docblocks.reader_set(root)
+ls = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True,
+                    text=True, check=True).stdout.split("\n")
+want = set(docs)
+want.update(f for f in ls if f.startswith(("scripts/", "docs/results/",
+                                           "docs/assets/")))
+want.update(["Cargo.toml", "crates/hh-cli/src/cli.rs"])
+want.update(i["path"] for i in json.loads(
+    (root / "scripts/site/config/inputs.json").read_text())["inputs"])
+for rel in docs:
+    t = (root / rel).read_text()
+    want.update(m.group(1) for m in R.QUOTE.finditer(t))
+    for target in R.links(R.blank(t, R.COMMENT)):
+        if re.match(r"[a-z][a-z0-9+.-]*:", target):
+            continue
+        path = target.partition("#")[0]
+        if not path:
+            continue
+        p = os.path.normpath(os.path.join(os.path.dirname(rel), path))
+        if (root / p).is_file():
+            want.add(p)
+        elif (root / p).is_dir():
+            print("D\t" + p)
+for f in sorted(want):
+    if (root / f).is_file():
+        print("F\t" + f)
+cargo = (root / "Cargo.toml").read_text()
+for mem in re.findall(r'"([^"]+)"', re.search(
+        r"^members\s*=\s*\[(.*?)\]", cargo, re.S | re.M).group(1)):
+    d = root / mem
+    if (d / "Cargo.toml").is_file():
+        print("F\t" + mem + "/Cargo.toml")
+    for t in sorted(d.glob("tests/*.rs")) + sorted(d.glob("tests/*/main.rs")):
+        print("P\t" + str(t.relative_to(root)))
+PY
+
+# the template is built and committed once; each case copies it whole
+TPL="$TMP/.template"
+mkdir -p "$TPL"
+while IFS=$'\t' read -r kind rel; do
+  case "$kind" in
+    F) mkdir -p "$TPL/$(dirname "$rel")"; cp "$ROOT/$rel" "$TPL/$rel" ;;
+    P) mkdir -p "$TPL/$(dirname "$rel")"; echo "// placeholder" > "$TPL/$rel" ;;
+    D) mkdir -p "$TPL/$rel"; echo > "$TPL/$rel/.keep" ;;
+  esac
+done < "$TMP/seed.list"
+git -C "$TPL" init -q >/dev/null
+git -C "$TPL" config user.email t@t; git -C "$TPL" config user.name t
+git -C "$TPL" add -A >/dev/null 2>&1
+git -C "$TPL" commit -qm seed >/dev/null 2>&1
+
+seed() {  # $1 = name — a committed fixture repo carrying the reader set
+  cp -R "$TPL" "$TMP/$1"
+  printf '%s' "$TMP/$1"
+}
+
+expect_ok() {  # $1 = label, $2+ = args
+  local label="$1"; shift
+  local out rc=0
+  out=$(bash "$CHK" "$@" 2>&1) || rc=$?
+  [ "$rc" -eq 0 ] && say "ok  $label" \
+    || bad "$label: expected pass, got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"
+}
+
+expect_leg() {  # $1 = leg, $2 = label, $3+ = args — must fail on [leg]
+  local leg="$1" label="$2"; shift 2
+  local out rc=0
+  out=$(bash "$CHK" "$@" 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "FAIL [$leg]"; then
+    say "ok  $label (rejected by [$leg])"
+  else
+    bad "$label: expected a [$leg] failure, got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"
+  fi
+}
+
+expect_msg() {  # $1 = leg, $2 = message fragment, $3 = label, $4+ = args
+  local leg="$1" frag="$2" label="$3"; shift 3
+  local out rc=0
+  out=$(bash "$CHK" "$@" 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep "FAIL \[$leg\]" | grep -qF "$frag"; then
+    say "ok  $label (rejected by [$leg]: $frag)"
+  else
+    bad "$label: expected a [$leg] failure naming '$frag', got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"
+  fi
+}
+
+sub() {  # $1 = file, $2 = old, $3 = new — first occurrence; the old text must exist
+  python3 - "$1" "$2" "$3" <<'PY'
+import sys
+p, old, new = sys.argv[1:4]
+t = open(p).read()
+assert old in t, "mutation target absent: %r" % old[:60]
+open(p, "w").write(t.replace(old, new, 1))
+PY
+}
+
+region() {  # $1 = file, $2 = begin marker regex, $3 = old, $4 = new — inside the first such region
+  python3 - "$1" "$2" "$3" "$4" <<'PY'
+import re, sys
+p, begin, old, new = sys.argv[1:5]
+t = open(p).read()
+m = re.search(begin + r".*?<!--\s*[\w:.#/-]*?end\s*-->", t, re.S)
+assert m and old in m.group(0), "region or target absent: %r" % old[:60]
+open(p, "w").write(t[:m.start()] + m.group(0).replace(old, new, 1) + t[m.end():])
+PY
+}
+
+# --- the seeded tree passes in both modes ---------------------------------------
+D=$(seed good)
+expect_ok "seeded tree (working tree)" "$D"
+expect_ok "seeded tree (--head)" --head "$D"
+
+# --- scope ----------------------------------------------------------------------
+D=$(seed scope)
+sub "$D/scripts/claims/register.json" '"docs/README.md",' '"docs/README.md", "CONTRIBUTING.md",'
+touch "$D/CONTRIBUTING.md"
+expect_leg scope "CONTRIBUTING added to the reader set" "$D"
+
+# --- lexicon: one mutation per list (REQ-LC-022/240/257) --------------------------
+D=$(seed lex-banned)
+printf '\nThis runtime is production ready.\n' >> "$D/README.md"
+expect_leg lexicon "banned phrase appended to the README body" "$D"
+
+D=$(seed lex-record)
+printf '\nThe second pass is parity verified.\n' >> "$D/docs/style.md"
+expect_leg lexicon "record_banned phrase appended to a new page" "$D"
+
+D=$(seed lex-docs)
+printf '\nThe three harnesses were statistically tied.\n' >> "$D/docs/getting-started.md"
+expect_leg lexicon "docs_banned equivalence phrase" "$D"
+
+D=$(seed lex-winner)
+printf "\nThis is the winner's curse at work.\n" >> "$D/docs/status.md"
+expect_leg lexicon "docs_banned 'winner' (REQ-LC-257)" "$D"
+
+D=$(seed lex-hf)
+printf '\nWe replicated the Hugging Face board.\n' >> "$D/docs/results/README.md"
+expect_leg lexicon "docs_banned HF-replication phrase" "$D"
+
+D=$(seed lex-history)
+region "$D/docs/results/README.md" '<!--\s*history:begin\s*-->' \
+  'recorded execution — internal record' 'recorded execution, winner — internal record'
+expect_ok "a lexicon phrase inside a history region is exempt" "$D"
+
+# --- jargon (REQ-LC-241) ----------------------------------------------------------
+D=$(seed jargon-page)
+sub "$D/docs/status.md" 'This page is for anyone deciding' 'This page (GATE-G39) is for anyone deciding'
+expect_leg jargon "GATE-G39 in a page's first paragraph" "$D"
+
+D=$(seed jargon-readme)
+python3 - "$D/README.md" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+i = t.index("\n\n", t.index("# ")) + 2
+open(p, "w").write(t[:i] + "Built under R6.57 with a `pass{k}` token.\n\n" + t[i:])
+PY
+expect_leg jargon "ticket id on the README first screen" "$D"
+
+# --- numbers (REQ-LC-209 / REQ-LE-118) ---------------------------------------------
+D=$(seed numbers)
+printf '\nPi solved 58%% of the held-out tasks.\n' >> "$D/docs/status.md"
+expect_leg numbers "58%% in prose outside a generated block" "$D"
+
+# --- commands (REQ-LC-242) ---------------------------------------------------------
+D=$(seed cmd-hh)
+printf '\nRun `hh experiment launch` to begin.\n' >> "$D/docs/getting-started.md"
+expect_leg commands "hh experiment launch" "$D"
+
+D=$(seed cmd-script)
+printf '\nRun `bash scripts/no-such-check.sh` first.\n' >> "$D/docs/getting-started.md"
+expect_leg commands "a scripts/ path that does not exist" "$D"
+
+D=$(seed cmd-newline)
+printf '\n```sh\n./target/debug/hh doctor\ncargo build -p hharness-cli\n```\n' >> "$D/docs/getting-started.md"
+expect_ok "a command line followed by another line is read alone" "$D"
+
+D=$(seed cmd-cargo)
+printf '\n```sh\ncargo test -p hharness-embed --test no_such_battery\n```\n' >> "$D/docs/getting-started.md"
+expect_leg commands "cargo test names a missing test target" "$D"
+
+# --- anchors (REQ-LC-017/243, REQ-LH-023) --------------------------------------------
+D=$(seed anchor-frag)
+sub "$D/docs/status.md" '(../MAINTAINING.md#evidence-classes)' '(../MAINTAINING.md#evidence-klasses)'
+expect_leg anchors "a link fragment with no anchor" "$D"
+
+D=$(seed anchor-pinned)
+sub "$D/docs/getting-started.md" '## How long the first build takes' '## Build time'
+expect_msg anchors "lost the pinned anchor #how-long-the-first-build-takes" "a pinned inbound anchor renamed" "$D"
+
+D=$(seed anchor-lh023)
+python3 - "$D/docs/README.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+t = t.replace("### How documentation changes", "## How documentation changes", 1)
+open(p, "w").write(t)
+PY
+expect_leg anchors "How documentation changes leaves For maintainers (REQ-LH-023)" "$D"
+
+# --- diagrams (REQ-LC-235/236/237) ---------------------------------------------------
+D=$(seed mermaid)
+python3 - "$D/docs/architecture.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+open(p, "w").write(re.sub(r"^\s*accTitle:.*\n", "", t, count=1, flags=re.M))
+PY
+expect_leg diagrams "Mermaid without accTitle" "$D"
+
+D=$(seed mermaid-click)
+sub "$D/docs/architecture.md" 'flowchart TD' 'flowchart TD
+    click CLI "https://example.com"'
+expect_leg diagrams "Mermaid with a click directive" "$D"
+
+svg() {  # $1 = path, $2 = extra body — a minimal rule-abiding SVG plus $2
+  cat > "$1" <<EOF
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 10 10"><title>t</title><desc>d</desc>$2</svg>
+EOF
+}
+D=$(seed svg-ok)
+LIGHT=$(python3 -c "import sys; sys.path.insert(0,'$ROOT/scripts'); import readerdocs as R; print(sorted(R.theme_palettes(open('$ROOT/scripts/site/assets/tokens.css').read())['light'])[0])")
+DARK=$(python3 -c "import sys; sys.path.insert(0,'$ROOT/scripts'); import readerdocs as R; print(sorted(R.theme_palettes(open('$ROOT/scripts/site/assets/tokens.css').read())['dark'])[0])")
+svg "$D/docs/assets/fig-light.svg" "<rect width=\"1\" height=\"1\" fill=\"$LIGHT\"/>"
+svg "$D/docs/assets/fig-dark.svg" "<rect width=\"1\" height=\"1\" fill=\"$DARK\"/>"
+expect_ok "a rule-abiding SVG pair" "$D"
+svg "$D/docs/assets/fig-dark.svg" '<script>alert(1)</script>'
+expect_leg diagrams "SVG with a script" "$D"
+svg "$D/docs/assets/fig-dark.svg" '<rect width="1" height="1" fill="#ABC123"/>'
+expect_leg diagrams "SVG colour outside the theme palette" "$D"
+rm "$D/docs/assets/fig-dark.svg"
+expect_leg diagrams "SVG without its dark twin" "$D"
+
+# --- history (REQ-LC-218) --------------------------------------------------------------
+D=$(seed history)
+region "$D/docs/status.md" '<!--\s*history:begin\s*-->' 'As checked on' 'As verified on'
+expect_leg history "one moved word changed" "$D"
+
+D=$(seed history-head)
+region "$D/docs/status.md" '<!--\s*history:begin\s*-->' '### 2026-10-27 — availability check' '### Availability check'
+expect_leg history "an undated History heading" "$D"
+
+D=$(seed history-second)
+sub "$D/docs/status.md" '## Availability' '<!-- history:begin -->
+Pi solved 58% of the tasks.
+<!-- history:end -->
+
+## Availability'
+expect_msg history "exactly one" "a second history region in status.md" "$D"
+
+# --- quotes (REQ-LC-225) ----------------------------------------------------------------
+D=$(seed quote-word)
+region "$D/docs/results/README.md" '<!--\s*quote:' 'held-out tasks' 'held out tasks'
+expect_leg quotes "one word of a quote block changed" "$D"
+
+D=$(seed quote-unmarked)
+printf '\nThe outcome: confirmed different from the baseline at Holm α = .05.\n' >> "$D/docs/status.md"
+expect_msg quotes "Holm α" "a Holm α statement outside a quote block" "$D"
+
+D=$(seed quote-statement)
+python3 - "$D" <<'PY'
+import json, sys
+d = sys.argv[1]
+s = json.load(open(d + "/docs/build/reports/2026-11-26-fp-p4c-confirmation.json"))["claims"]["statement_exploratory"]
+assert "Holm" not in s
+open(d + "/docs/status.md", "a").write("\n" + s + "\n")
+PY
+expect_msg quotes "statement outside a quote block" "a packet's §8.8 statement pasted without markers" "$D"
+
+# --- results (REQ-LC-016/258) -----------------------------------------------------------
+D=$(seed result-line)
+region "$D/docs/status.md" '<!--\s*result:p3-l1:begin\s*-->' 'on all 8 recorded' 'on all 9 recorded'
+expect_leg results "a generated result line edited" "$D"
+out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --check passed a drifted result block" \
+  || { printf '%s\n' "$out" | grep -q 'docs/status.md' && say "ok  build.py --check reports the drifted block" \
+       || bad "build.py --check failed without naming docs/status.md: $(printf '%s\n' "$out" | tail -2)"; }
+
+D=$(seed table-split)
+python3 - "$D/docs/results/README.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+m = re.search(r"^\| 2026-11-19 \| 2 \|", t, re.M)
+open(p, "w").write(t[:m.start()] + "\n" + t[m.start():])
+PY
+expect_leg results "a blank line splits the publication table" "$D"
+
+D=$(seed table-row)
+python3 - "$D/docs/results/README.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+open(p, "w").write(re.sub(r"^\| 2026-11-28 \| 4 \(completion\) \| \[phase-4-2026-11-28\.json\].*\n", "", t, count=1, flags=re.M))
+PY
+expect_leg results "a publication record without its row" "$D"
+
+# --- committed HEAD vs the working tree ---------------------------------------------------
+D=$(seed head-dirty)
+printf '\nPi solved 58%% of the held-out tasks.\n' >> "$D/docs/status.md"
+expect_ok "--head ignores working-tree dirt" --head "$D"
+expect_leg numbers "working-tree mode sees the dirt" "$D"
+git -C "$D" add -A && git -C "$D" commit -qm dirty >/dev/null 2>&1
+expect_leg numbers "--head fails on committed drift" --head "$D"
+
+# --- invariant: no docs_banned entry matches a registered sentence -------------------------
+if python3 - "$ROOT" <<'PY'
+import json, subprocess, sys
+sys.path.insert(0, sys.argv[1] + "/scripts/claims")
+sys.path.insert(0, sys.argv[1] + "/scripts/site")
+import trace as TR
+from hhsite import sentences
+lex = json.load(open(sys.argv[1] + "/scripts/claims-lexicon.json"))
+exp = subprocess.run([sys.executable, sys.argv[1] + "/scripts/site/build.py",
+                      "--readme-findings"], capture_output=True, text=True,
+                     check=True).stdout
+hits = TR.lexicon_hits(lex, ["docs_banned"], exp, sentences._word_hits)
+if hits:
+    print(hits)
+sys.exit(1 if hits else 0)
+PY
+then say "ok  no docs_banned entry matches a registered sentence"
+else bad "a docs_banned entry matches the --readme-findings export"; fi
+
+# --- missing ci-mode annotation fails the step-mode lint -------------------------------------
+sed '/# ci-mode: both — reads committed reader docs/,+2d' \
+  "$ROOT/.github/workflows/ci.yml" > "$TMP/noannot.yml"
+if grep -q "Reader docs" "$TMP/noannot.yml"; then
+  if (cd "$ROOT" && bash scripts/ci/check-ci-gating.sh "$TMP/noannot.yml") >"$TMP/noannot.out" 2>&1; then
+    bad "ci.yml minus the annotation passed check-ci-gating"
+  else
+    grep -q "Reader docs" "$TMP/noannot.out" \
+      && say "ok  missing ci-mode annotation rejected" \
+      || bad "lint failed but did not name the Reader docs step: $(cat "$TMP/noannot.out")"
+  fi
+else
+  bad "the Reader docs step is not in ci.yml"
+fi
+
+# --- the real checkout is green ----------------------------------------------------------------
+expect_ok "real checkout (working tree)" "$ROOT"
+
+[ "$fails" -eq 0 ] || { echo "test-check-reader-docs: $fails failure(s)" >&2; exit 1; }
+echo "test-check-reader-docs: OK"

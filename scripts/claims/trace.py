@@ -45,6 +45,25 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def lexicon_hits(lex, names, text, word_hits):
+    """[(list, phrase)] for each entry of the named lexicon lists found in
+    ``text``; an entry's ``near`` limits it to WINDOW characters around a
+    match. The one docs/kit matcher: check-reader-docs.sh's ``lexicon``
+    leg imports it (R8.19, REQ-LC-240; CC1)."""
+    out = []
+    for name in names:
+        for e in lex.get(name, []):
+            e = dict(phrase=e) if isinstance(e, str) else dict(e)
+            if isinstance(e.get("not_preceded_by"), str):
+                e["not_preceded_by"] = [e["not_preceded_by"]]
+            hay = [text[max(0, m.start() - WINDOW):m.end() + WINDOW]
+                   for m in re.finditer(e["near"], text, re.I)] \
+                if e.get("near") else [text]
+            if any(word_hits(e, h) for h in hay):
+                out.append((name, e["phrase"]))
+    return out
+
+
 def _norm(t):
     return re.sub(r"\s+", " ", t).strip()
 
@@ -187,17 +206,9 @@ class Audit(object):
     def lexicon(self, where, text, kit):
         names = ["banned", "record_banned", "docs_banned"] + (
             ["site_banned", "kit_banned"] if kit else [])
-        for name in names:
-            for e in self.lex.get(name, []):
-                e = dict(phrase=e) if isinstance(e, str) else dict(e)
-                if isinstance(e.get("not_preceded_by"), str):
-                    e["not_preceded_by"] = [e["not_preceded_by"]]
-                hay = [text[max(0, m.start() - WINDOW):m.end() + WINDOW]
-                       for m in re.finditer(e["near"], text, re.I)] \
-                    if e.get("near") else [text]
-                if any(self.S._word_hits(e, h) for h in hay):
-                    self.find("lexicon", where, "%s phrase %r"
-                              % (name, e["phrase"]))
+        for name, phrase in lexicon_hits(self.lex, names, text,
+                                         self.S._word_hits):
+            self.find("lexicon", where, "%s phrase %r" % (name, phrase))
         for m in re.finditer(r"hf_", text) if kit else ():  # REQ-LE-113
             w = text[max(0, m.start() - WINDOW):m.end() + WINDOW].lower()
             if "planted" not in w or "fixture" not in w:

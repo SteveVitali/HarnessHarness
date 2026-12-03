@@ -1,13 +1,44 @@
 # Results — dated phase records
 
-One row per phase record. Each record is an internal, dated artifact;
-corrections land as dated addenda, never in-place rewrites. Nothing
-here is outside-verified or `live-executed` (ADR-0363 owns that class).
+This page indexes the project's dated result records and the publication
+records that put them on the results site. Read the summary first; the
+tables below list every record, and nothing here is outside-verified.
 
+## In plain words
+
+- **Phase 1** replays the execution surface with an oracle participant. It
+  shows the machinery runs and records; it says nothing about agent quality
+  ([site page](https://stevevitali.github.io/HarnessHarness/phase-1/)).
+- **Phase 2** compares three harnesses on one model. The pre-registered
+  test separated none of them, which does not show that they perform
+  alike ([site page](https://stevevitali.github.io/HarnessHarness/phase-2/)).
+- **Phase 3** passed the request-level conformance gate, which is not
+  parity evidence; verdict-level parity is unavailable
+  ([site page](https://stevevitali.github.io/HarnessHarness/phase-3/)).
+- **Phase 4** has no first-pass comparison. Its held-out confirmation,
+  completed by an amended run labelled post-hoc, reads
+  `not confirmed; interval includes 0`
+  ([site page](https://stevevitali.github.io/HarnessHarness/phase-4/)).
+
+The numbers behind these lines are on the site pages and in
+[status](../status.md#current-state), quoted from the site's generated
+sentences. The comparison with the external Hugging Face board is in the
+[gap-analysis record](../build/reports/2026-12-02-gap-analysis.json), which
+is not yet published on the site. Every record is an internal record; not
+outside-verified, and none is `live-executed`.
+
+## Phase records
+
+One row per phase record. Each record is an internal, dated artifact;
+corrections land as dated addenda, never in-place rewrites.
+
+<!-- history:begin -->
 | Date | Phase | Record | Class |
 |---|---|---|---|
 | 2026-11-07 | 1 | [Execution-surface replay record — phase 1 (TB-core 0.1.1, $0 oracle)](phase1-execution-surface-replay.md) | recorded execution — internal record; not outside-verified |
 | 2026-11-26 | 4 (second pass) | [P4-C held-out confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json) — `hh-p4-c-confirmation/1`, outcome `inconclusive{unresolved_cell}` verbatim | recorded execution — internal record; not outside-verified |
+| 2026-11-28 | 4 (completion) | [P4-C confirmation completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json) — the amended fold, labelled post-hoc; outcome `not confirmed; interval includes 0`; the 2026-11-26 packet is unchanged | recorded execution — internal record; not outside-verified |
+<!-- history:end -->
 
 ## Publication
 
@@ -24,7 +55,6 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-11-19 | 4 | [phase-4-2026-11-19.json](publication/phase-4-2026-11-19.json) — the pinned phase-4 input set (`inputs_digest` `sha256:937aa94c7b0012aa…`); superseded by the flip record below | [GATE-G31](../build/readouts/GATE-G31.md) PASSED — publish |
 | 2026-11-19 | 3 | [phase-3-2026-11-19-flip.json](publication/phase-3-2026-11-19-flip.json) — supersedes the phase-3 base record; dataset `visibility: public` at pinned revision `a11591e9…` (`dataset_flip: done{human_h17:2026-11-19T04:23Z}`) | [HUMAN-H17](../build/readouts/HUMAN-H17.md) PASSED — flip executed |
 | 2026-11-19 | 4 | [phase-4-2026-11-19-flip.json](publication/phase-4-2026-11-19-flip.json) — supersedes the phase-4 base record; dataset `visibility: public` at pinned revision `a11591e9…` (`dataset_flip: done{human_h17:2026-11-19T04:23Z}`) | [HUMAN-H17](../build/readouts/HUMAN-H17.md) PASSED — flip executed |
-
 | 2026-11-19 | 2 | [phase-2-2026-11-19.json](publication/phase-2-2026-11-19.json) — the pinned phase-2 input set (`inputs_digest` `sha256:47b94e794783d917…`); superseded by the 2026-11-20 record below | GATE-G31 per [ADR-0453](../adr/ADR-0453-w4x-extension-unblock-rulings.md) ruling 3 — "Publish — same terms as G31" |
 | 2026-11-20 | 2 | [phase-2-2026-11-20.json](publication/phase-2-2026-11-20.json) — the W4x re-pinned phase-2 input set (`inputs_digest` `sha256:47b94e794783d917…`); superseded by the flip record below | [GATE-G31](../build/readouts/GATE-G31.md) PASSED — publish |
 | 2026-11-20 | 3 | [phase-3-2026-11-20.json](publication/phase-3-2026-11-20.json) — the W4x re-pinned phase-3 input set (`inputs_digest` `sha256:e0d68dc40a068cde…`); superseded by the flip record below | [GATE-G31](../build/readouts/GATE-G31.md) PASSED — publish |
@@ -33,18 +63,30 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-11-20 | 3 | [phase-3-2026-11-20-flip.json](publication/phase-3-2026-11-20-flip.json) — supersedes the phase-3 base record; dataset `visibility: public` restored at pinned revision `a11591e9…` (HUMAN-H20 restore 18:26Z) | [GATE-G31](../build/readouts/GATE-G31.md) PASSED — publish |
 | 2026-11-20 | 4 | [phase-4-2026-11-20-flip.json](publication/phase-4-2026-11-20-flip.json) — supersedes the phase-4 base record; dataset `visibility: public` restored at pinned revision `a11591e9…` (HUMAN-H20 restore 18:26Z); superseded by the second-pass record below | [GATE-G31](../build/readouts/GATE-G31.md) PASSED — publish |
 | 2026-11-26 | 4 (second pass) | [phase-4-2026-11-26.json](publication/phase-4-2026-11-26.json) — supersedes the phase-4 flip record; pins `{p4-fp, p4c-confirm}` (`inputs_digest` `sha256:966bf3c4ab5a3575…`) — the `hh-p4-c-confirmation/1` fold `ebaf0b17…` joins the phase-4 page | [GATE-G38](../build/readouts/GATE-G38.md) PASSED — publish |
+| 2026-11-28 | 4 (completion) | [phase-4-2026-11-28.json](publication/phase-4-2026-11-28.json) — supersedes the 2026-11-26 record; the completion packet joins the phase-4 input set beside the unchanged 2026-11-26 packet; dataset re-pinned to revision `65d470e5…` (`inputs_digest` `sha256:2efcef0d9be98510…`) | [GATE-G39](../build/readouts/GATE-G39.md) PASSED |
 
 The [results site](https://stevevitali.github.io/HarnessHarness/)
-renders the pinned phase-1, phase-2 (pinned under GATE-G31) and
-phase-3/4 pages — including the phase-4 second pass — an
-internal record; not outside-verified. The dataset
+renders the pinned phase-1, phase-2 and phase-3 pages and the phase-4
+page with its second pass and the completion window — an internal
+record; not outside-verified. As of the 2026-11-28 record, the dataset
 `SteveVitali/harnessharness-archive` is public at pinned revision
-`a11591e931442908c34a5bc7a65e8e664f4752d7` (HUMAN-H17,
-2026-11-19T04:23Z) — sanitized derivatives only; transcripts link
-to it under GATE-G31's "(b) links only" option. Deployment follows
-only the operator's merge of the record to `main` through
-`pages.yml`.
+`65d470e56cd30ea7903a3a1304e49a30ec673c4c` (re-pinned from
+`a11591e9…` through `9a3feaaa…` when the sanitized phase-4 archive was
+uploaded) — sanitized derivatives only; transcripts link to it, with no
+in-site viewer. Deployment follows only the operator's merge of the
+record to `main` through `pages.yml`.
 
+### Phase-4 completion — published under GATE-G39
+
+The [phase-4-2026-11-28.json](publication/phase-4-2026-11-28.json)
+record supersedes the GATE-G38 record below. The three trials the
+original run could not grade were re-executed under GATE-G39, and the
+[completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json)
+amends the fold; the 2026-11-26 packet stays unchanged. The archive
+upload and the dataset re-pin that the GATE-G38 record deferred landed
+in the same record. The section below is the GATE-G38 record as written.
+
+<!-- history:begin -->
 ### Phase-4 second pass — published under GATE-G38
 
 GATE-G38 PASSED `publish` (operator verbatims
@@ -55,16 +97,19 @@ transcript surface): the record
 [confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json)'s
 §8.8 two-statement claims verbatim:
 
+<!-- quote:docs/build/reports/2026-11-26-fp-p4c-confirmation.json#/claims/statement_confirmatory:begin -->
 > "Not confirmed on 37 held-out tasks: no selected member was
 > confirmed different from the baseline at Holm α = .05 (family
 > P4-C1). V1 — inconclusive{unresolved_cell}"
->
+<!-- quote:end -->
+<!-- quote:docs/build/reports/2026-11-26-fp-p4c-confirmation.json#/claims/statement_exploratory:begin -->
 > "In exploration on 11 development tasks, the level(s) with the
 > highest estimated contrast vs the baseline were V1 (+0.0455,
 > reasoning effort · declared lane parameter, proxy pin). These
 > estimates are descriptive, selected from the same data, and
 > expected to be optimistic (expected optimism ≈ +.03 to +.10 by
 > design simulation)."
+<!-- quote:end -->
 
 Outcome verbatim: `inconclusive{unresolved_cell}` — 367/370 slots
 resolved (2 `verifier_unavailable{verifier_timeout}` +
@@ -74,3 +119,4 @@ resolved (2 `verifier_unavailable{verifier_timeout}` +
 packet-only — the sanitized archive upload, fresh scans and a
 dataset revision re-pin are deferred verbatim by the operator; the
 `a11591e9…` dataset pin is carried untouched.
+<!-- history:end -->

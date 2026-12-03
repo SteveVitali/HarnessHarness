@@ -29,7 +29,11 @@
 #   to real files); honesty (banned favorable-treatment/scientific-claim
 #   phrases fail; the job keeps its inferred-demand label); links
 #   (repo-relative links resolve on touched surfaces); nav (docs/README.md
-#   names evidence.md in navigation and mode tables).
+#   names evidence.md in navigation and mode tables); states (R8.19,
+#   REQ-LC-021: each spine entry's italic state carries the leading
+#   vocabulary label of its declared card — SPINE_CARD). The record leg
+#   also requires each publication card to link a committed record for
+#   its own phase (R8.19, REQ-LC-020 — CARD_PHASE).
 # The live lane is recorded, never exercised:
 #   `live: skipped(…)` — ADR-0363 owns authorized live legs.
 # Exit 0 = green; 1 = a leg failed; 2 = usage/malformed input.
@@ -309,6 +313,37 @@ if ev:
     if all(k in cards and cards[k][1].startswith(w) for k, w in REQUIRED.items()):
         ok("gates", "task/teaching/study gates separate; S1/S3/S4 unmet preserved")
 
+# ── states: spine italic state ↔ card state (REQ-LC-021) ──────────────
+# The declared mapping: each spine entry names the card that carries its
+# evidence; the italic state's leading label (the closed vocabulary,
+# lower-cased) must equal that card's leading label.
+SPINE_CARD = {"Run a useful task": "useful-task",
+              "Inspect a recorded result": "receipt",
+              "Learn offline": "ex-01"}
+
+
+def state_label(s):
+    s = s.strip().lower()
+    for st in sorted(STATES, key=len, reverse=True):
+        if s.startswith(st.lower()):
+            return st
+    return None
+
+
+if spine and ev:
+    n0 = fails
+    for e, key in SPINE_CARD.items():
+        m = re.search(rf"- \*\*{re.escape(e)}\*\*\s*—\s*\*([^*]+)\*", spine)
+        if not m or key not in cards:
+            fail("states", f"entry {e!r} or its card [{key}] is absent")
+            continue
+        said, card = state_label(m.group(1)), state_label(cards[key][1])
+        if said is None or said != card:
+            fail("states", f"spine entry {e!r} reads *{m.group(1).strip()}* "
+                           f"but its card [{key}] reads {cards[key][1]!r}")
+    if fails == n0:
+        ok("states", "each spine entry's state matches its declared card")
+
 # ── portfolio: 22 families / 9 later / 6 scenarios / one job ──────────
 if ev:
     fam_block = marked(ev, "portfolio:families")
@@ -413,6 +448,10 @@ if ev and "study" in cards:
 # committed hh-site-publication/1 record and the site URL; an Available
 # state follows the first committed record for its phase ([results-site]
 # any record, [hir-parity] phase-3, [config-sweep] phase-4 — R6.50)
+# REQ-LC-020: each publication card links a committed record for its own
+# phase — [results-site] the phase-1 record its first publication pinned
+CARD_PHASE = {"results-site": "phase-1", "hir-parity": "phase-3",
+              "config-sweep": "phase-4"}
 for key, ph in (("results-site", None), ("hir-parity", "phase-3"),
                 ("config-sweep", "phase-4")):
     if not (ev and key in cards):
@@ -428,6 +467,12 @@ for key, ph in (("results-site", None), ("hir-parity", "phase-3"),
                        "'internal record; not outside-verified'" % key)
     if "results/publication/" not in body:
         fail("record", "[%s] does not link a publication record" % key)
+    own = [r for r in re.findall(r"results/publication/(%s-[\w.-]+\.json)"
+                                 % CARD_PHASE[key], body)
+           if r in pub_records]
+    if not own:
+        fail("record", "[%s] links no committed %s publication record"
+                       % (key, CARD_PHASE[key]))
     if SITE_URL not in body:
         fail("record", "[%s] does not name the site URL" % key)
     if cards[key][1].startswith("Available"):

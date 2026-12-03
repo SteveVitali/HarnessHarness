@@ -118,6 +118,9 @@ jobs:
           bash scripts/ci/test-check-examples.sh
           bash scripts/ci/test-check-contributing.sh
           bash scripts/ci/test-check-position.sh
+          # R8.19 (REQ-LC-237/240–243, ADR-0472): the reader-docs checker's
+          # mutation battery over seeded fixture repos
+          bash scripts/ci/test-check-reader-docs.sh
           bash scripts/ci/test-check-trace.sh
           bash scripts/ci/test-check-site.sh
           # R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication
@@ -205,6 +208,14 @@ jobs:
         run: |
           bash scripts/check-position.sh
           bash scripts/check-position.sh --head
+
+      # ci-mode: both — reads committed reader docs (the claims register's
+      # reader set, the site export, the publication records); a docs-only
+      # head that drifts a result block or a history paragraph must fail.
+      - name: Reader docs static check
+        run: |
+          bash scripts/check-reader-docs.sh
+          bash scripts/check-reader-docs.sh --head
 
       # ci-mode: both — reads committed trace/examples docs plus the
       # pinned executed packets and card run members; a docs-only head that

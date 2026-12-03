@@ -215,6 +215,13 @@ Before a round's closure gate reads counts:
 - The `docs/build/COVERAGE_MATRIX.csv` verdict flips are the closure's own
   accounting act, applied there.
 
+The `## Current state` table at the top of
+[docs/status.md](docs/status.md#current-state) is updated, with its date
+and commit, by each release record and by each publication gate that
+changes what the site shows; a round closure confirms that it matches the
+latest of both. Earlier states stay unchanged under the page's `## History`,
+and `bash scripts/check-reader-docs.sh` keeps that history byte-identical.
+
 ## ADR revisit triggers
 
 Every `docs/adr/ADR-*.md` carries a mandatory `## Revisit trigger`. The

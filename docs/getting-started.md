@@ -19,6 +19,39 @@ The release platforms are macOS and Linux on ARM64 and x86-64. Windows is
 outside the v0.1.0 release target set. See [release installation](#install-from-a-release)
 if you prefer prebuilt binaries.
 
+## Choose how to clone
+
+The [README quickstart](../README.md#try-an-offline-run) uses the full clone.
+A code-only clone is a much smaller download that still builds the CLI and
+kernel and runs the offline example; a recorded run on 2026-11-29 completed
+the quickstart from one
+([reader-docs design note](design/52_reader-docs-design.md)). Sizes were measured on 2026-11-29 at
+commit `844f199d` on one macOS host
+([security and legal preflight note](research/55_security-legal-preflight.md), repository weight):
+
+| Path | Commands | Measured size | What it leaves out |
+|---|---|---|---|
+| Full clone | `git clone https://github.com/SteveVitali/HarnessHarness.git` | 243 MB of `.git`, 795 MB on disk; about 20 s on a fast link | Nothing. The full check battery needs it. |
+| Code-only clone | `git clone --filter=blob:none --sparse https://github.com/SteveVitali/HarnessHarness.git`, then, inside the clone, `git sparse-checkout set --no-cone '/*' '!/docs/build/'` | 26 MB of `.git`, 96 MB on disk | `docs/build/`: the build records, reports and evidence packets. Tests and checks that read those records can fail. |
+
+Do not use `--filter=blob:none` on its own as a speed-up: the current
+commit's build records dominate the download, so it saves nothing.
+
+## How long the first build takes
+
+The first debug build of the CLI and kernel compiles about fifty crates. Its
+time depends mostly on machine load and on whether Cargo's registry is
+already cached, so allow several minutes. These interim samples come from a
+Mac on 2026-11-29; a clean-clone timing record on macOS and Linux will
+replace them.
+
+| Date (UTC) | Conditions | What was timed | Wall time | Source |
+|---|---|---|---|---|
+| 2026-11-29 21:08 | commit `844f199d`; Apple M3 Pro; load average about 14–25; warm registry; fresh target directory; code-only clone | `cargo build -p hharness-cli -p hharness-kernel` | 42 s | [reader-docs design note](design/52_reader-docs-design.md) |
+| 2026-11-29 (launch audit) | clean debug build; commit not recorded | the same build | 7 min 28 s | [launch brief](launch-brief.md) |
+| 2026-11-29 19:51 | commit `844f199d`; warm registry; fresh target directory; other checks running | the whole quickstart check: clone, build and run | about 8.5 min | [docs inventory note](research/50_docs-inventory.md) |
+| 2026-11-29 19:17 | commit `844f199d`; load average about 41–52 on 12 cores; fresh target directory | `cargo build -p hharness-cli -p hharness-kernel` | 10 min 37 s | [CLI and release research note](research/53_cli-release-ground-truth.md) |
+
 ## 1. Build and complete the offline example
 
 Run the complete [offline quickstart block](../README.md#try-an-offline-run)
@@ -210,10 +243,14 @@ if you want to run those examples with released binaries. Replace
 `./target/debug/hh` and `./target/debug/hh-kernel` with your installed
 executable paths.
 
-For now, use a release archive or a source build for the complete CLI/kernel
-pair. The presence of individual crates on crates.io does not guarantee that
-the full package set has been published. The [status page](status.md)
-tracks distribution availability.
+The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0,
+verified through the crates.io API on 2026-10-28 (the
+[launch record](build/reports/2026-10-28-launch-record.md)); `hharness-runner`,
+a workspace crate added since, is not published
+([CLI and release research note](research/53_cli-release-ground-truth.md)). A release
+archive or a source build is still the simplest way to get the matched
+CLI and kernel pair. The [status page](status.md#current-state) tracks
+distribution availability.
 
 ## Troubleshooting
 

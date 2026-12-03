@@ -59,7 +59,13 @@ directly. A failure, refusal, or wrong output routes to
 
 You need Git, a shell, a platform C compiler and linker, and [Rust with rustup](https://www.rust-lang.org/tools/install).
 The repository pins Rust 1.94. The first build may download the toolchain and
-dependencies; the example itself needs no model server or API key.
+dependencies; the example itself needs no model server or API key. Allow
+several minutes for the first build: on one Mac on 2026-11-29 it took from
+42 s to 10 min 37 s, depending on load
+([dated timings](docs/getting-started.md#how-long-the-first-build-takes)).
+The block below uses the full clone (243 MB of history, measured on
+2026-11-29). A [code-only clone](docs/getting-started.md#choose-how-to-clone)
+(26 MB) leaves out the build records under `docs/build/` and also runs it.
 
 This builds the CLI and kernel, checks their connection, and completes a
 scripted run using a fixture included in the repository:

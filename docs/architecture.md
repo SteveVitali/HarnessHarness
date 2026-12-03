@@ -13,6 +13,8 @@ Start with [Getting started](getting-started.md) to run the example, or
 
 ```mermaid
 flowchart TD
+    accTitle: The system at a glance
+    accDescr: Clients reach the hh-embed/1 boundary, which resolves a harness definition for the control driver; the driver uses the model gateway and the permission monitor, every effect lands in the durable run ledger, and Lab experiments read the resulting run views.
     CLI[hh CLI] --> API[hh-embed/1 boundary]
     SDK[Rust and TypeScript clients] --> API
     SURFACES[Web, ACP, and Lab MCP surfaces] --> API

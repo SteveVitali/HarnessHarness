@@ -110,7 +110,7 @@ below map a starter to its owning area and the checks its PR runs.
 | Setup or failure guidance | `docs/getting-started.md`, `docs/reference.md`, this file | `bash scripts/check-living-docs.sh`; the commands you changed |
 | CLI or run/receipt mismatch | `crates/hh-cli`, `crates/hh-embed` | `cargo test -p <package>` plus a regression that fails without the fix |
 | Bundle or receipt member defect | `crates/hh-bundle` | `cargo test -p hharness-bundle`; pins and losses stay on the record |
-| Documentation and examples | `docs/`, `scripts/examples/` | `check-living-docs.sh` and the changed links or commands |
+| Documentation and examples | `docs/`, `scripts/examples/`; follow the [documentation style guide](docs/style.md) | `check-living-docs.sh`, `check-reader-docs.sh` for a reader page, and the changed links or commands |
 
 ## Set up a checkout
 
