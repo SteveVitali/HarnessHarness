@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.18
-lastCompleted:   R8.17
+nextTicket: GATE-G41
+lastCompleted:   R8.18
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.17
+chainTip:        claude/harnessharness-r8.18
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-03T01:58:52Z
+updatedAt:       2026-12-03T12:44:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1726,3 +1726,4 @@ updatedAt:       2026-12-03T01:58:52Z
 - 2026-12-03T00:01:46Z · **R8.16 close confirmed; five operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.16→R8.17, chainTip claude/harnessharness-r8.16; BUILD_INDEX row 361 + runs/R8.16.md present; ci: pass #451@7481118 (close head) and @2505c6e; #451 merged by the operator 2026-12-02T22:13:57Z (9f83038e, same tree as 7481118d); validator tree 0 violations, history 35c6fbdc..b71437d3 clean (stock). Coordinator checks: the three records hold no local paths or e-mail addresses; the rc -15 split re-counted by slot. Disclosed by the worker: reads beyond the record sources while tracing pins (runs/R8.16.md F-7, read only); a constant renamed after a gitleaks false positive; a hygiene fixture case changed from /Users/ to ~/ (both still refused by the same rule). External state: origin/main 9f83038e. Rulings: Q1 and Q2 (relayed mid-run); ADR-0470 accepted with the split; spec §2.3 numbers not cited (note on 362); size deviation accepted.
 - 2026-12-03 — R8.17 done — claude/harnessharness-r8.17 · PR #452 · base claude/harnessharness-r8.16 @ d18d4c40 · renders of the GATE-G43 inputs behind absent states (ADR-0471): F19 keys, /external/ (a′, b excerpt, i, k, matrix, diagnostic line), P2 grid (seed_material order guard), (f), (g), completion authorization line, external-styling sub-check, LP1 register overlay; DF-R8.13-2 and DF-R8.15-4 fixed with checks that fail on the old output · **Verify:** site batteries 21/21 (new test_extpages 13 legs); check-site 21/21 both profiles, working tree and --head; test-check-site 131 ok, 0 fail; check-publication, recomputes, claims, living-docs OK; gitleaks range clean; fresh-context review 12 findings closed; size 2,173 ≤ 3,000 · **Deferrals:** opened DF-R8.17-1 · closed DF-R8.13-2 (static; probe R8.18), DF-R8.15-4 · **Deviations:** operator rulings relayed 2026-12-03T00:37:26Z, GATE DECISIONS rows pending: Q1 inline absence lines, Q2 chart (k) HH token, Q3 two withheld matrix cells · chainTip → claude/harnessharness-r8.17 · next → R8.18 · ci: pass #452@b5afcc8 (build · test · fmt · drift (ubuntu-latest) 47011504042; build · test · fmt · drift (macos-latest) 47011504042; cargo-deny (licenses · advisories · bans · sources) 47011504042; gitleaks (full history + PR diff) 47011504042) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-03T03:08:02Z · **R8.17 close confirmed; four operator rulings recorded.** Coordinator §2.3: CURRENT STATE R8.17→R8.18, chainTip claude/harnessharness-r8.17; BUILD_INDEX row 362 + runs/R8.17.md present; ci: pass #452@b5afcc8 (close-time code head); PR #452 OPEN at 259c238e (digest) with checks running at confirmation; DF-R8.13-2 and DF-R8.15-4 flipped DONE (R8.18 probe still confirms DF-R8.13-2 rendered); DF-R8.17-1 opened (owner assigned by the operator before GATE-G43). Validator tree 0 violations; history d18d4c40..259c238e: stock reports the two DF status flips (DEFERRALS l.204-205; known D- reader limitation), PR #16 validator clean. Coordinator public-profile build of the tree: /external/, /spend/ and the P2 grid absent-only, no external or gap numbers; inputs.json and publication records unchanged. External state: origin/main 9f83038e. Rulings: Q1 to Q3 (relayed mid-run); ADR-0471 accepted.
+- 2026-12-03 — R8.18 done — claude/harnessharness-r8.18 · PR #453 · base claude/harnessharness-r8.17 @ 984c6067 · screenshot review tool and review run 1 (S-8): shoot.py + probe.js (A1–A8, A11, A12, L; A9 check-site budgets; A10 CSP console; reflow 320) and the hh-site-review/1 codec; record docs/build/reports/site-review/2026-12-03-review.json (sha256 6070f3ccef7c…) green on b588b8ae — 1,716 shots + 286 reflow probes, 0 findings, rubric 14 rows at 2 (agent-read; operator judges at GATE-G41), 4 PNGs; run-1 findings fixed in the site (F19) · **Verify:** site batteries 21/21; test_shoot all legs (real Chrome); check-site 21/21 both profiles, working tree and --head; test-check-site 131 ok, 0 fail; check-publication, recomputes, claims, living-docs OK; gitleaks range clean; fresh-context review 10 findings (3 kept, stated); size 1,499 ≤ 1,500 · **Deferrals:** opened none · closed DF-R8.13-1, DF-R8.15-1 (on the record) · DF-R8.13-2 rendered confirmation added · **Deviations:** none ruled; for the operator: two committed PNGs are overlay previews, the overlay check-site preview-marker line, content residuals (runs/R8.18.md) · chainTip → claude/harnessharness-r8.18 · next → GATE-G41 · ci: pass #453@d2e8b31 (build · test · fmt · drift (macos-latest) 47101969042; cargo-deny (licenses · advisories · bans · sources) 47101969042; gitleaks (full history + PR diff) 47101969042; build · test · fmt · drift (ubuntu-latest) 47101969042) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
