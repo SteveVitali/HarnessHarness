@@ -272,8 +272,9 @@ def row_chart(spec, render):
                                         *track),
                           top + (140 if r["align"] == "start" else 300)))
         top += r["row_h"] + (GROW if grew else 0)
-    if len(steps) > 1:  # R8.17 (note 48 F13): a cumulative step line
-        body.append('<path class="ck-step" d="M%s %s%s"/>' % (
+    if len(steps) > 1:  # R8.17 (note 48 F13): a cumulative step line,
+        # drawn beneath the rows so no label is struck through (R8.18)
+        body.insert(0, '<path class="ck-step" d="M%s %s%s"/>' % (
             geom.px(steps[0][0]), geom.px(steps[0][1]), "".join(
                 "V%sH%s" % (geom.px(y), geom.px(x)) for x, y in steps[1:])))
     body.insert(0, axes.axis_svg(spec["axis"], track[0], track[1], r["top"],
