@@ -163,11 +163,13 @@ def _row(row, axis, r, top, track):
     cx, grew = r["chip"], False
     if row["mono"] not in monograms():
         raise GuardError("monogram %r is not registered" % row["mono"])
-    out = ['<rect class="ck-sel" x="%s" y="%s" width="%s" height="%s"/>'
-           % (geom.px(cx - 60), geom.px(top + 10), geom.px(
-               r["w"] - cx + 20), geom.px(r["row_h"] - 20))
-           ] if row.get("selected") else []
-    out += ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
+    box = ['<rect class="ck-sel" x="%s" y="%s" width="%s" height="%s"/>'
+           % (geom.px(cx - 60), geom.px(top + 10), geom.px(r["w"] - cx + 20),
+              geom.px(r["row_h"] + g - 20)) for g in (0, GROW)]
+
+    def sel(grown):  # R8.18: the box grows with its row (second-line note)
+        return [box[grown]] if row.get("selected") else []
+    out = ['<rect class="ck-chip" x="%s" y="%s" width="22" height="16"/>'
             % (geom.px(cx), geom.px(y_lab - 120)),
             _text("mono", cx + 110, y_lab, row["mono"]),
             _text("ck-name", cx + 300, y_lab, row["name"])]
@@ -184,7 +186,7 @@ def _row(row, axis, r, top, track):
         grew = trow == 1
         out.append(_text(cls, x0 if grew else tx,
                          y_trk + (SECOND if grew else 40), text, attrs))
-        return "".join(out), grew
+        return "".join(sel(grew) + out), grew
     lo = max(r["value"][0], cx + 300 + geom.text_width(row["name"], SIZE))
     (vx, vrow, _l), = place.place(
         [(r["value"][1] - w if r["align"] == "end" else r["value"][0],
@@ -233,7 +235,7 @@ def _row(row, axis, r, top, track):
     if not row.get("bound_only"):
         out.append(marks.mark(row.get("point_mark", "needle"), pos(p), y_trk,
                               p))
-    return "".join(out), grew
+    return "".join(sel(grew) + out), grew
 
 
 def row_chart(spec, render):

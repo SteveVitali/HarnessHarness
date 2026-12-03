@@ -239,6 +239,7 @@ def self_test(exe):
                        if width is None or "@%d/" % width in s["id"])
         expect("fixture", all((
             found("A5", "A5 faded"), found("A7", "A7 needle"),
+            found("A2", "A2 clipped"),
             found("A8", "heatmap region"),
             found("A12", "lacks awaits schema, gate"),
             found("L", "pipeline", 390), found("L", "pipeline", 1440),

@@ -165,6 +165,8 @@ HH.probe = function (d, w, a2skip) {
       var k = t.getScreenCTM(), px = parseFloat(win.getComputedStyle(t).fontSize) * Math.hypot(k.a, k.b);
       if (m.a7 === null || px < m.a7) { m.a7 = Math.round(px * 10) / 10; }
       if (px < floor - 0.05) { out.A7.push(px.toFixed(1) + ' px < ' + floor + ': "' + txt(t).slice(0, 30) + '"'); }
+      var b = t.getBoundingClientRect(), v = s.getBoundingClientRect();  /* A2 inside a chart (R8.18) */
+      if (b.left < v.left - 1 || b.right > v.right + 1 || b.top < v.top - 1 || b.bottom > v.bottom + 1) { out.A2.push('chart text outside its svg: "' + txt(t).slice(0, 30) + '"'); }
     });
   });
   /* A7 legend keys draw inside their viewBox (DF-R8.13-2, rendered) */
