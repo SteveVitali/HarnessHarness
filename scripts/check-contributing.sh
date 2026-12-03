@@ -85,6 +85,7 @@ else
   LABEL="working tree $ROOT"
 fi
 export CHECK_CONTRIB_LABEL="$LABEL"
+export CHECK_CONTRIB_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 python3 - "$ROOT" <<'PY'
 import os
@@ -262,19 +263,12 @@ try:
 except OSError as e:
     fail("commands_real", f"cannot read cli.rs: {e}")
     cli = ""
-pairs = set(re.findall(r'\(\s*"([a-z][a-z0-9-]*)"\s*,\s*"([a-z][a-z0-9-]*)"\s*\)', cli))
-singles = set(
-    m.group(1)
-    for m in re.finditer(r'\(\s*"([a-z][a-z0-9-]*)"\s*,\s*_\s*\)', cli)
-) | {a for a, _ in pairs}
-bad_cmds = []
-for m in re.finditer(r"(?<![A-Za-z0-9_-])hh\s+([a-z][a-z0-9-]*)(?:\s+([a-z][a-z0-9-]*))?", doc):
-    c1, c2 = m.group(1), m.group(2)
-    if c2 is None:
-        if c1 not in singles:
-            bad_cmds.append(f"hh {c1}")
-    elif (c1, c2) not in pairs:
-        bad_cmds.append(f"hh {c1} {c2}")
+# R8.19 (REQ-LC-242): the parser lives once in scripts/clidispatch.py,
+# shared with check-reader-docs.sh's commands leg (CC1).
+sys.path.insert(0, os.environ["CHECK_CONTRIB_SCRIPTS"])
+import clidispatch  # noqa: E402
+pairs, singles = clidispatch.dispatch(cli)
+bad_cmds = clidispatch.bogus(doc, pairs, singles)
 require("commands_real", not bad_cmds,
         f"every cited hh command resolves in cli.rs dispatch (bogus: {bad_cmds})")
 

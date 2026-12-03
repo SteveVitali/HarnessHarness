@@ -1,41 +1,76 @@
 # Status and limitations
 
-HarnessHarness is an early Rust agent runtime and harness experimentation
-system. Start with the [offline example](../README.md#try-an-offline-run) to evaluate
-its workflow, then use the [architecture guide](architecture.md) to find the
-parts relevant to your application.
+This page is for anyone deciding whether HarnessHarness fits their work. It
+gives the current state in one dated table, then what you can evaluate and
+how to read the evidence; older dated updates stay unchanged under History.
+
+## Current state
+
+As of 2026-12-03, checked against commit `3cf5f307`. Each row names the
+committed records it rests on; the numbers are in the generated sentences
+below the table, never in free text.
+
+| Area | Current state | Source |
+|---|---|---|
+| Runtime | The kernel, the `hh` CLI and the `hh-embed/1` boundary (in process, stdio and loopback HTTP): durable hash-chained runs, permissions, budgets, inspection, export and replay. The scope is in [What you can evaluate](#what-you-can-evaluate). The default evidence class is fixture-verified, and dated live records cover the listed legs. Neither `staging-verified` nor a production-readiness rating is claimed. | [Evidence classes](../MAINTAINING.md#evidence-classes); `scripts/check-live-evidence.sh` |
+| Release and distribution | One release, v0.1.0 (2026-10-28): macOS and Linux archives holding `hh`, `hh-kernel` and `hh-helper`, with `SHA256SUMS`. The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0; `hharness-runner`, a workspace crate added since, is not published. The v0.1.0 `hh` looks for `hh-kernel` through `--kernel-cmd`, then `HH_KERNEL_CMD`, then `PATH`, never beside itself; the source at this commit also looks beside `hh` ([ADR-0458](adr/ADR-0458-cli-help-discovery.md)), which no release carries yet. Windows is not a release target. | [Launch record](build/reports/2026-10-28-launch-record.md) (crates.io API read); [CLI and release research note](research/53_cli-release-ground-truth.md) (kernel lookup; crates.io read of 2026-11-29); [ADR-0380](adr/ADR-0380-l4.5-publish-set-rust-version-v0.1.0-targets-and-docsrs-readiness.md) |
+| Experiments | Phase 1 replays the execution surface with an oracle participant; it says nothing about agent quality. Phase 2 compares three harnesses on one model, and the pre-registered test separated none of them. Phase 3's request-level conformance gate passed, which is not parity evidence; verdict-level parity is unavailable. Phase 4's first-pass comparison is unavailable. Its held-out confirmation was completed on 2026-11-28 by an amended run labelled post-hoc, with the outcome `not confirmed; interval includes 0`. | Site pages: [phase 1](https://stevevitali.github.io/HarnessHarness/phase-1/), [phase 2](https://stevevitali.github.io/HarnessHarness/phase-2/), [phase 3](https://stevevitali.github.io/HarnessHarness/phase-3/), [phase 4](https://stevevitali.github.io/HarnessHarness/phase-4/); [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json); [GATE-G39 readout](build/readouts/GATE-G39.md); [publication records](results/publication/) |
+| Results site | The public profile renders every phase that a publication record pins. The latest phase-4 record is `phase-4-2026-11-28.json`, the completion window. The site is an internal record; not outside-verified. | [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json); [GATE-G38](build/readouts/GATE-G38.md) and [GATE-G39](build/readouts/GATE-G39.md) readouts |
+| Dataset | `SteveVitali/harnessharness-archive` is public at revision `65d470e5…`. It was re-pinned from `a11591e9…`, through `9a3feaaa…`, when the sanitized phase-4 archive was uploaded. | `phase-4-2026-11-28.json` `dataset` and `supersession` |
+| Spend | Not stated here. The per-round spend rollup is published only with the site's spend page; no total appears before then. | [Spend summary record](build/reports/spend/2026-11-30-spend-summary.json) (not yet published) |
+| Open work and known gaps | Launch-readiness work is in progress; `bash scripts/deferrals-open.sh` lists its open rows. Later experiment work is routed with an owner and a trigger. There is no useful-task route yet, verdict-level HIR parity is untested, Pi and Claude Code cost is not metered, and the first-pass tests were planned with near-zero power. Resolved since two History entries: the stack-CI repair that the 2026-11-19 entry says awaits was done on 2026-11-19, and the phase-4 confirming read that the 2026-11-26 entry leaves `pending{clock}` was confirmed on 2026-11-28. | [Deferrals](tickets/DEFERRALS.md); [routing register](build/reports/round6/LATER_PASS_ROUTING.md); [evidence and readiness](evidence.md); [first-pass departures](adr/ADR-0439-r6.27-ar33-first-pass-departures.md) (power); [build ledger](build/LEDGER.md) (the stack-CI repair, 2026-11-19); [confirming-read record](build/reports/2026-11-27-fp-p4c-settlement-confirm.json) |
+
+The plain results, generated from the site's registered sentences
+(`python3 scripts/site/build.py --result-blocks` rewrites them; drift fails
+the checks):
+
+<!-- result:p2-fp:begin -->
+- On 10 held-out tasks with 5 attempts each, success rates were 58% for mini-swe-agent, 62% for Pi and 60% for Claude Code; the pre-registered Holm test separated neither Pi nor Claude Code from mini-swe-agent (adjusted p = 1 for both); this does not show that they perform alike.  <!-- p2-fp · cmp.headline.none_separated@1 -->
+- Intervals: mini-swe-agent 47–65% (finite-manifest interval), Pi 50–67% (finite-manifest interval) and Claude Code 49–65% (finite-manifest interval); differences against mini-swe-agent were +4 points for Pi and +2 points for Claude Code (no interval is recorded for these differences).  <!-- p2-fp · cmp.detail.intervals@1 -->
+- Model spend per attempt was $0.052 for mini-swe-agent ($0.090 per solved task), model spend only; Pi and Claude Code were not metered (w4x_unmetered).  <!-- p2-fp · cmp.detail.cost@1 -->
+- 69 automated integrity flags were raised and 69 were cleared in operator review (69 of 69 cleared — operator mass ruling (docs/build/readouts/HUMAN-H20.md verbatim)); 0 were confirmed as integrity violations (the confirmed count is a minimum).  <!-- p2-fp · cmp.detail.integrity@1 -->
+<!-- result:p2-fp:end -->
+
+<!-- result:p3-l1:begin -->
+- L1 precondition gate passed — not parity evidence: the request-level conformance check returned pass on all 8 recorded sequences from a 7-task development corpus.  <!-- p3-l1 · l1.pass@1 -->
+<!-- result:p3-l1:end -->
+
+<!-- result:p3-l2:begin -->
+- L2 unavailable: the native side's grading failed on all 50 trials (0 of 50 scored; unavailable{h_side_verdicts_absent}), so no parity measurement exists.  <!-- p3-l2 · l2.unavailable_none_scored@1 -->
+<!-- result:p3-l2:end -->
+
+<!-- result:p4-fp:begin -->
+- On 10 held-out tasks with 5 attempts each, v5 (hh/v5@corrected-seal) had a success rate of 40% (finite-manifest interval 34–52%); its planned comparison with hh_native is unavailable (unavailable{h_side_verdicts_absent}).  <!-- p4-fp · single.headline@1 -->
+<!-- result:p4-fp:end -->
+
+<!-- result:p4c-confirm-completion:begin -->
+- Held-out confirmation on 37 tasks, 5 attempts per arm (370 trials, pre-registered): not confirmed; interval includes 0 — success was 47% for the baseline and 46% for V1, a difference of −1 point (95% credible interval −7 to +6 points), Holm-adjusted p = 1 (family P4-C1).  <!-- p4c-confirm-completion · p4c.not_confirmed@1 -->
+- The exploration estimate that selected V1 was +4.5 points; it was selected from the same data; estimate is exploratory, and such estimates are expected to be optimistic.  <!-- p4c-confirm-completion · p4c.exploration@1 -->
+- Recorded model spend per trial was 40% lower for V1 than for the baseline ($0.034 vs $0.057, approximate per-slot snapshots; descriptive — per-level cost/$/solve/tokens/calls carry no confirmatory claim; no admitted method (Q-X44; REQ-XD-224)); it does not show that accuracy was unchanged.  <!-- p4c-confirm-completion · p4c.cost@1 -->
+- This is an amended completion, labelled post-hoc: 3 of 370 trials that could not be graded in the original run (inconclusive{unresolved_cell}, recorded 2026-11-26) were re-executed under GATE-G39 (publication record dated 2026-11-28); the original record is unchanged and had already bounded the difference to −1.1 to +0.5 points.  <!-- p4c-confirm-completion · p4c.amended@1 · record-bound -->
+<!-- result:p4c-confirm-completion:end -->
+
+In these sentences, V1 is the configuration that exploration selected and
+the baseline is the configuration it was compared against; the phase-4
+page names both.
 
 ## Availability
 
-As checked on **2026-10-27**, the GitHub repository is public and the
-[v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
+The [v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
 provides archives for macOS (Apple silicon and Intel) and Linux (x86_64 and
-AArch64). Each archive contains `hh`, `hh-kernel`, and `hh-helper`; the release
-also provides `SHA256SUMS`.
+AArch64), each with `hh`, `hh-kernel` and `hh-helper`, plus `SHA256SUMS`.
+The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0,
+verified through the crates.io API on 2026-10-28 (the
+[launch record](build/reports/2026-10-28-launch-record.md)); a read on
+2026-11-29 found `hharness-runner`, a workspace crate added since, not
+published ([CLI and release research note](research/53_cli-release-ground-truth.md)). A source build
+or a release archive is still the simplest way to get the matched CLI and
+kernel pair; see [installation](getting-started.md).
 
-Crates.io publication is incomplete at that check: `hharness-cli` and
-`hharness-helper` have version `0.1.0`, while `hharness-kernel` and the
-`hharness` facade are unavailable. Use a source build or a release archive
-for the CLI/kernel pair. See [installation](getting-started.md) for the
-supported routes. The workspace package version alone does not establish
-registry availability.
-
-Repository visibility and downloadable binaries are separate from the
-project's formal launch acceptance. The recorded
-[launch checklist](build/readouts/HUMAN-H7.md) still has pending work, and the
-build ledger has not recorded launch closeout. This page does not award the
-project's `public` operational evidence class or a production-readiness rating.
-
-*Update 2026-10-28 (R4.18):* crates.io publication is complete — all 49
-publishable crates are at `0.1.0` (each verified via the crates.io API),
-the launch checklist is COMPLETE, and the build ledger records launch
-closeout (`projectStatus: DONE`). The `public` evidence class is now
-earned for the published crate set, the tagged release, protected
-`main`, private vulnerability reporting, and the `live-verify`
-environment — per the
-[launch record](build/reports/2026-10-28-launch-record.md). A
-production-readiness rating is still not awarded; the qualifications
-below stand.
+The launch record earns the `public` evidence class for the published crate
+set, the tagged release, protected `main`, private vulnerability reporting
+and the `live-verify` environment. It does not award a production-readiness
+rating, and repository visibility upgrades no other claim.
 
 ## What you can evaluate
 
@@ -51,7 +86,7 @@ below stand.
 | Independent replay implementations | Python and TypeScript implementations of the committed replay corpus | [Python guide](../foreign/e2-python/README.md), [TypeScript guide](../foreign/e3-typescript/README.md); these are conformance implementations, not complete alternate kernels |
 
 Each live record describes a particular environment, revision, and set of
-assertions. It is evidence for that scope, not a guarantee for every provider,
+assertions. It is evidence for that scope, not an assurance for every provider,
 model, operating system, or deployment. The project has not earned
 `staging-verified`; the documented live checks use local, sandbox, or
 credential-controlled environments.
@@ -91,7 +126,72 @@ For reduced Rust builds, also read the
 [feature-tier qualification](reference.md#rust-libraries-and-feature-tiers):
 disabling facade defaults alone does not remove all transitive tiers.
 
-## Round-5 evidence program
+## How to read the evidence
+
+Per-surface gate states — what is available with scoped evidence, not
+yet available, restricted, or unsupported, and why — live in
+[Evidence and readiness](evidence.md); those states sit on top of the
+evidence classes below.
+
+| Label | Meaning in this repository |
+|---|---|
+| `fixture-verified` | Exercised against controlled fixtures |
+| `live-executed` | A real-environment leg with a cited `hh-live-evidence/1` record |
+| `foreign-run-verified` | An independent implementation replayed the committed corpus; a separate kind of conformance evidence |
+| `skipped(...)` / `environment-pending` | The leg did not execute or its environment was unavailable |
+
+The [capability account](build/OPERATIONAL_READINESS.md) and
+[build index](build/BUILD_INDEX.md) preserve the detailed construction history.
+They contain earlier conclusions alongside later amendments. Read the dated
+updates and subsequent ticket evidence, including the
+[L4.6b replay repair](build/runs/L4.6b.md), when interpreting an old finding.
+The [documentation map](README.md) distinguishes current guides from protected
+historical records.
+
+For bugs and contributions, see [Contributing](../CONTRIBUTING.md).
+For private vulnerability reports, use the [security policy](../SECURITY.md).
+
+## History
+
+Dated updates, oldest first, kept exactly as written. Each was true on its
+date; the Current state table above supersedes them.
+
+<!-- history:begin -->
+### 2026-10-27 — availability check (superseded 2026-10-28)
+
+As checked on **2026-10-27**, the GitHub repository is public and the
+[v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
+provides archives for macOS (Apple silicon and Intel) and Linux (x86_64 and
+AArch64). Each archive contains `hh`, `hh-kernel`, and `hh-helper`; the release
+also provides `SHA256SUMS`.
+
+Crates.io publication is incomplete at that check: `hharness-cli` and
+`hharness-helper` have version `0.1.0`, while `hharness-kernel` and the
+`hharness` facade are unavailable. Use a source build or a release archive
+for the CLI/kernel pair. See [installation](getting-started.md) for the
+supported routes. The workspace package version alone does not establish
+registry availability.
+
+Repository visibility and downloadable binaries are separate from the
+project's formal launch acceptance. The recorded
+[launch checklist](build/readouts/HUMAN-H7.md) still has pending work, and the
+build ledger has not recorded launch closeout. This page does not award the
+project's `public` operational evidence class or a production-readiness rating.
+
+### 2026-10-28 — R4.18 launch closeout
+
+*Update 2026-10-28 (R4.18):* crates.io publication is complete — all 49
+publishable crates are at `0.1.0` (each verified via the crates.io API),
+the launch checklist is COMPLETE, and the build ledger records launch
+closeout (`projectStatus: DONE`). The `public` evidence class is now
+earned for the published crate set, the tagged release, protected
+`main`, private vulnerability reporting, and the `live-verify`
+environment — per the
+[launch record](build/reports/2026-10-28-launch-record.md). A
+production-readiness rating is still not awarded; the qualifications
+below stand.
+
+### 2026-11-05 — Round-5 evidence program (GATE-G17)
 
 *Update 2026-11-05:* the round-5 evidence-and-adoption build completed
 its fresh acceptance — [GATE-G17](build/readouts/GATE-G17.md) PASSED
@@ -110,6 +210,8 @@ the per-surface reader account is [evidence and readiness](evidence.md).
 Three deferrals (DF-R5.1-1, DF-H9-1, DF-CAP5.1-1) remain open and the
 chain's PRs merge under `mergePolicy: OPERATOR` only.
 
+### 2026-11-07 — Round-5 phase-1 corrections (R6.3)
+
 *Update 2026-11-07 (R6.3, phase-1 corrections):* the post-R5.59 record
 state is corrected append-only — the efficacy contrast's zero is
 structural (the oracle participant makes it 0 by construction, not an
@@ -124,7 +226,7 @@ agrees with the `tb` verdicts on 14 of 16 first-attempt tasks.
 [phase-1 execution-surface replay record](results/phase1-execution-surface-replay.md)
 carries the account as an internal record — not outside-verified.
 
-## Round-6 experiments program
+### 2026-11-19 — Round-6 experiments first pass (GATE-G32, GATE-G31)
 
 *Update 2026-11-19 (GATE-G32):* the round-6 experiments first pass —
 the frozen experiments supplement's ≤ $100 pass — closed and was
@@ -165,7 +267,7 @@ under `mergePolicy: OPERATOR` only; the recorded #414–#418 stack-CI
 red span awaits its operator-ruled "Fix with allowlist" repair
 (GATE-G32 item I-3) before Phase-B merges.
 
-## Round-7 experiments program
+### 2026-11-26 — Round-7 phase-4 second pass (GATE-G37)
 
 *Update 2026-11-26 (GATE-G37):* the round-7 phase-4 second pass —
 the §8.x exploration/confirmation machinery of the frozen
@@ -207,28 +309,4 @@ confirming read stays `pending{clock}` — a confirming check, not a
 routed-id dependency. Nothing here promotes an inconclusive or
 withheld outcome; the stacked PR chain merges under
 `mergePolicy: OPERATOR` only.
-
-## How to read the evidence
-
-Per-surface gate states — what is available with scoped evidence, not
-yet available, restricted, or unsupported, and why — live in
-[Evidence and readiness](evidence.md); those states sit on top of the
-evidence classes below.
-
-| Label | Meaning in this repository |
-|---|---|
-| `fixture-verified` | Exercised against controlled fixtures |
-| `live-executed` | A real-environment leg with a cited `hh-live-evidence/1` record |
-| `foreign-run-verified` | An independent implementation replayed the committed corpus; a separate kind of conformance evidence |
-| `skipped(...)` / `environment-pending` | The leg did not execute or its environment was unavailable |
-
-The [capability account](build/OPERATIONAL_READINESS.md) and
-[build index](build/BUILD_INDEX.md) preserve the detailed construction history.
-They contain earlier conclusions alongside later amendments. Read the dated
-updates and subsequent ticket evidence, including the
-[L4.6b replay repair](build/runs/L4.6b.md), when interpreting an old finding.
-The [documentation map](README.md) distinguishes current guides from protected
-historical records.
-
-For bugs and contributions, see [Contributing](../CONTRIBUTING.md).
-For private vulnerability reports, use the [security policy](../SECURITY.md).
+<!-- history:end -->

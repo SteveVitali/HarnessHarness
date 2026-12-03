@@ -31,7 +31,7 @@ history behind it.
 |---|---|
 | Read a phase record | [Results](results/README.md) — dated phase records, starting with the phase-1 execution-surface replay record |
 | Check evidence and the portfolio | [Evidence and readiness](evidence.md) — per-surface cards, gate states, the selected job, and the capability catalogue |
-| Assess readiness | [Status and limitations](status.md) — available distribution, evidence, and known limits |
+| Assess readiness | [Status and limitations](status.md) — the dated current state, available distribution, evidence, and known limits |
 
 ## Contribute and maintain
 
@@ -57,7 +57,7 @@ ticket contract. Follow the row-wise navigation rules in
 | Founding | [Founding program records](program/README.md#founding) — the frontier survey, genealogy and anatomy study, and meta-plan (“docs 1–3”); the MetaHarness program ledger is the root [research/](../research/) tree |
 | Evidence and adoption | [Evidence and adoption records](program/README.md#evidence-and-adoption) — founding brief, research/design ledger, outline trace, ratified supplement, decomposition handoff, ratification guide and protocol/resource review; [Round-5 partition](build/planning/2026-10-30_evidence-decomposition.md) and [ownership trace](build/planning/2026-10-30_evidence-coverage.md) |
 | Experiments (harness evaluations, HIR parity, sweeps, results site) | [Experiments records](program/README.md#experiments) — founding brief, research/design ledger, outline trace, ratified experiments supplement and decomposition hand-off; [Round-6 partition](build/planning/2026-11-07_round6-decomposition.md) and [REQ-X ownership register](build/planning/2026-11-07_round6-coverage.md) |
-| Round-7 phase-4 second pass | [Decision memo](build/planning/2026-11-19_round7-decision-memo.md), [decomposition](build/planning/2026-11-20_round7-decomposition.md), [acceptance readout](build/readouts/GATE-G37.md), [O-3 scope-out record](build/reports/round7/O3-scope-out.md), [gap analysis](build/reports/2026-11-26-round7-gap-analysis.md), [P4-C confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json) (`inconclusive{unresolved_cell}`; not on the site — [publication-gate pending](results/README.md#phase-4-second-pass--not-yet-published-publication-gate-pending)) |
+| Round-7 phase-4 second pass | [Decision memo](build/planning/2026-11-19_round7-decision-memo.md), [decomposition](build/planning/2026-11-20_round7-decomposition.md), [acceptance readout](build/readouts/GATE-G37.md), [O-3 scope-out record](build/reports/round7/O3-scope-out.md), [gap analysis](build/reports/2026-11-26-round7-gap-analysis.md), [P4-C confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json) (`inconclusive{unresolved_cell}`; published on the site under GATE-G38, then completed under GATE-G39 by the [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json), which amends its fold; the packet itself is unchanged — see [results](results/README.md#phase-4-completion--published-under-gate-g39)) |
 | Launch readiness | [Launch spec](launch-spec.md), [founding brief](launch-brief.md), [research/design ledger](launch-research-ledger.md), [outline trace](launch-OUTLINE_TRACE.md) and [decomposition hand-off](launch-decomposition-prompt.md) |
 | Behavioral contract | The frozen [specification](../spec/) the programs build on |
 | Research and design notes | [research/](research/) and [design/](design/), under the [note conventions](research/CONVENTIONS.md) |
@@ -73,6 +73,11 @@ Each entry has a **mode**. Living guides can be edited for accuracy and
 clarity. Generated files must be regenerated from their source. Historical
 records retain the facts and language of their date; corrections are new
 entries under the applicable record protocol.
+
+Reader-facing pages follow the [documentation style guide](style.md): voice,
+numbers, evidence citations, links, diagrams and the honesty rules.
+`bash scripts/check-reader-docs.sh` (and `--head` after a commit) checks its
+mechanical rules over the reader set.
 
 | Mode | Meaning | How it changes |
 |---|---|---|
@@ -90,7 +95,9 @@ entries under the applicable record protocol.
 | [getting-started.md](getting-started.md) | living | The first-run tutorial and installation guide |
 | [architecture.md](architecture.md) | living | An explanation of the system and its main contracts |
 | [reference.md](reference.md) | living | Commands, configuration, and integration entry points |
-| [status.md](status.md) | living | A current account of availability, evidence, and limitations |
+| [status.md](status.md) | living | A dated current-state table, availability, evidence, and limitations; its `## History` keeps the dated updates byte-identical (append-only within the page) |
+| [style.md](style.md) | living | The documentation style guide for reader docs; checked by `scripts/check-reader-docs.sh` |
+| [assets/README.md](assets/README.md) | living | Diagram and figure assets: the SVG rules, sources and how generated figures are produced; `assets/generated/` (when present) is generated by `build.py --export-figures` |
 | [evidence.md](evidence.md) | living | Per-surface evidence cards, readiness states, the selected job, and the capability portfolio |
 | [inspect-a-run.md](inspect-a-run.md) | living | The annotated run trace: six excerpts, event/cause coordinates, prerequisites/recovery, the bounded cap-edit recipe |
 | [examples.md](examples.md) | living | The four offline example families — jobs, versions/pins, costs, commands, checks, failure routes |

@@ -28,6 +28,10 @@ shell and components (one renderer — CC1).
         print the generated plain sentences of the committed site-data
         verbatim (R8.10, REQ-LB-130) — the one quotation source for docs
         and launch text; it reads site-data, never re-renders
+    python3 scripts/site/build.py --result-blocks
+        rewrite every <!-- result:<id>:begin/end --> (and findings) block
+        of the reader-set docs from that export (R8.19, REQ-LC-258);
+        --check reports their drift
     python3 scripts/site/build.py --glossary-md [PATH]
         rewrite only the <!-- glossary:begin/end --> block of
         docs/glossary.md (or PATH) from scripts/glossary.json (R8.11,
@@ -218,6 +222,16 @@ def run_out(out_dir, profile="internal", overlay=None, preview=None):
     return written
 
 
+def findings_export(site_data=SITE_DATA_DIR):
+    """The --readme-findings text: site-data plain sentences plus the
+    record-bound details (REQ-LB-130) — the one quotation source."""
+    from hhsite import sentences
+    body = json.loads((Path(site_data) / "plain.json").read_text())["body"]
+    inputs, _, _ = emit_bodies()
+    return sentences.readme_findings(
+        body, sentences.record_bound(ROOT, inputs, load_publications(inputs)))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="build.py")
     ap.add_argument("--emit", action="store_true",
@@ -235,6 +249,9 @@ def main(argv=None):
     ap.add_argument("--readme-findings", action="store_true",
                     help="print the site-data plain sentences verbatim "
                          "for docs/launch text (REQ-LB-130)")
+    ap.add_argument("--result-blocks", action="store_true",
+                    help="rewrite the reader docs' generated result blocks "
+                         "from the export (REQ-LC-258)")
     ap.add_argument("--glossary-md", nargs="?", metavar="PATH",
                     const=str(ROOT / "docs" / "glossary.md"),
                     help="regenerate the glossary block of docs/glossary.md "
@@ -257,13 +274,16 @@ def main(argv=None):
             overlay, preview = load_overlay(args.inputs_overlay)
         did = False
         if args.readme_findings:
-            from hhsite import sentences
-            body = json.loads((Path(args.site_data) / "plain.json")
-                              .read_text())["body"]
-            inputs, _, _ = emit_bodies()
-            pubs = load_publications(inputs)
-            sys.stdout.write(sentences.readme_findings(
-                body, sentences.record_bound(ROOT, inputs, pubs)))
+            sys.stdout.write(findings_export(args.site_data))
+            did = True
+        if args.result_blocks:
+            from hhsite import docblocks
+            bad = docblocks.sync_reader_docs(
+                ROOT, findings_export(args.site_data))
+            if any("unknown block" in b for b in bad):
+                raise values.Refusal("; ".join(bad))
+            print("build: reader-doc result blocks current (%d rewritten)"
+                  % len(bad))
             did = True
         if args.glossary_md:
             from hhsite import glossary
@@ -299,6 +319,11 @@ def main(argv=None):
             elif gwhy:
                 print("build: glossary block %s — R8.20 lands the page"
                       % gwhy)
+            # R8.19 (REQ-LC-258): reader docs quote results only through
+            # generated blocks equal to the export
+            from hhsite import docblocks
+            drift.extend(docblocks.sync_reader_docs(
+                ROOT, findings_export(args.site_data), check=True))
             if drift:
                 print("build: DRIFT — %s" % ", ".join(drift),
                       file=sys.stderr)

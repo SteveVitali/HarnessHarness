@@ -278,33 +278,41 @@ behind it, its limits, and the access or exit route.
 - **State:** Available — internal record; not outside-verified
 - **Scope:** the public results site at the recorded project URL —
   the pinned phase-1 pages (`/phase-1/`, `/phase-1/tasks/`), the
-  first-pass phase-3/4 pages (`/phase-3/`, `/phase-4/` — every
-  outcome a typed withhold) and the always-present pages (home,
-  method, spend, limits, changelog, data, about). Phase 2 renders
-  its designed absent state: "not yet published — publication gate
-  pending", no numbers.
+  phase-2 comparison (`/phase-2/`), the phase-3 page (`/phase-3/`)
+  and the phase-4 page (`/phase-4/`) with its first pass, the
+  held-out confirmation (second pass) and its completion window, and
+  the always-present pages (home, method, spend, limits, changelog,
+  data, about). The External reference page and panels and the spend
+  rollup render their designed absent state, "not yet published —
+  publication gate pending", until their units are published.
 - **Evidence:** the committed
   [`hh-site-publication/1` records](results/publication/) — phase-1
   pinned by
   [phase-1-2026-11-09.json](results/publication/phase-1-2026-11-09.json)
   (`inputs_digest` `sha256:15f819883d372ebe…`,
-  [GATE-G22](build/readouts/GATE-G22.md)), phases 3–4 pinned by
-  [phase-3-2026-11-19-flip.json](results/publication/phase-3-2026-11-19-flip.json)
+  [GATE-G22](build/readouts/GATE-G22.md)); phases 2–3 by the heads
+  [phase-2-2026-11-20-flip.json](results/publication/phase-2-2026-11-20-flip.json)
   and
-  [phase-4-2026-11-19-flip.json](results/publication/phase-4-2026-11-19-flip.json)
-  — the superseding records, carrying `dataset.visibility: public`
-  at pinned revision `a11591e9…`
-  ([GATE-G31](build/readouts/GATE-G31.md) `PASSED — publish`,
-  presented scope; [HUMAN-H17](build/readouts/HUMAN-H17.md) flip
-  executed 2026-11-19T04:23Z); `check-site.sh` (every profile and
-  `--head`) verifies the rendered claims and provenance.
+  [phase-3-2026-11-20-flip.json](results/publication/phase-3-2026-11-20-flip.json)
+  ([GATE-G31](build/readouts/GATE-G31.md) `PASSED — publish`); phase 4
+  by the head
+  [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json)
+  ([GATE-G39](build/readouts/GATE-G39.md): the completion window),
+  which supersedes the second-pass record
+  [phase-4-2026-11-26.json](results/publication/phase-4-2026-11-26.json)
+  ([GATE-G38](build/readouts/GATE-G38.md)) and, before it, the
+  first-pass records. The 2026-11-28 record carries
+  `dataset.visibility: public` at pinned revision `65d470e5…`,
+  re-pinned from `a11591e9…` when the sanitized phase-4 archive was
+  uploaded; `check-site.sh` (every profile and `--head`) verifies the
+  rendered claims and provenance.
 - **Limits:** internal record; not outside-verified — public
   visibility upgrades nothing (no capability or evidence label is
   earned by the deploy, and the public dataset earns none either).
   Deployment follows only the operator's merge to `main` through
   `pages.yml`; the served site is read back, never assumed.
 - **Access:** <https://stevevitali.github.io/HarnessHarness/> —
-  a phase without a publication record stays publication-gate
+  a unit without a publication record stays publication-gate
   pending; the dataset
   `SteveVitali/harnessharness-archive` is public at the pinned
   revision (sanitized derivatives only — the public file list
@@ -341,17 +349,30 @@ behind it, its limits, and the access or exit route.
   configuration packet whose `packet_disposition` is the typed
   withhold
   `withheld{window_deadline}:protected_pair_truncated{k<5,R<5}`
-  (hh_native `withheld{window_deadline}`, v5 `withheld{budget}`).
+  (hh_native `withheld{window_deadline}`, v5 `withheld{budget}`),
+  and the second pass: the held-out confirmation of the selected
+  member V1 (recorded 2026-11-26 as `inconclusive{unresolved_cell}`)
+  and its completion window, whose amended fold, labelled post-hoc,
+  reads `not confirmed; interval includes 0`.
 - **Evidence:** the committed
   [`hh-site-publication/1` record](results/publication/phase-4-2026-11-19-flip.json)
-  (the superseding flip record) pins the phase-4 input set and
+  (the first-pass flip record) pins the first-pass input set and
   references the
-  [GATE-G31 readout](build/readouts/GATE-G31.md); the page renders
-  the frozen packet's members verbatim with per-member
-  provenance.
-- **Limits:** internal record; not outside-verified — every arm
-  and the packet outcome are withheld; the exploratory family is
-  descriptive and nothing confirmatory is claimed.
+  [GATE-G31 readout](build/readouts/GATE-G31.md); the second-pass
+  record [phase-4-2026-11-26.json](results/publication/phase-4-2026-11-26.json)
+  ([GATE-G38](build/readouts/GATE-G38.md)) adds the
+  [confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json),
+  and the head record
+  [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json)
+  ([GATE-G39](build/readouts/GATE-G39.md)) adds the
+  [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json)
+  beside the unchanged 2026-11-26 packet. The page renders the frozen
+  packets' members verbatim with per-member provenance.
+- **Limits:** internal record; not outside-verified — every
+  first-pass arm and the first-pass packet outcome are withheld; the
+  exploratory family is descriptive; the held-out confirmation is
+  not confirmed, and its completion is an amended, post-hoc-labelled
+  fold, never a rewrite of the 2026-11-26 record.
 - **Access:** <https://stevevitali.github.io/HarnessHarness/phase-4/>
 
 ### Card — Optional packaged component [component]
