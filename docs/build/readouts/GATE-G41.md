@@ -1,5 +1,5 @@
 # GATE-G41 — Identity mock review (REQ-XF-101) · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -79,3 +79,9 @@ All reads by the coordinator in `~/MetaHarness-harnessharness-r8` at `f1cc4637` 
 4. Deferral bookkeeping: DF-R8.15-2's owner and DF-R8.10-4's held flip.
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-03T17:27:22Z via the Claude Code orchestrator session's structured-question dialog): "Approve (Recommended)" — REQ-LB-242 passes: GATE-G41 PASSED, R8.19 onward unblocked; dispatching R8.19 still needs its own authorization.
+Same dialog, items 2–4: DF-R8.15-3 "Real published figure (Recommended)"; residuals "One deferral, fix before G43 (Recommended)"; deferral bookkeeping "Do both (Recommended)".
+GATE DECISIONS row: 2026-12-03T17:27:22Z · GATE-G41
+Operator confirmation of agent-drafted text: none given separately; the decision approves on the evidence as presented. The agent-drafted block (sha256:a997a884257c) is not represented as hash-confirmed.
+Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
