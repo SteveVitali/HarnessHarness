@@ -19,6 +19,8 @@ Legs over a real internal and public build:
   meta       head set, sitemap, robots, OG card and touch icon
   template   F5 order on every results page; History last
   css-js     ≤ 600 px nav row, the mini render, #open=all, CSP unchanged
+  r818       the review run-1 fixes (R8.18): wrap, table scroll, stamps,
+             axis ink, pipeline rail, grid tracks, glyph title
 Exit 0 green, 1 a leg failed.
 """
 import html
@@ -390,6 +392,42 @@ def leg_css_js():
            "script unchanged")
 
 
+def leg_review_fixes(t):
+    """R8.18: the defects review run 1's probe found stay fixed (the
+    rendered proof is scripts/site/review/shoot.py, outside CI)."""
+    css = (SITE / "assets/site.css").read_text()
+    kit = (SITE / "assets/kit.css").read_text()
+    expect("r818", "main { overflow-wrap: break-word; }\n.calib, .banner, .stamp-text, "
+           "table.data td:not(.num) { overflow-wrap: anywhere; }" in css and
+           "@media (max-width: 1079px) { :not(.table-wrap) > table.data { "
+           "display: block; overflow-x: auto; } }" in css and
+           "background: var(--panel); max-width: 100%; }" in css and
+           ".stamp {" in css and "nowrap" not in css.split(".stamp {")[1]
+           .split("}")[0] and "svg.needle-fig { max-width: 100%; height: auto; }"
+           in css, "A1/A2: tokens wrap, bare data tables scroll below "
+           "1080 px, stamps and needle figures fit their box")
+    expect("r818", ".needle-fig .axis-label { fill: var(--ink-2); }" in css,
+           "A5: needle-figure axis labels are inked in both themes")
+    rail = "@media (max-width: 767px) { .pipeline { grid-template-columns: 1fr"
+    expect("r818", kit.find(rail) > kit.find(".pipeline { list-style") > 0
+           and kit.count("grid-template-columns: repeat(3, minmax(0, 1fr))")
+           == 1, "L: the pipeline's phone rail follows its base rule; "
+           "findings-grid tracks shrink (reflow at 320)")
+    expect("r818", all("<title>HarnessHarness glyph</title>" in h
+                       for h in t.values()),
+           "A6: every page's brand glyph carries a <title>")
+    expect("r818", ".card > .ck-fig, .specimen > .ck-fig { margin-inline: "
+           "calc(-1 * var(--sp-4)); }" in kit, "A7: a chart in a padded card "
+           "or the specimen renders 1:1 at 768 px")
+    page = ('<link rel="stylesheet" href="../assets/site.css"></head>'
+            '<main></main>')
+    got = sitepages.with_fragment(page, '<svg class="ck ck-wide"></svg>')
+    expect("r818", '<link rel="stylesheet" href="../assets/kit.css">' in got
+           and sitepages.with_fragment(page, "<p></p>").count("kit.css")
+           == 0, "A8: a spliced chart fragment links kit.css (the /spend/ "
+           "rollup's chart (f)); a plain fragment does not")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="hh-reader-test.") as tmp:
         out, t = render(tmp, "internal")
@@ -407,6 +445,7 @@ def main():
         leg_template(t)
         leg_kicker(t)
         leg_css_js()
+        leg_review_fixes(t)
     print("test_reader: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

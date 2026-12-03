@@ -48,9 +48,9 @@
 .display-0 { font: 600 2.75rem/1.08 var(--mono); letter-spacing: -0.025em; margin: 0 0 var(--sp-4); }
 @media (max-width: 600px) { .display-0 { font-size: 1.875rem; } }
 .strip { display: grid; grid-auto-flow: column; gap: var(--sp-4); }
-@media (max-width: 767px) { .strip { grid-auto-flow: row; } .pipeline { grid-template-columns: 1fr; } }
-.findings-grid { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
-@media (min-width: 1024px) { .findings-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 767px) { .strip { grid-auto-flow: row; } }
+.findings-grid { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .findings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .band { margin-top: var(--sp-10); }
 .fig-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: var(--sp-5); }
 /* R8.14 (ADR-0467): phase-page figures — group headers, the selected box,
@@ -94,6 +94,14 @@
 .anatomy li, .reading-guide dd, .stamps dd { font: 400 0.875rem/1.5 var(--sans); max-width: 70ch; }
 .reading-guide dt, .stamps dt { font: 600 0.875rem/1.5 var(--sans); margin-top: var(--sp-3); }
 .specimen { border: 1px dashed var(--rule); border-radius: 6px; padding: var(--sp-4); }
+/* R8.18 (A7): below 1080 px a chart figure in a padded box (the /spend/
+   rollup card, the specimen) spans the padding so its wide render is 1:1
+   (13 px type at 768); its text keeps the inset */
+@media (max-width: 1079px) {
+  .card > .ck-fig, .specimen > .ck-fig { margin-inline: calc(-1 * var(--sp-4)); }
+  :is(.card, .specimen) > .ck-fig > :not(.figure-row),
+  :is(.card, .specimen) > .ck-fig .figure-row > :not(.figure-body) { margin-inline: var(--sp-4); }
+}
 /* R8.15 (REQ-LB-025): rules only some pages use, moved here from site.css
    so trial pages stay inside their 12 KB class budget */
 .theme-pair { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
@@ -142,6 +150,9 @@ blockquote.disclosure { margin: var(--sp-3) 0; padding-left: var(--sp-4); border
    becomes a vertical rail at phone width; a gated station is square and
    carries the needle edge; the instance table follows */
 .pipeline { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-2); padding: 0; margin: var(--sp-3) 0; }
+/* R8.18 (review run 1, probe L): the phone rail follows the base rule so
+   it is not overridden by it */
+@media (max-width: 767px) { .pipeline { grid-template-columns: 1fr; } }
 .pipeline .station { counter-increment: st; border-top: 2px solid var(--axis); padding-top: var(--sp-2); }
 .pipeline .station::before { content: counter(st); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: var(--sp-1); border: 1px solid var(--ink-3); border-radius: 50%; font: 600 0.6875rem/1 var(--mono); }
 .pipeline .station.gated::before { border-radius: 0; border: 2px solid var(--needle); }
