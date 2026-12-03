@@ -309,6 +309,9 @@ def parse_budgets(lines):
          else site.append(msg))
     verdict = ([x for x in lines if re.search(r"check-site: (OK|FAIL)", x)]
                or ["check-site: no verdict"])[-1]
+    # check-site labels the run with the checkout's absolute path; the
+    # record names the reviewed tree instead (no local path is recorded)
+    verdict = re.sub(r"\[working tree [^,\]]*", "[reviewed tree", verdict)
     return verdict.replace("check-site: ", ""), by_page, site
 
 

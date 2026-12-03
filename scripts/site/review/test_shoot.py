@@ -89,6 +89,11 @@ def leg_budgets():
         "page class over budget (70000 gz > 61440)"]} and
         site == ["site JS 9 > 1"] and v.startswith("FAIL"),
         "a page finding binds to its page, a site finding to every page")
+    v, _, _ = shoot.parse_budgets(ok[:1] + [
+        "check-site: OK — 21 leg(s) green [working tree /home/u/r, "
+        "public profile]"])
+    expect("a9", v == "OK — 21 leg(s) green [reviewed tree, public profile]",
+           "the verdict line records no local path")
     _, _, site = shoot.parse_budgets(["check-site: OK"])
     expect("a9", site == ["check-site printed no budgets leg"],
            "a missing budgets leg is a finding, not a pass")
