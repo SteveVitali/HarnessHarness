@@ -7,8 +7,8 @@ schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
 summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017),
 ``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336), ``hh-external-reference/1``,
 ``hh-gap-extract/1`` and ``hh-gap-analysis/1`` (R8.16), ``hh-site-review/1``
-(R8.18; REQ-LB-247); R8.21 adds its
-schema here, never as a second codec (split review SR-03).
+(R8.18; REQ-LB-247) and ``hh-dataset-scan/1`` (R8.21; REQ-LB-331),
+never as a second codec (split review SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
 ``values.canonical`` bytes, a ``<sha>  <repo-path>`` sidecar, the
@@ -1233,16 +1233,269 @@ def validate_gap_analysis(doc):
     return errs
 
 
+# ── hh-dataset-scan/1 (R8.21; REQ-LB-331 / REQ-LE-005 / REQ-LE-009) ────
+# The read-only HF dataset scan (scripts/dataset-scan.py). Shape only:
+# the sums, the tree-listing digest and the role path-list digests are
+# recomputed by ``dataset-scan.py --check`` (this module never sums).
+
+DATASET_SCAN_SCHEMA = "hh-dataset-scan/1"
+SCAN_OUTCOMES = ("scanned", "carried", "fetch_error")
+SCAN_KINDS = ("file", "tar", "oci")
+SCAN_SURFACES = ("file", "archive_member", "oci_member")
+SCAN_CLASSES = ("pem_private_key_header", "pem_non_private_header",
+                "pem_non_header_text", "pem_bare_prefix",
+                "hf_fixture_prefix", "hf_fixture_case_variant",
+                "hf_identifier_shape", "hf_alnum_shape",
+                "aws_documented_example", "unclassified")
+SCAN_XH105 = re.compile(r"^(pending_ruling|compliant|(deviation|removal)"
+                        r"\{[A-Za-z0-9_.:#/ -]+\})$")
+_REV40 = re.compile(r"^[0-9a-f]{40}$")
+_FX_ROW = re.compile(r"^FX-[A-Z0-9]+-[0-9]+$")
+_DETECTOR = re.compile(r"^[a-z_]+(:[a-z0-9_]+)?$")
+
+
+def _counts(obj, where, pattern):
+    if not isinstance(obj, dict):
+        return ["%s: not an object" % where]
+    return ["%s[%r]: key or count refused" % (where, k) for k, v in
+            obj.items() if not (pattern.match(k) and _nonneg(v))]
+
+
+def _strs(obj, where, nonempty=False):
+    if not (isinstance(obj, list) and all(_text(x) for x in obj)) or \
+            (nonempty and not obj):
+        return ["%s: not a list of strings" % where]
+    return []
+
+
+def _scan_file_errs(f, w):
+    errs = _keys(f, w, ("path", "bytes", "oid", "lfs", "sha256", "role",
+                        "kind", "outcome", "text_members", "binary_members",
+                        "undecoded", "layers", "hits", "dispositions",
+                        "unregistered", "classification_mismatch", "canary",
+                        "claude_code_members"))
+    if errs:
+        return errs
+    errs += _hex_errs(f, w, "sha256") + _texts(f, w, "path", "oid")
+    errs += ["%s.%s: not a count" % (w, k) for k in (
+        "bytes", "text_members", "binary_members", "undecoded", "layers",
+        "classification_mismatch") if not _nonneg(f[k])]
+    if not isinstance(f["lfs"], bool):
+        errs.append("%s.lfs: not a boolean" % w)
+    if f["kind"] not in SCAN_KINDS or f["outcome"] not in SCAN_OUTCOMES:
+        errs.append("%s: kind/outcome outside %s/%s" % (w, SCAN_KINDS,
+                                                         SCAN_OUTCOMES))
+    if f["role"] is not None and not _text(f["role"]):
+        errs.append("%s.role: not null or a role" % w)
+    errs += _counts(f["hits"], w + ".hits", _DETECTOR)
+    errs += _disp_errs(f["dispositions"], w + ".dispositions")
+    for i, u in enumerate(f["unregistered"] if isinstance(
+            f["unregistered"], list) else [None]):
+        uw = "%s.unregistered[%d]" % (w, i)
+        e = _keys(u, uw, ("detector", "class", "count", "samples"))
+        if not e and (u["class"] not in SCAN_CLASSES or not _nonneg(
+                u["count"]) or not _DETECTOR.match(str(u["detector"]))):
+            e.append("%s: detector/class/count refused" % uw)
+        errs += e or _strs(u["samples"], uw + ".samples")
+    c = f["canary"]
+    e = _keys(c, w + ".canary", ("occurrences", "by_surface"))
+    if not e and not (_nonneg(c["occurrences"]) and isinstance(
+            c["by_surface"], dict) and all(k in SCAN_SURFACES and _nonneg(v)
+                                           for k, v in
+                                           c["by_surface"].items())):
+        e.append("%s.canary: counts by surface refused" % w)
+    return errs + e + _strs(f["claude_code_members"],
+                            w + ".claude_code_members")
+
+
+def _disp_errs(rows, where):
+    if not isinstance(rows, list):
+        return ["%s: not a list" % where]
+    errs = []
+    for i, d in enumerate(rows):
+        dw = "%s[%d]" % (where, i)
+        e = _keys(d, dw, ("detector", "registry_row", "count"))
+        if not e and not (_DETECTOR.match(str(d["detector"])) and
+                          _FX_ROW.match(str(d["registry_row"])) and
+                          _is_int(d["count"]) and d["count"] >= 1):
+            e.append("%s: detector, FX row id and count >= 1 required" % dw)
+        errs += e
+    return errs
+
+
+@register(DATASET_SCAN_SCHEMA)
+def validate_dataset_scan(doc):
+    top = ("schema", "dataset", "tree", "base", "delta", "selection",
+           "secret", "contamination", "roles", "oci", "claude_code",
+           "fetch_errors", "files", "procedure", "scanned_at", "network",
+           "verdict", "scratch_deleted")
+    errs = _keys(doc, "$", top)
+    if errs:
+        return errs
+    ds = doc["dataset"]
+    errs += _keys(ds, "$.dataset", ("repo", "revision", "visibility", "api"))
+    if not errs:
+        if not (_text(ds["repo"]) and _REV40.match(str(ds["revision"]))
+                and ds["visibility"] in ("public", "private")):
+            errs.append("$.dataset: repo, 40-hex revision, visibility")
+        a = ds["api"]
+        e = _keys(a, "$.dataset.api", ("sha", "head_sha", "card_data",
+                                       "read_at"))
+        if not e and not (a["sha"] == ds["revision"] and _REV40.match(
+                str(a["head_sha"])) and a["card_data"] in ("null", "present")
+                and _UTC.match(str(a["read_at"]))):
+            e.append("$.dataset.api: sha must equal the revision; head_sha, "
+                     "card_data null|present, read_at UTC")
+        errs += e
+    t = doc["tree"]
+    e = _keys(t, "$.tree", ("file_count", "bytes", "listing_sha256",
+                            "listing_rule"))
+    errs += e or (_hex_errs(t, "$.tree", "listing_sha256") + [
+        "$.tree.%s: not a count" % k for k in ("file_count", "bytes")
+        if not _nonneg(t[k])])
+    if (doc["base"] is None) != (doc["delta"] is None):
+        errs.append("$.base and $.delta: both null or both present")
+    elif doc["base"] is not None:
+        b = doc["base"]
+        e = _keys(b, "$.base", ("record", "sha256", "revision"))
+        errs += e or (_ref_errs({"path": b["record"], "sha256": b["sha256"]},
+                                "$.base", False) + (
+            [] if _REV40.match(str(b["revision"])) else
+            ["$.base.revision: not 40 hex"]))
+        e = _keys(doc["delta"], "$.delta", ("added", "modified", "deleted"))
+        errs += e or [x for k in ("added", "modified", "deleted") for x in
+                      _strs(doc["delta"][k], "$.delta." + k)]
+    errs += _strs(doc["selection"], "$.selection")
+    s = doc["secret"]
+    e = _keys(s, "$.secret", (
+        "tool", "registry", "mask_set", "members_scanned", "skipped_binary",
+        "undecoded", "hits_by_detector", "dispositions", "registered_hits",
+        "unregistered_hits", "unregistered", "classification_mismatch"))
+    if not e:
+        tool = s["tool"]
+        e += _keys(tool, "$.secret.tool", ("name", "git_head",
+                                           "binary_sha256", "argv"))
+        if not e and not (tool["name"] == "hh-secret-scan" and _REV40.match(
+                str(tool["git_head"])) and not _hex_errs(
+                    tool, "", "binary_sha256") and not _strs(tool["argv"],
+                                                             "", True)):
+            e.append("$.secret.tool: hh-secret-scan, git_head, binary sha, "
+                     "argv")
+        e += _ref_errs(s["registry"], "$.secret.registry", False)
+        e += ["$.secret.%s: not a count" % k for k in (
+            "members_scanned", "skipped_binary", "undecoded",
+            "registered_hits", "unregistered_hits",
+            "classification_mismatch") if not _nonneg(s[k])]
+        e += _counts(s["hits_by_detector"], "$.secret.hits_by_detector",
+                     _DETECTOR)
+        e += _disp_errs(s["dispositions"], "$.secret.dispositions")
+        for i, u in enumerate(s["unregistered"] if isinstance(
+                s["unregistered"], list) else [None]):
+            uw = "$.secret.unregistered[%d]" % i
+            ue = _keys(u, uw, ("detector", "class", "count", "files"))
+            if not ue and not (u["class"] in SCAN_CLASSES and _nonneg(
+                    u["count"]) and _nonneg(u["files"])):
+                ue.append("%s: class/count/files refused" % uw)
+            e += ue
+        if not _text(s["mask_set"]):
+            e.append("$.secret.mask_set: empty")
+    errs += e
+    cg = doc["contamination"].get("canary_guid") if isinstance(
+        doc["contamination"], dict) else None
+    e = _keys(doc["contamination"], "$.contamination", ("canary_guid",))
+    e += [] if e else _keys(cg, "$.contamination.canary_guid",
+                            ("guid", "occurrences", "by_surface"))
+    if not e and not (_text(cg["guid"]) and _nonneg(cg["occurrences"]) and
+                      isinstance(cg["by_surface"], dict) and all(
+                          k in SCAN_SURFACES and _nonneg(v)
+                          for k, v in cg["by_surface"].items())):
+        e.append("$.contamination.canary_guid: guid and counts by surface")
+    errs += e
+    r = doc["roles"]
+    e = _keys(r, "$.roles", ("vocabulary", "rule", "census", "req_xh_105",
+                             "path_lists"))
+    if not e:
+        e += _strs(r["vocabulary"], "$.roles.vocabulary", True)
+        if not SCAN_XH105.match(str(r["req_xh_105"])):
+            e.append("$.roles.req_xh_105: pending_ruling, compliant, "
+                     "deviation{…} or removal{…}")
+        if not (isinstance(r["census"], dict) and all(
+                k in r["vocabulary"] and _nonneg(v)
+                for k, v in r["census"].items())):
+            e.append("$.roles.census: counts over the vocabulary")
+        for role, pl in (r["path_lists"].items() if isinstance(
+                r["path_lists"], dict) else [("?", None)]):
+            pw = "$.roles.path_lists.%s" % role
+            pe = _keys(pl, pw, ("count", "sha256", "paths"))
+            e += pe or (_hex_errs(pl, pw, "sha256") + _strs(
+                pl["paths"], pw + ".paths") + (
+                [] if _nonneg(pl["count"]) else [pw + ".count: not a count"]))
+    errs += e
+    o = doc["oci"]
+    e = _keys(o, "$.oci", ("total", "scanned", "carried", "unscanned",
+                           "layers"))
+    errs += e or ["$.oci.%s: not a count" % k for k in (
+        "total", "scanned", "carried", "layers") if not _nonneg(o[k])] + \
+        _strs(o["unscanned"], "$.oci.unscanned")
+    c = doc["claude_code"]
+    e = _keys(c, "$.claude_code", ("rule", "tree_hits", "member_hits",
+                                   "verdict"))
+    if not e:
+        e += _strs(c["rule"], "$.claude_code.rule", True) + _strs(
+            c["tree_hits"], "$.claude_code.tree_hits")
+        if not _nonneg(c["member_hits"]) or c["verdict"] not in (
+                "absent", "present"):
+            e.append("$.claude_code: member_hits count, verdict "
+                     "absent|present")
+        elif (c["verdict"] == "absent") != (not c["tree_hits"] and
+                                            c["member_hits"] == 0):
+            e.append("$.claude_code.verdict: contradicts its hits")
+    errs += e + _strs(doc["fetch_errors"], "$.fetch_errors")
+    if not isinstance(doc["files"], list):
+        errs.append("$.files: not a list")
+    else:
+        for i, f in enumerate(doc["files"]):
+            errs += _scan_file_errs(f, "$.files[%d]" % i)
+    errs += _ref_errs(doc["procedure"], "$.procedure", False)
+    sa = doc["scanned_at"]
+    e = _keys(sa, "$.scanned_at", ("started", "finished"))
+    if not e and not (_UTC.match(str(sa["started"])) and
+                      _UTC.match(str(sa["finished"]))):
+        e.append("$.scanned_at: UTC stamps")
+    errs += e
+    n = doc["network"]
+    e = _keys(n, "$.network", ("anonymous", "token", "writes", "reads",
+                               "hosts"))
+    if not e and not (n["anonymous"] is True and n["token"] ==
+                      "provided: no" and n["writes"] == 0 and not _strs(
+                          n["hosts"], "", True)):
+        e.append("$.network: anonymous, token provided: no, writes 0, "
+                 "hosts")
+    errs += e
+    v = doc["verdict"]
+    if not (v == "clean" or re.match(r"^findings\{[a-z_]+:[0-9]+"
+                                     r"(,[a-z_]+:[0-9]+)*\}$", str(v))):
+        errs.append("$.verdict: clean or findings{kind:n,…}")
+    elif v == "clean" and (doc["fetch_errors"] or not isinstance(s, dict)
+                           or s.get("unregistered_hits") or not isinstance(
+                               c, dict) or c.get("verdict") != "absent"):
+        errs.append("$.verdict: clean contradicts the record")
+    if doc["scratch_deleted"] is not True:
+        errs.append("$.scratch_deleted: must be true")
+    return errs
+
+
 # ── REQ-LH-009 producer records (R8.8 contributor; CAP8.1 owns) ───────
 # Producer records — the external reference, the gap extract/analysis,
 # the spend rollup, the dataset scans and the corrections note — land as
 # build records under docs/build/reports/ before their publication batch
 # and are not site inputs until the landing commit (R8.23/R8.38) adds
 # them to inputs.json together with the publication record that pins
-# them (split review SR-07). R8.21 appends its schema here.
+# them (split review SR-07). R8.21 appended hh-dataset-scan/1.
 PRODUCER_ROOT = "docs/build/reports/"
 PRODUCER_SCHEMAS = frozenset({
-    SPEND_SCHEMA, EXTERNAL_SCHEMA, GAP_EXTRACT_SCHEMA, GAP_ANALYSIS_SCHEMA})
+    SPEND_SCHEMA, EXTERNAL_SCHEMA, GAP_EXTRACT_SCHEMA, GAP_ANALYSIS_SCHEMA,
+    DATASET_SCAN_SCHEMA})
 PRODUCER_NOTE_SUFFIXES = ("-launch-record-corrections.md",)
 # validator fixtures carry producer schemas by design — never records
 PRODUCER_FIXTURE_ROOTS = ("scripts/site/fixtures/",)
