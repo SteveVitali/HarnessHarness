@@ -175,12 +175,12 @@ HOMED="$T/homed.json"; mkdecl "$HOMED" private ''
 python3 -I - "$HOMED" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-d["files"][0]["src"] = "/home/someone/stage/f1.bin"
+d["files"][0]["src"] = "/home/user/stage/f1.bin"
 json.dump(d, open(sys.argv[1], "w"))
 PY
 : > "$LOG"
 expect_rc 2 "home-staged source refuses" bash scripts/hf-upload.sh upload "$HOMED"
-grep -q 'Refused{staging.home_path:/home/someone/stage/f1.bin}' "$T/err" \
+grep -q 'Refused{staging.home_path:/home/user/stage/f1.bin}' "$T/err" \
   && ok || bad "home staging refusal"
 [ -s "$LOG" ] && bad "an upload ran before the staging refusal" || ok
 python3 -I - "$HOMED" "$HARV" <<'PY'
@@ -462,7 +462,7 @@ grep -q 'post-upload secret in w1/f1.bin' "$R3" && ok || bad "tombstone reason"
 python3 -I - "$RD" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-d["tombstone"]["reason"] = "copied from /Users/someone/stage"
+d["tombstone"]["reason"] = "copied from /Users/user/stage"
 json.dump(d, open(sys.argv[1], "w"))
 PY
 expect_rc 2 "a home path in a receipt refuses" bash scripts/hf-upload.sh remediate "$RD"

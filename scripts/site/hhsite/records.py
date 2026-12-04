@@ -1485,17 +1485,94 @@ def validate_dataset_scan(doc):
     return errs
 
 
+# R8.21 (operator ruling 2026-12-04T17:51:48Z; ADR-0474): the reviewed
+# classes of the DS-0 openai_key and PEM private-key-header hits — a
+# companion of one hh-dataset-scan/1 record; evidence, never a value.
+DATASET_REVIEW_SCHEMA = "hh-dataset-scan-review/1"
+REVIEW_CLASSES = ("upstream_format_literal", "upstream_placeholder_key",
+                  "upstream_doc_example", "upstream_sample_code",
+                  "upstream_model_identifier",
+                  "upstream_published_example_key", "needs_operator")
+
+
+@register(DATASET_REVIEW_SCHEMA)
+def validate_dataset_review(doc):
+    errs = _keys(doc, "$", (
+        "schema", "scan", "targets", "files", "tool", "hits", "totals",
+        "values_recorded", "procedure", "reviewed_at", "network",
+        "scratch_deleted"))
+    if errs:
+        return errs
+    sc = doc["scan"]
+    e = _keys(sc, "$.scan", ("record", "sha256", "revision", "repo"))
+    errs += e or (_ref_errs({"path": sc["record"], "sha256": sc["sha256"]},
+                            "$.scan", False) + (
+        [] if _REV40.match(str(sc["revision"])) and _text(sc["repo"]) else
+        ["$.scan: 40-hex revision and repo"]))
+    if not (isinstance(doc["targets"], dict) and doc["targets"] and all(
+            _DETECTOR.match(k) and v in SCAN_CLASSES
+            for k, v in doc["targets"].items())):
+        errs.append("$.targets: detector → census class")
+    errs += _strs(doc["files"], "$.files", True)
+    t = doc["tool"]
+    e = _keys(t, "$.tool", ("name", "binary_sha256", "argv"))
+    errs += e or _hex_errs(t, "$.tool", "binary_sha256")
+    totals = {}
+    for i, h in enumerate(doc["hits"] if isinstance(doc["hits"], list)
+                          else [None]):
+        w = "$.hits[%d]" % i
+        e = _keys(h, w, ("file", "member", "detector", "census_class",
+                         "review_class", "reason", "features", "upstream",
+                         "count"))
+        if not e:
+            if h["review_class"] not in REVIEW_CLASSES or not (
+                    _nonneg(h["count"]) and h["count"] > 0) or \
+                    doc["targets"].get(h["detector"]) != h["census_class"]:
+                e.append("%s: class, count or target refused" % w)
+            e += _texts(h, w, "file", "member", "reason")
+            e += _keys(h["upstream"], w + ".upstream", ("package", "version"))
+            f = h["features"]
+            if not (isinstance(f, dict) and set(f) in (
+                    {"token_len", "markers", "setting"},
+                    {"label", "key_body"})):
+                e.append("%s.features: content-free features only" % w)
+            if not e:
+                totals[h["review_class"]] = totals.get(
+                    h["review_class"], 0) + h["count"]
+        errs += e
+    if totals != doc["totals"]:
+        errs.append("$.totals: does not recompute from the hits")
+    if doc["values_recorded"] is not False:
+        errs.append("$.values_recorded: must be false")
+    errs += _ref_errs(doc["procedure"], "$.procedure", False)
+    ra = doc["reviewed_at"]
+    e = _keys(ra, "$.reviewed_at", ("started", "finished"))
+    if not e and not (_UTC.match(str(ra["started"])) and
+                      _UTC.match(str(ra["finished"]))):
+        e.append("$.reviewed_at: UTC stamps")
+    n = doc["network"]
+    e += _keys(n, "$.network", ("anonymous", "token", "writes", "hosts"))
+    if not e and not (n["anonymous"] is True and n["token"] ==
+                      "provided: no" and n["writes"] == 0):
+        e.append("$.network: anonymous, token provided: no, writes 0")
+    errs += e
+    if doc["scratch_deleted"] is not True:
+        errs.append("$.scratch_deleted: must be true")
+    return errs
+
+
 # ── REQ-LH-009 producer records (R8.8 contributor; CAP8.1 owns) ───────
 # Producer records — the external reference, the gap extract/analysis,
 # the spend rollup, the dataset scans and the corrections note — land as
 # build records under docs/build/reports/ before their publication batch
 # and are not site inputs until the landing commit (R8.23/R8.38) adds
 # them to inputs.json together with the publication record that pins
-# them (split review SR-07). R8.21 appended hh-dataset-scan/1.
+# them (split review SR-07). R8.21 appended hh-dataset-scan/1 and its
+# hh-dataset-scan-review/1 companion.
 PRODUCER_ROOT = "docs/build/reports/"
 PRODUCER_SCHEMAS = frozenset({
     SPEND_SCHEMA, EXTERNAL_SCHEMA, GAP_EXTRACT_SCHEMA, GAP_ANALYSIS_SCHEMA,
-    DATASET_SCAN_SCHEMA})
+    DATASET_SCAN_SCHEMA, DATASET_REVIEW_SCHEMA})
 PRODUCER_NOTE_SUFFIXES = ("-launch-record-corrections.md",)
 # validator fixtures carry producer schemas by design — never records
 PRODUCER_FIXTURE_ROOTS = ("scripts/site/fixtures/",)

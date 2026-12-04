@@ -230,3 +230,12 @@ crates/hh-runner/tests/r7_6.rs	const PACKET_SHA: &str = "docs/build/reports/2026
 scripts/spike-s2-boundary.sh	# stamped measurement sheet to docs/build/reports/. The full comparative spike (E5a/E5b/	# comment
 scripts/spike-s2-boundary.sh	SHEET="$ROOT/docs/build/reports/S0.1-boundary-spike.md"	# write-only job output
 scripts/check-docsrs.sh	    d = (p.get("metadata") or {}).get("docs", {}) or {}	# the "docs" token is the [package.metadata.docs.rs] JSON key — a manifest table name, never a docs/ checkout path
+crates/hh-runner/tests/r8_21.rs	const CITE: &str = "docs/build/readouts/GATE-G42.md#DS-1";	# string literal in test (a receipt's dataset.public_release citation form); never opened as a checkout path
+crates/hh-runner/tests/r8_21.rs	        Some("docs/results/publication/phase-4-2026-11-28.json"),	# string literal in test (a receipt's dataset.public_release citation form); never opened as a checkout path
+crates/hh-runner/tests/r8_21.rs	    for bad in ["", "#DS-1", "/etc/release.json", "docs/../../x.md"] {	# string literal in test (a receipt's dataset.public_release citation form); never opened as a checkout path
+scripts/check-hf-upload.sh	mkdir -p "$T/act/docs/build/readouts"	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
+scripts/check-hf-upload.sh	printf '# GATE-GX\n\nStatus: PENDING\n' > "$T/act/docs/build/readouts/GATE-GX.md"	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
+scripts/check-hf-upload.sh	                 "public_release": "docs/build/readouts/GATE-GX.md#DS-1R"},	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
+scripts/check-hf-upload.sh	     "delete": {"act": "docs/build/readouts/GATE-GX.md#DS-1R", "paths": paths,	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
+scripts/check-hf-upload.sh	printf '# GATE-GX\n\nStatus: PASSED\n' > "$T/act/docs/build/readouts/GATE-GX.md"	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
+scripts/check-hf-upload.sh	assert r["dataset"]["public_release"] == "docs/build/readouts/GATE-GX.md#DS-1R"	# a synthetic readout tree under the battery's temp dir ($T/act, HH_ACT_ROOT) or its citation string; never a committed docs/ read
