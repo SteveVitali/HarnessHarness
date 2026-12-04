@@ -11,12 +11,13 @@
 //!   test that proves the *real carrier* crosses a real wire (LT-02).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{Read, Write};
-use std::net::{IpAddr, TcpListener};
+use std::io::{BufReader, Read, Write};
+use std::net::{IpAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use hharness_budget::account::Account;
 use hharness_budget::spec::{BudgetMode, BudgetScope, BudgetScopeKind, BudgetSpec};
@@ -377,45 +378,77 @@ impl EgressTransport for CaptureTransport {
     }
 }
 
-/// Read a full request: head + the declared `Content-Length` body.
-/// The transport writes head and body in two `write_all` calls; a sink
-/// that stops at `\r\n\r\n` and then replies + drops the socket can close
-/// with the body still inbound — the kernel RSTs the connection and the
-/// client's `read_to_end` reports `Connection reset` (the r2_14 loopback
-/// flake, run R2.21 `52e46d4`; R3.1 repair — the fixture consumes the
-/// declared request before answering).
-fn read_request(s: &mut std::net::TcpStream) -> Vec<u8> {
-    let mut buf = Vec::new();
-    let mut chunk = [0u8; 8192];
-    loop {
-        match s.read(&mut chunk) {
-            Ok(0) | Err(_) => break,
-            Ok(n) => {
-                buf.extend_from_slice(&chunk[..n]);
-                if let Some(head_end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
-                    let declared: usize = String::from_utf8_lossy(&buf[..head_end])
-                        .split("\r\n")
-                        .skip(1)
-                        .find_map(|l| {
-                            let (k, v) = l.split_once(':')?;
-                            k.trim()
-                                .eq_ignore_ascii_case("content-length")
-                                .then(|| v.trim().parse().ok())
-                                .flatten()
-                        })
-                        .unwrap_or(0);
-                    if buf.len() >= head_end + 4 + declared {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    buf
+/// Keeps every byte the codec consumes, so a test asserts on the request
+/// exactly as it crossed the wire (header spelling included).
+struct Recording<'a, S: Read> {
+    inner: &'a mut S,
+    seen: Vec<u8>,
 }
 
+impl<S: Read> Read for Recording<'_, S> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.seen.extend_from_slice(&buf[..n]);
+        Ok(n)
+    }
+}
+
+/// Serve one fixture request on `s`: read the whole request (head + declared
+/// body) through the repository's one HTTP codec (CC1, ADR-0364 D1),
+/// capture its raw bytes, then answer `response`. A read error, a short body
+/// or a connection that sends no request is an `Err` — never a captured
+/// partial request answered as if complete (R8.21a, DF-R8.5-1; the R3.1
+/// rule: consume the request before answering).
+fn serve_request<S: Read + Write>(
+    s: &mut S,
+    response: &[u8],
+    captured: &Mutex<Vec<String>>,
+) -> Result<(), String> {
+    let mut rec = Recording {
+        inner: &mut *s,
+        seen: Vec::new(),
+    };
+    let parsed = hharness_wire::http::read_request(&mut BufReader::new(&mut rec), 1 << 20);
+    let raw = String::from_utf8_lossy(&rec.seen).into_owned();
+    match parsed {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            return Err(format!(
+                "fixture: the connection closed before a complete request head after {raw:?}"
+            ))
+        }
+        Err(e) => return Err(format!("fixture: incomplete request ({e:?}) after {raw:?}")),
+    }
+    captured.lock().unwrap().push(raw);
+    s.write_all(response)
+        .and_then(|()| s.flush())
+        .map_err(|e| format!("fixture: write the response: {e}"))
+}
+
+/// One accepted plain-HTTP fixture connection. A non-blocking listener's
+/// `accept` returns a socket that inherits `O_NONBLOCK` on BSD/macOS (not on
+/// Linux), and a read timeout does not govern a non-blocking socket: a read
+/// that outruns the client's next segment returned `WouldBlock`, the old
+/// reader took that as end of request, answered and dropped the socket, and
+/// the client's next write failed `Broken pipe` (DF-R8.5-1). So the stream
+/// is set blocking before its read timeout.
+fn serve_connection(
+    mut s: TcpStream,
+    response: &[u8],
+    captured: &Mutex<Vec<String>>,
+) -> Result<(), String> {
+    s.set_nonblocking(false)
+        .and_then(|()| s.set_read_timeout(Some(Duration::from_secs(5))))
+        .map_err(|e| format!("fixture: set the accepted stream blocking: {e}"))?;
+    serve_request(&mut s, response, captured)
+}
+
+const FIXTURE_OK: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok";
+
 /// A real loopback HTTP fixture — accepts `n` connections, captures the raw
-/// request bytes, answers `200 ok`. Returns (port, captured, join).
+/// request bytes, answers `200 ok`. Returns (port, captured, join); a
+/// fixture failure panics the fixture thread (it serves no later
+/// connection), so `join` reports it.
 fn http_fixture(n: usize) -> (u16, Arc<Mutex<Vec<String>>>, thread::JoinHandle<()>) {
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -423,22 +456,17 @@ fn http_fixture(n: usize) -> (u16, Arc<Mutex<Vec<String>>>, thread::JoinHandle<(
     let cap = Arc::clone(&captured);
     let join = thread::spawn(move || {
         listener.set_nonblocking(true).ok();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        let deadline = Instant::now() + Duration::from_secs(15);
         let mut served = 0;
-        while served < n && std::time::Instant::now() < deadline {
-            let Ok((mut s, _)) = listener.accept() else {
-                thread::sleep(std::time::Duration::from_millis(5));
+        while served < n && Instant::now() < deadline {
+            let Ok((s, _)) = listener.accept() else {
+                thread::sleep(Duration::from_millis(5));
                 continue;
             };
             served += 1;
-            s.set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                .ok();
-            let buf = read_request(&mut s);
-            cap.lock()
-                .unwrap()
-                .push(String::from_utf8_lossy(&buf).to_string());
-            let _ =
-                s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
+            if let Err(e) = serve_connection(s, FIXTURE_OK, &cap) {
+                panic!("{e}");
+            }
         }
     });
     (port, captured, join)
@@ -2087,40 +2115,11 @@ fn https_fixture(n: usize) -> (u16, Arc<Mutex<Vec<String>>>, thread::JoinHandle<
                 continue;
             };
             served += 1;
-            // Read head + declared body (the same consumed-before-reply
-            // discipline as `http_fixture` — a short read RSTs the leg).
-            let mut buf = Vec::new();
-            let mut chunk = [0u8; 8192];
-            loop {
-                match s.read(&mut chunk) {
-                    Ok(0) | Err(_) => break,
-                    Ok(n) => {
-                        buf.extend_from_slice(&chunk[..n]);
-                        if let Some(he) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
-                            let declared: usize = String::from_utf8_lossy(&buf[..he])
-                                .split("\r\n")
-                                .skip(1)
-                                .find_map(|l| {
-                                    let (k, v) = l.split_once(':')?;
-                                    k.trim()
-                                        .eq_ignore_ascii_case("content-length")
-                                        .then(|| v.trim().parse().ok())
-                                        .flatten()
-                                })
-                                .unwrap_or(0);
-                            if buf.len() >= he + 4 + declared {
-                                break;
-                            }
-                        }
-                    }
-                }
+            // Head + declared body through the shared codec — the same
+            // consumed-before-reply discipline as `http_fixture`.
+            if let Err(e) = serve_request(&mut s, FIXTURE_OK, &cap) {
+                panic!("{e}");
             }
-            cap.lock()
-                .unwrap()
-                .push(String::from_utf8_lossy(&buf).to_string());
-            let _ =
-                s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
-            let _ = s.flush();
         }
     });
     (port, captured, join)
@@ -2460,4 +2459,70 @@ fn lt05_tls_revoke_fences_replay_and_destination() {
     let got = captured.lock().unwrap();
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(got[1].starts_with("POST /revoke"), "{:?}", got[1]);
+}
+
+// ── R8.21a (DF-R8.5-1) — loopback fixture regressions ───────────────────
+
+/// A connected loopback pair: (client, the accepted server side).
+fn loopback_pair() -> (TcpStream, TcpStream) {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    client
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let (accepted, _) = listener.accept().unwrap();
+    (client, accepted)
+}
+
+/// The fixture captures the whole request (head and `Content-Length` body)
+/// and answers `200` when the accepted stream arrives non-blocking — as a
+/// BSD/macOS `accept` on a non-blocking listener hands it over; forced here,
+/// so the test bites on every OS — and the request arrives in two parts with
+/// a pause between: the interleaving that failed lt02 on macos-latest
+/// (CI run 46549592438), made certain.
+#[test]
+fn fixture_reads_a_split_request_from_an_inherited_nonblocking_stream() {
+    let (mut client, accepted) = loopback_pair();
+    accepted.set_nonblocking(true).unwrap();
+    let captured = Mutex::new(Vec::new());
+    let line = "POST /data HTTP/1.1\r\n";
+    let rest = "Host: 127.0.0.1\r\nConnection: close\r\nContent-Length: 11\r\n\r\nhello world";
+    let (served, wrote, read, resp) = thread::scope(|sc| {
+        let server = sc.spawn(|| serve_connection(accepted, FIXTURE_OK, &captured));
+        client.write_all(line.as_bytes()).unwrap();
+        thread::sleep(Duration::from_millis(200));
+        let wrote = client.write_all(rest.as_bytes());
+        let mut resp = String::new();
+        let read = client.read_to_string(&mut resp);
+        (server.join().unwrap(), wrote, read, resp)
+    });
+    assert_eq!(*captured.lock().unwrap(), [format!("{line}{rest}")]);
+    assert_eq!(served, Ok(()));
+    assert!(wrote.is_ok(), "client write after the pause: {wrote:?}");
+    assert!(read.is_ok(), "client read: {read:?}");
+    assert!(resp.starts_with("HTTP/1.1 200 OK"), "{resp:?}");
+}
+
+/// A short body is a fixture failure — never a partial request captured and
+/// answered `200` as if it were complete.
+#[test]
+fn fixture_refuses_a_short_body_instead_of_answering_it() {
+    let (mut client, accepted) = loopback_pair();
+    let captured = Mutex::new(Vec::new());
+    let (served, resp) = thread::scope(|sc| {
+        let server = sc.spawn(|| serve_connection(accepted, FIXTURE_OK, &captured));
+        client
+            .write_all(b"POST /data HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello")
+            .unwrap();
+        client.shutdown(std::net::Shutdown::Write).unwrap();
+        let mut resp = String::new();
+        let _ = client.read_to_string(&mut resp);
+        (server.join().unwrap(), resp)
+    });
+    assert!(served.is_err(), "a short body must fail the fixture");
+    assert!(captured.lock().unwrap().is_empty());
+    assert!(
+        !resp.contains("200"),
+        "no answer to a short request: {resp:?}"
+    );
 }
