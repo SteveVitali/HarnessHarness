@@ -128,9 +128,3 @@ The card is drafted with the Q-L22 front matter and lint-clean. DS-1 uploads it 
 4. DS-3, only under a removal ruling: confirm or redirect.
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
-<!-- Appended only when the operator has answered; an agent never writes these lines on its own authority:
-Operator decision (verbatim, received <date -u +%FT%TZ> via <channel>): "<exact words>"
-GATE DECISIONS row: <date -u +%FT%TZ> | GATE-G42
-Operator confirmation of agent-drafted text (verbatim, <date -u +%FT%TZ>): "<words>" — covers sha256:<first 12>
-Signed by: the operator. Recorded by <harness/model>, which does not sign.
--->
