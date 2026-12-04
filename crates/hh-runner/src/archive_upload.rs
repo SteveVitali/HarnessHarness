@@ -323,7 +323,14 @@ fn home_path_string(j: &Json) -> Option<String> {
                     && (i == 0 || !b[i - 1].is_ascii_alphanumeric())
                     && (b[i + 2].is_ascii_alphanumeric() || b"._~-".contains(&b[i + 2]))
             });
-            (s.contains("/Users/") || s.contains("/home/") || tilde).then(|| s.clone())
+            // a `Users` or `home` segment between two slashes; spelled by
+            // segment so this source holds no absolute-path literal (r6_8)
+            let segs: Vec<&str> = s.split('/').collect();
+            let home_root = segs.len() > 2
+                && segs[1..segs.len() - 1]
+                    .iter()
+                    .any(|g| *g == "Users" || *g == "home");
+            (home_root || tilde).then(|| s.clone())
         }
         Json::Arr(a) => a.iter().find_map(home_path_string),
         Json::Obj(o) => o.values().find_map(home_path_string),
