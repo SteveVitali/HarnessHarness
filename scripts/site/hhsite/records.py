@@ -1276,10 +1276,10 @@ def _scan_file_errs(f, w):
                         "claude_code_members"))
     if errs:
         return errs
-    errs += _hex_errs(f, w, "sha256") + _texts(f, w, "path", "oid")
-    errs += ["%s.%s: not a count" % (w, k) for k in (
+    errs.extend([*_hex_errs(f, w, "sha256"), *_texts(f, w, "path", "oid")])
+    errs.extend(["%s.%s: not a count" % (w, k) for k in (
         "bytes", "text_members", "binary_members", "undecoded", "layers",
-        "classification_mismatch") if not _nonneg(f[k])]
+        "classification_mismatch") if not _nonneg(f[k])])
     if not isinstance(f["lfs"], bool):
         errs.append("%s.lfs: not a boolean" % w)
     if f["kind"] not in SCAN_KINDS or f["outcome"] not in SCAN_OUTCOMES:
@@ -1287,8 +1287,8 @@ def _scan_file_errs(f, w):
                                                          SCAN_OUTCOMES))
     if f["role"] is not None and not _text(f["role"]):
         errs.append("%s.role: not null or a role" % w)
-    errs += _counts(f["hits"], w + ".hits", _DETECTOR)
-    errs += _disp_errs(f["dispositions"], w + ".dispositions")
+    errs.extend(_counts(f["hits"], w + ".hits", _DETECTOR))
+    errs.extend(_disp_errs(f["dispositions"], w + ".dispositions"))
     for i, u in enumerate(f["unregistered"] if isinstance(
             f["unregistered"], list) else [None]):
         uw = "%s.unregistered[%d]" % (w, i)
@@ -1296,7 +1296,7 @@ def _scan_file_errs(f, w):
         if not e and (u["class"] not in SCAN_CLASSES or not _nonneg(
                 u["count"]) or not _DETECTOR.match(str(u["detector"]))):
             e.append("%s: detector/class/count refused" % uw)
-        errs += e or _strs(u["samples"], uw + ".samples")
+        errs.extend(e or _strs(u["samples"], uw + ".samples"))
     c = f["canary"]
     e = _keys(c, w + ".canary", ("occurrences", "by_surface"))
     if not e and not (_nonneg(c["occurrences"]) and isinstance(
@@ -1304,8 +1304,8 @@ def _scan_file_errs(f, w):
                                            for k, v in
                                            c["by_surface"].items())):
         e.append("%s.canary: counts by surface refused" % w)
-    return errs + e + _strs(f["claude_code_members"],
-                            w + ".claude_code_members")
+    return [*errs, *e, *_strs(f["claude_code_members"],
+                              w + ".claude_code_members")]
 
 
 def _disp_errs(rows, where):
@@ -1319,7 +1319,7 @@ def _disp_errs(rows, where):
                           _FX_ROW.match(str(d["registry_row"])) and
                           _is_int(d["count"]) and d["count"] >= 1):
             e.append("%s: detector, FX row id and count >= 1 required" % dw)
-        errs += e
+        errs.extend(e)
     return errs
 
 
@@ -1333,7 +1333,8 @@ def validate_dataset_scan(doc):
     if errs:
         return errs
     ds = doc["dataset"]
-    errs += _keys(ds, "$.dataset", ("repo", "revision", "visibility", "api"))
+    errs.extend(_keys(ds, "$.dataset",
+                      ("repo", "revision", "visibility", "api")))
     if not errs:
         if not (_text(ds["repo"]) and _REV40.match(str(ds["revision"]))
                 and ds["visibility"] in ("public", "private")):
@@ -1346,26 +1347,27 @@ def validate_dataset_scan(doc):
                 and _UTC.match(str(a["read_at"]))):
             e.append("$.dataset.api: sha must equal the revision; head_sha, "
                      "card_data null|present, read_at UTC")
-        errs += e
+        errs.extend(e)
     t = doc["tree"]
     e = _keys(t, "$.tree", ("file_count", "bytes", "listing_sha256",
                             "listing_rule"))
-    errs += e or (_hex_errs(t, "$.tree", "listing_sha256") + [
+    errs.extend(e or ([*_hex_errs(t, "$.tree", "listing_sha256"), *[
         "$.tree.%s: not a count" % k for k in ("file_count", "bytes")
-        if not _nonneg(t[k])])
+        if not _nonneg(t[k])]]))
     if (doc["base"] is None) != (doc["delta"] is None):
         errs.append("$.base and $.delta: both null or both present")
     elif doc["base"] is not None:
         b = doc["base"]
         e = _keys(b, "$.base", ("record", "sha256", "revision"))
-        errs += e or (_ref_errs({"path": b["record"], "sha256": b["sha256"]},
-                                "$.base", False) + (
-            [] if _REV40.match(str(b["revision"])) else
-            ["$.base.revision: not 40 hex"]))
+        errs.extend(e or [
+            *_ref_errs({"path": b["record"], "sha256": b["sha256"]},
+                       "$.base", False),
+            *([] if _REV40.match(str(b["revision"]))
+              else ["$.base.revision: not 40 hex"])])
         e = _keys(doc["delta"], "$.delta", ("added", "modified", "deleted"))
-        errs += e or [x for k in ("added", "modified", "deleted") for x in
-                      _strs(doc["delta"][k], "$.delta." + k)]
-    errs += _strs(doc["selection"], "$.selection")
+        errs.extend(e or [x for k in ("added", "modified", "deleted") for x in
+                      _strs(doc["delta"][k], "$.delta." + k)])
+    errs.extend(_strs(doc["selection"], "$.selection"))
     s = doc["secret"]
     e = _keys(s, "$.secret", (
         "tool", "registry", "mask_set", "members_scanned", "skipped_binary",
@@ -1373,22 +1375,22 @@ def validate_dataset_scan(doc):
         "unregistered_hits", "unregistered", "classification_mismatch"))
     if not e:
         tool = s["tool"]
-        e += _keys(tool, "$.secret.tool", ("name", "git_head",
-                                           "binary_sha256", "argv"))
+        e.extend(_keys(tool, "$.secret.tool", ("name", "git_head",
+                                           "binary_sha256", "argv")))
         if not e and not (tool["name"] == "hh-secret-scan" and _REV40.match(
                 str(tool["git_head"])) and not _hex_errs(
                     tool, "", "binary_sha256") and not _strs(tool["argv"],
                                                              "", True)):
             e.append("$.secret.tool: hh-secret-scan, git_head, binary sha, "
                      "argv")
-        e += _ref_errs(s["registry"], "$.secret.registry", False)
-        e += ["$.secret.%s: not a count" % k for k in (
+        e.extend(_ref_errs(s["registry"], "$.secret.registry", False))
+        e.extend(["$.secret.%s: not a count" % k for k in (
             "members_scanned", "skipped_binary", "undecoded",
             "registered_hits", "unregistered_hits",
-            "classification_mismatch") if not _nonneg(s[k])]
-        e += _counts(s["hits_by_detector"], "$.secret.hits_by_detector",
-                     _DETECTOR)
-        e += _disp_errs(s["dispositions"], "$.secret.dispositions")
+            "classification_mismatch") if not _nonneg(s[k])])
+        e.extend(_counts(s["hits_by_detector"], "$.secret.hits_by_detector",
+                     _DETECTOR))
+        e.extend(_disp_errs(s["dispositions"], "$.secret.dispositions"))
         for i, u in enumerate(s["unregistered"] if isinstance(
                 s["unregistered"], list) else [None]):
             uw = "$.secret.unregistered[%d]" % i
@@ -1396,26 +1398,26 @@ def validate_dataset_scan(doc):
             if not ue and not (u["class"] in SCAN_CLASSES and _nonneg(
                     u["count"]) and _nonneg(u["files"])):
                 ue.append("%s: class/count/files refused" % uw)
-            e += ue
+            e.extend(ue)
         if not _text(s["mask_set"]):
             e.append("$.secret.mask_set: empty")
-    errs += e
+    errs.extend(e)
     cg = doc["contamination"].get("canary_guid") if isinstance(
         doc["contamination"], dict) else None
     e = _keys(doc["contamination"], "$.contamination", ("canary_guid",))
-    e += [] if e else _keys(cg, "$.contamination.canary_guid",
-                            ("guid", "occurrences", "by_surface"))
+    e.extend([] if e else _keys(cg, "$.contamination.canary_guid",
+                                ("guid", "occurrences", "by_surface")))
     if not e and not (_text(cg["guid"]) and _nonneg(cg["occurrences"]) and
                       isinstance(cg["by_surface"], dict) and all(
                           k in SCAN_SURFACES and _nonneg(v)
                           for k, v in cg["by_surface"].items())):
         e.append("$.contamination.canary_guid: guid and counts by surface")
-    errs += e
+    errs.extend(e)
     r = doc["roles"]
     e = _keys(r, "$.roles", ("vocabulary", "rule", "census", "req_xh_105",
                              "path_lists"))
     if not e:
-        e += _strs(r["vocabulary"], "$.roles.vocabulary", True)
+        e.extend(_strs(r["vocabulary"], "$.roles.vocabulary", True))
         if not SCAN_XH105.match(str(r["req_xh_105"])):
             e.append("$.roles.req_xh_105: pending_ruling, compliant, "
                      "deviation{…} or removal{…}")
@@ -1427,22 +1429,25 @@ def validate_dataset_scan(doc):
                 r["path_lists"], dict) else [("?", None)]):
             pw = "$.roles.path_lists.%s" % role
             pe = _keys(pl, pw, ("count", "sha256", "paths"))
-            e += pe or (_hex_errs(pl, pw, "sha256") + _strs(
-                pl["paths"], pw + ".paths") + (
-                [] if _nonneg(pl["count"]) else [pw + ".count: not a count"]))
-    errs += e
+            e.extend(pe or [
+                *_hex_errs(pl, pw, "sha256"),
+                *_strs(pl["paths"], pw + ".paths"),
+                *([] if _nonneg(pl["count"])
+                  else [pw + ".count: not a count"])])
+    errs.extend(e)
     o = doc["oci"]
     e = _keys(o, "$.oci", ("total", "scanned", "carried", "unscanned",
                            "layers"))
-    errs += e or ["$.oci.%s: not a count" % k for k in (
-        "total", "scanned", "carried", "layers") if not _nonneg(o[k])] + \
-        _strs(o["unscanned"], "$.oci.unscanned")
+    errs.extend(e or [
+        *["$.oci.%s: not a count" % k for k in (
+            "total", "scanned", "carried", "layers") if not _nonneg(o[k])],
+        *_strs(o["unscanned"], "$.oci.unscanned")])
     c = doc["claude_code"]
     e = _keys(c, "$.claude_code", ("rule", "tree_hits", "member_hits",
                                    "verdict"))
     if not e:
-        e += _strs(c["rule"], "$.claude_code.rule", True) + _strs(
-            c["tree_hits"], "$.claude_code.tree_hits")
+        e.extend([*_strs(c["rule"], "$.claude_code.rule", True),
+                  *_strs(c["tree_hits"], "$.claude_code.tree_hits")])
         if not _nonneg(c["member_hits"]) or c["verdict"] not in (
                 "absent", "present"):
             e.append("$.claude_code: member_hits count, verdict "
@@ -1450,19 +1455,19 @@ def validate_dataset_scan(doc):
         elif (c["verdict"] == "absent") != (not c["tree_hits"] and
                                             c["member_hits"] == 0):
             e.append("$.claude_code.verdict: contradicts its hits")
-    errs += e + _strs(doc["fetch_errors"], "$.fetch_errors")
+    errs.extend([*e, *_strs(doc["fetch_errors"], "$.fetch_errors")])
     if not isinstance(doc["files"], list):
         errs.append("$.files: not a list")
     else:
         for i, f in enumerate(doc["files"]):
-            errs += _scan_file_errs(f, "$.files[%d]" % i)
-    errs += _ref_errs(doc["procedure"], "$.procedure", False)
+            errs.extend(_scan_file_errs(f, "$.files[%d]" % i))
+    errs.extend(_ref_errs(doc["procedure"], "$.procedure", False))
     sa = doc["scanned_at"]
     e = _keys(sa, "$.scanned_at", ("started", "finished"))
     if not e and not (_UTC.match(str(sa["started"])) and
                       _UTC.match(str(sa["finished"]))):
         e.append("$.scanned_at: UTC stamps")
-    errs += e
+    errs.extend(e)
     n = doc["network"]
     e = _keys(n, "$.network", ("anonymous", "token", "writes", "reads",
                                "hosts"))
@@ -1471,7 +1476,7 @@ def validate_dataset_scan(doc):
                           n["hosts"], "", True)):
         e.append("$.network: anonymous, token provided: no, writes 0, "
                  "hosts")
-    errs += e
+    errs.extend(e)
     v = doc["verdict"]
     if not (v == "clean" or re.match(r"^findings\{[a-z_]+:[0-9]+"
                                      r"(,[a-z_]+:[0-9]+)*\}$", str(v))):
@@ -1505,19 +1510,20 @@ def validate_dataset_review(doc):
         return errs
     sc = doc["scan"]
     e = _keys(sc, "$.scan", ("record", "sha256", "revision", "repo"))
-    errs += e or (_ref_errs({"path": sc["record"], "sha256": sc["sha256"]},
-                            "$.scan", False) + (
-        [] if _REV40.match(str(sc["revision"])) and _text(sc["repo"]) else
-        ["$.scan: 40-hex revision and repo"]))
+    errs.extend(e or [
+        *_ref_errs({"path": sc["record"], "sha256": sc["sha256"]},
+                   "$.scan", False),
+        *([] if _REV40.match(str(sc["revision"])) and _text(sc["repo"])
+          else ["$.scan: 40-hex revision and repo"])])
     if not (isinstance(doc["targets"], dict) and doc["targets"] and all(
             _DETECTOR.match(k) and v in SCAN_CLASSES
             for k, v in doc["targets"].items())):
         errs.append("$.targets: detector → census class")
-    errs += _strs(doc["files"], "$.files", True)
+    errs.extend(_strs(doc["files"], "$.files", True))
     t = doc["tool"]
     e = _keys(t, "$.tool", ("name", "binary_sha256", "argv"))
-    errs += e or _hex_errs(t, "$.tool", "binary_sha256")
-    totals = {}
+    errs.extend(e or _hex_errs(t, "$.tool", "binary_sha256"))
+    classes = set()
     for i, h in enumerate(doc["hits"] if isinstance(doc["hits"], list)
                           else [None]):
         w = "$.hits[%d]" % i
@@ -1529,33 +1535,37 @@ def validate_dataset_review(doc):
                     _nonneg(h["count"]) and h["count"] > 0) or \
                     doc["targets"].get(h["detector"]) != h["census_class"]:
                 e.append("%s: class, count or target refused" % w)
-            e += _texts(h, w, "file", "member", "reason")
-            e += _keys(h["upstream"], w + ".upstream", ("package", "version"))
+            e.extend(_texts(h, w, "file", "member", "reason"))
+            e.extend(_keys(h["upstream"], w + ".upstream",
+                           ("package", "version")))
             f = h["features"]
             if not (isinstance(f, dict) and set(f) in (
                     {"token_len", "markers", "setting"},
                     {"label", "key_body"})):
                 e.append("%s.features: content-free features only" % w)
             if not e:
-                totals[h["review_class"]] = totals.get(
-                    h["review_class"], 0) + h["count"]
-        errs += e
-    if totals != doc["totals"]:
-        errs.append("$.totals: does not recompute from the hits")
+                classes.add(h["review_class"])
+        errs.extend(e)
+    # the sums are dataset-scan.py --check's (records.py does no sums):
+    # here totals name exactly the hits' classes, each a positive count
+    t = doc["totals"]
+    if not (isinstance(t, dict) and set(t) == classes and all(
+            _nonneg(v) and v > 0 for v in t.values())):
+        errs.append("$.totals: not the hits' classes with positive counts")
     if doc["values_recorded"] is not False:
         errs.append("$.values_recorded: must be false")
-    errs += _ref_errs(doc["procedure"], "$.procedure", False)
+    errs.extend(_ref_errs(doc["procedure"], "$.procedure", False))
     ra = doc["reviewed_at"]
     e = _keys(ra, "$.reviewed_at", ("started", "finished"))
     if not e and not (_UTC.match(str(ra["started"])) and
                       _UTC.match(str(ra["finished"]))):
         e.append("$.reviewed_at: UTC stamps")
     n = doc["network"]
-    e += _keys(n, "$.network", ("anonymous", "token", "writes", "hosts"))
+    e.extend(_keys(n, "$.network", ("anonymous", "token", "writes", "hosts")))
     if not e and not (n["anonymous"] is True and n["token"] ==
                       "provided: no" and n["writes"] == 0):
         e.append("$.network: anonymous, token provided: no, writes 0")
-    errs += e
+    errs.extend(e)
     if doc["scratch_deleted"] is not True:
         errs.append("$.scratch_deleted: must be true")
     return errs

@@ -864,7 +864,7 @@ def review_rule(detector, member, feat):
         return ("upstream_placeholder_key", "an sk- shaped placeholder in "
                 "upstream source/docs; the token carries placeholder words")
     pkg = _upstream(member, {})["package"]
-    rel = re.split(r"/%s/" % re.escape(pkg), member, 1)[-1]
+    rel = re.split(r"/%s/" % re.escape(pkg), member, maxsplit=1)[-1]
     if upstream and (pkg, rel) in REVIEWED:  # a recorded reading wins
         return REVIEWED[(pkg, rel)]
     if upstream and feat["setting"] == "model_id":
@@ -1238,6 +1238,10 @@ def check(paths):
                 errs.append("procedure pin names no version of %s"
                             % PRODUCER)
         bad += ["%s: %s" % (rel, e) for e in errs]
+        if not errs:
+            print("dataset-scan: %s valid — %d reviewed hits, %s" % (
+                rel, sum(doc["totals"].values()), json.dumps(
+                    doc["totals"], sort_keys=True)))
     for rel in paths:
         doc = json.loads((ROOT / rel).read_text())
         errs = records.validate(doc)

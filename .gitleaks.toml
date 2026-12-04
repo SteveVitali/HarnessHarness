@@ -154,3 +154,10 @@ condition = "AND"
 commits = ["471e79330607738a4111e661ed289327f471da31"]
 rules = ["generic-api-key"]
 paths = ['''^docs/design/51_docs-ia-moves\.md$''']
+
+[[allowlists]]
+description = "R8.21 dataset-scan battery: private-key false positives on synthetic PEM test literals — a bare `-----BEGIN RSA PRIVATE KEY-----` header with no body (census class pem_private_key_header) and a header + 70 'Q' bytes + footer (the review locator's key_body case), not keys. Scoped to the two commits that carried them before the literals were split; any new hit on this path or another commit still reports"
+condition = "AND"
+commits = ["95310b5a3ee265ed1e38ff3d5339522eff2a6b05", "f15f33cd46fb83d8419b4d4e2b06d158d2b25d84"]
+rules = ["private-key"]
+paths = ['''^scripts/site/tests/test_dataset_scan\.py$''']

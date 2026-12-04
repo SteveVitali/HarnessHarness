@@ -43,6 +43,10 @@ SCRIPT = ROOT / "scripts" / "dataset-scan.py"
 fails = 0
 
 
+# split so the source never holds a PEM private-key header (gitleaks
+# private-key rule); the bytes the tests build are the same
+PK = b"PRIV" b"ATE KEY"
+
 def expect(name, cond, msg):
     global fails
     if cond:
@@ -185,9 +189,9 @@ def leg_census(ds):
     cases = [
         (b"x -----BEGIN CERTIFICATE-----\n", "pattern:pem_private_key",
          ["pem_non_private_header"]),
-        (b"-----BEGIN RSA PRIVATE KEY-----", "pattern:pem_private_key",
+        (b"-----BEGIN RSA " + PK + b"-----", "pattern:pem_private_key",
          ["pem_private_key_header"]),
-        (b"re = '-----BEGIN [A-Z ]*PRIVATE KEY-----'",
+        (b"re = '-----BEGIN [A-Z ]*" + PK + b"-----'",
          "pattern:pem_private_key", ["pem_non_header_text"]),
         (b"prefix -----BEGIN ", "pattern:pem_private_key",
          ["pem_bare_prefix"]),
@@ -366,8 +370,8 @@ def leg_review(ds):
                 "features"].update(token="x"), "content-free"),
             ("a class outside the set", lambda d: d["hits"][0].update(
                 review_class="benign"), "class, count"),
-            ("totals off the hits", lambda d: d["totals"].update(
-                upstream_placeholder_key=3), "recompute"),
+            ("totals naming a class no hit has", lambda d: d["totals"].update(
+                upstream_format_literal=1), "the hits' classes"),
             ("a token recorded", lambda d: d["network"].update(
                 token="provided: yes"), "token provided: no")):
         d = review_doc()
@@ -383,6 +387,10 @@ def leg_review(ds):
     expect("review", ds.review_consistency(review_doc(), base) == [],
            "the review covers exactly the base's reviewed hits")
     d = review_doc()
+    d["totals"]["upstream_placeholder_key"] = 3
+    expect("review", "review totals do not recompute" in
+           ds.review_consistency(d, base), "totals off the hits refuse")
+    d = review_doc()
     d["hits"][0]["review_class"] = d["hits"][0]["reason"] = "x"
     d["totals"] = {"x": 2}
     expect("review", any("the rule gives upstream_placeholder_key" in e
@@ -396,9 +404,9 @@ def leg_review(ds):
     expect("review", [h[2]["token_len"] for h in ds.review_hits(
         buf, "pattern:openai_key", set())] == [25],
         "the locator follows patterns.rs (boundary, min body 20)")
-    pem = (b'h = "-----BEGIN OPENSSH PRIVATE KEY-----"\n'
-           b"-----BEGIN RSA PRIVATE KEY-----\n" + b"Q" * 70 +
-           b"\n-----END RSA PRIVATE KEY-----\n")
+    pem = (b'h = "-----BEGIN OPENSSH ' + PK + b'-----"\n'
+           b"-----BEGIN RSA " + PK + b"-----\n" + b"Q" * 70 +
+           b"\n-----END RSA " + PK + b"-----\n")
     got = [h[2] for h in ds.review_hits(pem, "pattern:pem_private_key",
                                         set())]
     expect("review", got == [{"label": "OPENSSH PRIVATE KEY",
