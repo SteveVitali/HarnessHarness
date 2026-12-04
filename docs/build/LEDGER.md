@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.21a
-lastCompleted:   GATE-G42
+nextTicket: R8.21b
+lastCompleted:   R8.21a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.21
+chainTip:        claude/harnessharness-r8.21a
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-04T22:02:21Z
+updatedAt:       2026-12-04T23:46:01Z
 ```
 
 ## OPEN FINDINGS
@@ -1771,3 +1771,4 @@ updatedAt:       2026-12-04T22:02:21Z
 - 2026-12-04T21:48:26Z — R8.21a–R8.21d inserted — branch claude/harnessharness-r8.21 · PR #456 (records-only insertion commit on the chain tip; no new PR) · base be2b99b1 · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) scoped to four rows between GATE-G42 (368) and R8.22 (369): 368a R8.21a loopback test-fixture hardening (S; DF-R8.5-1), 368b R8.21b external-reference record v2 (M; DF-R8.17-1), 368c R8.21c public specimen from a published figure + REQ-LB-238 ADR + the four G41 residuals (M; DF-R8.15-3, DF-G41-1), 368d R8.21d claims-trace pinned-history exemption and record-row markers (S; DF-R8.12-1 history part). Authorization: GATE DECISIONS 2026-12-04T21:21:23Z "Insert, then I review (Recommended)" (insert only, no dispatch). Planning record and Phase-4 fresh-context review (revise; 1 blocker, 3 major, 8 minor, all dispositioned; 2 operator questions made dispatch preconditions of 368b and 368d): docs/build/planning/2026-12-04_G42-insert-review.md. DEFERRALS: dated owner notes on DF-R8.5-1, DF-R8.17-1, DF-R8.15-3, DF-G41-1, DF-R8.12-1; dated note on contract 369 (R8.22). CURRENT STATE nextTicket R8.22 → R8.21a (the first inserted row precedes R8.22); lastCompleted GATE-G42 and chainTip unchanged. No gate decision changed; no ticket dispatched; dispatch of R8.21a needs the operator's recorded authorization.
 - 2026-12-04T21:57:53Z · **External state after the R8.21a–R8.21d insert push.** The operator merged PR #456 (claude/harnessharness-r8.21 at be2b99b1) at 2026-12-04T21:52:24Z (merge commit bc1fe515 on main), before the insertion commit ef1d6538 was pushed to the same branch; ef1d6538 is therefore in no open PR and not on main. No new PR was opened (the insert brief forbids it); as with the R8.13a insert (PR none; the R8.13a PR carried it), the first inserted row's PR carries this commit unless the operator directs otherwise. CURRENT STATE unchanged (nextTicket R8.21a; chainTip claude/harnessharness-r8.21).
 - 2026-12-04T22:02:21Z · **GATE-G42 insert reviewed; R8.21a–R8.21d pre-authorized.** Coordinator check of ef1d6538 and 15c87395: manifest rows 368a–368d present, nextTicket R8.21a, PR #456 merged by the operator 2026-12-04T21:52:24Z as bc1fe515 (head be2b99b1) before the insert push, so R8.21a carries the insert to main. Operator rulings in GATE DECISIONS 2026-12-04T22:02:21Z: 368d binds unpinned history results to CL rows; 368b chart (k) draws the credible interval; small items as recommended (r2_14.rs in 368a; DF-R8.17-1 closes on the LP1-preview pin; sizes S, M, M, S); dispatch R8.21a–R8.21d, stop before R8.22. Dated notes appended to contracts 368a, 368b and 368d.
+- 2026-12-04 — R8.21a done — claude/harnessharness-r8.21a · PR #457 · base claude/harnessharness-r8.21 @ 38acd140 (carries ef1d6538, 15c87395, 38acd140 to main; ruling 2026-12-04T22:02:21Z item 1) · loopback test-fixture hardening (run-time insert 368a; DF-R8.5-1): cause reproduced on darwin before any fix (inherited O_NONBLOCK on accepted streams; WouldBlock read as end of request; the client's next write EPIPE); egress_mediation.rs, r4_7c.rs and r2_14.rs now set each accepted stream blocking before its read timeout and read through hharness_wire::http::read_request (CC1), failing loudly; hh-embed copies share tests/loopback_fixture/mod.rs; the TLS twin's reader also routed through the codec; two regression tests per crate · **Verify:** egress_mediation 18 passed; r4_7c 6 passed; r2_14 2 passed; clippy --all-targets -D warnings and fmt clean; scratch revert fails all four regression tests, partial reverts fail one each; darwin loops lt02 100/100, r4_7c ack 100/100 and 300/300 (pre-fix 15/300 failures), regression tests 100/100 each; doc checkers working tree and --head OK; check-quickstart skipped(disk-headroom) · **Deferrals:** closed DF-R8.5-1 · **Deviations:** none from the contract; size 533 of S 600; nine other test files with the same reader loop reported as CC1 debt, not fixed · chainTip → claude/harnessharness-r8.21a · next → R8.21b · ci: pass #457@3584436 (cargo-deny (licenses · advisories · bans · sources) 47444186187; gitleaks (full history + PR diff) 47444186187; build · test · fmt · drift (ubuntu-latest) 47444186187; build · test · fmt · drift (macos-latest) 47444186187) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
