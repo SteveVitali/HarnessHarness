@@ -155,11 +155,22 @@ pub fn upload_receipt(
 }
 
 /// The closed upload-receipt codec — unknown members and wrong shapes
-/// refuse; `visibility` is `private`-only (the dataset stays private
-/// until a publication gate — REQ-XH-105's flip is not this row's); every
-/// member of an `upload` receipt carries a valid `prescan` outcome
-/// (REQ-LE-018) — a member without one refuses the receipt.
+/// refuse; `visibility` is `private`, or `public` only with the
+/// authorizing citation `dataset.public_release` that `scripts/hf-upload.sh`
+/// requires and records (R8.21; ADR-0474 — a private receipt never
+/// carries one); `kind` is `upload | verify | remediate | delete` (`delete`
+/// is a confirmed DS-1R/DS-3 act, REQ-LB-333); every member of an `upload`
+/// receipt carries a valid `prescan` outcome (REQ-LE-018) — a member
+/// without one refuses the receipt; and no string anywhere in the receipt
+/// names a home directory (`/Users/`, `/home/`, `~/` — the REQ-LB-335
+/// receipt lint, the site's hygiene rule).
 pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
+    if let Some(s) = home_path_string(doc) {
+        return Err(ue(
+            "hygiene",
+            format!("receipt string names a home directory: {s}"),
+        ));
+    }
     let m = doc
         .as_obj()
         .ok_or_else(|| ue("shape", "receipt must be an object"))?;
@@ -188,26 +199,40 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
         return Err(ue("schema", "schema is not hh-archive-upload/2"));
     }
     let kind = match m.get("kind").and_then(Json::as_str) {
-        Some(k @ ("upload" | "verify" | "remediate")) => k,
-        _ => return Err(ue("kind", "kind not upload|verify|remediate")),
+        Some(k @ ("upload" | "verify" | "remediate" | "delete")) => k,
+        _ => return Err(ue("kind", "kind not upload|verify|remediate|delete")),
     };
     let ds = m
         .get("dataset")
         .and_then(Json::as_obj)
         .ok_or_else(|| ue("dataset", "dataset object required"))?;
     for k in ds.keys() {
-        if !["repo", "revision", "visibility"].contains(&k.as_str()) {
+        if !["repo", "revision", "visibility", "public_release"].contains(&k.as_str()) {
             return Err(ue("dataset", format!("dataset unknown member {k}")));
         }
     }
     if ds.get("repo").and_then(Json::as_str).map(|s| s.is_empty()) != Some(false) {
         return Err(ue("dataset", "dataset.repo required"));
     }
-    if ds.get("visibility").and_then(Json::as_str) != Some("private") {
-        return Err(ue(
-            "dataset.not_private",
-            "the dataset target is not private (REQ-XH-102)",
-        ));
+    let release = ds
+        .get("public_release")
+        .map(|r| r.as_str().unwrap_or_default());
+    match (ds.get("visibility").and_then(Json::as_str), release) {
+        (Some("private"), None) => {}
+        (Some("private"), Some(_)) => {
+            return Err(ue(
+                "dataset",
+                "a private target carries no dataset.public_release",
+            ))
+        }
+        (Some("public"), Some(r)) if is_repo_citation(r) => {}
+        _ => {
+            return Err(ue(
+                "dataset.not_private",
+                "the dataset target is not private, and no repo-relative \
+                 dataset.public_release authorizes a public one (REQ-XH-102)",
+            ))
+        }
     }
     let tool = m
         .get("tool")
@@ -276,6 +301,41 @@ pub fn validate_upload_receipt(doc: &Json) -> Result<(), UploadError> {
 
 fn is_hex64(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// A repo-relative citation (`path[#anchor]`): non-empty, not absolute,
+/// no `..` segment.
+fn is_repo_citation(r: &str) -> bool {
+    let path = r.split('#').next().unwrap_or_default();
+    !path.is_empty() && !path.starts_with('/') && !path.split('/').any(|s| s == "..")
+}
+
+/// The first string in `j` that names a home directory — `/Users/`,
+/// `/home/`, or `~/` + a path byte not preceded by an alphanumeric (the
+/// site's `hygiene_scan` rule, scripts/site/hhsite/values.py).
+fn home_path_string(j: &Json) -> Option<String> {
+    match j {
+        Json::Str(s) => {
+            let b = s.as_bytes();
+            let tilde = (0..b.len().saturating_sub(2)).any(|i| {
+                b[i] == b'~'
+                    && b[i + 1] == b'/'
+                    && (i == 0 || !b[i - 1].is_ascii_alphanumeric())
+                    && (b[i + 2].is_ascii_alphanumeric() || b"._~-".contains(&b[i + 2]))
+            });
+            // a `Users` or `home` segment between two slashes; spelled by
+            // segment so this source holds no absolute-path literal (r6_8)
+            let segs: Vec<&str> = s.split('/').collect();
+            let home_root = segs.len() > 2
+                && segs[1..segs.len() - 1]
+                    .iter()
+                    .any(|g| *g == "Users" || *g == "home");
+            (home_root || tilde).then(|| s.clone())
+        }
+        Json::Arr(a) => a.iter().find_map(home_path_string),
+        Json::Obj(o) => o.values().find_map(home_path_string),
+        _ => None,
+    }
 }
 
 /// `prescan{outcome, detector_counts, dispositions, registry_sha256}` — one

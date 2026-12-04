@@ -5,6 +5,8 @@
 # downloads; a fixture harvest dir carries a real sha256 manifest; the
 # operator env file carries fixture secrets (never real). Fully offline —
 # no HF call, no credential. A pass is fixture-verified, never live.
+# R8.21 adds the declaration lint (REQ-LB-334/335), the receipt lint and
+# the `delete` act (REQ-LB-333).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$(pwd)"
@@ -140,9 +142,56 @@ d = json.load(open(sys.argv[1]))
 d["dataset"]["public_release"] = "fixtures/publication/test-release.json"
 json.dump(d, open(sys.argv[1], "w"))
 PY
+# R8.21 (REQ-LB-334; REQ-XH-105): a public target refuses raw_receipts
+# and store_segment members before GATE-G42's ruling — the declaration lint.
+expect_rc 2 "public raw_receipts member refuses" bash scripts/hf-upload.sh upload "$PUB"
+grep -q 'Refused{role.req_xh_105:w1/f1.bin}' "$T/err" && ok || bad "role refusal (raw_receipts)"
+python3 -I - "$PUB" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["files"][0]["role"] = "transcript"; d["files"][1]["role"] = "store_segment"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "public store_segment member refuses" bash scripts/hf-upload.sh upload "$PUB"
+grep -q 'Refused{role.req_xh_105:w1/f2.bin}' "$T/err" && ok || bad "role refusal (store_segment)"
+python3 -I - "$PUB" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+for f in d["files"]:
+    f["role"] = "transcript"
+json.dump(d, open(sys.argv[1], "w"))
+PY
 expect_rc 0 "public with release record uploads" bash scripts/hf-upload.sh upload "$PUB"
 PRCPT="$(ls -t "$REPORTS"/*-upload.json | head -1)"
 grep -q '"visibility": "public"' "$PRCPT" && ok || bad "public receipt visibility"
+# R8.21: a public receipt carries its authorizing citation (the Rust codec
+# admits public only with it — crates/hh-runner/tests/r8_21.rs).
+grep -q '"public_release": "fixtures/publication/test-release.json"' "$PRCPT" \
+  && ok || bad "public receipt carries dataset.public_release"
+
+# R8.21 (REQ-LB-335): sources staged under a home directory refuse before
+# any upload; the receipt lint refuses a home path in any recorded string.
+HOMED="$T/homed.json"; mkdecl "$HOMED" private ''
+python3 -I - "$HOMED" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["files"][0]["src"] = "/home/user/stage/f1.bin"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+: > "$LOG"
+expect_rc 2 "home-staged source refuses" bash scripts/hf-upload.sh upload "$HOMED"
+grep -q 'Refused{staging.home_path:/home/user/stage/f1.bin}' "$T/err" \
+  && ok || bad "home staging refusal"
+[ -s "$LOG" ] && bad "an upload ran before the staging refusal" || ok
+python3 -I - "$HOMED" "$HARV" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["files"][0]["src"] = sys.argv[2] + "/f1.bin"
+d["harvest"]["root"] = "~/stage"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "home harvest root refuses" bash scripts/hf-upload.sh upload "$HOMED"
+grep -q 'Refused{staging.home_path:~/stage}' "$T/err" && ok || bad "home root refusal"
 
 # a non-{private,public} spelling still refuses even with a citation.
 python3 -I - "$PUB" <<'PY'
@@ -325,6 +374,62 @@ expect_rc 6 "unavailable read-back inconclusive" bash scripts/hf-upload.sh verif
 grep -q 'inconclusive{readback_unavailable}' "$T/err" && ok || bad "inconclusive spelling"
 rm -f "$HH_SHIM_DL_FAIL"
 
+# ── delete (R8.21; REQ-LB-333/334): DS-1R / a ruled DS-3 ──────────────
+# The act's readout (resolved under HH_ACT_ROOT) must read PASSED; the
+# path list is pinned by sha256; argv is exact; the receipt pins each
+# removed member and the codec reads kind delete.
+mkdir -p "$T/act/docs/build/readouts"
+printf '# GATE-GX\n\nStatus: PENDING\n' > "$T/act/docs/build/readouts/GATE-GX.md"
+export HH_ACT_ROOT="$T/act"
+DELD="$T/del.json"
+mkdel() { # $1 path-list-sha override (or empty)
+  python3 -I - "$DELD" "$SHA_F1" "$1" <<'PY'
+import hashlib, json, sys
+out, sha, override = sys.argv[1:4]
+paths = [{"path": "README.md", "sha256": sha, "bytes": 15}]
+pl = hashlib.sha256(b"README.md\n").hexdigest()
+d = {"schema": "hh-archive-upload-decl/1", "phase": "p1", "window": "W1",
+     "ticket": "R8.21",
+     "dataset": {"repo": "hh/receipts", "revision": "r1", "visibility": "public",
+                 "public_release": "docs/build/readouts/GATE-GX.md#DS-1R"},
+     "harvest": {"manifest": "/dev/null", "root": "/dev/null"}, "files": [],
+     "delete": {"act": "docs/build/readouts/GATE-GX.md#DS-1R", "paths": paths,
+                "path_list_sha256": override or pl}}
+json.dump(d, open(out, "w"))
+PY
+}
+mkdel ""
+: > "$LOG"
+expect_rc 2 "delete under a PENDING readout refuses" bash scripts/hf-upload.sh delete "$DELD"
+grep -q 'Refused{act.readout_not_passed:docs/build/readouts/GATE-GX.md}' "$T/err" \
+  && ok || bad "pending-readout refusal"
+[ -s "$LOG" ] && bad "hf ran before the readout refusal" || ok
+printf '# GATE-GX\n\nStatus: PASSED\n' > "$T/act/docs/build/readouts/GATE-GX.md"
+expect_rc 0 "delete under a PASSED readout runs" bash scripts/hf-upload.sh delete "$DELD"
+grep -q 'hf \[repos\] \[delete-files\] \[hh/receipts\] \[README.md\] \[--repo-type\] \[dataset\]' "$LOG" \
+  && ok || bad "delete argv not pinned"
+DRCPT="$(ls -t "$REPORTS"/*-delete.json | head -1)"
+python3 -I - "$DRCPT" "$SHA_F1" <<'PY' && ok || bad "delete receipt shape"
+import json, sys
+r = json.load(open(sys.argv[1]))
+assert r["schema"] == "hh-archive-upload/2" and r["kind"] == "delete", r["kind"]
+assert r["files"] == [{"path": "README.md", "sha256": sys.argv[2], "bytes": 15}]
+assert r["dataset"]["public_release"] == "docs/build/readouts/GATE-GX.md#DS-1R"
+PY
+mkdel "$(printf '0%.0s' $(seq 64))"
+expect_rc 2 "a path list off its pin refuses" bash scripts/hf-upload.sh delete "$DELD"
+grep -q 'Refused{delete.path_list_mismatch}' "$T/err" && ok || bad "path-list pin refusal"
+python3 -I - "$DELD" <<'PY'
+import hashlib, json, sys
+d = json.load(open(sys.argv[1]))
+d["delete"]["paths"][0]["path"] = "w1/*.tar"
+d["delete"]["path_list_sha256"] = hashlib.sha256(b"w1/*.tar\n").hexdigest()
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "a glob in the path list refuses" bash scripts/hf-upload.sh delete "$DELD"
+grep -q 'Refused{delete.path:w1/\*.tar}' "$T/err" && ok || bad "glob refusal"
+unset HH_ACT_ROOT
+
 # ── remediate: rotation → purge → tombstone, in order, no secret ──────
 RD="$T/rem.json"
 python3 -I - "$RD" <<'PY'
@@ -352,6 +457,16 @@ ok
 grep -q '"credential_rotated": "yes"' "$R1" && ok || bad "rotation provided"
 grep -q '"dataset_revision_purge"' "$R2" && ok || bad "purge record"
 grep -q 'post-upload secret in w1/f1.bin' "$R3" && ok || bad "tombstone reason"
+# R8.21 (REQ-LB-335): the receipt lint — a home path in a recorded string
+# refuses the write.
+python3 -I - "$RD" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["tombstone"]["reason"] = "copied from /Users/user/stage"
+json.dump(d, open(sys.argv[1], "w"))
+PY
+expect_rc 2 "a home path in a receipt refuses" bash scripts/hf-upload.sh remediate "$RD"
+grep -q 'Refused{receipt.home_path}' "$T/err" && ok || bad "receipt lint refusal"
 
 printf 'check-hf-upload: %d/%d legs green\n' "$PASS" "$((PASS + FAILS))"
 [ "$FAILS" -eq 0 ]

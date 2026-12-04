@@ -256,6 +256,8 @@ jobs:
       # every scripts/site/tests/ battery run here too, so a head that
       # breaks the public build fails CI instead of the deploy. R8.11
       # (REQ-LB-138): legs 16–18 and verbatim88 run here in both profiles.
+      # R8.21 (REQ-LB-331/332): dataset-scan.py --check reads the committed
+      # DS-0 records, their review companions and the dataset cards.
       - name: Results site build + claims/provenance/a11y check
         run: |
           bash scripts/check-site.sh
@@ -268,6 +270,7 @@ jobs:
           python3 scripts/external/hf_reference.py --check-offline
           python3 scripts/external/gap_extract.py --check-manifests
           python3 scripts/external/gap_analysis.py --check
+          python3 scripts/dataset-scan.py --check
 
       # ci-mode: both — reads committed docs/launch, docs/results and README
       # (R8.12, REQ-LE-116/122: register == spec Appendix B; one claims-trace

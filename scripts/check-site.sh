@@ -109,6 +109,8 @@ try:
     BANNED = list(lex["banned"])
     RECORD_BANNED = list(lex["record_banned"])
     SITE_BANNED = list(lex["site_banned"])
+    # R8.21 (REQ-LE-007): unscoped dataset-sanitization claims
+    DATASET_BANNED = list(lex["dataset_banned"])
     CONDITIONAL = list(lex["conditional"])
 except (OSError, KeyError, TypeError, ValueError) as e:
     print("check-site: FAIL [lexicon] cannot read %s: %s"
@@ -391,7 +393,7 @@ P4C_FAMILY_LABEL = (
     "interval of difference covers 0 is not equivalence evidence")
 for where, t in hay.items():
     t = t.replace(BAND_LABEL_FIXED, " ").replace(P4C_FAMILY_LABEL, " ")
-    for entry in BANNED + RECORD_BANNED + SITE_BANNED:
+    for entry in BANNED + RECORD_BANNED + SITE_BANNED + DATASET_BANNED:
         for phrase, ex in banned_hits(entry, t):
             hits.append("%s: banned phrase %r (%s…)" % (where, phrase, ex))
 # R8.15 (REQ-LB-208; note 48 F6): the generator-copy table is linted
@@ -421,7 +423,8 @@ if hits:
     for h in hits[:8]:
         fail("lexicon", h)
 else:
-    ok("lexicon", "no banned / record_banned / site_banned phrase on "
+    ok("lexicon", "no banned / record_banned / site_banned / "
+       "dataset_banned phrase on "
        "any visible string (%d surfaces); the copy table lints clean"
        % len(hay))
 

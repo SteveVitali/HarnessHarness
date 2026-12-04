@@ -1,0 +1,28 @@
+{
+ "dataset": {
+  "public_release": "docs/build/readouts/GATE-G42.md#DS-1R",
+  "repo": "SteveVitali/harnessharness-archive",
+  "revision": "main",
+  "visibility": "public"
+ },
+ "delete": {
+  "act": "docs/build/readouts/GATE-G42.md#DS-1R",
+  "path_list_sha256": "d0919d5bb7576d4b1a495856f1e561985d1063a8e22c74dfb90a5267c165331d",
+  "paths": [
+   {
+    "bytes": 6941,
+    "path": "README.md",
+    "sha256": "14ca1e929b4945f2d8c934a81f6950c30d974af42a1d4555381addc6c5e75973"
+   }
+  ]
+ },
+ "files": [],
+ "harvest": {
+  "manifest": "/private/tmp/hh-ds1/manifest.sha256",
+  "root": "/private/tmp/hh-ds1/stage"
+ },
+ "phase": "launch",
+ "schema": "hh-archive-upload-decl/1",
+ "ticket": "R8.22",
+ "window": "ds1r"
+}

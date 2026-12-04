@@ -648,11 +648,13 @@ fn adr0455_drive_refusal_gates_the_leg() {
     // The p4x G-L1 defect: the H drive never armed (machinery rc≠0)
     // and folded empty — zero evaluated turns previously minted a
     // vacuous pass; now the leg-scope refusal gates.
-    let mut h = L1Drive::default();
-    h.refusal = Some(hharness_runner::l1_obs::L1Error {
-        rule: "machinery",
-        detail: "the drive exited rc 1 before arming".into(),
-    });
+    let h = L1Drive {
+        refusal: Some(hharness_runner::l1_obs::L1Error {
+            rule: "machinery",
+            detail: "the drive exited rc 1 before arming".into(),
+        }),
+        ..L1Drive::default()
+    };
     let v = compare_drives(canon.as_ref(), "", &o, &h, 1, 2);
     let d = v
         .iter()

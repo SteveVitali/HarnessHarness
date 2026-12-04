@@ -117,9 +117,10 @@ SCAN = "docs/build/reports/archive/2026-12-02-dataset-scan-65d470e5.json"
 CARD = "docs/results/dataset/2026-12-02-dataset-card.md"
 units = {}
 if mut.startswith(("unit", "strict", "disclose")):
-    write_json(d / SCAN, {"schema": "hh-dataset-scan/1",
-                          "dataset": {"repo": "fixture/archive",
-                                      "revision": REV}})
+    # R8.21: the scan ref is a codec-valid hh-dataset-scan/1 (records.py
+    # validates it once registered) — the committed good fixture
+    write_json(d / SCAN, json.loads((d / "scripts/site/fixtures/records/"
+                                     "dataset-scan-good.json").read_text()))
     card = input_file(CARD, "---\nlicense: apache-2.0\n---\n# card\n")
     review = input_file("docs/build/reports/review.json", '{"r": 1}\n')
     scanref = input_file("docs/build/reports/scan-a.json", '{"s": 1}\n')
@@ -163,6 +164,10 @@ elif mut == "strict-shape-upper":
     ext["dataset_card_ref"]["sha256"] = card["sha256"].upper()
 elif mut == "strict-scan-revision":
     ext["dataset"]["revision"] = "f" * 40
+elif mut == "strict-scan-codec":
+    scan = json.loads((d / SCAN).read_text())
+    scan["network"]["writes"] = 1
+    write_json(d / SCAN, scan)
 elif mut == "strict-scan-schema":
     write_json(d / SCAN, {"schema": "hh-contamination-scan/1",
                           "dataset": {"revision": REV}})
@@ -321,6 +326,7 @@ case_ fail "strict\[shape\] /scan_refs/0/sha256" "(strict) RC-1 120-hex pin" str
 case_ fail "strict\[shape\] /dataset_card_ref/sha256" "(strict) upper-case hex" strict-shape-upper
 case_ fail "strict\[scan-ref\] .*scans revision" "(strict) scan at a different revision" strict-scan-revision
 case_ fail "strict\[scan-ref\] .*not hh-dataset-scan/1" "(strict) scan ref of the wrong schema" strict-scan-schema
+case_ fail "strict\[scan-ref\] .*fails its codec" "(strict) scan ref failing the hh-dataset-scan/1 codec (R8.21)" strict-scan-codec
 case_ fail "strict\[pin\] /scan_refs/0" "(strict) scan_refs[] wrong hash" strict-pin-hash
 case_ fail "strict\[pin\] /supersession/review" "(strict) supersession.review absent" strict-review-missing
 case_ fail "strict\[card-ref\]" "(strict) dataset_card_ref wrong hash" strict-card-hash
