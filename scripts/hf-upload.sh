@@ -8,6 +8,7 @@
 #
 #   hf-upload.sh upload    <decl.json>
 #   hf-upload.sh verify    <decl.json>
+#   hf-upload.sh delete    <decl.json>   — a confirmed DS-1R/DS-3 act
 #   hf-upload.sh remediate <remediation-decl.json>
 #   hf-upload.sh login     — REFUSED (the token never persists, REQ-XH-023)
 #
@@ -18,6 +19,16 @@
 # A second env file the decl may name — slot_token_env — carries
 # SLOT_TOKEN_<id>=<value> for the REQ-XH-103 tier-2 sweep; revoked lists
 # the ids whose security.credential.revoked rows were verified.
+#
+# R8.21 (launch spec REQ-LB-333/334/335; ADR-0474): sources and the
+# harvest root are staged outside home directories (Refused{staging.
+# home_path}); a public target never takes a raw_receipts or
+# store_segment member before GATE-G42's REQ-XH-105 ruling (Refused{role.
+# req_xh_105}); a readout cited as an act's authority must read PASSED;
+# `delete` removes the decl's pinned path list (delete{act, paths[{path,
+# sha256, bytes}], path_list_sha256}) with `hf repos delete-files`; every
+# receipt is linted for home paths before write (Refused{receipt.
+# home_path}) and a public receipt carries dataset.public_release.
 #
 # The prescan applies the committed benchmark-fixture registry
 # ($HH_FIXTURE_REGISTRY, default scripts/secret-scan/benchmark-fixtures.json;
@@ -45,7 +56,7 @@ HF="${HH_HF_BIN:-hf}"
 
 say()  { printf '%s\n' "hf-upload: $*"; }
 fail() { printf '%s\n' "hf-upload: FAIL — $*" >&2; }
-usage() { sed -n '2,22p' "$0"; exit "${1:-1}"; }
+usage() { sed -n '2,23p' "$0"; exit "${1:-1}"; }
 require() { command -v "$1" >/dev/null 2>&1 || { fail "required tool absent: $1"; exit 7; }; }
 refuse() { printf 'Refused{%s}\n' "$1" >&2; exit 2; }
 inconclusive() { printf 'inconclusive{%s}\n' "$1" >&2; exit 6; }
@@ -114,6 +125,45 @@ load_decl() {
     [ "$VIS" = "public" ] && [ -n "$REL" ] \
       || refuse "dataset.not_private"
   fi
+  decl_lint
+}
+
+# REQ-LB-334/335 — the declaration lint (prints the first refusal); a
+# cited readout resolves under $HH_ACT_ROOT (default: the repository).
+decl_lint() {
+  local out rc=0
+  out="$(mktemp "${TMPDIR:-/tmp}/hh-hf-lint.XXXXXX")"
+  python3 -I - "$DECL" "${HH_ACT_ROOT:-$REPO}" "${HOME:-/nonexistent}" > "$out" <<'PY' || rc=$?
+import json, os, re, sys
+d = json.load(open(sys.argv[1])); repo, home = sys.argv[2], sys.argv[3]
+def no(why):
+    print(why); sys.exit(1)
+home_re = re.compile(r"^(/Users/|/home/|~)")
+def is_home(p):
+    p = str(p)
+    return bool(home_re.match(p)) or p == home or p.startswith(home + "/")
+srcs = [f.get("src", "") for f in d.get("files", [])]
+h = d.get("harvest") or {}
+for p in srcs + [h.get("root", ""), h.get("manifest", "")]:
+    if p and is_home(p):
+        no("staging.home_path:" + p)
+ds = d.get("dataset") or {}
+if ds.get("visibility") == "public":
+    for f in d.get("files", []):
+        if f.get("role") in ("raw_receipts", "store_segment"):
+            no("role.req_xh_105:" + f.get("path", "?"))
+# a readout cited as the act's authority reads PASSED (its first Status:)
+for cite in (ds.get("public_release"), (d.get("delete") or {}).get("act")):
+    rel = str(cite or "").split("#")[0]
+    if rel.startswith("docs/build/readouts/") and rel.endswith(".md"):
+        f = os.path.join(repo, rel)
+        text = open(f).read() if os.path.isfile(f) else ""
+        m = re.search(r"^Status:\s*([A-Z-]+)", text, re.M)
+        if not m or m.group(1) != "PASSED":
+            no("act.readout_not_passed:" + rel)
+PY
+  local why; why="$(tail -1 "$out")"; rm -f "$out"
+  [ "$rc" -eq 0 ] || refuse "${why:-decl.lint}"
 }
 
 # REQ-XB-220 — the harvest manifest verifies locally before any upload.
@@ -229,6 +279,9 @@ except Exception:
     head = "unknown"
 files = [{"path": f["path"], "sha256": sha(f["src"]), "bytes": len(open(f["src"],"rb").read())}
          for f in d.get("files", []) if kind in ("upload", "verify")]
+if kind == "delete":  # the removed members, pinned by the act's path list
+    files = [{"path": f["path"], "sha256": f["sha256"], "bytes": f["bytes"]}
+             for f in d["delete"]["paths"]]
 if kind == "upload":  # REQ-LE-018 — every uploaded member carries its prescan
     for f, rec_f in zip(d.get("files", []), files):
         if f["src"] not in pre:
@@ -249,11 +302,16 @@ rec = {"schema": "hh-archive-upload/2", "kind": kind,
        "recipe": {"path": "scripts/hf-upload.sh", "sha256": sha(script),
                   "git_head": head}}
 if ver: rec["verification"] = ver
+if d["dataset"]["visibility"] == "public":  # the authorizing citation
+    rec["dataset"]["public_release"] = d["dataset"]["public_release"]
 print(json.dumps(rec, sort_keys=True))
 PY
 }
 
-persist() { # $1 receipt-json-file $2 name — leak-scan then commit path
+persist() { # $1 receipt-json-file $2 name — lint, leak-scan, commit path
+  # REQ-LB-335 — the receipt lint: no home path in any recorded string
+  grep -Eq '/Users/|/home/|(^|[^A-Za-z0-9])~/[A-Za-z0-9._~-]' "$1" \
+    && refuse "receipt.home_path"
   leak_scan "$1"
   mkdir -p "$REPORTS"
   cp "$1" "$REPORTS/$(today)-${PHASE}-${WINDOW}-$2.json"
@@ -334,6 +392,38 @@ PY
   fi
 }
 
+# REQ-LB-333/334 — DS-1R (rollback) or a ruled DS-3: delete exactly the
+# act's pinned path list; the receipt pins each removed member.
+cmd_delete() {
+  require "$HF"; require python3
+  load_decl
+  token_check
+  tmpd
+  python3 -I - "$DECL" > "$TMPD/del.txt" <<'PY' || refuse "$(tail -1 "$TMPD/del.txt" 2>/dev/null || echo delete.decl)"
+import hashlib, json, re, sys
+d = json.load(open(sys.argv[1])).get("delete") or {}
+ps = d.get("paths") or []
+if not d.get("act") or not ps:
+    print("delete.decl:act and paths required"); sys.exit(1)
+for f in ps:
+    p = f.get("path", "")
+    if not p or re.search(r"[*?\[\]]", p) or p.startswith("/") or ".." in p.split("/") \
+            or not re.fullmatch(r"[0-9a-f]{64}", str(f.get("sha256", ""))):
+        print("delete.path:" + p); sys.exit(1)
+names = sorted(f["path"] for f in ps)
+if hashlib.sha256("".join(n + "\n" for n in names).encode()).hexdigest() \
+        != d.get("path_list_sha256"):
+    print("delete.path_list_mismatch"); sys.exit(1)
+print("\n".join(names))
+PY
+  local paths=()
+  while IFS= read -r p; do [ -n "$p" ] && paths+=("$p"); done < "$TMPD/del.txt"
+  hfo repos delete-files "$REPO_ID" "${paths[@]}" --repo-type dataset \
+    || refuse "delete.failed"
+  write_receipt delete "" > "$TMPD/receipt.json" || refuse "receipt.delete"
+  persist "$TMPD/receipt.json" delete
+}
+
 cmd_remediate() {
   require python3
   load_decl
@@ -366,6 +456,7 @@ case "${1:-}" in
   login)     refuse "token.login_forbidden" ;;
   upload)    DECL="${2:-}"; cmd_upload ;;
   verify)    DECL="${2:-}"; cmd_verify ;;
+  delete)    DECL="${2:-}"; cmd_delete ;;
   remediate) DECL="${2:-}"; cmd_remediate ;;
   *)         usage 1 ;;
 esac

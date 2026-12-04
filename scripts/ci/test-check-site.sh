@@ -967,6 +967,9 @@ K=$(r815 r815-f hhsite/reader.py '<p class="prose">Each value on ' '<p class="pr
 expect_leg "lexicon" "(r815-f) 'every call receipted' on a page" "$K"
 K=$(r815 r815-g hhsite/reader.py 'these pages is rendered from a committed' 'these pages replicated from a committed')
 expect_leg "lexicon" "(r815-g) a replicat* form on a page" "$K"
+# R8.21 (REQ-LE-007): an unscoped dataset-sanitization claim on a page
+K=$(r815 r821-a hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">The archive is a sanitized dataset. Each value on ')
+expect_leg "lexicon" "(r821-a) 'sanitized dataset' on a page (REQ-LE-007)" "$K"
 K=$(r815 r815-h hhsite/pages.py '(EXTERNAL_TITLE, "external/"), ("Method", "method/"),' '("HF board", "external/"), ("Method", "method/"),')
 expect_leg "labels" "(r815-h) a nav label naming the HF board" "$K"
 K=$(r815 r815-i hhsite/reader.py 'q["disclosure"], sha),' 'q["disclosure"].replace("support", "endorse"), sha),')
