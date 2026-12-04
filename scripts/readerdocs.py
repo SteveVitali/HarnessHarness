@@ -18,8 +18,12 @@ Legs (each has a mutation in scripts/ci/test-check-reader-docs.sh):
             (clidispatch.py), each scripts/… path exists, each
             `cargo test -p P --test T` names a test target
   anchors   reader-doc links resolve, fragments included (GitHub slugs);
-            living docs' fragment links resolve; pinned anchors exist
-  diagrams  Mermaid and SVG rules (REQ-LC-235/236; limits in docs/style.md)
+            living docs' fragment links resolve; pinned anchors exist;
+            each bold-defined term of docs/concepts.md is a glossary
+            entry the page links (REQ-LC-220, R8.20)
+  diagrams  Mermaid and SVG rules (REQ-LC-235/236; limits in docs/style.md);
+            every event class a sequence diagram names exists in
+            crates/hh-ledger/src/classes.rs (REQ-LC-220, R8.20)
   history   status.md's History region holds the twelve dated paragraphs
             of 844f199d byte-identical, in order (REQ-LC-218)
   quotes    a §8.8 quote block equals its packet field; a §8.8 statement
@@ -84,6 +88,9 @@ NOT_LIVING = NOT_READER[1:] + ("docs/launch-",)
 MERMAID_KINDS = ("flowchart", "graph", "sequenceDiagram")
 MERMAID_CEILING = 25  # the largest node budget of the §D4 diagram plan
 SVG_MAX = 60 * 1024
+CLASSES_RS = "crates/hh-ledger/src/classes.rs"  # CC10: the class table
+CLASS_TOKEN = re.compile(r"(?<![\w.-])[a-z_]+(?:\.[a-z_]+)+(?![\w-])")
+TERMS_PAGES = ("docs/concepts.md",)  # note 52 §D3.1 acceptance
 # REQ-LC-218: the dated paragraphs of docs/status.md at 844f199d (L10–38,
 # L94–209), in order; re-derived from the blob whenever history is present
 HISTORY_AT = ("844f199d", "docs/status.md", ((10, 38), (94, 209)))
@@ -356,9 +363,31 @@ def run(root):
         if h2 != "For maintainers":
             c.fail("anchors", "docs/README.md: no H3 'How documentation "
                    "changes' under the H2 'For maintainers'")
+    nterms = 0
+    try:
+        gdoc = json.loads(c.read("scripts/glossary.json"))
+        gterms = {e["term"].lower(): e["id"] for e in gdoc["entries"]}
+    except (OSError, ValueError, KeyError) as e:
+        gterms = None
+        c.fail("anchors", "cannot read scripts/glossary.json: %s" % e)
+    for rel in TERMS_PAGES:
+        if rel not in texts or gterms is None:
+            continue
+        body = prose(texts[rel])
+        linked = set(re.findall(r"glossary\.md#g-([a-z0-9-]+)", body))
+        for term in re.findall(r"\*\*([^*\n]+)\*\*", blank(body, SPAN)):
+            nterms += 1
+            gid = gterms.get(term.strip().lower())
+            if gid is None:
+                c.fail("anchors", "%s: bold-defined term %r has no glossary "
+                       "entry (scripts/glossary.json)" % (rel, term))
+            elif gid not in linked:
+                c.fail("anchors", "%s: bold-defined term %r does not link "
+                       "its glossary entry glossary.md#g-%s" % (rel, term, gid))
     if c.fails == n0:
         c.ok("anchors", "%d link(s) resolve, fragments included; pinned "
-             "anchors present" % nlinks)
+             "anchors present; %d defined term(s) are glossary entries"
+             % (nlinks, nterms))
 
     # ── diagrams ───────────────────────────────────────────────────────
     n0 = c.fails
@@ -370,7 +399,10 @@ def run(root):
                 continue
             nd += 1
             after = tb[m.end():].lstrip("\n").split("\n", 1)[0]
-            for e in mermaid_errors(m.group(3), after):
+            errs = mermaid_errors(m.group(3), after)
+            if re.match(r"\s*(%%[^\n]*\n\s*)*sequenceDiagram\b", m.group(3)):
+                errs += class_errors(m.group(3), known_classes(c))
+            for e in errs:
                 c.fail("diagrams", "%s:%d: %s" % (
                     rel, tb[:m.start()].count("\n") + 1, e))
     try:
@@ -607,7 +639,32 @@ def mermaid_errors(body, after):
     return errs
 
 
+def known_classes(c):
+    """The registered event classes (CC10: one home, classes.rs)."""
+    if not hasattr(c, "_classes"):
+        try:
+            c._classes = set(re.findall(r'\(\s*"([a-z_]+(?:\.[a-z_]+)+)",',
+                                        c.read(CLASSES_RS)))
+        except OSError:
+            c._classes = set()
+    return c._classes
+
+
+def class_errors(body, classes):
+    """Each event class a sequence diagram's message label names is a
+    registered class (REQ-LC-220)."""
+    errs = [] if classes else ["cannot read the class table %s" % CLASSES_RS]
+    for x in body.split("\n"):
+        lab = x.split(":", 1)[1] if re.match(
+            r"\s*[\w-]+\s*-{1,2}[>x)]{1,2}[+-]?\s*[\w-]+\s*:", x) else ""
+        for tok in CLASS_TOKEN.findall(lab):
+            if classes and tok not in classes:
+                errs.append("event class %r is not in %s" % (tok, CLASSES_RS))
+    return errs
+
+
 def theme_palettes(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)  # a comment's "}" ends no block
     out = {}
     for theme, rx in (("light", r':root,\s*\[data-theme="light"\]\s*\{'),
                       ("dark", r'\[data-theme="dark"\]\s*\{')):

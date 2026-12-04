@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 380" width="900" height="380" aria-labelledby="lc-t lc-d">
+<title id="lc-t">A run ledger: three hash-chained events and a refused stale append</title>
+<desc id="lc-d">Three ledger events in order. Each event records seq, prev_hash, hash and lease_generation, and each prev_hash equals the hash of the event before it. Events 0 and 1 were written under lease generation 1, event 2 under generation 2 after a takeover. A stale writer still holding generation 1 tries to append event 3 and the ledger refuses it.</desc>
+<style>text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;fill:#E8ECEA}.k{fill:#B5BEC3}.m{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px}.h{font-weight:600}.n{fill:#FF7A45}.f{fill:#FF8A8A}.l{fill:#8FB0FF}</style>
+<rect x="0" y="0" width="900" height="380" fill="#161C21"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FB0FF"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF8A8A"/></marker></defs>
+<rect x="20" y="40" width="250" height="132" rx="6" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="34" y="64" class="h">event 0</text>
+<line x1="20" y1="74" x2="270" y2="74" stroke="#2A333A" stroke-width="1.5"/>
+<text x="34" y="96" class="m k">seq</text>
+<text x="188" y="96" class="m ">0</text>
+<text x="34" y="118" class="m k">prev_hash</text>
+<text x="188" y="118" class="m ">genesis</text>
+<text x="34" y="140" class="m k">hash</text>
+<text x="188" y="140" class="m ">h0</text>
+<text x="34" y="162" class="m k">lease_generation</text>
+<text x="188" y="162" class="m ">1</text>
+<path d="M274 136 L 319 114" fill="none" stroke="#8FB0FF" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="325" y="40" width="250" height="132" rx="6" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="339" y="64" class="h">event 1</text>
+<line x1="325" y1="74" x2="575" y2="74" stroke="#2A333A" stroke-width="1.5"/>
+<text x="339" y="96" class="m k">seq</text>
+<text x="493" y="96" class="m ">1</text>
+<text x="339" y="118" class="m k">prev_hash</text>
+<text x="493" y="118" class="m ">h0</text>
+<text x="339" y="140" class="m k">hash</text>
+<text x="493" y="140" class="m ">h1</text>
+<text x="339" y="162" class="m k">lease_generation</text>
+<text x="493" y="162" class="m ">1</text>
+<path d="M579 136 L 624 114" fill="none" stroke="#8FB0FF" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="630" y="40" width="250" height="132" rx="6" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="644" y="64" class="h">event 2</text>
+<line x1="630" y1="74" x2="880" y2="74" stroke="#2A333A" stroke-width="1.5"/>
+<text x="644" y="96" class="m k">seq</text>
+<text x="798" y="96" class="m ">2</text>
+<text x="644" y="118" class="m k">prev_hash</text>
+<text x="798" y="118" class="m ">h1</text>
+<text x="644" y="140" class="m k">hash</text>
+<text x="798" y="140" class="m ">h2</text>
+<text x="644" y="162" class="m k">lease_generation</text>
+<text x="798" y="162" class="m l">2</text>
+<text x="20" y="24" class="k">Each prev_hash equals the hash of the event before it.</text>
+<text x="630" y="194" class="l">new writer after takeover</text>
+<rect x="20" y="270" width="290" height="76" rx="6" fill="none" stroke="#B5BEC3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="44" y="296" class="h">stale writer</text>
+<text x="44" y="320" class="m k">lease_generation</text><text x="202" y="320" class="m">1</text>
+<text x="44" y="338" class="k">tries to append event 3</text>
+<path d="M310 308 L 600 308" fill="none" stroke="#FF8A8A" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#af)"/>
+<line x1="430" y1="294" x2="460" y2="322" stroke="#FF8A8A" stroke-width="2"/><line x1="430" y1="322" x2="460" y2="294" stroke="#FF8A8A" stroke-width="2"/>
+<rect x="610" y="270" width="260" height="76" rx="6" fill="none" stroke="#FF8A8A" stroke-width="1.5"/>
+<text x="624" y="296" class="h f">append refused</text>
+<text x="624" y="318" class="f">generation 1 is older than</text>
+<text x="624" y="336" class="f">the current generation 2</text>
+</svg>

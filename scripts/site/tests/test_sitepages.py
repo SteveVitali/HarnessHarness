@@ -64,6 +64,35 @@ def _page_texts(tmp):
             for p in out.rglob("index.html")}
 
 
+def _label_prefixes():
+    """The text before 'verified' in each evidence-class glossary term
+    ('outside-', 'fixture-', 'staging-', 'foreign-run-'): those names are
+    labels (REQ-XD-092; launch spec REQ-LC-228), not the verdict."""
+    doc = json.loads((ROOT / "scripts" / "glossary.json").read_text())
+    return sorted({e["term"][:-len("verified")].split()[-1]
+                   for e in doc["entries"]
+                   if e["family"] == "evidence-class"
+                   and e["term"].endswith("-verified")})
+
+
+def _verified_away(html_):
+    """True when a page says 'verified' outside a label and away from
+    bound 1's 'descriptive, no margin registered'; the verbatim bounds
+    block itself is exempt (record text, not a verdict display)."""
+    no_bounds = re.sub(
+        r'<ol class="dont-claim bounds">.*?</ol>', "", html_, flags=re.S)
+    stripped_nb = strip_tags(no_bounds)
+    labels = _label_prefixes()
+    for mm in re.finditer(r"\bverified\b", stripped_nb):
+        if any(stripped_nb[max(0, mm.start() - len(p)):mm.start()].lower()
+               == p.lower() for p in labels):
+            continue
+        ctx = stripped_nb[max(0, mm.start() - 2000):mm.end() + 2000]
+        if "descriptive, no margin registered" not in ctx:
+            return True
+    return False
+
+
 def leg_pages(tmp):
     # parse BOUNDS + RECORD_BANNED from check-position.sh (single source)
     cp = (ROOT / "scripts" / "check-position.sh").read_text()
@@ -99,22 +128,20 @@ def leg_pages(tmp):
         # the tranche's rendered 'verified' sits beside bound 1 +
         # 'descriptive, no margin registered'; the verbatim bounds block
         # itself is exempt (it is record text, not a verdict display)
-        no_bounds = re.sub(
-            r'<ol class="dont-claim bounds">.*?</ol>', "", html_,
-            flags=re.S)
-        stripped_nb = strip_tags(no_bounds)
-        for mm in re.finditer(r"\bverified\b", stripped_nb):
-            # 'outside-verified' is the mandatory label, not the verdict
-            if stripped_nb[max(0, mm.start() - 8):mm.start()] \
-                    == "outside-":
-                continue
-            ctx = stripped_nb[max(0, mm.start() - 2000):mm.end() + 2000]
-            if "descriptive, no margin registered" not in ctx:
-                fail("verified-adjacency",
-                     "%s: 'verified' away from its label" % name)
-                return
-    ok("verified", "'verified' only beside bound 1 + descriptive label; "
-       "no RECORD_BANNED string")
+        if _verified_away(html_):
+            fail("verified-adjacency",
+                 "%s: 'verified' away from its label" % name)
+            return
+    # R8.20: an evidence-class name is a label, not the verdict; a bare
+    # 'verified' still fails wherever the descriptive label is absent
+    if not _verified_away("<p>a verified result</p>"):
+        fail("verified-adjacency", "a bare 'verified' was admitted")
+        return
+    if _verified_away("<p>fixture-verified, staging-verified</p>"):
+        fail("verified-adjacency", "an evidence-class name was refused")
+        return
+    ok("verified", "'verified' only beside bound 1 + descriptive label "
+       "(evidence-class names are labels); no RECORD_BANNED string")
 
     # AC-12: labels on every page header; mutation (i)
     for name, html_ in texts.items():

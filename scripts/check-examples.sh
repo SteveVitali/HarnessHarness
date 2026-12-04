@@ -25,7 +25,11 @@
 #      docs/getting-started.md must list each card's `run` member exactly
 #      once, in card order, and scripts/examples/README.md must name each
 #      card and its `run` verbatim;
-#   5. repo-relative links inside the displayed section resolve.
+#   5. repo-relative links inside the displayed section resolve;
+#   6. the first-experiment tutorial's
+#      <!-- examples:tutorial:begin -->…<!-- examples:tutorial:end -->
+#      fenced `sh` block (docs/tutorial-first-experiment.md) is exactly
+#      the EX-02 card's `run` member (R8.20, REQ-LC-222).
 # The live lane is recorded, never exercised:
 #   `live: skipped(…)` — ADR-0363 owns authorized live legs; the unset
 #   allowance is zero (REQ-F-107: skips never become passes).
@@ -256,6 +260,23 @@ try:
 except OSError as e:
     fail(f"{readme_rel} unreadable: {e}")
 
+# the tutorial's marked block is exactly the EX-02 card's run (REQ-LC-222)
+tut_rel = "docs/tutorial-first-experiment.md"
+ex02 = [c for n, c in cards if n == "ex-02.json"]
+try:
+    tut = read_rel(tut_rel)
+    m = re.search(
+        r"<!-- examples:tutorial:begin -->\s*```sh\n(.*?)\n```\s*"
+        r"<!-- examples:tutorial:end -->", tut, re.S)
+    if tut.count("<!-- examples:tutorial:begin -->") != 1 or not m:
+        fail(f"{tut_rel}: one <!-- examples:tutorial:begin -->…end --> marked fenced sh block required")
+    elif not ex02:
+        fail("scripts/examples/ex-02.json: the tutorial's card is absent")
+    elif m.group(1).split("\n") != [ex02[0].get("run")]:
+        fail(f"{tut_rel}: tutorial block {m.group(1).splitlines()} != the EX-02 card's run [{ex02[0].get('run')!r}]")
+except OSError as e:
+    fail(f"{tut_rel} unreadable: {e}")
+
 # repo-relative links inside the displayed section resolve
 try:
     doc = read_rel(doc_rel)
@@ -285,7 +306,7 @@ if fails:
     sys.exit(1)
 ok(
     f"OK — {len(cards)} card(s), {npins} pin(s) recomputed, "
-    f"{len(produced)} runner check ids, displayed block equivalent [{os.environ.get('CHECK_EXAMPLES_LABEL', '')}]"
+    f"{len(produced)} runner check ids, displayed and tutorial blocks equivalent [{os.environ.get('CHECK_EXAMPLES_LABEL', '')}]"
 )
 ok("live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)")
 PY
