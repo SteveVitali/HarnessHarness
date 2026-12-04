@@ -1,5 +1,5 @@
 # GATE-G42 — Dataset acts: REQ-XH-105 ruling + DS-1 confirmation · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -128,3 +128,10 @@ The card is drafted with the Q-L22 front matter and lint-clean. DS-1 uploads it 
 4. DS-3, only under a removal ruling: confirm or redirect.
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-04T21:15:07Z via the Claude Code orchestrator session's structured-question dialog): item 1 "Removal (Recommended)"; item 2 "Accept reviewed count (Recommended)"; item 3 "Confirm; token: yes"; item 4 "Confirm DS-3 (Recommended)".
+Acts confirmed: DS-1, DS-1R, DS-3 as drafted above. HF_WRITE_TOKEN provided: yes.
+Same session, received 2026-12-04T21:21:23Z: DF-R8.21-1 "Keep with R8.26 (Recommended)"; signature "Confirm; keep the edit (Recommended)".
+GATE DECISIONS row: 2026-12-04T21:15:07Z · GATE-G42
+Operator confirmation of agent-drafted text (verbatim, 2026-12-04T21:21:23Z): "Confirm; keep the edit (Recommended)" — covers sha256:342f0c2f0789
+Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
