@@ -1,40 +1,104 @@
-# Architecture and concepts
+# Architecture
 
 HarnessHarness combines an agent runtime with a laboratory for comparing
-harness designs. A **harness** is the machinery around a model: how it receives
-context, chooses actions, uses tools, spends resources, and decides when to stop.
-The runtime records those decisions; the Lab uses the records to compare runs
-and configurations.
+harness designs. This page is for integrators and contributors: it shows
+the components, how data moves between them and where each one lives in
+the source tree. A [harness](glossary.md#g-harness) is the machinery
+around a model: how it receives context, chooses actions, uses tools,
+spends resources, and decides when to stop. The runtime records those
+decisions; the Lab uses the records to compare runs and configurations.
 
-Start with [Getting started](getting-started.md) to run the example, or
-[Interfaces and configuration](reference.md) to integrate a client.
+For the vocabulary this page uses (definitions, slots and variants, runs,
+sessions, the ledger, replay, native and hosted participants), read
+[Concepts](concepts.md) first; the [glossary](glossary.md) defines each
+term in one sentence. Start with [Getting started](getting-started.md) to
+run the example, or [Interfaces and configuration](reference.md) to
+integrate a client.
 
 ## The system at a glance
 
 ```mermaid
 flowchart TD
-    accTitle: The system at a glance
-    accDescr: Clients reach the hh-embed/1 boundary, which resolves a harness definition for the control driver; the driver uses the model gateway and the permission monitor, every effect lands in the durable run ledger, and Lab experiments read the resulting run views.
-    CLI[hh CLI] --> API[hh-embed/1 boundary]
-    SDK[Rust and TypeScript clients] --> API
-    SURFACES[Web, ACP, and Lab MCP surfaces] --> API
-    API --> DEF[Resolve and validate a harness definition]
-    DEF --> RUN[Control driver]
-    RUN --> MODEL[Model gateway and context assembly]
-    RUN --> TOOL[Permission monitor and tool execution]
-    RUN --> LEDGER[Durable run ledger]
-    TOOL --> LEDGER
-    LEDGER --> VIEWS[Run views and results]
-    LAB[Lab experiments] --> API
+    %% budget: 25
+    accTitle: Component map of HarnessHarness
+    accDescr: Clients reach the hh-embed/1 boundary of the kernel. Inside the kernel a sealed definition drives the control driver, which uses the model gateway, the permission monitor and the executor, and every effect lands in the durable run ledger, from which run views are built. The Lab plans experiments; the window runner's slot workers run native slots in a kernel child through the boundary, and hosted cells whose model calls pass through the model proxy and whose network passes through the cell relay. Committed records and packets feed the results generator, which builds the results site.
+    subgraph Clients
+        CLI[hh CLI]
+        SDK[Rust and TypeScript clients]
+        SURF[Web, ACP and Lab MCP surfaces]
+    end
+    subgraph Kernel
+        API[hh-embed/1 boundary]
+        DEF[Assembly, sealing and compilation]
+        PLUG[Variant host and plugins]
+        RUN[Control driver]
+        MODEL[Model gateway and context assembly]
+        MON[Permission monitor]
+        EXEC[Executor and environments]
+        LEDGER[Durable run ledger]
+        VIEWS[Run views and results projections]
+    end
+    subgraph Lab and experiment windows
+        LAB[Lab experiments and analysis]
+        RUNNER[Window runner and slot workers]
+        CELL[Hosted cell running an outside harness]
+        PROXY[Model proxy]
+        RELAY[Cell relay with allowlisted egress]
+        PROV[Model providers]
+    end
+    subgraph Results
+        RECORDS[Committed records and packets]
+        GEN[Results generator]
+        SITE[Results site]
+    end
+    CLI --> API
+    SDK --> API
+    SURF --> API
+    API --> DEF
+    PLUG --> DEF
+    DEF --> RUN
+    RUN --> MODEL
+    RUN --> MON
+    MON --> EXEC
+    RUN --> LEDGER
+    EXEC --> LEDGER
+    LEDGER --> VIEWS
+    LAB --> API
     VIEWS --> LAB
+    LAB --> RUNNER
+    RUNNER -->|hosted slots| CELL
+    RUNNER -->|native slots| API
+    CELL --> PROXY
+    CELL --> RELAY
+    PROXY --> PROV
+    RUNNER --> RECORDS
+    LAB --> RECORDS
+    RECORDS --> GEN
+    GEN --> SITE
 ```
 
-This diagram shows responsibilities and data flow. The Cargo dependency graph
-has more detail; the [crate map](../crates/AGENTS.md) locates each package.
+Text description: three clients (the `hh` command line, the Rust and
+TypeScript clients, and the web, ACP and Lab MCP surfaces) reach the kernel
+only through the `hh-embed/1` boundary. In the kernel, a definition is
+assembled, sealed and compiled, with packaged variants supplied by the
+variant host. The control driver then runs it. It uses the model gateway
+for model calls, and the permission monitor authorizes each effect before
+the executor carries it out. The driver's decisions and the executor's effects
+are appended to the durable run ledger, and run views and results
+projections are built from it. The Lab reads those views and plans
+experiments through the same boundary. In an experiment window, the
+window runner's slot workers run two kinds of slot. A native slot runs a
+sealed HIR/1 definition in a kernel child, through the same boundary. A
+hosted slot starts a cell that runs an outside harness. The cell's model
+calls go through the model proxy to the model providers, and its network
+traffic goes through the cell relay's allow list. The window's records and the Lab's analysis packets are committed,
+and the results generator builds the results site from them. The Cargo
+dependency graph has more detail; the [crate map](../crates/AGENTS.md)
+locates each package.
 
 ## Definitions, runs, and sessions
 
-A **definition** describes a harness as a JSON document in **HIR/1**, the Harness
+A **definition** describes a harness as a JSON document in [HIR/1](glossary.md#g-hir-1), the Harness
 Intermediate Representation. Its nodes describe entities such as the agent,
 budget, permissions, and rules. Its `assembly` section selects component
 variants and their parameters. The checked-in
@@ -47,7 +111,7 @@ definition into a **RuntimePlan/1** and model/tool interface descriptions, with
 trace information linking outputs back to the definition. These outputs are
 data interpreted by the runtime.
 
-A **run** is one execution with its own manifest and ledger. A **session** is a
+A [run](glossary.md#g-run) is one execution with its own manifest and ledger. A [session](glossary.md#g-session) is a
 client's connection to that run: it can open a new run, resume one, or attach
 for inspection. A read-only attachment takes no writer lease. Run identifiers
 persist with the store; session identifiers belong to the service process that
@@ -86,7 +150,7 @@ authorization, preparation, commitment, execution, capture, and observation.
 The permission monitor owns authorization; the executor carries out admitted
 effects.
 
-The **run ledger** is the authoritative record of what the runtime decided,
+The run [ledger](glossary.md#g-ledger) is the authoritative record of what the runtime decided,
 did, and observed. It is an append-only, hash-chained event log with a fenced
 writer lease. Durable batches are written and synchronized before they become
 visible to readers. A stale writer cannot continue appending after takeover.
@@ -96,7 +160,7 @@ pins the run prefix it read and verifies that prefix before building a row.
 This makes it possible to inspect the evidence behind a result and rebuild
 views from the record.
 
-**Replay** re-drives recorded behavior under the replay contract. It is distinct
+[Replay](glossary.md#g-replay) re-drives recorded behavior under the replay contract. It is distinct
 from calling the model again or re-executing external effects. The
 [status guide](status.md#replay-and-client-compatibility) explains the scope of
 the current replay evidence and client compatibility limits.
@@ -110,7 +174,7 @@ that produced them. The included
 [experiment exemplars](../crates/hh-lab/src/exemplars.rs) cover compaction and
 control-strategy comparisons.
 
-Hosted participants connect through `hh-hosting/1`, which exchanges records
+[Hosted participants](glossary.md#g-hosted-participant) connect through `hh-hosting/1`, which exchanges records
 and declares observable capabilities. The hosting boundary distinguishes what
 an external participant actually exposes from what the native runtime can
 observe. The committed experiment apparatus runs declared windows through

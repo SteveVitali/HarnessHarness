@@ -107,12 +107,29 @@ fn ex01_card_runs_and_verifies() {
     assert!(r.card.get("fixture_label").is_some());
 }
 
+/// R8.20 (REQ-LC-223; note 52 F7): the opt-in report output the
+/// first-experiment tutorial reads. When `HH_EXAMPLE_REPORT` names a
+/// path, the EX-02 lesson writes its report there as canonical JSON;
+/// unset, it writes nothing. Returns the path written, if any.
+const REPORT_VAR: &str = "HH_EXAMPLE_REPORT";
+
+fn write_report_if_requested(
+    target: Option<std::ffi::OsString>,
+    r: &hharness::examples::ExampleReport,
+) -> Option<PathBuf> {
+    let path = PathBuf::from(target?);
+    std::fs::write(&path, r.to_json().to_canonical_string())
+        .unwrap_or_else(|e| panic!("{REPORT_VAR}={}: {e}", path.display()));
+    Some(path)
+}
+
 #[test]
 fn ex02_card_runs_the_informative_lesson() {
     let root = tmp("ex02");
     let card = ExampleCard::load(&repo().join("scripts/examples/ex-02.json")).unwrap();
     let mut s = svc(&root);
     let r = run_example(&mut s, &card, &root.join("work"), &repo()).unwrap();
+    write_report_if_requested(std::env::var_os(REPORT_VAR), &r);
     assert_eq!(r.verdict, "pass", "{:?}", r.to_json());
     for id in [
         "subjects_20",
@@ -139,6 +156,35 @@ fn ex02_card_runs_the_informative_lesson() {
         _ => 0,
     };
     assert_eq!(n_cells, 2, "two task cells: {cells:?}");
+}
+
+#[test]
+fn ex02_report_hook_writes_only_when_requested() {
+    // R8.20 (REQ-LC-223): both cases of the opt-in hook, without touching
+    // the process environment (tests share it). Unset → nothing written;
+    // set → the report's canonical JSON at exactly that path.
+    let dir = tmp("ex02-report");
+    let r = hharness::examples::ExampleReport {
+        runner: "test",
+        case: "ex-02".to_string(),
+        card_version: "test".to_string(),
+        verdict: "pass",
+        checks: vec![],
+        records: Json::obj([]),
+        card: Json::obj([]),
+    };
+    assert_eq!(write_report_if_requested(None, &r), None);
+    assert_eq!(
+        std::fs::read_dir(&dir).unwrap().count(),
+        0,
+        "unset wrote a file"
+    );
+    let want = dir.join("report.json");
+    let got = write_report_if_requested(Some(want.clone().into_os_string()), &r);
+    assert_eq!(got.as_deref(), Some(want.as_path()));
+    let body = std::fs::read_to_string(&want).unwrap();
+    assert_eq!(body, r.to_json().to_canonical_string());
+    assert!(body.contains("\"case\":\"ex-02\""), "{body}");
 }
 
 /// A scratch "repo" carrying a fixture + card the test controls —

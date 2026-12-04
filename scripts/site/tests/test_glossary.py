@@ -4,7 +4,8 @@ REQ-LH-022; note 47 F13). Legs: schema (hh-glossary/1, the F13 required
 set, short rules; broken copies refused at load), lookup (exact over
 family), markup (anchor + title + describedby; titles elsewhere; no
 script) and docs (only the marked block of docs/glossary.md is
-generated; drift reported; a missing file is a typed n/a). Exit 0/1."""
+generated; drift reported; a missing file is a typed n/a; R8.20: grouped
+by family, and the note 52 §D3.5 entry set required). Exit 0/1."""
 import copy
 import json
 import sys
@@ -50,7 +51,8 @@ def _entry(doc, eid):
 
 def leg_schema():
     gl = glossary.load(ROOT)
-    missing = [r for r in glossary.REQUIRED if r not in gl.entries]
+    missing = [r for r in glossary.REQUIRED + glossary.REQUIRED_DOCS
+               if r not in gl.entries]
     if missing:
         fail("schema", "required entries missing: %s" % missing)
     cases = {
@@ -73,6 +75,14 @@ def leg_schema():
         "dangling see_also": lambda d: _entry(d, "ppm").update(
             see_also=["nope"]),
         "wrong schema": lambda d: d.update(schema="hh-glossary/2"),
+        # R8.20 (REQ-LC-228; note 52 §D3.5): the docs entry set and the
+        # docs lexicon, which docs/glossary.md is read against
+        "docs entry dropped (slot, experiment sense)": lambda d: d[
+            "entries"].remove(_entry(d, "slot-experiment")),
+        "docs entry dropped (card state)": lambda d: d["entries"].remove(
+            _entry(d, "state-restricted")),
+        "docs_banned in a long": lambda d: _entry(d, "replay").update(
+            long="Replay is equivalent to the original run."),
     }
     loose = [k for k, m in cases.items() if not _refused(m)]
     if loose:
@@ -169,6 +179,18 @@ def leg_docs():
             bad.append("regenerated block still drifts")
         if any('<a id="g-%s"></a>' % i not in t for i in gl.entries):
             bad.append("docs anchors do not match the site's g-<id>")
+        # R8.20 (note 52 §D3.5): grouped by family, in the site's order
+        heads = [x[4:] for x in t.split("\n") if x.startswith("### ")]
+        want = [glossary.FAMILY_NAMES[f] for f in glossary.FAMILIES
+                if any(e["family"] == f for e in gl.doc["entries"])]
+        if heads != want:
+            bad.append("block not grouped by family: %s" % heads)
+        for f in glossary.FAMILIES:
+            sect = t.split("### %s\n" % glossary.FAMILY_NAMES[f])[-1] \
+                .split("### ")[0]
+            for e in gl.doc["entries"]:
+                if e["family"] == f and '"g-%s"' % e["id"] not in sect:
+                    bad.append("%s outside its family heading" % e["id"])
         p.write_text("no markers\n")
         if glossary.sync_docs(gl, p) is None:
             bad.append("a file without markers was rewritten")

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-reader-docs.sh — self-test for scripts/check-reader-docs.sh
 # (R8.19; launch spec §4.3 REQ-LC-209/218/225/237/240–243/257/258,
-# REQ-LH-023; ADR-0472). Seeds throwaway fixture repos from the real
+# REQ-LH-023; ADR-0472; R8.20: REQ-LC-220 class and glossary-term cases). Seeds throwaway fixture repos from the real
 # checkout's reader set (the docs, the files they link, scripts/, the CLI
 # dispatch table, the workspace manifests with test-target placeholders
 # and the site inputs) and drives the checker over them: the seeded tree
@@ -33,7 +33,8 @@ ls = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True,
 want = set(docs)
 want.update(f for f in ls if f.startswith(("scripts/", "docs/results/",
                                            "docs/assets/")))
-want.update(["Cargo.toml", "crates/hh-cli/src/cli.rs"])
+want.update(["Cargo.toml", "crates/hh-cli/src/cli.rs",
+             "crates/hh-ledger/src/classes.rs"])
 want.update(i["path"] for i in json.loads(
     (root / "scripts/site/config/inputs.json").read_text())["inputs"])
 for rel in docs:
@@ -256,6 +257,27 @@ svg "$D/docs/assets/fig-dark.svg" '<rect width="1" height="1" fill="#ABC123"/>'
 expect_leg diagrams "SVG colour outside the theme palette" "$D"
 rm "$D/docs/assets/fig-dark.svg"
 expect_leg diagrams "SVG without its dark twin" "$D"
+
+# a light SVG may use any light token, including one listed after a token
+# whose comment holds a brace (tokens.css --st-verified; R8.20 fix)
+D=$(seed svg-late-token)
+LATE=$(python3 -c "import re; t=open('$ROOT/scripts/site/assets/tokens.css').read(); print(re.search(r'--st-failed:\s*(#[0-9A-Fa-f]{6})', t).group(1))")
+svg "$D/docs/assets/fig-light.svg" "<rect width=\"1\" height=\"1\" fill=\"$LATE\"/>"
+svg "$D/docs/assets/fig-dark.svg" "<rect width=\"1\" height=\"1\" fill=\"$DARK\"/>"
+expect_ok "a light SVG using --st-failed (palette read past a comment's brace)" "$D"
+
+# R8.20 (REQ-LC-220): a sequence diagram names only registered event classes
+D=$(seed seq-class)
+sub "$D/docs/concepts.md" 'CD->>L: control.decision' 'CD->>L: control.decided'
+expect_msg diagrams "control.decided" "sequence diagram with an unregistered event class" "$D"
+
+# R8.20 (REQ-LC-220): concepts' bold-defined terms are linked glossary entries
+D=$(seed term-unknown)
+sub "$D/docs/concepts.md" '[**harness**](glossary.md#g-harness)' '[**harness machinery**](glossary.md#g-harness)'
+expect_msg anchors "has no glossary entry" "bold-defined term with no glossary entry" "$D"
+D=$(seed term-unlinked)
+sub "$D/docs/concepts.md" '(glossary.md#g-sealing)' '(architecture.md)'
+expect_msg anchors "does not link its glossary entry" "bold-defined term that does not link its entry" "$D"
 
 # --- history (REQ-LC-218) --------------------------------------------------------------
 D=$(seed history)

@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_256 ADRs: 204 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_257 ADRs: 205 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -240,6 +240,7 @@ _256 ADRs: 204 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0470 | Reopen when the operator authorizes a pin for the 220 stores, when a newer HF release is adopted through its gate, when `p4c-main-driver.py` changes, or when GAP-DX1 results land. |
 | ADR-0471 | Reopen when DF-R8.17-1's new external-record version is pinned, when GATE-G43 lands the batch-1 inputs, or when GAP-DX1 results land. |
 | ADR-0472 | Reopen when the claims trace exempts history regions or binds their numerals (decision 1 and DF-R8.12-1), or when R8.20 adds a Mermaid diagram above 25 nodes or a new figure kind (decision 6). |
+| ADR-0473 | Reopen when the external unit is published (the dot-whisker figure can then be exported), when the dated write-up lands (DF-R8.20-1), when the README rewrite places the hero (DF-R8.20-2), or when another reader page needs the defined-term check or a wording comparison. |
 
 ## Fired-and-answered triggers (BL-48)
 

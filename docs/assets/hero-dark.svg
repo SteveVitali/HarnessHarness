@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 980 250" width="980" height="250" aria-labelledby="hero-t hero-d">
+<title id="hero-t">HarnessHarness in one picture</title>
+<desc id="hero-d">A harness definition with swappable slots (context policy, control strategy, model port; one slot's variant is being swapped) goes to the kernel, which runs it and appends every decision to a hash-chained ledger. The Lab compares runs of two arms that differ in one slot, and the results are published with receipts that anyone can verify. The figure carries no measured values.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FB0FF"/></marker></defs>
+<style>text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;fill:#E8ECEA}.h{font-size:15px;font-weight:600}.k{fill:#B5BEC3}.m{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}.n{fill:#FF7A45}</style>
+<rect x="0.75" y="0.75" width="978.5" height="248.5" rx="10" fill="#161C21" stroke="#2A333A" stroke-width="1.5"/>
+<rect x="20" y="40" width="196" height="160" rx="8" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="32" y="64" class="h">Harness definition</text>
+<text x="32" y="184" class="k">slots with swappable variants</text>
+<rect x="32" y="78" width="140" height="22" rx="4" fill="none" stroke="#B5BEC3" stroke-width="1.5"/>
+<text x="42" y="93" class="m">context policy</text>
+<rect x="32" y="108" width="140" height="22" rx="4" fill="none" stroke="#FF7A45" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="42" y="123" class="m n">control strategy</text>
+<rect x="32" y="138" width="140" height="22" rx="4" fill="none" stroke="#B5BEC3" stroke-width="1.5"/>
+<text x="42" y="153" class="m">model port</text>
+<path d="M180 108 C 196 102, 196 122, 180 116" stroke="#FF7A45" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<path d="M218 120 L246 120" stroke="#8FB0FF" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<rect x="250" y="40" width="150" height="160" rx="8" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="262" y="64" class="h">Kernel</text>
+<text x="262" y="184" class="k">runs and records it</text>
+<text x="266" y="92" class="m k">context</text>
+<text x="266" y="112" class="m k">decide</text>
+<text x="266" y="132" class="m k">act</text>
+<text x="266" y="152" class="m k">observe</text>
+<path d="M372 88 L372 152" stroke="#B5BEC3" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<path d="M402 120 L436 120" stroke="#8FB0FF" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<rect x="440" y="40" width="160" height="160" rx="8" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="452" y="64" class="h">Run ledger</text>
+<text x="452" y="184" class="k">append-only, hash-chained</text>
+<rect x="454" y="96" width="36" height="44" rx="4" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="463" y="122" class="m">e1</text>
+<rect x="502" y="96" width="36" height="44" rx="4" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="511" y="122" class="m">e2</text>
+<path d="M490 118 L502 118" stroke="#B5BEC3" stroke-width="1.5" fill="none"/>
+<rect x="550" y="96" width="36" height="44" rx="4" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="559" y="122" class="m">e3</text>
+<path d="M538 118 L550 118" stroke="#B5BEC3" stroke-width="1.5" fill="none"/>
+<path d="M602 120 L636 120" stroke="#8FB0FF" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<rect x="640" y="40" width="150" height="160" rx="8" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="652" y="64" class="h">Lab</text>
+<text x="652" y="184" class="k">compares two arms</text>
+<text x="652" y="100" class="m">arm A</text>
+<circle cx="712" cy="96" r="5" fill="none" stroke="#5686F2" stroke-width="1.5"/>
+<circle cx="726" cy="96" r="5" fill="none" stroke="#5686F2" stroke-width="1.5"/>
+<circle cx="740" cy="96" r="5" fill="none" stroke="#5686F2" stroke-width="1.5"/>
+<circle cx="754" cy="96" r="5" fill="none" stroke="#5686F2" stroke-width="1.5"/>
+<circle cx="768" cy="96" r="5" fill="none" stroke="#5686F2" stroke-width="1.5"/>
+<text x="652" y="140" class="m">arm B</text>
+<circle cx="712" cy="136" r="5" fill="none" stroke="#BD7D00" stroke-width="1.5"/>
+<circle cx="726" cy="136" r="5" fill="none" stroke="#BD7D00" stroke-width="1.5"/>
+<circle cx="740" cy="136" r="5" fill="none" stroke="#BD7D00" stroke-width="1.5"/>
+<circle cx="754" cy="136" r="5" fill="none" stroke="#BD7D00" stroke-width="1.5"/>
+<circle cx="768" cy="136" r="5" fill="none" stroke="#BD7D00" stroke-width="1.5"/>
+<path d="M792 120 L826 120" stroke="#8FB0FF" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<rect x="830" y="40" width="130" height="160" rx="8" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<text x="842" y="64" class="h">Results</text>
+<text x="842" y="184" class="k">with receipts</text>
+<rect x="848" y="84" width="54" height="68" rx="4" fill="none" stroke="#E8ECEA" stroke-width="1.5"/>
+<path d="M856 100 L894 100" stroke="#B5BEC3" stroke-width="1.5"/>
+<path d="M856 112 L894 112" stroke="#B5BEC3" stroke-width="1.5"/>
+<path d="M856 124 L894 124" stroke="#B5BEC3" stroke-width="1.5"/>
+<path d="M908 140 l8 8 l16 -18" stroke="#8FB0FF" stroke-width="1.5" fill="none"/>
+<text x="490" y="26" class="k" text-anchor="middle">swap one part, run it, keep the record, compare, publish what can be checked</text>
+</svg>

@@ -20,11 +20,15 @@ battery. `--update-goldens` rewrites golden/phase/ (review the diff).
               absence line, no ext- mark; N-5 caveat on every P2 page
   export      the chart-(d) pair: XML, role/title/desc, no script or
               reference, ≤ 60 KB, colours from tokens.css per theme
+  figdrift    REQ-LC-238 (R8.20): the committed docs/assets/generated/
+              equals a fresh export; an edited, missing or stray file
+              there is drift that build.py --check reports
 """
 import ast
 import inspect
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import xml.dom.minidom
@@ -441,6 +445,45 @@ def leg_export():
            "desc, no script or reference, under 60 KB, theme token colours")
 
 
+def leg_figdrift():
+    import shutil
+    bad = []
+    real = build.figures_drift()
+    if real:
+        bad.append("committed export drifted: %s" % real)
+    with tempfile.TemporaryDirectory(prefix="hh-r820.") as tmp:
+        for name, mutate in (
+                ("edited", lambda d: (d / "shrinkage-light.svg").write_text(
+                    (d / "shrinkage-light.svg").read_text().replace(
+                        "<title", "<title data-x=\"1\"", 1))),
+                ("missing", lambda d: (d / "shrinkage-dark.svg").unlink()),
+                ("stray", lambda d: (d / "hand-drawn-light.svg").write_text(
+                    "<svg/>"))):
+            d = Path(tmp) / name
+            shutil.copytree(build.FIGURES_DIR, d)
+            if build.figures_drift(d):
+                bad.append("%s: the copy drifted before the mutation" % name)
+            mutate(d)
+            if not build.figures_drift(d):
+                bad.append("mutation (%s file) was not reported" % name)
+            # the wiring: `build.py --check` itself fails on the mutation
+            cp = subprocess.run(
+                [sys.executable, str(Path(build.__file__)), "--check",
+                 "--figures-dir", str(d)], capture_output=True, text=True)
+            if cp.returncode != 1 or "assets/generated/" not in cp.stdout + cp.stderr:
+                bad.append("build.py --check passed the %s mutation (rc %d)"
+                           % (name, cp.returncode))
+        d = Path(tmp) / "hidden"
+        shutil.copytree(build.FIGURES_DIR, d)
+        (d / ".DS_Store").write_text("x")
+        if build.figures_drift(d):
+            bad.append("a hidden file was counted as drift")
+        if build.figures_drift(d, Path(tmp) / "no-site-data") == []:
+            bad.append("missing site-data was not reported")
+    report("figdrift", bad, "docs/assets/generated/ equals the export; "
+           "edited, missing and stray files fail build.py --check")
+
+
 def main(argv):
     if argv not in ([], ["--update-goldens"]):
         print("usage: test_phasepages.py [--update-goldens]", file=sys.stderr)
@@ -451,6 +494,7 @@ def main(argv):
     leg_audit()
     leg_optimism()
     leg_export()
+    leg_figdrift()
     with tempfile.TemporaryDirectory(prefix="hh-r814.") as tmp:
         texts = build_site(tmp)
         leg_block_order(texts)

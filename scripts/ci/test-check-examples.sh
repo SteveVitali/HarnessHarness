@@ -2,7 +2,7 @@
 # test-check-examples.sh — self-test for scripts/check-examples.sh
 # (R5.30 / REQ-F-106/107). Builds throwaway fixture repos seeded from the
 # real checkout and drives the checker over them: a clean tree passes;
-# broken cards, stale pins, stale/missing displayed blocks, runner-
+# broken cards, stale pins, stale/missing displayed and tutorial blocks, runner-
 # unmapped check ids and unpinned fixture data fail; --head tests
 # committed HEAD, never working-tree dirt; stripping the ci-mode
 # annotation from the real workflow fails the step-mode lint.
@@ -20,7 +20,7 @@ seed() {  # $1 = dir — a minimal repo carrying the real checkout's example sur
   mkdir -p "$d/scripts/examples" "$d/docs" "$d/crates/hharness/src" "$d/clients/ts"
   cp "$ROOT/scripts/examples/"*.json "$ROOT/scripts/examples/README.md" "$d/scripts/examples/"
   cp "$ROOT/scripts/check-examples.sh" "$d/scripts/"
-  cp "$ROOT/docs/getting-started.md" "$d/docs/"
+  cp "$ROOT/docs/getting-started.md" "$ROOT/docs/tutorial-first-experiment.md" "$d/docs/"
   cp "$ROOT/MAINTAINING.md" "$d/"
   cp "$ROOT/crates/hharness/src/examples.rs" "$d/crates/hharness/src/"
   # every card-declared pin path — the seed must carry whatever the
@@ -120,6 +120,39 @@ t = re.sub(r"<!-- examples:begin -->.*?<!-- examples:end -->", "", t, flags=re.S
 open(p, "w").write(t)
 PY
 expect fail "displayed block absent" "$D"
+
+# --- the tutorial's marked block (R8.20, REQ-LC-222) ------------------------------
+D=$(seed stale-tutorial)
+sed 's|^cargo test -p hharness --test r5_29 ex02$|cargo test -p hharness --test r5_29 ex02 --stale|' \
+  "$D/docs/tutorial-first-experiment.md" > "$D/docs/t.tmp" && mv "$D/docs/t.tmp" "$D/docs/tutorial-first-experiment.md"
+expect fail "tutorial block drifted from the EX-02 card" "$D"
+
+D=$(seed no-tutorial-marker)
+python3 - "$D/docs/tutorial-first-experiment.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+t = re.sub(r"<!-- examples:tutorial:begin -->.*?<!-- examples:tutorial:end -->", "", t, flags=re.S)
+open(p, "w").write(t)
+PY
+expect fail "tutorial block absent" "$D"
+
+# the card's run moves with its other displays but not the tutorial: only
+# the tutorial leg may object
+D=$(seed ex02-run-drift)
+python3 - "$D" <<'PY'
+import json, sys
+d = sys.argv[1]; old = "cargo test -p hharness --test r5_29 ex02"
+p = d + "/scripts/examples/ex-02.json"; c = json.load(open(p))
+c["run"] = old + " --nocapture"; json.dump(c, open(p, "w"), indent=2)
+for rel in ("/docs/getting-started.md", "/scripts/examples/README.md"):
+    t = open(d + rel).read().replace(old + "\n", old + " --nocapture\n")
+    t = t.replace(old + "`", old + " --nocapture`")
+    open(d + rel, "w").write(t)
+PY
+out=$(bash "$CHK" "$D" 2>&1) && bad "EX-02 run changed without the tutorial: passed" || {
+  if printf '%s\n' "$out" | grep -q "FAIL" && ! printf '%s\n' "$out" | grep "FAIL" | grep -qv "tutorial"; then
+    say "ok  EX-02 run changed without the tutorial (rejected by the tutorial leg only)"
+  else bad "EX-02 run drift: expected only the tutorial leg to fail: $out"; fi; }
 
 # --- checker mapping ---------------------------------------------------------------
 D=$(seed unmapped-check)

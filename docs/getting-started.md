@@ -165,6 +165,10 @@ The displayed commands are the cards' recorded `run` members;
 from the canonical cards, and [MAINTAINING.md](../MAINTAINING.md) documents
 when a change must refresh or supersede a card.
 
+For a guided walk through the two-task Lab lesson (`ex02`), including its
+analysis report and a deliberate refusal, follow the
+[first-experiment tutorial](tutorial-first-experiment.md).
+
 ## Connect a local model
 
 The [README's local-model block](../README.md#connect-a-local-model) uses the
@@ -269,7 +273,8 @@ Use the private route in [SECURITY.md](../SECURITY.md) for vulnerabilities.
 
 ## Next steps
 
-Read the [architecture](architecture.md) to understand definitions, runs,
-permissions, and the Lab. Use the [reference](reference.md) to find CLI,
+Run the [first-experiment tutorial](tutorial-first-experiment.md) next.
+Read [concepts](concepts.md) and the [architecture](architecture.md) to
+understand definitions, runs, permissions, and the Lab. Use the [reference](reference.md) to find CLI,
 Rust, TypeScript, MCP, and ACP entry points. For source changes, follow
 [CONTRIBUTING.md](../CONTRIBUTING.md).

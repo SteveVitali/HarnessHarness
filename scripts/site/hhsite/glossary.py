@@ -16,7 +16,7 @@ SCHEMA = "hh-glossary/1"
 GLOSSARY_REL = "scripts/glossary.json"
 DOCS_REL = "docs/glossary.md"
 BEGIN, END = "<!-- glossary:begin -->", "<!-- glossary:end -->"
-FAMILIES = ("token", "unit", "interval", "method", "id-prefix",
+FAMILIES = ("concept", "token", "unit", "interval", "method", "id-prefix",
             "evidence-class", "label")
 SHORT_MAX = 200
 # REQ-LB-126: the note 47 F13 required entry set
@@ -30,6 +30,20 @@ REQUIRED = (
     "pipeline-demonstration", "ofat", "post-hoc-completion",
     "internal-record", "fixture", "live-executed", "external-reference",
     "id-gate", "id-human", "id-adr", "id-req", "id-df", "id-bl", "id-qx")
+# REQ-LC-228 (R8.20; note 52 §D3.5): the docs entry set — the concepts
+# terms (both senses of "slot"), the evidence classes, the remaining id
+# prefixes and the readiness card states
+REQUIRED_DOCS = (
+    "harness", "hir-1", "assembly", "slot-assembly", "slot-experiment",
+    "variant", "sealing", "content-identity", "run", "session", "ledger",
+    "receipt", "replay", "lab", "cell", "window", "fold", "packet", "quote",
+    "pre-registration", "publication-record", "native-participant",
+    "hosted-participant", "kernel", "hh-embed-1",
+    "engineered", "fixture-verified", "staging-verified", "public",
+    "human-completed", "foreign-run-verified", "skipped",
+    "environment-pending", "id-ql", "id-ol", "id-cc", "id-k", "id-tiers",
+    "state-available", "state-not-yet-available", "state-restricted",
+    "state-unsupported")
 # REQ-LB-126 / REQ-XH-022: no '#n', no bare G<n>/S<n>
 RESERVED = re.compile(r"#\s*\d|(?<![-\w])[GS]\d+\b")
 ESC = html.escape
@@ -79,8 +93,10 @@ class Glossary(object):
 
 
 def lint(doc, lexicon=None):
-    """Schema, required set, short rules (REQ-LB-126) and — given the
-    claims lexicon — plain_banned on every short (REQ-LB-125)."""
+    """Schema, required sets (REQ-LB-126; REQ-LC-228), short rules
+    (REQ-LB-126) and — given the claims lexicon — plain_banned on every
+    short (REQ-LB-125) and docs_banned on every short and long, which
+    docs/glossary.md shows (note 52 §D3.5)."""
     from .sentences import _word_hits  # one plain-lexicon matcher (CC1)
     errs = []
     if doc.get("schema") != SCHEMA:
@@ -123,9 +139,20 @@ def lint(doc, lexicon=None):
                     *lex.get("banned", [])]:
             if _word_hits(ent, short):
                 errs.append("%s: short carries banned %r" % (w, ent))
+        # plain docs_banned phrases here; a proximity entry (a dict with
+        # ``near``) needs the surrounding page, so check-reader-docs.sh's
+        # lexicon leg applies it to docs/glossary.md (a reader doc) through
+        # the one shared matcher, claims/trace.lexicon_hits (CC1)
+        for ent in lex.get("docs_banned", []):
+            if isinstance(ent, str) and any(
+                    _word_hits(ent, e.get(k) or "") for k in ("short", "long")):
+                errs.append("%s: carries docs_banned %r" % (w, ent))
     for r in REQUIRED:
         if r not in ids:
             errs.append("required entry %r missing (REQ-LB-126)" % r)
+    for r in REQUIRED_DOCS:
+        if r not in ids:
+            errs.append("required entry %r missing (REQ-LC-228)" % r)
     return errs
 
 
@@ -192,7 +219,7 @@ def terms_html(gl, ids):
         for i in ids)
 
 
-FAMILY_NAMES = {"token": "Typed tokens", "unit": "Units",
+FAMILY_NAMES = {"concept": "Concepts", "token": "Typed tokens", "unit": "Units",
                 "interval": "Interval kinds", "method": "Methods",
                 "id-prefix": "Identifier prefixes",
                 "evidence-class": "Evidence classes", "label": "Labels"}
@@ -237,14 +264,21 @@ def page_body(gl):
 
 # ── docs/glossary.md generated block (REQ-LB-123) ──────────────────────
 def docs_block(gl):
+    """Grouped by family in the site's order (note 52 §D3.5), each entry
+    under the ``g-<id>`` anchor the site's ``/glossary/`` uses."""
     lines = [BEGIN, "<!-- generated from %s by python3 scripts/site/"
              "build.py --glossary-md; do not edit -->" % GLOSSARY_REL, ""]
-    for e in gl.doc["entries"]:
-        lines.append('<a id="g-%s"></a>' % e["id"])
-        lines.append("**%s** — %s" % (e["term"], e["short"]))
-        lines.append("")
-        lines.append(e["long"])
-        lines.append("")
+    for f in FAMILIES:
+        fam = [e for e in gl.doc["entries"] if e["family"] == f]
+        if not fam:
+            continue
+        lines.extend(["### %s" % FAMILY_NAMES[f], ""])
+        for e in fam:
+            lines.append('<a id="g-%s"></a>' % e["id"])
+            lines.append("**%s** — %s" % (e["term"], e["short"]))
+            lines.append("")
+            lines.append(e["long"])
+            lines.append("")
     lines.append(END)
     return "\n".join(lines)
 

@@ -41,7 +41,9 @@ shell and components (one renderer — CC1).
         write the data-bearing docs figures (R8.14: chart (d) as a
         light/dark SVG pair, shrinkage-{light,dark}.svg) from the committed
         site-data into DIR (default docs/assets/generated/) — the hook
-        R8.20 commits and drift-checks (REQ-LC-238)
+        R8.20 commits and drift-checks (REQ-LC-238): --check fails when
+        a committed file there differs from a fresh export, is missing or
+        is not an export
 
 Deterministic: no wall clock, no network. Exit 0 green; 1 a check or
 render failed; 2 usage or malformed input (unknown schema, missing
@@ -184,6 +186,35 @@ def run_check(dest=SITE_DATA_DIR):
     return drift
 
 
+FIGURES_DIR = ROOT / "docs" / "assets" / "generated"
+
+
+def figures_drift(dest=FIGURES_DIR, site_data=SITE_DATA_DIR):
+    """REQ-LC-238 (R8.20): the docs' data figures equal a fresh
+    ``--export-figures`` of the committed site-data, byte for byte, and
+    the directory holds nothing else — a hand-drawn or hand-edited file
+    there is drift."""
+    from hhsite import phasefigs
+    src = Path(site_data) / "phase4.json"
+    if not src.is_file():
+        return ["assets/generated: no %s to export from" % src]
+    want = phasefigs.export_figures({"phase4.json": src.read_text()})
+    dest = Path(dest)
+    drift = []
+    for name in sorted(want):
+        f = dest / name
+        if not f.is_file():
+            drift.append("assets/generated/%s (missing)" % name)
+        elif f.read_text() != want[name]:
+            drift.append("assets/generated/%s" % name)
+    have = {p.name for p in dest.iterdir()
+            if p.is_file() and not p.name.startswith(".")} \
+        if dest.is_dir() else set()
+    for name in sorted(n for n in have if n not in want):
+        drift.append("assets/generated/%s (not an export)" % name)
+    return drift
+
+
 def load_publications(inputs, repo_root=ROOT, preview=False):
     """Committed hh-site-publication/1 records, validated. A malformed
     record refuses (fail closed); the operative record — the head of
@@ -260,6 +291,9 @@ def main(argv=None):
                     const=str(ROOT / "docs" / "assets" / "generated"),
                     help="write the docs figure SVG pairs from committed "
                          "site-data (R8.14; consumer R8.20)")
+    ap.add_argument("--figures-dir", metavar="DIR", default=str(FIGURES_DIR),
+                    help="with --check: the exported-figures directory to "
+                         "compare (default docs/assets/generated/; R8.20)")
     ap.add_argument("--inputs-overlay", metavar="FILE",
                     help="internal-only preview of an input-set change "
                          "(hh-site-inputs-overlay/1; REQ-LB-320)")
@@ -309,6 +343,8 @@ def main(argv=None):
             did = True
         if args.check:
             drift = run_check(args.site_data)
+            # R8.20 (REQ-LC-238): the exported docs figures
+            drift.extend(figures_drift(args.figures_dir, args.site_data))
             # R8.11 (REQ-LB-123, REQ-LH-022): one glossary source — it
             # lints, and docs/glossary.md's generated block equals it
             from hhsite import glossary
