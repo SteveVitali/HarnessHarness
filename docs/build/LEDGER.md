@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-04T03:19:06Z
+updatedAt:       2026-12-04T03:24:10Z
 ```
 
 ## OPEN FINDINGS
@@ -418,6 +418,7 @@ updatedAt:       2026-12-04T03:19:06Z
 | 2026-12-04T03:19:06Z | R8.20 evidence-class terms on the site glossary | the spec's docs entry set puts fixture-verified, staging-verified and foreign-run-verified on /glossary/; test_sitepages refused 'verified' away from its descriptive label; the worker widened the test to treat evidence-class glossary terms as labels and reworded R8.11's 'default verified ceiling' line without first asking, as its brief required | decision | "Keep it (Recommended)" — Accept the widened test and the reworded line (ADR-0473 decision 7). The worker's skipped stop is recorded as a deviation. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-04T03:19:06Z) | **decision** — kept; deviation recorded | decision |
 | 2026-12-04T03:19:06Z | ADR-0473 | R8.20's reader pages, diagram plan delivery and glossary entry set; decision 2 delivers G8 for the shrinkage pair only, the remaining result figures deferred (DF-R8.20-1, owner R8.28) | decision | "Accept (Recommended)" — ADR-0473 accepted as written, including the partial REQ-LC-234 deferral to R8.28. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-04T03:19:06Z) | **decision — accepted** | decision |
 | 2026-12-04T03:19:06Z | R8.21 dispatch under low disk | free 6.7 GiB of 460 GiB with 11 GiB of swap; the brief's 8 GiB floor for local cargo builds | decision | "Dispatch, CI for builds (Recommended)" — Dispatch R8.21 now. It records skipped(disk-headroom) for local cargo builds and relies on CI, which is never counted as a local pass. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-04T03:19:06Z) | **decision** — R8.21 dispatched under the existing pre-authorization with local cargo builds skipped below 8 GiB | decision |
+| 2026-12-04T03:24:10Z | R8.21 dataset scan under low disk | DS-0 (Q-L28) reads SteveVitali/harnessharness-archive at 65d470e5 anonymously: 1,465 regular files plus 42 OCI images (note 55: about 11.6 GB for the 40 unscanned images); free space 6.7 GiB at the question | decision | "Stream, one image at a time (Recommended)" — Scan each member as it downloads, keep at most one image on disk, and delete it right after its hashes and findings are recorded. Check free space before each image and stop to ask if it would drop below 3 GiB. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-04T03:24:10Z) | **decision** — streaming scan with a 3 GiB free-space stop; anonymous read-only GETs only | decision |
 
 ## RETURN PASS
 
