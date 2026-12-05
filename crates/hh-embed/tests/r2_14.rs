@@ -12,12 +12,9 @@
 //! uses; the subscriber is a participant with its own attribution.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{Read, Write};
-use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::thread;
 
 use hharness_containment::egress::ApprovalCache;
 use hharness_containment::policy::{
@@ -38,6 +35,8 @@ use hharness_provenance::PersistenceScope;
 use hharness_secrets::{CredentialBroker, DenyAllResolver};
 use hharness_telemetry::sinks::SinkPolicy;
 use hharness_wire::json::Json;
+
+mod loopback_fixture;
 
 fn dir(tag: &str) -> PathBuf {
     static N: AtomicU64 = AtomicU64::new(0);
@@ -134,71 +133,12 @@ fn open_scopes(store: &mut Store, run: &str, lease: &Lease) -> (String, String, 
     (eid, tok.token, tm.resolver())
 }
 
-/// Read a full request: head + the declared `Content-Length` body.
-/// The transport writes head and body in two `write_all` calls; a sink
-/// that stops at `\r\n\r\n` and then replies + drops the socket can close
-/// with the body still inbound — the kernel RSTs the connection and the
-/// client's `read_to_end` reports `Connection reset` (the r2_14 loopback
-/// flake, run R2.21 `52e46d4`; R3.1 repair — the fixture consumes the
-/// declared request before answering).
-fn read_request(s: &mut std::net::TcpStream) -> Vec<u8> {
-    let mut buf = Vec::new();
-    let mut chunk = [0u8; 8192];
-    loop {
-        match s.read(&mut chunk) {
-            Ok(0) | Err(_) => break,
-            Ok(n) => {
-                buf.extend_from_slice(&chunk[..n]);
-                if let Some(head_end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
-                    let declared: usize = String::from_utf8_lossy(&buf[..head_end])
-                        .split("\r\n")
-                        .skip(1)
-                        .find_map(|l| {
-                            let (k, v) = l.split_once(':')?;
-                            k.trim()
-                                .eq_ignore_ascii_case("content-length")
-                                .then(|| v.trim().parse().ok())
-                                .flatten()
-                        })
-                        .unwrap_or(0);
-                    if buf.len() >= head_end + 4 + declared {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    buf
-}
-
 /// The loopback fixture sink — captures the raw POST, answers 200.
 /// Returns (port, captured).
 fn fixture_sink() -> (u16, Arc<Mutex<Vec<String>>>) {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let captured = Arc::new(Mutex::new(Vec::new()));
-    let cap = Arc::clone(&captured);
-    thread::spawn(move || {
-        listener.set_nonblocking(true).ok();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-        let mut served = 0;
-        while served < 8 && std::time::Instant::now() < deadline {
-            let Ok((mut s, _)) = listener.accept() else {
-                thread::sleep(std::time::Duration::from_millis(5));
-                continue;
-            };
-            served += 1;
-            s.set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                .ok();
-            let buf = read_request(&mut s);
-            cap.lock()
-                .unwrap()
-                .push(String::from_utf8_lossy(&buf).to_string());
-            let _ =
-                s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
-        }
-    });
-    (port, captured)
+    loopback_fixture::spawn(
+        b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec(),
+    )
 }
 
 fn class_count(store: &Store, run_id: &str, class: &str) -> usize {

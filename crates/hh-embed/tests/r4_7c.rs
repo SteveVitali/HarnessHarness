@@ -40,6 +40,8 @@ use hharness_telemetry::propagation::{span_id, trace_id};
 use hharness_telemetry::sinks::SinkPolicy;
 use hharness_wire::json::Json;
 
+mod loopback_fixture;
+
 fn dir(tag: &str) -> PathBuf {
     static N: AtomicU64 = AtomicU64::new(0);
     let n = N.fetch_add(1, Ordering::Relaxed);
@@ -178,70 +180,16 @@ fn open_scopes(
     (eid, tok.token, tm.resolver(), done_id)
 }
 
-/// Read a full request: head + the declared `Content-Length` body
-/// (the r2_14 loopback-flake rule — consume the request before
-/// answering).
-fn read_request(s: &mut std::net::TcpStream) -> Vec<u8> {
-    let mut buf = Vec::new();
-    let mut chunk = [0u8; 8192];
-    loop {
-        match s.read(&mut chunk) {
-            Ok(0) | Err(_) => break,
-            Ok(n) => {
-                buf.extend_from_slice(&chunk[..n]);
-                if let Some(head_end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
-                    let declared: usize = String::from_utf8_lossy(&buf[..head_end])
-                        .split("\r\n")
-                        .skip(1)
-                        .find_map(|l| {
-                            let (k, v) = l.split_once(':')?;
-                            k.trim()
-                                .eq_ignore_ascii_case("content-length")
-                                .then(|| v.trim().parse().ok())
-                                .flatten()
-                        })
-                        .unwrap_or(0);
-                    if buf.len() >= head_end + 4 + declared {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    buf
-}
-
 /// The loopback OTLP receiver fixture — captures the raw POST, answers
 /// `status` with a JSON body (a real collector's ack/reject shape).
 fn otlp_fixture(status: u16) -> (u16, Arc<Mutex<Vec<String>>>) {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let captured = Arc::new(Mutex::new(Vec::new()));
-    let cap = Arc::clone(&captured);
-    thread::spawn(move || {
-        listener.set_nonblocking(true).ok();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-        let mut served = 0;
-        while served < 8 && std::time::Instant::now() < deadline {
-            let Ok((mut s, _)) = listener.accept() else {
-                thread::sleep(std::time::Duration::from_millis(5));
-                continue;
-            };
-            served += 1;
-            s.set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                .ok();
-            let buf = read_request(&mut s);
-            cap.lock()
-                .unwrap()
-                .push(String::from_utf8_lossy(&buf).to_string());
-            let resp = format!(
-                "HTTP/1.1 {status} {}\r\nContent-Type: application/json\r\nContent-Length: 12\r\nConnection: close\r\n\r\n{{\"status\":1}}",
-                if status == 200 { "OK" } else { "ERR" }
-            );
-            let _ = s.write_all(resp.as_bytes());
-        }
-    });
-    (port, captured)
+    let reason = if status == 200 { "OK" } else { "ERR" };
+    loopback_fixture::spawn(
+        format!(
+            "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: 12\r\nConnection: close\r\n\r\n{{\"status\":1}}"
+        )
+        .into_bytes(),
+    )
 }
 
 fn class_count(store: &Store, run_id: &str, class: &str) -> usize {
@@ -528,5 +476,76 @@ fn model_free_delta_is_quiet_and_consumed() {
     assert_eq!(
         class_count(med.store, &run, "measurement.export.delivered"),
         0
+    );
+}
+
+// ── R8.21a (DF-R8.5-1) — loopback fixture regressions ───────────────────
+
+/// A connected loopback pair: (client, the accepted server side).
+fn loopback_pair() -> (std::net::TcpStream, std::net::TcpStream) {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let client = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    client
+        .set_read_timeout(Some(std::time::Duration::from_secs(10)))
+        .unwrap();
+    let (accepted, _) = listener.accept().unwrap();
+    (client, accepted)
+}
+
+/// The shared fixture captures the whole request (head and
+/// `Content-Length` body) and answers `200` when the accepted stream
+/// arrives non-blocking — as a BSD/macOS `accept` on a non-blocking
+/// listener hands it over; forced here, so the test bites on every OS — and
+/// the request arrives in two parts with a pause between: the interleaving
+/// that failed the OTLP delivery on macos-latest (CI run 47410660637), made
+/// certain.
+#[test]
+fn fixture_reads_a_split_request_from_an_inherited_nonblocking_stream() {
+    let (mut client, accepted) = loopback_pair();
+    accepted.set_nonblocking(true).unwrap();
+    let captured = Mutex::new(Vec::new());
+    let line = "POST /v1/traces HTTP/1.1\r\n";
+    let rest = "Host: 127.0.0.1\r\nConnection: close\r\nContent-Length: 11\r\n\r\nhello world";
+    let (served, wrote, read, resp) = thread::scope(|sc| {
+        let server = sc.spawn(|| {
+            loopback_fixture::serve_connection(accepted, b"HTTP/1.1 200 OK\r\n\r\n", &captured)
+        });
+        client.write_all(line.as_bytes()).unwrap();
+        thread::sleep(std::time::Duration::from_millis(200));
+        let wrote = client.write_all(rest.as_bytes());
+        let mut resp = String::new();
+        let read = client.read_to_string(&mut resp);
+        (server.join().unwrap(), wrote, read, resp)
+    });
+    assert_eq!(*captured.lock().unwrap(), [format!("{line}{rest}")]);
+    assert_eq!(served, Ok(()));
+    assert!(wrote.is_ok(), "client write after the pause: {wrote:?}");
+    assert!(read.is_ok(), "client read: {read:?}");
+    assert!(resp.starts_with("HTTP/1.1 200 OK"), "{resp:?}");
+}
+
+/// A short body is a fixture failure — never a partial request captured and
+/// answered `200` as if it were complete.
+#[test]
+fn fixture_refuses_a_short_body_instead_of_answering_it() {
+    let (mut client, accepted) = loopback_pair();
+    let captured = Mutex::new(Vec::new());
+    let (served, resp) = thread::scope(|sc| {
+        let server = sc.spawn(|| {
+            loopback_fixture::serve_connection(accepted, b"HTTP/1.1 200 OK\r\n\r\n", &captured)
+        });
+        client
+            .write_all(b"POST /v1/traces HTTP/1.1\r\nContent-Length: 11\r\n\r\nhello")
+            .unwrap();
+        client.shutdown(std::net::Shutdown::Write).unwrap();
+        let mut resp = String::new();
+        let _ = client.read_to_string(&mut resp);
+        (server.join().unwrap(), resp)
+    });
+    assert!(served.is_err(), "a short body must fail the fixture");
+    assert!(captured.lock().unwrap().is_empty());
+    assert!(
+        !resp.contains("200"),
+        "no answer to a short request: {resp:?}"
     );
 }
