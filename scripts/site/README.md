@@ -66,6 +66,15 @@ equals `p2-fp`'s `seed_material` in byte task order), chart (f) on
 batch-1 register as an internal-only overlay; check-site's provenance leg
 runs the external-styling sub-check (`charts.audit.external`).
 
+R8.21b (ADR-0475; DF-R8.17-1) re-points the overlay's `ext-hf-ref` to the
+2026-12-05 `hh-external-reference/1` version (`scripts/external/
+hf_reference_v2.py`; the 2026-12-02 record and its producer stay
+byte-unchanged): its paired differences are low − high, so chart (k) draws
+HF's rows and HH's P4-C contrast with its credible interval in one sign —
+`unitdata.hh_effort` projects the HH row only when the packet records that
+sign, else a typed token — and the matrix shows every cell verbatim. The
+source audit (`derive.audit_source`) now also refuses a negated value.
+
 R8.18 adds the screenshot review tool `review/shoot.py` (note 48 F2,
 F19; REQ-LB-246/247): stdlib Python driving an operator-installed
 headless Chrome over the DevTools pipe — outside CI and the site build,
@@ -141,6 +150,7 @@ bash scripts/ci/test-check-publication.sh     # its mutation battery (token, uni
 python3 scripts/spend/spend_summary.py --check  # hh-spend-summary/1 recompute byte-equality
 python3 scripts/external/hf_reference.py --check-offline   # hh-external-reference/1 recompute
 python3 scripts/external/hf_reference.py --check-online    # agent act: re-fetch; exit 3 once HF moves on
+python3 scripts/external/hf_reference_v2.py --check-offline  # the 2026-12-05 version (R8.21b): recompute + bounded difference
 python3 scripts/external/gap_extract.py --check-manifests  # hh-gap-extract/1 pins against committed manifests
 python3 scripts/external/gap_analysis.py --check           # hh-gap-analysis/1 recompute
 python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs, producers, gap_language

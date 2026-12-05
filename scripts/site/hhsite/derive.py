@@ -423,9 +423,37 @@ def _arith_risky(node):
     return False
 
 
+_NEG_CALLS = frozenset({"neg", "__neg__", "invert", "__invert__"})
+
+
+def _negates(node):
+    """A value negated in a generator module (REQ-LB-237: the site never
+    negates a packet value): a unary minus or ``~`` over anything but a
+    number literal, or an ``operator.neg``/``__neg__`` call."""
+    if isinstance(node, ast.UnaryOp):
+        return isinstance(node.op, (ast.USub, ast.Invert)) \
+            and not _numlit(node.operand)
+    f = node.func if isinstance(node, ast.Call) else None
+    return (f.attr if isinstance(f, ast.Attribute) else getattr(
+        f, "id", "")) in _NEG_CALLS
+
+
+def _index_bounds(tree):
+    """The ids of unary-minus nodes that are themselves an index or a
+    slice bound (``s[-w]``, ``s[-w:]``): indexing, not a value. Only the
+    bound node itself is exempt; whatever it contains is audited."""
+    out = set()
+    for n in ast.walk(tree):
+        bounds = (n.lower, n.upper, n.step) if isinstance(n, ast.Slice) \
+            else (n.slice,) if isinstance(n, ast.Subscript) else ()
+        out.update(id(b) for b in bounds if isinstance(b, ast.UnaryOp))
+    return out
+
+
 def audit_source(paths):
-    """Scan generator modules for arithmetic outside D-1…D-13. Returns a
-    list of violation strings; empty is clean.
+    """Scan generator modules for arithmetic outside D-1…D-13 — R8.21b:
+    including a negated value (``-x``; ADR-0475). Returns a list of
+    violation strings; empty is clean.
     Scanned: every module not in LAYOUT_MODULES and not a test module;
     inside a scanned module, functions in LAYOUT_FUNCS are skipped
     (recorded layout math) and registered derivation bodies are allowed
@@ -441,6 +469,7 @@ def audit_source(paths):
         if mod in LAYOUT_MODULES or mod.startswith("test_"):
             continue
         tree = ast.parse(Path(path).read_text())
+        index = _index_bounds(tree)
 
         def visit(node, funcname):
             allowed = (mod, funcname) in LAYOUT_FUNCS \
@@ -459,6 +488,13 @@ def audit_source(paths):
                     if mod == "derive" and child.name in AUDIT_API:
                         continue  # the auditor scans, never transforms
                     visit(child, child.name)
+                elif _negates(child) and id(child) not in index:
+                    if not allowed:
+                        violations.append(
+                            "%s:%s %s — negated value outside D-1…D-13 "
+                            "(REQ-LB-237)" % (mod, funcname or "<module>",
+                                              child.lineno))
+                    visit(child, funcname)
                 elif isinstance(child, (ast.BinOp, ast.AugAssign)):
                     risky = isinstance(child, ast.AugAssign) \
                         or _arith_risky(child)

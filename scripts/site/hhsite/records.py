@@ -787,6 +787,14 @@ EXT_STATES = re.compile(
     r"refused\{(set_has_unavailable_task|cell_absent)\})$")
 EXT_CELLS = [(h, e) for h in ("mini-swe-agent", "pi", "claude-code")
              for e in ("high", "low")]
+# R8.21b (REQ-LB-237, ADR-0475): the paired differences' sign conventions;
+# a record carries exactly one (the 2026-12-02 version high − low, later
+# versions low − high, the P4-C packet's V1 − baseline sign)
+EXT_CONTRASTS = ("high − low", "low − high")
+# a later version's optional pointer to the version it supersedes: a dated
+# sibling file, earlier than the record's own recorded_at (REQ-LB-325)
+_EXT_PRIOR = re.compile(r"^docs/build/reports/(\d{4}-\d{2}-\d{2})"
+                        r"-hf-external-reference\.json$")
 _DAY = re.compile(r"^\d{8}$")
 _TALLY = ("agent_limit_hits", "agent_limit_passes", "calls",
           "infra_excluded", "output_tokens", "passes", "scored")
@@ -881,6 +889,33 @@ def _ext_set_errs(where, st):
     return errs
 
 
+def _ext_version_errs(doc):
+    """One sign convention per record (a mixed record refuses) and the
+    optional ``supersedes`` pointer's shape (R8.21b; ADR-0475)."""
+    errs = []
+    pairs = doc["paired_differences"]
+    signs = sorted({p.get("contrast") for p in pairs if isinstance(p, dict)}
+                   if isinstance(pairs, list) else (), key=str)
+    if any(s not in EXT_CONTRASTS for s in signs):
+        errs.append("$.paired_differences: contrast %r not one of %s"
+                    % (signs, " / ".join(EXT_CONTRASTS)))
+    elif len(signs) > 1:
+        errs.append("$.paired_differences: mixed contrasts %r — one sign "
+                    "convention per record (REQ-LB-237)" % signs)
+    if "supersedes" not in doc:
+        return errs
+    sup = doc["supersedes"]
+    e = _keys(sup, "$.supersedes", ("path", "sha256"))
+    if e:
+        return [*errs, *e]
+    errs.extend(_hex_errs(sup, "$.supersedes", "sha256"))
+    m = _EXT_PRIOR.match(str(sup["path"]))
+    if not m or not m.group(1) < str(doc["recorded_at"]):
+        errs.append("$.supersedes.path: not an earlier dated "
+                    "hh-external-reference/1 file")
+    return errs
+
+
 @register(EXTERNAL_SCHEMA)
 def validate_external_reference(doc):
     errs = _keys(doc, "$", (
@@ -888,10 +923,10 @@ def validate_external_reference(doc):
         "effort_framing", "files", "index", "ingest", "inputs", "label",
         "labels", "licence", "method_differences", "paired_differences",
         "producer", "recorded_at", "release", "rows", "schema",
-        "task_sets", "ticket"))
+        "task_sets", "ticket"), ("supersedes",))
     if errs:
         return errs
-    errs = [*_floats(doc), *_pins_errs(doc)]
+    errs = [*_floats(doc), *_pins_errs(doc), *_ext_version_errs(doc)]
     if doc["label"] != EXTERNAL_LABEL or EXTERNAL_LABEL not in doc["labels"]:
         errs.append("$.label: not the fixed external-reference label")
     rel = doc["release"]

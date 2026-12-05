@@ -15,10 +15,13 @@ REQ-LA-230, §3.1 REQ-LB-012, §3.3 REQ-LB-217/231/232/233/235/237/249/250/
               connector, a stripped ext- class, a dropped "(external)" row,
               a cost axis and pass^3 beside pass^5 (and check-site files
               the connector under provenance)
-  sign        chart (k) draws the record's values and sign, HH as a token
+  sign        chart (k) draws the record's values in its one sign and the
+              HH row from the P4-C packet's own contrast (credible
+              interval) in that sign; a mismatched sign is a typed token;
+              a negated value in the site's source is refused (R8.21b)
   order       per-task rows are byte order whatever the record order
-  withheld    the two lexicon-refused matrix cells are withheld, the rest
-              verbatim
+  withheld    with the 2026-12-05 record every matrix cell is verbatim; the
+              probe still withholds a cell carrying a refused form
   spend       chart (f) cites the rollup's cumulative_micros, totals and
               caps; no derivation in the new modules
   keys        the new site-data bodies are in the F19 shape; the renderer
@@ -44,12 +47,18 @@ SITE = Path(__file__).resolve().parent.parent
 ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
-from hhsite import derive, extpages, sitekeys, unitdata  # noqa: E402
+from hhsite import (derive, extpages, packets, sitekeys,  # noqa: E402
+                    unitdata)
 from hhsite.charts import audit  # noqa: E402
+from hhsite.components import ESC  # noqa: E402
 
 OVERLAY = SITE / "fixtures" / "overlay-lp1.json"
 GOLD = SITE / "golden" / "r817"
-EXT = "docs/build/reports/2026-12-02-hf-external-reference.json"
+# the overlay's external record (R8.21b: the 2026-12-05 version, low − high)
+EXT = "docs/build/reports/2026-12-05-hf-external-reference.json"
+EXT_PRIOR = "docs/build/reports/2026-12-02-hf-external-reference.json"
+COMPLETION = ("docs/build/reports/2026-11-28-fp-p4c-confirmation-"
+              "completion.json")
 fails = []
 
 
@@ -224,7 +233,32 @@ def body(sd_dir, name):
     return json.loads((Path(sd_dir) / name).read_text())["body"]
 
 
-def leg_sign(x):
+def _inputs(ext=EXT):
+    """The external record and the two HH packets as site inputs."""
+    cfg = {e["id"]: e for e in json.loads((SITE / "config" / "inputs.json")
+                                          .read_text())["inputs"]}
+    ref = packets.Input({"id": "ext-hf-ref", "path": ext, "phase":
+                         "external", "schema": "hh-external-reference/1"},
+                        ROOT)
+    hh = {i.path: i for i in (packets.Input(cfg[k], ROOT) for k in (
+        "p2-fp", "p4c-confirm-completion"))}
+    return ref, hh
+
+
+def _with(inp, ptr, val):
+    """A copy of an input whose document differs at one pointer."""
+    import copy
+    out = copy.copy(inp)
+    out.doc = copy.deepcopy(inp.doc)
+    *path, leaf = ptr.strip("/").split("/")
+    node = out.doc
+    for t in path:
+        node = node[int(t)] if isinstance(node, list) else node[t]
+    node[int(leaf) if isinstance(node, list) else leaf] = val
+    return out
+
+
+def leg_sign(x, live):
     bad = []
     spec = extpages.effort_spec(x)
     rec = json.loads((ROOT / EXT).read_text())["paired_differences"]
@@ -236,14 +270,98 @@ def leg_sign(x):
                 % n:
             bad.append("row %s is not the record's value" % r["name"])
     groups = [r["group"] for r in drawn if r.get("group")]
-    if len(drawn) != len(rec) or any("high − low" not in g for g in groups):
+    if len(drawn) != len(rec) or len(groups) != 2 or any(
+            "low − high" not in g for g in groups):
         bad.append("not every recorded row drawn in the record's sign")
+    # the HH row: the packet's own contrast and credible interval, by
+    # pointer and value (never a negated or recomputed number)
+    pkt = json.loads((ROOT / COMPLETION).read_text())["estimand"]["contrast"]
+    m = pkt["members"][0]
     hh = [r for r in spec["rows"] if not r.get("external")]
-    if len(hh) != 1 or hh[0]["point"].get("state") != \
-            "unavailable{recorded_low_minus_high}":
-        bad.append("HH row is not the typed token")
-    report("sign", bad, "%d HF rows as recorded (high − low), HH row "
-           "unavailable{recorded_low_minus_high}" % len(drawn))
+    base = "/estimand/contrast/members/0/"
+    if len(hh) != 1 or pkt["direction"] != "test_minus_control" or [
+            (o.get("v"), o.get("src", {}).get("path"),
+             o.get("src", {}).get("ptr")) for o in (
+                 hh[0]["point"], hh[0].get("low", {}),
+                 hh[0].get("high", {}))] != [
+            (m["delta_ppm"], COMPLETION, base + "delta_ppm"),
+            *((m["fm_interval"][k + "_ppm"], COMPLETION,
+               base + "fm_interval/%s_ppm" % k) for k in ("lo", "hi"))]:
+        bad.append("HH row is not the packet's V1 − baseline contrast and "
+                   "credible interval")
+    if hh and (hh[0].get("kind") != "int-open" or "low − high" not in
+               hh[0]["name"] or x["hh_effort"]["kind"]["text"] != "credible"):
+        bad.append("HH row not in the HH register with its credible "
+                   "interval")
+    f = fig(live["external/index.html"], "fig-ext-effort")
+    if "Effort difference by harness (low − high)" not in f or \
+            "HH credible interval, the pre-registered target" not in f or \
+            'data-src="%s#%sdelta_ppm"' % (COMPLETION, base) not in f or \
+            "unavailable{" in f:
+        bad.append("the overlay build's chart (k) is not one low − high "
+                   "sign with the HH credible interval drawn")
+    # mismatched sign: the 2026-12-02 record (high − low), a packet whose
+    # direction or arms differ, a mixed record — each a typed token
+    ref, pk = _inputs()
+    old, _pk = _inputs(EXT_PRIOR)
+    cmp = list(pk)[[p.id for p in pk.values()].index(
+        "p4c-confirm-completion")]
+    cases = {
+        "2026-12-02 record": (old, pk, "unavailable{recorded_low_minus_"
+                              "high}"),
+        "control_minus_test": (ref, dict(pk, **{cmp: _with(
+            pk[cmp], "/estimand/contrast/direction", "control_minus_test")}),
+            "unavailable{hh_sign_unrecorded}"),
+        "control arm V1": (ref, dict(pk, **{cmp: _with(
+            pk[cmp], "/estimand/contrast/control_arm", "V1")}),
+            "unavailable{hh_sign_unrecorded}"),
+        "test arm baseline, control V1": (ref, dict(pk, **{cmp: _with(_with(
+            pk[cmp], "/estimand/contrast/control_arm", "V1"),
+            "/estimand/contrast/members/0/member", "baseline")}),
+            "unavailable{recorded_high_minus_low}"),
+        "both high − low": (old, dict(pk, **{cmp: _with(_with(
+            pk[cmp], "/estimand/contrast/control_arm", "V1"),
+            "/estimand/contrast/members/0/member", "baseline")}),
+            "unavailable{recorded_high_minus_low}"),
+        "bootstrap kind": (ref, dict(pk, **{cmp: _with(
+            pk[cmp], "/estimand/contrast/members/0/fm_interval/kind",
+            "task_bootstrap")}), "unavailable{hh_interval_absent}"),
+        "level absent": (ref, dict(pk, **{cmp: _with(
+            pk[cmp], "/estimand/contrast/members/0/fm_interval",
+            {"kind": "credible", "lo_ppm": 1, "hi_ppm": 2})}),
+            "unavailable{hh_interval_absent}"),
+        "unpinned packet": (ref, {}, "unavailable{hh_contrast_not_pinned}")}
+    for name, (r, p, want) in cases.items():
+        got = unitdata.hh_effort(r, p)
+        if got.get("point", {}).get("state") != want or set(got) != {
+                "point"}:
+            bad.append("%s: HH row %r, not %s" % (name, got, want))
+        row = extpages.effort_spec(dict(x, hh_effort=got))["rows"][-1]
+        if "low" in row or row["point"].get("state") != want:
+            bad.append("%s: chart (k) draws HH under a mismatch" % name)
+        # the figure's words follow the token, never claim a drawn row
+        tf = extpages.fig_effort(dict(x, hh_effort=got), {
+            "sha256": "", "schema": "", "date": "", "href": None}, "")
+        if "credible interval, in one sign" in tf or "HH credible " \
+                "interval" in tf or want not in tf or got["point"][
+                    "reason"] not in tf.replace("&#x27;", "'"):
+            bad.append("%s: chart (k) text does not follow its token"
+                       % name)
+    # a negated value in the site's source is refused (REQ-LB-237)
+    src = (SITE / "hhsite" / "extpages.py").read_text()
+    with tempfile.TemporaryDirectory() as td:
+        neg = Path(td) / "hhsite" / "extpages.py"
+        neg.parent.mkdir()
+        neg.write_text(src.replace('point=r["diff_ppm"]', 'point=dict(r['
+                                   '"diff_ppm"], v=-r["diff_ppm"]["v"])', 1))
+        if neg.read_text() == src or not any(
+                "negated value" in v for v in derive.audit_source([neg])):
+            bad.append("a negated chart (k) value passes the source audit")
+    viol = derive.audit_source(sorted((SITE / "hhsite").rglob("*.py")))
+    bad.extend(v for v in viol if "negated" in v)
+    report("sign", bad, "%d HF rows and the HH packet row in one low − high "
+           "sign (HH credible interval); %d mismatches typed tokens; a "
+           "negation in the source refused" % (len(drawn), len(cases)))
 
 
 def leg_order(x):
@@ -264,20 +382,33 @@ def leg_order(x):
 def leg_withheld(x):
     html = extpages.method_matrix(x)
     held = re.findall(r'data-withheld="[^"#]+#([^"]+)"', html)
-    bad = [] if held == ["/method_differences/1/hh_p2",
-                         "/method_differences/13/hf"] else [
-        "withheld cells %r" % held]
+    bad = [] if held == [] else ["withheld cells %r" % held]
     verbatim = len(re.findall(r'data-src="%s#/method_differences/' % EXT,
                               html))
     # five cells per dimension plus the dimension again on its external
-    # sub-row, less the two withheld
-    if verbatim != 6 * len(x["method_differences"]) - 2:
+    # sub-row, every one verbatim (the reworded record, DF-R8.17-1)
+    if verbatim != 6 * len(x["method_differences"]):
         bad.append("%d verbatim cells" % verbatim)
+    rec = json.loads((ROOT / EXT).read_text())["method_differences"]
+    for ptr, (i, col) in (("/method_differences/1/hh_p2", (1, "hh_p2")),
+                          ("/method_differences/13/hf", (13, "hf"))):
+        if '#%s" data-sha=' % ptr not in html or ESC(rec[i][col]) \
+                not in html:
+            bad.append("%s not shown verbatim" % ptr)
     if extpages.lexicon_hits("for board ties") == [] or \
             extpages.lexicon_hits("5 replicate slots") == []:
         bad.append("lexicon_hits misses the refused forms")
-    report("withheld", bad, "2 cells withheld{site_lexicon} naming their "
-           "record pointers; %d verbatim" % verbatim)
+    # the probe stays: a re-introduced refused form is still withheld
+    mut = json.loads(json.dumps(x))
+    mut["method_differences"][1]["hh_p2"]["text"] = "5 replicate slots"
+    mut["method_differences"][13]["hf"]["text"] += " for board ties"
+    held = re.findall(r'data-withheld="[^"#]+#([^"]+)"',
+                      extpages.method_matrix(mut))
+    if held != ["/method_differences/1/hh_p2", "/method_differences/13/hf"]:
+        bad.append("probe does not withhold re-introduced forms: %r" % held)
+    report("withheld", bad, "0 cells withheld; %d verbatim incl. the two "
+           "reworded cells; the probe withholds a re-introduced form"
+           % verbatim)
 
 
 def leg_spend(sd):
@@ -494,7 +625,7 @@ def main(argv):
         leg_stage0(stage0)
         leg_live(live)
         leg_styling(live, tmp)
-        leg_sign(x)
+        leg_sign(x, live)
         leg_order(x)
         leg_withheld(x)
         leg_spend(sd)

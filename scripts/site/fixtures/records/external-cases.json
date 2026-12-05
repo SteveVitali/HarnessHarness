@@ -1,5 +1,5 @@
 {
- "note": "R8.16 test cases (fixture-labelled; not measurements): codec mutations [record, pointer, value or {$del}, expected error], gap_language sentences",
+ "note": "R8.16 test cases (fixture-labelled; not measurements): codec mutations [record, pointer, value or {$del}, expected error], gap_language sentences; R8.21b: ext2 is the 2026-12-05 version (low − high, supersedes) — mixed or unknown contrasts and a bad supersedes pointer refuse",
  "mutations": [
   [
    "ext",
@@ -540,6 +540,68 @@
     "$del": true
    },
    "$.per_task"
+  ],
+  [
+   "ext2",
+   "/paired_differences/0/contrast",
+   "high − low",
+   "mixed contrasts"
+  ],
+  [
+   "ext",
+   "/paired_differences/5/contrast",
+   "low − high",
+   "mixed contrasts"
+  ],
+  [
+   "ext2",
+   "/paired_differences/1/contrast",
+   "high minus low",
+   "not one of"
+  ],
+  [
+   "ext2",
+   "/supersedes/path",
+   "docs/build/reports/2026-12-09-hf-external-reference.json",
+   "earlier dated"
+  ],
+  [
+   "ext2",
+   "/supersedes/path",
+   "docs/build/reports/2026-12-02-gap-analysis.json",
+   "earlier dated"
+  ],
+  [
+   "ext2",
+   "/supersedes/sha256",
+   "f4bd",
+   "not 64"
+  ],
+  [
+   "ext2",
+   "/supersedes/path",
+   {
+    "$del": true
+   },
+   "'path'"
+  ],
+  [
+   "ext2",
+   "/supersedes/note",
+   "x",
+   "unknown member"
+  ],
+  [
+   "ext2",
+   "/supersedes",
+   "docs/build/reports/2026-12-02-hf-external-reference.json",
+   "not an object"
+  ],
+  [
+   "ext2",
+   "/release_note",
+   "v2",
+   "unknown member"
   ]
  ],
  "banned": [
