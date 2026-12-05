@@ -125,7 +125,8 @@ FIXTURE_GOLDENS = [  # (template, fixture, schema, params): "f:" a committed
 ] + [("dx.%s@1" % o, "x:dx_%s" % o, "hh-gap-dx-results/1", None)
      for o in ("positive", "negative", "inconclusive", "pending", "declined")]
 # R8.16 (DF-R8.10-3): the K8/K9 templates over their committed records
-EXT_REC = "f:%s2026-12-02-hf-external-reference.json" % R
+# (R8.21b: the 2026-12-05 external version, whose /rows CL-19 pins)
+EXT_REC = "f:%s2026-12-05-hf-external-reference.json" % R
 GAP_REC = "f:%s2026-12-02-gap-analysis.json" % R
 RECORD_GOLDENS = [("ext.p2@1", EXT_REC, "hh-external-reference/1", {"i": i})
                   for i in (0, 1, 2)] + [

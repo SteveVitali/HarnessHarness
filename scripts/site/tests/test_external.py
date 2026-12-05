@@ -3,6 +3,9 @@
 (launch spec §2.2/§2.3, REQ-LA-101…116/201…215, REQ-LB-305/306/307/325/
 341/342, REQ-LE-013; ADR-0470). Offline and retained-root free: the
 retained files are exercised by a synthetic root, HF's by synthetic CSVs.
+R8.21b (ADR-0475): each external-reference version recomputes; the
+2026-12-05 version differs from the 2026-12-02 one only in its low − high
+sign, two reworded cells and its version metadata (leg ``version``).
 
 Legs: codec · load-hook · recompute · golden · tamper · states · online ·
 extract · rules · language · claims · repository. Exit 0 green, 1 failed.
@@ -28,15 +31,17 @@ import extlib as X  # noqa: E402
 import gap_analysis as GA  # noqa: E402
 import gap_extract as GE  # noqa: E402
 import hf_reference as HF  # noqa: E402
+import hf_reference_v2 as HF2  # noqa: E402
 from hhsite import gaplang, packets, records, values  # noqa: E402
+from hhsite.sentences import _word_hits  # noqa: E402
 from hhsite.values import Refusal  # noqa: E402
 
 FIX = "scripts/site/fixtures/records/"
 KINDS = {"external-reference": records.EXTERNAL_SCHEMA,
          "gap-extract": records.GAP_EXTRACT_SCHEMA,
          "gap-analysis": records.GAP_ANALYSIS_SCHEMA}
-OUTS = (HF.OUT, GE.OUT, GA.OUT)
-EXT, EXTRACT, GAP = (json.loads((ROOT / o).read_text()) for o in OUTS)
+OUTS = (HF.OUT, GE.OUT, GA.OUT, HF2.OUT)
+EXT, EXTRACT, GAP, EXT2 = (json.loads((ROOT / o).read_text()) for o in OUTS)
 CASES = json.loads((ROOT / FIX / "external-cases.json").read_text())
 DEL = {"$del": True}
 fails = []
@@ -86,15 +91,16 @@ def leg_codec():
         expect("codec", records.validate(bad) != [], "%s bad" % name)
         expect("codec", schema in records.SCHEMAS
                and schema in records.PRODUCER_SCHEMAS, "%s codec" % schema)
-    for doc in (EXT, EXTRACT, GAP):
+    for doc in (EXT, EXTRACT, GAP, EXT2):
         expect("codec", records.validate(doc) == [], doc["schema"])
-    docs = {"ext": EXT, "extract": EXTRACT, "gap": GAP}
+    docs = {"ext": EXT, "extract": EXTRACT, "gap": GAP, "ext2": EXT2}
     for key, ptr, val, needle in CASES["mutations"]:
         doc = docs[key]
         errs = records.validate(mutated(doc, ptr, val))
         expect("codec", any(needle in e for e in errs),
                "%s %s: %s" % (doc["schema"], ptr, errs[:2]))
-    ok("codec", "3 schemas, %d mutations refused" % len(CASES["mutations"]))
+    ok("codec", "3 schemas (both external versions), %d mutations refused"
+       % len(CASES["mutations"]))
 
 
 def leg_load_hook(tmp):
@@ -124,6 +130,7 @@ def leg_recompute():
     """REQ-LA-103/106/202/207, REQ-LB-306/307/341: byte-equal recompute;
     canonical bytes, sidecar, no home path; changed input refuses."""
     for script, flag in (("hf_reference", "--check-offline"),
+                         ("hf_reference_v2", "--check-offline"),
                          ("gap_extract", "--check-manifests"),
                          ("gap_analysis", "--check")):
         r = subprocess.run([sys.executable, "-I", str(
@@ -154,8 +161,50 @@ def leg_recompute():
     HF.PREREG_SHA = saved
     refuses("recompute", "refused{record_exists", X.emit, GA.OUT,
             mutated(GAP, "/ticket", "other"))  # REQ-LA-115/LB-325
-    ok("recompute", "three records recompute; %d input pins refuse a change"
+    refuses("recompute", "refused{record_exists", X.emit, HF2.OUT,
+            mutated(EXT2, "/ticket", "other"))  # write-once, the new version
+    ok("recompute", "four records recompute; %d input pins refuse a change"
        % (len(GA.PINS) + 2))
+
+
+def leg_version():
+    """R8.21b (REQ-LA-107/115, REQ-LB-237/307/325; DF-R8.17-1): the new
+    version is the prior's facts with only the permitted differences."""
+    expect("version", EXT["producer"]["path"] == HF.PRODUCER
+           and EXT2["producer"]["path"] == HF2.PRODUCER and EXT2[
+               "supersedes"] == {"path": HF.OUT, "sha256": records.
+                                 file_sha256(ROOT, HF.OUT)}, "pins")
+    expect("version", HF2.delta(EXT, EXT2) == [], "delta %s"
+           % HF2.delta(EXT, EXT2)[:3])
+    for ptr, val in (("/cells/0/sets/0/rate_ppm", 1), ("/labels/0", "x"),
+                     ("/rows/0/hh_theta_ppm", 0), ("/inputs/0/sha256",
+                                                    "0" * 64),
+                     ("/cells/0/extra", {}), ("/supersedesX", "x"),
+                     ("/producer/note", "x")):
+        expect("version", HF2.delta(EXT, mutated(EXT2, ptr, val)) == [ptr],
+               "a difference at %s is not caught" % ptr)
+    # every pair low − high, the producer's value equal to the negation of
+    # the prior record's (a recorded table; the producer computes it from
+    # the counts, the test negates to check it)
+    for a, b in zip(EXT["paired_differences"], EXT2["paired_differences"]):
+        expect("version", a["contrast"] == "high − low" and b["contrast"] ==
+               "low − high" and b["diff_ppm"] == -a["diff_ppm"] and [
+                   b["interval"]["lo_ppm"], b["interval"]["hi_ppm"]] == [
+                   -a["interval"]["hi_ppm"], -a["interval"]["lo_ppm"]],
+               "%s/%s" % (a["set"], a["harness"]))
+    for (i, col), (was, now) in HF2.REWORD.items():
+        expect("version", EXT["method_differences"][i][col] == was and
+               EXT2["method_differences"][i][col] == now, "%d/%s" % (i, col))
+    refuses("version", "refused{cell_not_the_prior_words",
+            HF2.reworded, EXT2["method_differences"])
+    refuses("version", "refused{prior_pair_not_recomputed",
+            HF2.low_minus_high, mutated(EXT, "/paired_differences/2/"
+                                        "diff_ppm", 7))
+    gone = mutated(EXT, "/cells/1/state", "unavailable{cell_absent:x}")
+    refuses("version", "refused{pair_without_counts:P2-10/mini-swe-agent",
+            HF2.low_minus_high, gone)  # a valued pair never just relabelled
+    ok("version", "the 2026-12-05 version differs only in sign, two cells "
+       "and metadata; six pairs low − high; a stray difference is caught")
 
 
 def leg_golden():
@@ -484,12 +533,24 @@ def leg_language():
         expect("language", gaplang.errors([s], weak) == [], "rule for " + s)
     for s in CASES["allowed"]:
         expect("language", gaplang.errors([s], lang) == [], s)
-    for doc in (EXT, EXTRACT, GAP):
+    for doc in (EXT, EXTRACT, GAP, EXT2):
         expect("language", gaplang.errors(gaplang.strings(doc), lang) == [],
                doc["schema"])
+    # the reworded cells pass every site list (REQ-LB-208, REQ-LA-004)
+    lex = json.loads((ROOT / "scripts" / "claims-lexicon.json").read_text())
+    pb = lex["plain_banned"]
+    entries = [*pb["all"], *pb["surface"], *pb["external"],
+               *pb["near_hf"]["phrases"], *lex["site_banned"],
+               *lex["banned"]]
+    for (i, col), (was, now) in HF2.REWORD.items():
+        hits = [e for e in entries if _word_hits(e, now)]
+        expect("language", not hits and any(_word_hits(e, was)
+                                            for e in entries),
+               "%d/%s: %r" % (i, col, hits))
     expect("language", EXT["effort_framing"] == "Neither source separates "
            "low from high effort on these tasks", "Q-L31 framing")
-    ok("language", "%d rules with mutations; three records clean"
+    ok("language", "%d rules with mutations; four records clean; the "
+       "reworded cells pass every site list"
        % len(CASES["banned"] + CASES["required"]))
 
 
@@ -501,9 +562,11 @@ def leg_claims():
            and nr[0]["sha256"] == records.file_sha256(ROOT, GA.OUT)
            and nr[0]["never_headline"], "Pi caveat row")
     cl = [c for c in reg["claims"] if c["id"] == "CL-19"][0]
-    expect("claims", cl["sources"][0]["path"] == HF.OUT
+    # R8.21b: CL-19 pins the 2026-12-05 version (its /rows are unchanged)
+    expect("claims", cl["sources"][0]["path"] == HF2.OUT
            and cl["sources"][0]["sha256"] == records.file_sha256(
-               ROOT, HF.OUT) and "ext.p4c@2" in cl["templates"]
+               ROOT, HF2.OUT) and EXT2["rows"] == EXT["rows"]
+           and "ext.p4c@2" in cl["templates"]
            and "ext.p4c@1" not in cl["templates"], "CL-19")
     note = (ROOT / GA.NOTES).read_text()
     expect("claims", "### N-2 " in note and "### N-5 " in note
@@ -536,6 +599,7 @@ def main():
         leg_codec()
         leg_load_hook(tmp)
         leg_recompute()
+        leg_version()
         leg_golden()
         leg_tamper(tmp)
         leg_states()

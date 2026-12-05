@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_258 ADRs: 206 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_259 ADRs: 207 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -242,6 +242,7 @@ _258 ADRs: 206 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0472 | Reopen when the claims trace exempts history regions or binds their numerals (decision 1 and DF-R8.12-1), or when R8.20 adds a Mermaid diagram above 25 nodes or a new figure kind (decision 6). |
 | ADR-0473 | Reopen when the external unit is published (the dot-whisker figure can then be exported), when the dated write-up lands (DF-R8.20-1), when the README rewrite places the hero (DF-R8.20-2), or when another reader page needs the defined-term check or a wording comparison. |
 | ADR-0474 | Reopen when GATE-G42 rules on the threshold or on REQ-XH-105, when a delta scan (DS-0b) finds a new hit kind or a `needs_operator` hit, when the fixture registry or a detector changes, or when a release asset's members can be read (DF-R8.21-1). |
+| ADR-0475 | Reopen when a newer HF release is adopted through its gate, when the P4-C packet's contrast direction or arms change, when the operator changes the chart (k) interval ruling, or when a third external-reference version is written. |
 
 ## Fired-and-answered triggers (BL-48)
 

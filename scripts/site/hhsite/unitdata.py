@@ -10,10 +10,13 @@ value/text objects with ``src`` (``sitekeys``' key shape); an input that
 is not declared yields its designed absent object (REQ-LB-249/322), never
 a value. Nothing here adds, subtracts or negates a record value: the
 spend chart reads the rollup's precomputed ``cumulative_micros``
-(REQ-LB-338), chart (k) the record's own sign (REQ-LB-237), and the P2
-grid's order-equality guard compares counts, never derives them.
+(REQ-LB-338), chart (k) one sign taken from the records — the HH row
+only when the P4-C packet records the external record's sign (REQ-LB-237,
+ADR-0475) — and the P2 grid's order-equality guard compares counts, never
+derives them.
 """
 import json
+import re
 
 from .packets import field
 from .values import Refusal, absent, text, value
@@ -72,6 +75,104 @@ def _hh_point(hh_pkts, ref, row):
                 "low": leaf(pkt, ptr + "/lo_ppm"),
                 "high": leaf(pkt, ptr + "/hi_ppm")}
     return {"point": leaf(pkt, ptr)}
+
+
+ARM_PTR = re.compile(r"^/estimand/arms/(\d+)/theta_ppm$")
+CONTRAST = "/estimand/contrast"
+
+
+def _token(state, reason):
+    """A packet-style typed token in place of a value (kind ``absent``)."""
+    return {"state": state, "reason": reason}
+
+
+def _arm_of(pkt, ptr):
+    """The packet arm name an ``hh_source`` pointer reads, or None."""
+    m = ARM_PTR.match(ptr)
+    try:
+        return pkt.resolve("/estimand/arms/%s/arm" % m.group(1)) if m \
+            else None
+    except Refusal:
+        return None
+
+
+def hh_sign(pkt, arms):
+    """The sign convention of the packet's own contrast, in the record's
+    effort words, or None when the packet does not record it: the
+    direction ``test_minus_control`` with the control arm the high-effort
+    arm and the test member the low-effort arm reads low − high (and the
+    converse high − low). ``arms`` maps effort → the packet arm the
+    record pairs with that effort's HF row. String comparison only."""
+    try:
+        c = pkt.resolve(CONTRAST)
+        member = c["members"][0]["member"]
+    except (Refusal, KeyError, IndexError, TypeError):
+        return None
+    if c.get("direction") != "test_minus_control" or None in arms.values():
+        return None
+    if (c.get("control_arm"), member) == (arms.get("high"), arms.get("low")):
+        return "low − high"
+    if (c.get("control_arm"), member) == (arms.get("low"), arms.get("high")):
+        return "high − low"
+    return None
+
+
+def hh_effort(ref, hh_pkts):
+    """Chart (k)'s HH row (REQ-LB-237; ADR-0475): the P4-C packet's own
+    contrast and its pre-registered credible interval (operator ruling
+    GATE DECISIONS 2026-12-04T22:02:21Z, CL-13), projected only when the
+    packet records low − high (direction ``test_minus_control``, control
+    the high-effort arm) and the external record's one convention is low
+    − high too. Anything else — a mismatch, an unrecorded sign, another
+    interval kind, an absent member — is a typed token with its reason;
+    the site never negates a packet value."""
+    rd = ref.doc
+    native = [(n, r) for n, r in enumerate(rd["rows"])
+              if r["hh_arm_kind"] == "native_port"]
+    srcs = {r["effort"]: ref.resolve("/rows/%d/hh_source" % n)
+            for n, r in native}
+    pkts = {e: hh_pkts.get(s["path"]) for e, s in srcs.items()}
+    if not srcs or any(p is None or p.sha256 != srcs[e]["sha256"]
+                       for e, p in pkts.items()) \
+            or len({p.path for p in pkts.values()}) != 1:
+        return {"point": _token("unavailable{hh_contrast_not_pinned}",
+                                "the record names no pinned HH packet for "
+                                "its native-port rows")}
+    pkt = next(iter(pkts.values()))
+    hh = hh_sign(pkt, {e: _arm_of(pkt, s["pointer"])
+                       for e, s in srcs.items()})
+    signs = sorted({p["contrast"] for p in rd["paired_differences"]})
+    if hh is None:
+        return {"point": _token("unavailable{hh_sign_unrecorded}",
+                                "the packet's contrast does not name its "
+                                "arms' efforts")}
+    if signs != [hh] or hh != "low − high":
+        return {"point": _token("unavailable{recorded_%s}" % hh.replace(
+            " − ", "_minus_"), "the packet records %s; the external record "
+            "carries %s" % (hh, " / ".join(signs)))}
+    m = CONTRAST + "/members/0"
+    try:
+        ok = pkt.resolve(m + "/status") == "computed" and pkt.resolve(
+            m + "/fm_interval/kind") == "credible" and all(
+                isinstance(pkt.resolve("%s%s" % (m, k)), int) for k in (
+                    "/delta_ppm", "/fm_interval/lo_ppm",
+                    "/fm_interval/hi_ppm", "/fm_interval/level_ppm")) \
+            and isinstance(pkt.resolve(m + "/holm_rejected_at_alpha"), bool)
+    except Refusal:
+        ok = False
+    if not ok:
+        return {"point": _token("unavailable{hh_interval_absent}",
+                                "the packet's contrast has no computed "
+                                "credible interval")}
+    return dict(point=leaf(pkt, m + "/delta_ppm"),
+                member=leaf(pkt, m + "/member"),
+                low=leaf(pkt, m + "/fm_interval/lo_ppm"),
+                high=leaf(pkt, m + "/fm_interval/hi_ppm"),
+                kind=leaf(pkt, m + "/fm_interval/kind"),
+                separated=leaf(pkt, m + "/holm_rejected_at_alpha"),
+                level=leaf(pkt, m + "/fm_interval/level_ppm"),
+                control=leaf(pkt, CONTRAST + "/control_arm"),
+                direction=leaf(pkt, CONTRAST + "/direction"))
 
 
 def external(inputs):
@@ -158,7 +259,8 @@ def external(inputs):
             licence_data=leaf(ref, "/licence/data"),
             labels=[leaf(ref, "/labels/%d" % n)
                     for n in range(len(rd["labels"]))]),
-        "rates": rows, "paired": paired, "context": context,
+        "rates": rows, "paired": paired, "hh_effort": hh_effort(ref, hh),
+        "context": context,
         "per_task": per_task,
         "method_differences": [
             _keys(ref, "/method_differences/%d" % n,

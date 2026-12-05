@@ -99,6 +99,15 @@ def _pts(o, d=1):
             o)))
 
 
+def _pct(o):
+    """A ppm level as a whole percent through the registered ``pct@0``
+    presentation (an interval's level, e.g. 950000 → 95%)."""
+    if "src" not in o:
+        return _span(o)
+    return '<span class="num"%s data-fmt="pct@0">%s</span>' % (
+        prov_attrs(o["src"]), ESC(sitekeys.PRESENTATIONS["pct@0"](o)))
+
+
 def _usd(o):
     """A micro-USD value through the kit's D-2 ``usd`` transform — the
     one formatter chart (f) and its ledger share."""
@@ -164,11 +173,18 @@ def fig_rates(x, set_id, caption, receipt, after=""):
         receipt, names, ("row", "success rate", "interval"), after=after)
 
 
-# ── chart (k): effort difference, the record's own sign ────────────────
+# ── chart (k): effort difference, one sign from the records ────────────
+def _sign(x):
+    """The external record's one contrast label ("" without pairs)."""
+    return _txt(x["paired"][0]["contrast"]) if x["paired"] else ""
+
+
 def effort_spec(x):
-    """Every row in the external record's contrast ("high − low"); HH's
-    packet records low − high (V1 − baseline), so its row is a typed
-    token here — the site never negates a packet value (REQ-LB-237)."""
+    """Every external row in the record's one contrast; HH's row is the
+    P4-C packet's own contrast with its credible interval, which
+    ``unitdata.hh_effort`` projects only when the packet records that same
+    sign — otherwise its typed token. The site never negates a value
+    (REQ-LB-237; ADR-0475)."""
     rows = []
     for set_id, _cap in SETS:
         prs = [r for r in x["paired"] if _txt(r["set"]) == set_id]
@@ -182,29 +198,66 @@ def effort_spec(x):
             if not n:
                 row["group"] = "%s · %s" % (set_id, _txt(r["contrast"]))
             rows.append(row)
-    rows.append(dict(mono="HB", name="HH-native port, high − low",
-                     point={"state": "unavailable{recorded_low_minus_"
-                            "high}"}, fmt="pts", group="HarnessHarness"))
+    hh = x["hh_effort"]
+    row = dict(mono="HB", name="HH-native port, %s" % _sign(x),
+               point=hh["point"], fmt="pts", group="HarnessHarness")
+    if "src" in hh["point"]:  # the HH register: needle, HH interval mark
+        row.update(low=hh["low"], high=hh["high"], kind="int" if hh[
+            "separated"].get("v") is True else "int-open")
+    rows.append(row)
     return {"axis": "points", "rows": rows}
 
 
 def fig_effort(x, receipt, prefix):
-    contrast = _txt(x["paired"][0]["contrast"]) if x["paired"] else ""
+    """Chart (k). The words follow what is drawn: with the HH row drawn,
+    its contrast and credible interval are named from the packet; with
+    its token, the token's own state and reason say why (honest
+    refusal)."""
+    sign, hh = _sign(x), x["hh_effort"]
+    drawn = "src" in hh["point"]
+    mark = "int-open" if drawn and hh["separated"].get("v") is not True \
+        else "int"
+    keys = [("ext-pt", _txt(x["reference"]["label"])), "ext-int",
+            *([("needle", "HH point estimate, from the P4-C packet"), (
+                mark, "HH %s interval, the pre-registered target%s" % (
+                    _txt(hh["kind"]), ", not separated" if mark == "int-open"
+                    else ""))] if drawn else ["absent"])]
+    if drawn:
+        contrast = "%s − %s" % (_txt(hh["member"]), _txt(hh["control"]))
+        subtitle = ("paired difference between the external reference's "
+                    "two efforts with its task-bootstrap interval, and HH's "
+                    "P4-C contrast with its credible interval, in one sign "
+                    "taken from the records")
+        hh_how = ("the P4-C packet's %s contrast with its pre-registered "
+                  "%s interval — not a bootstrap interval"
+                  % (contrast, _txt(hh["kind"])))
+        cap = ('<p class="ck-cap">HH row: the P4-C packet&#x27;s %s − %s '
+               'contrast (%s), %s interval at level %s.</p>' % (
+                   _span(hh["member"]), _span(hh["control"]),
+                   _span(hh["direction"]), _span(hh["kind"]),
+                   _pct(hh["level"])))
+    else:
+        subtitle = ("paired difference between the external reference's "
+                    "two efforts, with its task-bootstrap interval, in the "
+                    "record's own sign; HH's row is a typed token")
+        hh_how = ("%s — %s; HH's contrast is shown on Phase 4 with its own "
+                  "sign, and the site never negates a packet value"
+                  % (hh["point"]["state"], hh["point"].get("reason", "—")))
+        cap = ""
+    howto = (("sign", "every drawn row is %s, as the records carry it; "
+              "nothing is negated" % sign),
+             ("external rows", "the external record's paired difference "
+              "with its task-bootstrap interval, in the outline register"),
+             ("HH row", hh_how),
+             ("comparison", "descriptive; paired over a shared index "
+              "stream; no test between HH and HF"))
     return envelope.figure(
-        "fig-ext-effort", "Effort difference by harness (%s)" % contrast,
-        "paired difference between the external reference's two efforts, "
-        "with its task-bootstrap interval, in the record's own sign",
-        effort_spec(x),
-        (("sign", "every drawn row is %s, as the external record carries "
-          "it" % contrast), ("HH row", "the HH P4-C packet records its "
-          "contrast as V1 − baseline (low − high); the site never negates "
-          "a packet value, so that contrast is shown on Phase 4 with its "
-          "own sign"), ("comparison", "descriptive; paired over a shared "
-          "index stream")),
-        receipt, [("ext-pt", _txt(x["reference"]["label"])), "ext-int",
-                  "absent"], ("row", "difference", "interval"), "",
-        after='<p class="small"><a href="%sphase-4/">HH\'s recorded '
-              'contrast, V1 − baseline, on Phase 4 →</a></p>' % prefix)
+        "fig-ext-effort", "Effort difference by harness (%s)" % sign,
+        subtitle, effort_spec(x), howto, receipt, keys,
+        ("row", "difference", "interval"), "",
+        after='%s<p class="small"><a href="%sphase-4/">HH\'s recorded '
+              'contrast, V1 − baseline, on Phase 4 →</a></p>' % (cap,
+                                                                 prefix))
 
 
 # ── chart (i): the gap ledger ──────────────────────────────────────────

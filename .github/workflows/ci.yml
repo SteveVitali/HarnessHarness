@@ -268,6 +268,7 @@ jobs:
           for t in scripts/site/tests/test_*.py; do python3 "$t"; done
           python3 scripts/spend/spend_summary.py --check
           python3 scripts/external/hf_reference.py --check-offline
+          python3 scripts/external/hf_reference_v2.py --check-offline
           python3 scripts/external/gap_extract.py --check-manifests
           python3 scripts/external/gap_analysis.py --check
           python3 scripts/dataset-scan.py --check
