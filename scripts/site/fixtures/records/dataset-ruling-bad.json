@@ -1,0 +1,18 @@
+{
+ "decided_at": "2026-12-04T21:15:07Z",
+ "executed_by": {
+  "path": "docs/build/reports/archive/2026-12-07-launch-ds3-delete.json",
+  "path_list_sha256": "a121859ae02c70d7c7957676b2ca6cbe25b0ae42fc50c8d449241a3d833c4952",
+  "sha256": "bcd00798d9605183832c3bf65cce4dc9b44f1f782842e3e18811ed08de566697"
+ },
+ "gate": "G42",
+ "readout": "docs/build/readouts/GATE-G42.md",
+ "roles": [
+  "raw_receipts",
+  "store_segment"
+ ],
+ "ruling": "repeal",
+ "schema": "hh-dataset-ruling/1",
+ "verbatim": "Removal (Recommended)",
+ "verbatim_sha256": "feb3de615e6f720808e5422a955a06acb7b8c65611dec90c5e2901cbb5a59662"
+}

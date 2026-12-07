@@ -13,8 +13,11 @@ synthetic OCI image: gzip layer, nested tar, binary and text members,
 canary, a Claude Code path — scanned through a fake ``hh-secret-scan``
 that speaks the real line format), consistency (a tampered sum refuses),
 review (the hh-dataset-scan-review/1 companion: codec, base coverage,
-locator, rule, masking), card (the card lint and its refusals) and check
-(``dataset-scan.py --check`` over every committed record and card).
+locator, rule, masking), ruling (R8.22a: the hh-dataset-ruling/1 codec,
+the status read from the committed source or ``pending_ruling`` without
+one, the ``roles.ruling`` pin and the removal-census refusal), card (the
+card lint and its refusals) and check (``dataset-scan.py --check`` over
+every committed record and card).
 Exit 0 green, 1 a leg failed.
 """
 import copy
@@ -132,6 +135,10 @@ def leg_codec(ds):
 def leg_registry():
     expect("registry", records.SCHEMAS.get(records.DATASET_SCAN_SCHEMA)
            is records.validate_dataset_scan, "one codec registered")
+    expect("registry", records.SCHEMAS.get(records.DATASET_RULING_SCHEMA)
+           is records.validate_dataset_ruling and records.
+           DATASET_RULING_SCHEMA in records.PRODUCER_SCHEMAS,
+           "the ruling codec registered, a producer schema")
     expect("registry", records.DATASET_SCAN_SCHEMA in
            records.PRODUCER_SCHEMAS, "a REQ-LH-009 producer schema")
     try:
@@ -460,6 +467,102 @@ def leg_review(ds):
            "the reviewer's context masks every token-like run")
 
 
+def _repo(tmp, name, rels):
+    """A scratch git repository holding ``rels`` copied from ROOT and
+    committed (the scanner reads only a committed ruling source)."""
+    d = Path(tmp) / name
+    for rel in rels:
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        (d / rel).write_bytes((ROOT / rel).read_bytes())
+    g = ["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(d)], check=True)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "--allow-empty", "-m", "x"],
+                   check=True)
+    return d
+
+
+def leg_ruling(ds, tmp):
+    rg = json.loads((FIX / "dataset-ruling-good.json").read_text())
+    expect("ruling", records.validate(rg) == [], "good ruling fixture valid")
+    bad = json.loads((FIX / "dataset-ruling-bad.json").read_text())
+    expect("ruling", len(records.validate(bad)) == 3, "bad ruling fixture "
+           "fails three times (ruling, gate, executed_by)")
+    src = sorted(ROOT.glob(ds.RULING_GLOB))
+    if len(src) != 1:
+        expect("ruling", False, "one committed ruling source (%d)" % len(src))
+        return
+    rel = str(src[0].relative_to(ROOT))
+    doc = json.loads(src[0].read_text())
+    want = "removal{%s %s}" % (doc["gate"], doc["decided_at"])
+    rep = _repo(tmp, "ruled", [rel, rel + ".sha256",
+                               doc["executed_by"]["path"]])
+    ruled = ds.ruled_status(rep)
+    expect("ruling", ruled[0] == want and ruled[1] == {
+        "path": rel, "sha256": records.file_sha256(ROOT, rel)},
+           "the status is read from the committed source (%s)" % ruled[0])
+    expect("ruling", ds.ruled_status(_repo(tmp, "unruled", []))[:2] ==
+           ("pending_ruling", None), "no source keeps pending_ruling")
+    (rep / rel).write_text((rep / rel).read_text().replace("Removal", "No"))
+    try:
+        ds.ruled_status(rep)
+        expect("ruling", False, "an edited source was read")
+    except values.Refusal as e:
+        expect("ruling", "not committed" in e.reason, "an edited (uncommitted)"
+               " source refuses")
+    g = good()
+    args = type("A", (), {"repo": g["dataset"]["repo"], "only": None,
+                          "revision": g["dataset"]["revision"]})
+    api = dict(g["dataset"]["api"], private=False)
+    for st, r in ((want, ruled), ("pending_ruling", ("pending_ruling", None,
+                                                    None))):
+        a = ds.assemble(args, api, g["files"], g["files"], None,
+                        g["scanned_at"]["started"], g["secret"]["tool"], r)
+        expect("ruling", a["roles"]["req_xh_105"] == st and ("ruling" in
+               a["roles"]) == bool(r[1]) and not [
+                   e for e in records.validate(a) if "roles" in e],
+               "assemble records %s with%s a pin" % (st, "" if r[1]
+                                                     else "out"))
+    errs = ds.census_errors(doc, {"raw_receipts": 1})
+    expect("ruling", errs and "never recorded as compliant" in errs[0],
+           "under removal a census counting a removed role refuses")
+    g["roles"].update(req_xh_105=want, ruling=ruled[1])
+    expect("ruling", records.validate(g) == [] and any(
+        "never recorded" in e for e in ds.ruling_errors(g)),
+           "a pinned removal record with raw_receipts 1 fails --check")
+    for name, mut, needle in (
+            ("no pin", lambda d: d["roles"].pop("ruling"), "no roles.ruling"),
+            ("a wrong pin", lambda d: d["roles"]["ruling"].update(
+                sha256="0" * 64), "pinned sha256"),
+            ("another status", lambda d: d["roles"].update(
+                req_xh_105="removal{GATE-G1 2026-01-01T00:00:00Z}"),
+             "not the source's")):
+        d = copy.deepcopy(g)
+        mut(d)
+        expect("ruling", any(needle in e for e in ds.ruling_errors(d)),
+               "%s refuses" % name)
+    d = copy.deepcopy(g)
+    d["roles"]["ruling"] = {"path": rel}
+    expect("ruling", any("roles.ruling" in e for e in records.validate(d)),
+           "a malformed roles.ruling pin fails the codec")
+    saved = ds.ruled_status, ds.api_dataset, ds.tree
+    ds.ruled_status = lambda: ruled
+    ds.api_dataset = lambda repo, rev: dict(api, sha=rev)
+    ds.tree = lambda repo, rev: [{"path": "w1/a-raw_receipts.tar",
+                                  "oid": "a" * 40, "bytes": 1}]
+    out = "docs/build/reports/archive/x-dataset-scan-%s.json" % args.revision[:8]
+    sa = type("S", (), dict(vars(args), scanner=str(SCRIPT), base=None,
+                            out=out))
+    try:
+        ds.scan(sa)
+        expect("ruling", False, "a removal scan of a removed role wrote")
+    except values.Refusal as e:
+        expect("ruling", "never recorded as compliant" in e.reason and
+               not (ROOT / out).exists(), "scan refuses before any fetch")
+    finally:
+        ds.ruled_status, ds.api_dataset, ds.tree = saved
+
+
 def card_text(rel, sha, status):
     return ("---\nlicense: other\nlicense_name: mit-or-apache-2.0\n"
             "license_link: https://example.org/l\nviewer: false\n---\n"
@@ -504,6 +607,8 @@ def leg_card(ds):
              "sha256 does not match"),
             ("a ruled status the record does not hold", good_card.replace(
                 "`%s`" % st, "`compliant`"), "REQ-XH-105"),
+            ("another ruling's status", good_card.replace("`%s`" % st,
+             "`removal{GATE-G1 2026-01-01T00:00:00Z}`"), "REQ-XH-105"),
             ("an unscoped sanitization claim", good_card + "\nThis is a "
              "sanitized dataset.\n", "REQ-LE-007"),
             ("a home path", good_card + "\n/Users/someone/stage\n",
@@ -525,6 +630,7 @@ def main():
     leg_walk(ds, tmp)
     leg_consistency(ds)
     leg_review(ds)
+    leg_ruling(ds, tmp)
     leg_card(ds)
     leg_check()
     if fails:

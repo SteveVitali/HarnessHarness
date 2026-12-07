@@ -7,8 +7,9 @@ schemas keep their codec in ``hh-runner``. Registered: ``hh-spend-
 summary/1`` (R8.2), ``hh-terms-record/1`` (R8.3; REQ-LE-017),
 ``hh-site-deploy-verify/1`` (R8.9; REQ-LB-336), ``hh-external-reference/1``,
 ``hh-gap-extract/1`` and ``hh-gap-analysis/1`` (R8.16), ``hh-site-review/1``
-(R8.18; REQ-LB-247) and ``hh-dataset-scan/1`` (R8.21; REQ-LB-331),
-never as a second codec (split review SR-03).
+(R8.18; REQ-LB-247), ``hh-dataset-scan/1`` (R8.21; REQ-LB-331) and
+``hh-dataset-ruling/1`` (R8.22a), never as a second codec (split review
+SR-03).
 
 REQ-LB-306 producer conventions (the helper later producers reuse):
 ``values.canonical`` bytes, a ``<sha>  <repo-path>`` sidecar, the
@@ -1450,9 +1451,11 @@ def validate_dataset_scan(doc):
     errs.extend(e)
     r = doc["roles"]
     e = _keys(r, "$.roles", ("vocabulary", "rule", "census", "req_xh_105",
-                             "path_lists"))
+                             "path_lists"), ("ruling",))
     if not e:
         e.extend(_strs(r["vocabulary"], "$.roles.vocabulary", True))
+        if "ruling" in r:  # R8.22a: the hh-dataset-ruling/1 source pin
+            e.extend(_ref_errs(r["ruling"], "$.roles.ruling", False))
         if not SCAN_XH105.match(str(r["req_xh_105"])):
             e.append("$.roles.req_xh_105: pending_ruling, compliant, "
                      "deviation{…} or removal{…}")
@@ -1606,6 +1609,50 @@ def validate_dataset_review(doc):
     return errs
 
 
+# R8.22a (DF-R8.22-1; ADR-0479): the committed source of REQ-XH-105's
+# ruled status — the gate, its decision time and readout, the operator's
+# verbatim words with their sha256, the ruled roles and, for a removal,
+# the act receipt that executed it. Shape only; ``dataset-scan.py``
+# recomputes the hashes and derives the status ``<ruling>{<gate> <utc>}``.
+DATASET_RULING_SCHEMA = "hh-dataset-ruling/1"
+RULINGS = ("removal", "deviation")
+_GATE_ID = re.compile(r"^GATE-G[0-9]+$")
+
+
+@register(DATASET_RULING_SCHEMA)
+def validate_dataset_ruling(doc):
+    errs = _keys(doc, "$", ("schema", "ruling", "gate", "decided_at",
+                            "readout", "verbatim", "verbatim_sha256",
+                            "roles"), ("executed_by",))
+    if errs:
+        return errs
+    if doc["ruling"] not in RULINGS:
+        errs.append("$.ruling: one of %s" % (RULINGS,))
+    if not (_GATE_ID.match(str(doc["gate"])) and
+            _UTC.match(str(doc["decided_at"]))):
+        errs.append("$.gate and $.decided_at: GATE-G<n> and a UTC stamp")
+    ro = doc["readout"]
+    if not (_text(ro) and ro.startswith("docs/build/readouts/") and
+            ro.endswith(".md") and ".." not in ro.split("/")):
+        errs.append("$.readout: a docs/build/readouts/<id>.md path")
+    errs.extend(_texts(doc, "$", "verbatim") +
+                _hex_errs(doc, "$", "verbatim_sha256") +
+                _strs(doc["roles"], "$.roles", True))
+    eb = doc.get("executed_by")
+    if (eb is None) != (doc["ruling"] != "removal"):
+        errs.append("$.executed_by: required for a removal, absent "
+                    "otherwise")
+    elif eb is not None:
+        e = _keys(eb, "$.executed_by", ("path", "sha256",
+                                        "path_list_sha256"))
+        errs.extend(e or [*_ref_errs({"path": eb["path"],
+                                      "sha256": eb["sha256"]},
+                                     "$.executed_by", False),
+                          *_hex_errs(eb, "$.executed_by",
+                                     "path_list_sha256")])
+    return errs
+
+
 # ── REQ-LH-009 producer records (R8.8 contributor; CAP8.1 owns) ───────
 # Producer records — the external reference, the gap extract/analysis,
 # the spend rollup, the dataset scans and the corrections note — land as
@@ -1613,11 +1660,11 @@ def validate_dataset_review(doc):
 # and are not site inputs until the landing commit (R8.23/R8.38) adds
 # them to inputs.json together with the publication record that pins
 # them (split review SR-07). R8.21 appended hh-dataset-scan/1 and its
-# hh-dataset-scan-review/1 companion.
+# hh-dataset-scan-review/1 companion; R8.22a hh-dataset-ruling/1.
 PRODUCER_ROOT = "docs/build/reports/"
 PRODUCER_SCHEMAS = frozenset({
     SPEND_SCHEMA, EXTERNAL_SCHEMA, GAP_EXTRACT_SCHEMA, GAP_ANALYSIS_SCHEMA,
-    DATASET_SCAN_SCHEMA, DATASET_REVIEW_SCHEMA})
+    DATASET_SCAN_SCHEMA, DATASET_REVIEW_SCHEMA, DATASET_RULING_SCHEMA})
 PRODUCER_NOTE_SUFFIXES = ("-launch-record-corrections.md",)
 # validator fixtures carry producer schemas by design — never records
 PRODUCER_FIXTURE_ROOTS = ("scripts/site/fixtures/",)

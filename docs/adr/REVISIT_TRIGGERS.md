@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_262 ADRs: 210 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_263 ADRs: 211 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -246,6 +246,7 @@ _262 ADRs: 210 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0476 | Reopen when phase 2's publication record is withdrawn or superseded by a packet of a different shape, when a published figure draws a solid interval, an external row or a typed absence that would give ②, ④ or ⑧ an instance, when the operator rules differently on the specimen's source, or when a new padded table cell needs typing. |
 | ADR-0477 | Reopen when another living page gains a digest-pinned history region (add it to `histpin.PINS`), when a second amendment line adds CL rows, when `docs/results/site-data/phase1.json` is regenerated (re-pin NR-04), or when R8.32's launch-commit trace reads any finding inside a history region. |
 | ADR-0478 | Reopen when GATE-G47 (LP2) mints its drafts (a second plan), when the publication validator gains a member the plan cannot express, when R8.23's landing commit needs bytes other than the drafts', or when a later commit changes an input or a scan the LP1 plan names (the battery's check leg then reports drift against frozen gate artifacts). |
+| ADR-0479 | Reopen when a second REQ-XH-105 ruling is recorded, when GATE-G46's DS-2 needs a ruled status of its own, or when the guard's act grammar gains a placement rule for acts added to a passed readout. |
 
 ## Fired-and-answered triggers (BL-48)
 
