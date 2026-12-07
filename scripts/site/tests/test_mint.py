@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """test_mint.py — R8.22 battery for ``scripts/site/mint-publication.py``
 (REQ-LB-318/327/343 drafts; note 49 F15, F16), retargeted by R8.22a
-(ADR-0479) to the plan and drafts GATE-G43 decides: the R8.22a plan and
-``drafts-r8.22a`` (R8.22's plan and ``drafts/`` stay as records, no longer
-checked here). Draft names follow the plan's ``recorded_at``. Offline
+(ADR-0479) to the plan and drafts GATE-G43 decides: after DS-5 (ADR-0480)
+the R8.22a-ds5 plan and ``drafts-r8.22a-ds5`` (R8.22's and the first R8.22a
+plan and drafts stay as records, no longer checked here). Draft names follow the plan's ``recorded_at``. Offline
 only. Legs:
 
   check       the committed LP1 drafts equal a fresh mint of the committed
@@ -53,8 +53,8 @@ sys.path.insert(0, str(SITE))
 
 from hhsite import publication  # noqa: E402
 
-PLAN = ROOT / "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json"
-DRAFTS = ROOT / "docs/build/reports/lp1/drafts-r8.22a"
+PLAN = ROOT / "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json"
+DRAFTS = ROOT / "docs/build/reports/lp1/drafts-r8.22a-ds5"
 D = json.loads(PLAN.read_text())["recorded_at"]
 _spec = importlib.util.spec_from_file_location(
     "mint_publication", SITE / "mint-publication.py")
