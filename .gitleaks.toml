@@ -161,3 +161,11 @@ condition = "AND"
 commits = ["95310b5a3ee265ed1e38ff3d5339522eff2a6b05", "f15f33cd46fb83d8419b4d4e2b06d158d2b25d84"]
 rules = ["private-key"]
 paths = ['''^scripts/site/tests/test_dataset_scan\.py$''']
+
+[[allowlists]]
+description = "R8.22a DS-4 act-executed line on the GATE-G42 readout: generic-api-key false positive on 'API head = <40-hex>', the public Hugging Face dataset revision (git commit id 18191dc1…, R2) read anonymously as a precondition, not a credential. The readout is append-only, so the line stays. Scoped to the commit that appended it, the path and the secret's format (40 lowercase hex); any new hit on this path or another commit still reports"
+condition = "AND"
+commits = ["85181bd01535cbf592190b8bca63ab21153d490a"]
+rules = ["generic-api-key"]
+paths = ['''^docs/build/readouts/GATE-G42\.md$''']
+regexes = ['''^[0-9a-f]{40}$''']
