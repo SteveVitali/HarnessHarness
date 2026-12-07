@@ -1,0 +1,102 @@
+{
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "revision": "18191dc166e23f09ebde908c42a244112d084476",
+    "secret_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/results/dataset/2026-12-04-dataset-card.md",
+    "sha256": "14ca1e929b4945f2d8c934a81f6950c30d974af42a1d4555381addc6c5e75973"
+  },
+  "gate_row": "370 GATE-G43 (370_GATE-G43__lp1-publication.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-l3-frozen.json",
+      "sha256": "1acf6f6c867d187a5c35a7985a773fd0798df9adbb2507982f3fe6cc5b4deba6"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-results-p3-l2-frozen.json",
+      "sha256": "9dff6ef4e0e954330e2713025b3943a7790b76330bb95b9caef623ea326c6d31"
+    },
+    {
+      "path": "docs/build/reports/l1/2026-11-18-fp-ws1-l1-conformance.json",
+      "sha256": "bdbb0bc93a66988947e7f1712f9c9c397ba6ebbb9642d568fcf29c594e763218"
+    }
+  ],
+  "inputs_digest": "sha256:6fa24e41fc23d609ef9eace895f65ee560fd845724a1a46c4f9ce9309bcad1ca",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/phase-3/"
+  ],
+  "phase": "phase-3",
+  "readout": "docs/build/readouts/GATE-G43.md",
+  "recorded_at": "2026-12-07",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/2026-11-19-fp-answer-scan.json",
+      "sha256": "f836343a99c056a0567fb2027fb4c9f9db0f90f6728765bc2cb75bddf0b13853"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+      "sha256": "421399fd7025375b288ce7cc01ecd8cde39bb75ee0942a8996e90647f8284cdd"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+      "sha256": "907f38d350dd0034b77fbdb6b6ed6cbad071b136209fba11c49bfd2215a42d88"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+      "sha256": "d56c0d91c16cca6a98c307246598ff457e3f00ce9e06cbbe748de632e50d312e"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+      "sha256": "b132c026033718bac6a8282775482a300ffed438e2b343dbffe7f259de5cc1c3"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+      "sha256": "d8d9844123fa73729ab64b87a4ee636eb098f5844e1323095336729c56214509"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json",
+      "sha256": "27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e201"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+      "sha256": "43da1387fa0756411ada7577def7b27a78fd51dd5086dda306b9f0c71b621b07"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+      "sha256": "e3cd57d4cb35c72bfc698b4477446b936e2da5c34c95dd00670bb7d17bde2803"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+      "sha256": "97bffb93997a2b72a59bbf311f20a0fa70d2aa57bebb7408bfaf658317e85403"
+    }
+  ],
+  "schema": "hh-site-publication/1",
+  "supersedes": "phase-3-2026-11-20-flip.json",
+  "supersession": {
+    "corrections": [
+      {
+        "path": "docs/build/reports/2026-11-30-launch-record-corrections.md",
+        "sha256": "29bb19e484610e32ab8947499864cf3330b526b288b79c540fdc4d90398a1095"
+      },
+      {
+        "path": "docs/build/reports/2026-12-01-launch-record-corrections.md",
+        "sha256": "1646b6bd14e1c3213f4f75b336ecb6cfd88c29d39cf21cdbf9c7fd5df6f34886"
+      }
+    ],
+    "gate": "docs/build/readouts/GATE-G43.md",
+    "reason": "GATE-G43 (LP1) correction-only supersession: the phase-3 input set is unchanged, and p3-l1 is pinned at its current reports/l1/ path with the same bytes (RC-7); the dataset pin moves to the revision after the GATE-G42 dataset acts (DS-1 card upload, DS-3 removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling), whose DS-0b delta scan is both scan references (RC-2); scan_refs pin the committed bytes of each named file, so the flagged-review pin is 64 hex (RC-1) and the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z)",
+    "review": {
+      "readout": "docs/build/readouts/HUMAN-H20.md",
+      "record": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json",
+      "sha256": "27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e201"
+    },
+    "ticket": "R8.22"
+  }
+}

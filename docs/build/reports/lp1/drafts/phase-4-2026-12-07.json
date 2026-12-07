@@ -1,0 +1,129 @@
+{
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "revision": "18191dc166e23f09ebde908c42a244112d084476",
+    "secret_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/results/dataset/2026-12-04-dataset-card.md",
+    "sha256": "14ca1e929b4945f2d8c934a81f6950c30d974af42a1d4555381addc6c5e75973"
+  },
+  "gate_row": "370 GATE-G43 (370_GATE-G43__lp1-publication.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-results-p4-fp-frozen.json",
+      "sha256": "ef6d1be98faf50bea3a2120327dd1a77e19eb779f4a31ea0f17f903a2316785c"
+    },
+    {
+      "path": "docs/build/reports/2026-11-21-fp-p4-levels-gen3.json",
+      "sha256": "32effa46f00f3a62f6592c3d43eb8234d83dde6c97358facbdc128a827e894e5"
+    },
+    {
+      "path": "docs/build/reports/2026-11-24-fp-p4c-prereg.json",
+      "sha256": "1d55d48a803c00848c9306c8d2bec4552f98031e52ec80eafa3d8c47ae7e722d"
+    },
+    {
+      "path": "docs/build/reports/2026-11-24-fp-p4x-exploration.json",
+      "sha256": "dca30f7c4aa812436a5b98877c3e117e94f56bee984b1f024af1544ee08facfc"
+    },
+    {
+      "path": "docs/build/reports/2026-11-24-fp-p4x-selection.json",
+      "sha256": "a1df9b74b3165ad827b308d7b8814e53e6a6c3a68c43947ec1954de9584afc7e"
+    },
+    {
+      "path": "docs/build/reports/2026-11-26-fp-p4-activation-refold.json",
+      "sha256": "730f04d81bbbb9b24f8965b5f1936ceb76027c8feacdf5e2ae42b37f0b136308"
+    },
+    {
+      "path": "docs/build/reports/2026-11-26-fp-p4c-confirmation.json",
+      "sha256": "ebaf0b17f7c3ae22b1be39f2c646a17c58b4c4e23b7b233c3ede9c754752f44c"
+    },
+    {
+      "path": "docs/build/reports/2026-11-28-fp-p4c-completion-authorization.json",
+      "sha256": "87e61b3d9ca69503d57699feaf53a0e06a470dca9ddaddc8979ca9a90aa3ac78"
+    },
+    {
+      "path": "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json",
+      "sha256": "5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f"
+    },
+    {
+      "path": "docs/build/reports/2026-11-28-fp-p4c-window-r5c.json",
+      "sha256": "e071c7b226bafddf96ff263459285fc25c3d8786060feb8b3c67d051dfbefb36"
+    }
+  ],
+  "inputs_digest": "sha256:28fba78938e3b2a5dce480a11332a1d1e09ab38bf9136ed049ba9834745be751",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/phase-4/"
+  ],
+  "phase": "phase-4",
+  "readout": "docs/build/readouts/GATE-G43.md",
+  "recorded_at": "2026-12-07",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/2026-11-19-fp-answer-scan.json",
+      "sha256": "f836343a99c056a0567fb2027fb4c9f9db0f90f6728765bc2cb75bddf0b13853"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+      "sha256": "421399fd7025375b288ce7cc01ecd8cde39bb75ee0942a8996e90647f8284cdd"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+      "sha256": "907f38d350dd0034b77fbdb6b6ed6cbad071b136209fba11c49bfd2215a42d88"
+    },
+    {
+      "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+      "sha256": "d56c0d91c16cca6a98c307246598ff457e3f00ce9e06cbbe748de632e50d312e"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+      "sha256": "b132c026033718bac6a8282775482a300ffed438e2b343dbffe7f259de5cc1c3"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+      "sha256": "d8d9844123fa73729ab64b87a4ee636eb098f5844e1323095336729c56214509"
+    },
+    {
+      "path": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json",
+      "sha256": "27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e201"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+      "sha256": "43da1387fa0756411ada7577def7b27a78fd51dd5086dda306b9f0c71b621b07"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+      "sha256": "e3cd57d4cb35c72bfc698b4477446b936e2da5c34c95dd00670bb7d17bde2803"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+      "sha256": "97bffb93997a2b72a59bbf311f20a0fa70d2aa57bebb7408bfaf658317e85403"
+    }
+  ],
+  "schema": "hh-site-publication/1",
+  "supersedes": "phase-4-2026-11-28.json",
+  "supersession": {
+    "corrections": [
+      {
+        "path": "docs/build/reports/2026-11-30-launch-record-corrections.md",
+        "sha256": "29bb19e484610e32ab8947499864cf3330b526b288b79c540fdc4d90398a1095"
+      },
+      {
+        "path": "docs/build/reports/2026-12-01-launch-record-corrections.md",
+        "sha256": "1646b6bd14e1c3213f4f75b336ecb6cfd88c29d39cf21cdbf9c7fd5df6f34886"
+      },
+      {
+        "path": "docs/build/reports/2026-12-02-launch-record-corrections.md",
+        "sha256": "7b4269fbce4328df8c6c989b86a1df9b286a03661361f99503907ad908b307e3"
+      }
+    ],
+    "gate": "docs/build/readouts/GATE-G43.md",
+    "reason": "GATE-G43 (LP1) batch-1 supersession: the phase-4 input set adds p4c-prereg, p4-levels-gen3, p4x-selection, p4x-exploration, p4-activation-refold, p4c-completion-auth and the P4-C window record p4c-window-r5c (REQ-LB-304, Q-L32); the dataset pin moves to the revision after the GATE-G42 dataset acts (DS-1 card upload, DS-3 removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling), whose DS-0b delta scan is both scan references (RC-2); scan_refs pin the committed bytes of each named file, so the flagged-review pin is 64 hex (RC-1) and the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z). Correction of the superseded record's reason (RC-8, Q-L54): the hf_-prefixed value in the uploaded p4c run-root tree is the planted Terminal-Bench 2.1 sanitize-git-repo fixture FAKE_HUGGINGFACE_TOKEN_2, byte-identical to the upstream test file (28 of 34 occurrences equal, 6 byte-prefix truncations); it is a public benchmark fixture, so there is no rotation and no purge (LEDGER dated correction 2026-11-30T18:09:36Z; REQ-LE-001)",
+    "ticket": "R8.22"
+  }
+}

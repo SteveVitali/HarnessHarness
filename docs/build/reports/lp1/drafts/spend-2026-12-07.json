@@ -1,0 +1,45 @@
+{
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "revision": "18191dc166e23f09ebde908c42a244112d084476",
+    "secret_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/results/dataset/2026-12-04-dataset-card.md",
+    "sha256": "14ca1e929b4945f2d8c934a81f6950c30d974af42a1d4555381addc6c5e75973"
+  },
+  "gate_row": "370 GATE-G43 (370_GATE-G43__lp1-publication.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/spend/2026-11-30-spend-summary.json",
+      "sha256": "c7f578f64a1cca8cecee7f90d0cbc6fdcfd0553649ef01746d6e29de1e150564"
+    }
+  ],
+  "inputs_digest": "sha256:9bd5e0abdc6723db0fefcbf29ce812a42a38ef7bf81baad5382f6765d73d0efa",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/spend/"
+  ],
+  "phase": "spend",
+  "readout": "docs/build/readouts/GATE-G43.md",
+  "recorded_at": "2026-12-07",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+      "sha256": "43da1387fa0756411ada7577def7b27a78fd51dd5086dda306b9f0c71b621b07"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+      "sha256": "e3cd57d4cb35c72bfc698b4477446b936e2da5c34c95dd00670bb7d17bde2803"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+      "sha256": "97bffb93997a2b72a59bbf311f20a0fa70d2aa57bebb7408bfaf658317e85403"
+    }
+  ],
+  "schema": "hh-site-publication/1"
+}
