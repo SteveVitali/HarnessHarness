@@ -124,7 +124,10 @@ review checklist at the end covers what a script cannot.
     History, the results index's record rows) sits in a history region, an
     HTML comment pair named `history:`; the lexicon, jargon, numbers and
     commands rules skip it, and status History is checked byte for byte
-    against its source.
+    against its source. The claims trace skips only a digest-pinned region
+    (status History, while every paragraph matches its pin); the results
+    index's record rows stay in the trace, each numeral bound by a `cl:`
+    marker to a claims register row.
 
 12. **One mode per page.** Each page is a tutorial, a how-to guide, a
     reference or an explanation. Move content that drifts into another
@@ -144,7 +147,7 @@ mutation in `scripts/ci/test-check-reader-docs.sh`.
 | `commands` | every `hh` command in code resolves in the CLI dispatch, every `scripts/` path exists, every `cargo test -p … --test …` names a test target | commands in prose outside code are not parsed |
 | `anchors` | every link of the reader set resolves, fragments included; fragment links from other living pages; the pinned inbound anchors | slugs follow GitHub's rules as approximated in Python |
 | `diagrams` | rule 10 | node counts come from identifiers after labels are stripped, so unusual Mermaid syntax can miscount; the budget is a `%% budget: N` comment or the ceiling of 25; it checks that a paragraph follows, not what it says; named SVG colours and `currentColor` are not compared; nothing is rendered, so the GitHub screenshots stay a manual step |
-| `history` | status has exactly one history region, under `## History`, and it equals the dated paragraphs of its source commit, byte for byte and in order | other history regions are protected by review and the record protocols |
+| `history` | status has exactly one history region, under `## History`, and it equals the dated paragraphs of its source commit, byte for byte and in order | other history regions are protected by review and the record protocols; the claims trace reads them and requires `cl:` markers on their numerals |
 | `quotes` | each quote block equals its packet field after joining wrapped lines; a pre-registered outcome statement outside a quote block fails | it knows the statements of the site's input packets only |
 | `results` | each generated block equals the export; each publication record has one row in the results index; no table is split by a blank line | — |
 

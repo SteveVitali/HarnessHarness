@@ -18,11 +18,16 @@ seed() {  # $1 = dir name → a committed seed with a clean kit fixture
   find "$d/scripts" -name __pycache__ -prune -exec rm -rf {} +
   cp -R "$ROOT/docs/results" "$ROOT/docs/program" "$d/docs/"
   cp -R "$ROOT/docs/build/readouts" "$d/docs/build/"
-  rm -f "$d/docs/results/README.md"  # only the kit fixture is a surface
   python3 - "$ROOT" "$d" <<'PY'
 import json, shutil, sys
 from pathlib import Path
 root, d = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(root / "scripts/claims"))
+from histpin import HIST as hist
+for rel, top in (("docs/status.md", "# Status\n\n## History\n\n"),
+                 ("docs/results/README.md", "# Results\n\n")):  # R8.21d:
+    (d / rel).write_text(top + "\n\n".join(  # history regions only
+        hist.findall((root / rel).read_text())) + "\n")
 paths = {i["path"] for i in json.loads(
     (root / "scripts/site/config/inputs.json").read_text())["inputs"]}
 reg = json.loads((root / "scripts/claims/register.json").read_text())
@@ -84,6 +89,9 @@ assert {s["kind"] for s in r["surfaces"]} >= {"kit", "readme", "x"} and all(
 assert r["rows"] and all(x["verdict"] == "ok" for x in r["rows"]) and {
     "surface", "paragraph", "token", "bound", "sources"} <= set(r["rows"][0])
 assert sys.argv[1].endswith("-claims-trace-%s.json" % r["commit"][:8])
+ex = {s["path"]: s.get("exempted") for s in r["surfaces"]}  # R8.21d
+assert [e["pin"] for e in ex["docs/status.md"]] == ["844f199d:docs/status.md"]
+assert ex["docs/results/README.md"] == [] and ex["docs/launch/kit.md"] == []
 PY
 out=$(bash "$CHK" --head --no-site --surface "hn-title=$D/title.txt" --surface "x=$D/thread.txt" "$D" 2>&1) \
   && say "ok  clean seed passes --head" || bad "--head: $out"
@@ -169,6 +177,23 @@ M=$(seed rdrift); edit "$M/README.md" 's.replace("<!-- result:p3-l1:end -->", "-
 expect_leg drift "edited generated result block" "$M"
 M=$(seed p95); edit "$M/docs/launch/kit.md" 's.replace("(adjusted p = 1 for both)", "(adjusted p = 1 for both; 95% interval)")'
 expect_leg recompute "'95%' on a P2 claim" "$M"
+
+# R8.21d (ADR-0477): the status History is skipped only while its pin holds
+M=$(seed hpara); edit "$M/docs/status.md" 's.replace("is public and the", "is public, and the", 1)'
+expect_leg untraced "(a) an edited pinned paragraph: its numerals read again" "$M"
+expect_leg lexicon "(a) an edited pinned paragraph: 'parity verified' reads again" "$M"
+M=$(seed hadd); edit "$M/docs/status.md" 's.replace("(superseded 2026-10-28)\n", "(superseded 2026-10-28)\n\nA new paragraph.\n", 1)'
+expect_leg untraced "(b) a paragraph added to the pinned region" "$M"
+M=$(seed hhead); edit "$M/docs/status.md" 's.replace("### 2026-10-27", "### Availability, 2026-10-27", 1)'
+expect_leg untraced "(b) an undated heading in the pinned region" "$M"
+M=$(seed hnew); edit "$M/docs/status.md" 's + "\n<!-- history:begin -->\nWe ran 150 trials.\n<!-- history:end -->\n"'
+expect_leg untraced "(c) an unpinned history region with an unmarked numeral" "$M"
+M=$(seed hcmt); edit "$M/docs/status.md" 's.replace("<!-- history:begin -->", "<!-- history:begin --> We ran 150 trials.", 1)'
+expect_leg untraced "text on the pinned region's begin line" "$M"
+M=$(seed hcl); edit "$M/docs/status.md" 's + "\nOutcome: 367/370 slots resolved, inconclusive{unresolved_cell}. <!-- cl:CL-22 -->\n"'
+expect_leg may-state "a history-only CL row bound in current text" "$M"
+M=$(seed hnr); edit "$M/docs/results/site-data/phase1.json" 's.replace("$0 oracle", "$1 oracle")'
+expect_leg unpinned "(d) an NR row's record value changed" "$M"
 
 if [ "$fails" -ne 0 ]; then
   echo "test-check-claims-trace: FAIL ($fails)" >&2

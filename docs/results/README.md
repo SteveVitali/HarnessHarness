@@ -35,9 +35,9 @@ corrections land as dated addenda, never in-place rewrites.
 <!-- history:begin -->
 | Date | Phase | Record | Class |
 |---|---|---|---|
-| 2026-11-07 | 1 | [Execution-surface replay record — phase 1 (TB-core 0.1.1, $0 oracle)](phase1-execution-surface-replay.md) | recorded execution — internal record; not outside-verified |
-| 2026-11-26 | 4 (second pass) | [P4-C held-out confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json) — `hh-p4-c-confirmation/1`, outcome `inconclusive{unresolved_cell}` verbatim | recorded execution — internal record; not outside-verified |
-| 2026-11-28 | 4 (completion) | [P4-C confirmation completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json) — the amended fold, labelled post-hoc; outcome `not confirmed; interval includes 0`; the 2026-11-26 packet is unchanged | recorded execution — internal record; not outside-verified |
+| 2026-11-07 | 1 | [Execution-surface replay record — phase 1 (TB-core 0.1.1, $0 oracle)](phase1-execution-surface-replay.md) | recorded execution — internal record; not outside-verified <!-- cl:NR-03,NR-04 --> |
+| 2026-11-26 | 4 (second pass) | [P4-C held-out confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json) — `hh-p4-c-confirmation/1`, outcome `inconclusive{unresolved_cell}` verbatim | recorded execution — internal record; not outside-verified <!-- cl:NR-05 --> |
+| 2026-11-28 | 4 (completion) | [P4-C confirmation completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json) — the amended fold, labelled post-hoc; outcome `not confirmed; interval includes 0`; the 2026-11-26 packet is unchanged | recorded execution — internal record; not outside-verified <!-- cl:NR-06 --> |
 <!-- history:end -->
 
 ## Publication
@@ -101,7 +101,7 @@ transcript surface): the record
 > "Not confirmed on 37 held-out tasks: no selected member was
 > confirmed different from the baseline at Holm α = .05 (family
 > P4-C1). V1 — inconclusive{unresolved_cell}"
-<!-- quote:end -->
+<!-- quote:end --> <!-- cl:CL-20 -->
 <!-- quote:docs/build/reports/2026-11-26-fp-p4c-confirmation.json#/claims/statement_exploratory:begin -->
 > "In exploration on 11 development tasks, the level(s) with the
 > highest estimated contrast vs the baseline were V1 (+0.0455,
@@ -109,7 +109,7 @@ transcript surface): the record
 > estimates are descriptive, selected from the same data, and
 > expected to be optimistic (expected optimism ≈ +.03 to +.10 by
 > design simulation)."
-<!-- quote:end -->
+<!-- quote:end --> <!-- cl:CL-21 -->
 
 Outcome verbatim: `inconclusive{unresolved_cell}` — 367/370 slots
 resolved (2 `verifier_unavailable{verifier_timeout}` +
@@ -118,5 +118,5 @@ resolved (2 `verifier_unavailable{verifier_timeout}` +
 10,398,498 / V1 6,239,536 µ$. The transcript surface stays
 packet-only — the sanitized archive upload, fresh scans and a
 dataset revision re-pin are deferred verbatim by the operator; the
-`a11591e9…` dataset pin is carried untouched.
+`a11591e9…` dataset pin is carried untouched. <!-- cl:CL-22,CL-23 -->
 <!-- history:end -->

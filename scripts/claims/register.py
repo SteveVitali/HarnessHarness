@@ -5,6 +5,9 @@ Appendix B: ``--write`` rederives each row's spec columns (id, may-state,
 names_claude_code, the K → CL map and stateable text, the NR categories,
 the sha256 of every Appendix B row and of the B.2 list) and keeps the
 authored binding columns (templates, sources, until, caveat, surfaces).
+R8.21d (ADR-0477; REQ-LH-024): a manifest ``## Spec amendments applied``
+line in the ``_AMEND`` form adds CL rows beside Appendix B's — the frozen
+spec's bytes never change; each such row carries its ``amendment`` ADR.
 ``--check`` fails on any disagreement or schema error. The register
 references templates by id and copies no rendered text or number.
 
@@ -19,10 +22,18 @@ from pathlib import Path
 SCHEMA = "hh-claims-register/1"
 REL = "scripts/claims/register.json"
 SPEC_REL = "docs/launch-spec.md"
+MANIFEST_REL = "docs/tickets/00_MANIFEST.md"
+_AMEND = re.compile(r"^- \d{4}-\d{2}-\d{2} · Appendix B\.1 \*\*(CL-\d\d(?:, "
+                    r"CL-\d\d)*)\*\* \(amendment-line CL rows; `docs/"
+                    r"launch-spec\.md` bytes unchanged.*? · after: (.*?) · "
+                    r"may state (Y-label|Y|N) · approver: operator, GATE "
+                    r"DECISIONS (\d{4}-\d{2}-\d{2}T[\d:]+Z) .*· (ADR-\d{4}) ")
+LEDGER_REL = "docs/build/LEDGER.md"
 SURFACES = ("readme", "reader", "write_up", "kit", "dataset_card",
             "github_description", "site", "post")
 KIT_KINDS = ("kit", "github_description", "post")
-DERIVATIONS = ("verbatim", "D-2.pct", "D-2.pts", "D-2.usd", "D-2.p")
+DERIVATIONS = ("verbatim", "D-2.pct", "D-2.pts", "D-2.usd", "D-2.p",
+               "phase-number")
 _HEX = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -59,6 +70,29 @@ def appendix(spec_text):
     return out
 
 
+def amendments(manifest_text):
+    """CL spec columns from ``## Spec amendments applied`` lines."""
+    sect = manifest_text.partition("\n## Spec amendments applied\n")[2]
+    return [{"id": i, "may_state": m.group(3), "amendment": m.group(5),
+             "approved": m.group(4), "spec_sha256": sha(ln),
+             "names_claude_code": "Claude Code" in m.group(2)}
+            for ln in sect.split("\n## ")[0].split("\n")
+            for m in [_AMEND.match(ln)] if m for i in m.group(1).split(", ")]
+
+
+def spec_rows(spec_text, manifest_text=""):
+    """Appendix B's spec columns plus the amendment-line CL rows."""
+    spec = appendix(spec_text)
+    spec["claims"] += amendments(manifest_text)
+    return spec
+
+
+def _texts(root):
+    m = Path(root) / MANIFEST_REL
+    return ((Path(root) / SPEC_REL).read_text(),
+            m.read_text() if m.is_file() else "")
+
+
 def sync(doc, spec):
     """Apply the spec columns to ``doc``, keeping its binding columns."""
     for key, src, idk in (("claims", "claims", "id"), ("kit", "kit", "id"),
@@ -93,7 +127,10 @@ def lint(doc, root, templates=None):
         need(sf and set(sf) <= set(SURFACES), "%s: surfaces %r" % (w, sf))
         need(("kit" in sf) == (w in kit_cls), "%s: 'kit' iff a K row" % w)
         need(isinstance(r.get("caveat", []), list), "%s: caveat list" % w)
-    ids = {r.get("id") for r in doc.get("claims", [])}
+    ids = [r.get("id") for r in doc.get("claims", [])]
+    need(len(ids) == len(set(ids)), "duplicate CL ids")
+    for r in doc.get("claims", []):  # R8.21d: rows stated only as history
+        need(set(r.get("regions", [])) <= {"history"}, "%s: regions" % r["id"])
     for r in doc.get("claims", []) + doc.get("kit", []):
         need(all(isinstance(c, dict) and len(c) == 1 and set(c) <=
                  {"gate", "pinned", "unit"} for c in r.get("until", [])),
@@ -113,6 +150,20 @@ def lint(doc, root, templates=None):
     return errs
 
 
+def amend_errors(doc, root):
+    """An amendment-line CL row names an ADR that exists and a GATE
+    DECISIONS row of the ledger (R8.21d)."""
+    f = Path(root) / LEDGER_REL
+    gd = f.read_text().partition("\n## GATE DECISIONS")[2].split(
+        "\n## ")[0] if f.is_file() else ""
+    return ["%s: amendment %s has no %s" % (r["id"], r["amendment"], what)
+            for r in doc.get("claims", []) if r.get("amendment")
+            for what, ok in (("ADR", list((Path(root) / "docs/adr").glob(
+                r["amendment"] + "-*.md"))), ("GATE DECISIONS row %s" % r.get(
+                    "approved"), "\n| %s |" % r.get("approved") in gd))
+            if not ok]
+
+
 def dump(doc):
     """One row per line, keys sorted — stable for review and drift."""
     def js(v):
@@ -127,11 +178,12 @@ def dump(doc):
 def check(root, templates=None):
     """Schema lint + Appendix B agreement + a byte-stable dump."""
     raw = (Path(root) / REL).read_text()
-    errs = lint(json.loads(raw), root, templates)
-    if dump(sync(json.loads(raw), appendix(
-            (Path(root) / SPEC_REL).read_text()))) != raw:
-        errs.append("register.json disagrees with spec Appendix B (run "
-                    "register.py --write and review the diff)")
+    errs = lint(json.loads(raw), root, templates) + amend_errors(
+        json.loads(raw), root)
+    if dump(sync(json.loads(raw), spec_rows(*_texts(root)))) != raw:
+        errs.append("register.json disagrees with spec Appendix B and its "
+                    "amendment lines (run register.py --write and review "
+                    "the diff)")
     return errs
 
 
@@ -140,8 +192,8 @@ def main(argv):
                 Path(__file__).resolve().parent.parent.parent)
     if argv[1:2] == ["--write"]:
         p = root / REL
-        p.write_text(dump(sync(json.loads(p.read_text()), appendix(
-            (root / SPEC_REL).read_text()))))
+        p.write_text(dump(sync(json.loads(p.read_text()),
+                               spec_rows(*_texts(root)))))
         print("register: wrote %s" % REL)
         return 0
     if argv[1:2] != ["--check"]:

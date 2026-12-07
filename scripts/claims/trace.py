@@ -7,6 +7,9 @@ packet (stdlib; no second formatter — CC1). The eleven LEGS pass only at
 zero findings; each run writes an hh-claims-trace/1 record. Operator
 texts: --surface KIND=PATH with KIND hn-title | hn-body | x (posts split
 by '---') | post. Exit 0 pass/valid, 1 fail/invalid, 2 usage/malformed.
+R8.21d (ADR-0477): a history region is skipped only while it matches its
+histpin pin intact; each text surface's record entry lists the skipped
+regions as ``exempted: [{lines: [begin, end], pin}]``.
 """
 import argparse
 import datetime
@@ -21,6 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import histpin as HP  # noqa: E402
 import numerals as N  # noqa: E402
 import register as RG  # noqa: E402
 
@@ -37,7 +41,8 @@ ID = re.compile(r"^(CL|NR)-\d\d$")
 SITE_LEGS = {"lexicon": "lexicon", "conditional": "lexicon",
              "labels": "external-label", "drift": "drift"}
 CODE = ("scripts/claims/trace.py", "scripts/claims/numerals.py",
-        "scripts/claims/register.py", "scripts/site/config/inputs.json",
+        "scripts/claims/register.py", "scripts/claims/histpin.py",
+        "scripts/site/config/inputs.json",
         "docs/results/site-data/plain.json")
 
 
@@ -114,6 +119,7 @@ class Audit(object):
                         self.reg, bid, self.inputs, recs, form=form) or []:
                     self.forms.setdefault(s.tpl, []).append(s.text)
         self.findings, self.rows, self._vals, self._export = [], [], {}, None
+        self.exempt, self.hist = {}, {}
 
     def _resolve(self, path, ptr):
         inp = self.by_path.get(path)
@@ -135,6 +141,8 @@ class Audit(object):
     def _derive(self, v, der):
         if not isinstance(v, (int, str)) or isinstance(v, bool):
             return ""
+        if der == "phase-number":  # "phase-4" → "4" (R8.21d; ADR-0477)
+            return "".join(re.findall(r"^phase-(\d+)$", str(v)))
         if der == "verbatim" or not isinstance(v, int):
             return str(v)
         d = self.D2["plain_decimals"](ppm=v)
@@ -222,7 +230,23 @@ class Audit(object):
             for e in gaplang.errors([p], self.lex["gap_language"]):
                 self.find("lexicon", where, e)
 
+    def pinned_history(self, surf, raw):
+        """``raw`` with each history region that matches its pin intact
+        blanked (newlines kept), and those regions; any other region reads
+        as current text (R8.21d; ADR-0477)."""
+        ex = []
+
+        def blank(m):
+            pin = HP.intact(surf, m.group(0))
+            a, n = raw[:m.start()].count("\n") + 1, m.group(0).count("\n")
+            ex.extend([{"lines": [a, a + n], "pin": pin}] if pin else [])
+            return "\n" * n if pin else m.group(0)
+        return HP.HIST.sub(blank, raw), ex
+
     def text_surface(self, surf, kind, raw):
+        self.hist[surf] = [(raw[:m.start()].count("\n") + 1, raw[:m.end()]
+                            .count("\n") + 1) for m in HP.HIST.finditer(raw)]
+        raw, self.exempt[surf] = self.pinned_history(surf, raw)
         cls = "post" if kind in POST_KINDS else kind
         kit = cls in RG.KIT_KINDS
         if cls == "post" and re.search(r"<!--(?!\s*cl:)|^\s*(```|~~~)",
@@ -291,6 +315,10 @@ class Audit(object):
                 if bad:
                     self.find(leg, where, "%s: %s" % (i, msg))
         for r in rows:
+            if "history" in r.get("regions", []) and not any(
+                    a <= p.line <= b for a, b in self.hist.get(surf, [])):
+                self.find("may-state", where, "%s: only as dated record "
+                          "inside a history region" % r["id"])
             self.stateable(r, cls, where)
             self.claim(r, cls, where, text, nums, scope, p, a)
         if rows:
@@ -554,8 +582,9 @@ def run(args):
     surfaces = []
     for kind, rel, f in picks:
         raw = f.read_bytes()
-        surfaces.append({"kind": kind, "path": rel, "sha256": sha(raw)})
         au.text_surface(rel, kind, raw.decode("utf-8"))
+        surfaces.append({"kind": kind, "path": rel, "sha256": sha(raw),
+                         "exempted": au.exempt[rel]})
     site = not (args.no_default or args.no_site)
     if site:
         with tempfile.TemporaryDirectory() as td:

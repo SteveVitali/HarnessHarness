@@ -274,7 +274,8 @@ jobs:
           python3 scripts/dataset-scan.py --check
 
       # ci-mode: both — reads committed docs/launch, docs/results and README
-      # (R8.12, REQ-LE-116/122: register == spec Appendix B; one claims-trace
+      # (R8.12, REQ-LE-116/122: register == spec Appendix B plus the manifest
+      # amendment lines and their LEDGER GATE rows, R8.21d; one claims-trace
       # mutation per leg over a seed of the committed packets and records).
       - name: Claims register + claims-trace self-test
         run: |
