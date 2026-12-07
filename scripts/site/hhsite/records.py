@@ -1635,9 +1635,9 @@ def validate_dataset_ruling(doc):
     if not (_text(ro) and ro.startswith("docs/build/readouts/") and
             ro.endswith(".md") and ".." not in ro.split("/")):
         errs.append("$.readout: a docs/build/readouts/<id>.md path")
-    errs.extend(_texts(doc, "$", "verbatim") +
-                _hex_errs(doc, "$", "verbatim_sha256") +
-                _strs(doc["roles"], "$.roles", True))
+    errs.extend([*_texts(doc, "$", "verbatim"),
+                 *_hex_errs(doc, "$", "verbatim_sha256"),
+                 *_strs(doc["roles"], "$.roles", True)])
     eb = doc.get("executed_by")
     if (eb is None) != (doc["ruling"] != "removal"):
         errs.append("$.executed_by: required for a removal, absent "
