@@ -19,9 +19,11 @@ from a typed digest:
 Each draft must pass ``publication.validate`` at its landing path, the
 strict legs it can meet before the gate (shape, pin, card-ref,
 scan-ref; ``sidecar`` and ``readout`` belong to the landing commit), the
-claims lexicon (banned, record_banned and kit_banned lists, and the
-REQ-LE-113 rule that an ``hf_`` mention names a planted fixture —
-REQ-LB-327), the home-path hygiene rule, and the batch rules: a unit
+claims-trace lexicon in kit mode (banned, record_banned, docs_banned,
+site_banned and kit_banned lists, and the REQ-LE-113 rule that an
+``hf_`` mention names a planted fixture), the REQ-LB-327 rule that an
+``hf_`` mention never says credential, compromised or secret, the
+home-path hygiene rule, and the batch rules: a unit
 with a chain head supersedes exactly that head (REQ-LB-318); the plan's
 dataset revision equals the scan record's revision and the head the
 scan read (the head after the last dataset act; AC-9); the card's git
@@ -32,9 +34,12 @@ written.
     python3 scripts/site/mint-publication.py PLAN
         print the records table (landing path, sha256, bytes)
     python3 scripts/site/mint-publication.py PLAN --write DIR
-        write the drafts (write-once: an existing different file refuses)
+        write the drafts (write-once: an existing different file refuses;
+        the publication directory itself refuses)
     python3 scripts/site/mint-publication.py PLAN --check DIR
-        re-mint and compare byte for byte with DIR (exit 1 on drift)
+        re-mint and compare byte for byte with DIR (exit 1 on drift);
+        after the landing commit the batch's own records are not heads
+        and the applied overlay is not re-applied, so the bytes still match
 
 Draft bytes: ``json.dumps(doc, indent=2, sort_keys=True,
 ensure_ascii=True)`` plus a newline. Exit 0 ok, 1 drift, 2 refusal or
@@ -135,11 +140,27 @@ def batch_overlay(root, plan):
     return out
 
 
-def post_inputs(root, plan):
+def _landed(cfg, ov):
+    """True when the committed config already is the batch's post-state
+    (every overlay entry present as given, every retired id gone) — the
+    state after the landing commit, so a re-mint there reproduces the
+    drafts instead of refusing a second ``add``."""
+    have = {e.get("id"): e for e in cfg.get("inputs", [])}
+    return all(have.get(e.get("id")) == e for e in
+               list(ov.get("add", [])) + list(ov.get("replace", []))) and \
+        not any(r in have for r in ov.get("remove", []))
+
+
+def post_inputs(root, plan, inputs_path=None):
     """The post-batch named inputs (packets.Input), loaded through the
-    generator's own config load with the composed overlay."""
-    _cfg, inputs = packets.load_inputs(root / INPUTS_REL, root,
-                                       overlay=batch_overlay(root, plan))
+    generator's own config load with the composed overlay (none once the
+    landing commit has applied it)."""
+    ov = batch_overlay(root, plan)
+    inputs_path = inputs_path or root / INPUTS_REL
+    cfg = json.loads(Path(inputs_path).read_text(encoding="utf-8"))
+    _cfg, inputs = packets.load_inputs(inputs_path, root,
+                                       overlay=None if _landed(cfg, ov)
+                                       else ov)
     return inputs
 
 
@@ -176,15 +197,23 @@ def _check_dataset(root, ds):
     return rev, ds["scan"], {"path": ds["card"], "sha256": sha256_hex(card)}
 
 
-def mint(root, plan):
+def mint(root, plan, inputs_path=None, extra_records=()):
     """{landing rel: draft bytes} for every unit of the plan."""
     root = Path(root)
     rev, scan_rel, card_pin = _check_dataset(root, plan["dataset"])
-    inputs = post_inputs(root, plan)
+    inputs = post_inputs(root, plan, inputs_path)
     records_now, errs = publication.load_dir(root)
+    # extra_records: (rel, doc) pairs treated as committed (the battery's
+    # simulated landing commit)
+    records_now = list(records_now) + list(extra_records)
     if errs:
         raise Refusal("committed publication records invalid: %s" % errs[0])
-    heads = publication.chain_heads(records_now)
+    # the heads before this batch: a landed draft of the same plan is
+    # never its own predecessor (a re-mint after R8.23 reproduces the bytes)
+    mine = {"%s/%s-%s.json" % (publication.PUB_DIR_REL, u, plan["recorded_at"])
+            for u in plan["units"]}
+    heads = publication.chain_heads([r for r in records_now
+                                     if r[0] not in mine])
     out = {}
     for unit in sorted(plan["units"]):
         u = plan["units"][unit]
@@ -277,6 +306,11 @@ class _Lex(object):
         return list(self.findings)
 
 
+# REQ-LB-327: a record never calls the hf_ value a credential (the claims
+# lexicon covers "expos"/"leak" near hf_; this rule covers the rest)
+_HF_BANNED = ("credential", "compromis", "secret")
+
+
 def refuse_draft(root, rel, doc):
     errs = publication.validate(doc, rel, root)
     if errs:
@@ -288,6 +322,12 @@ def refuse_draft(root, rel, doc):
     for text in _strings(doc):
         if values._HYGIENE_RE.search(text):
             raise Refusal("%s: a home-directory path in %r" % (rel, text[:80]))
+        if "hf_" in text:
+            low = text.lower()
+            bad = [w for w in _HF_BANNED if w in low]
+            if bad:
+                raise Refusal("%s: REQ-LB-327 — an hf_ mention says %r"
+                              % (rel, bad[0]))
         found = lex.hits(rel, text)
         if found:
             raise Refusal("%s: lexicon — %s" % (rel, found[0]))
@@ -300,6 +340,9 @@ def table(drafts):
 
 def write(drafts, out_dir):
     out_dir = Path(out_dir)
+    if out_dir.resolve() == (ROOT / publication.PUB_DIR_REL).resolve():
+        raise Refusal("drafts never go to %s before the gate (ADR-0478)"
+                      % publication.PUB_DIR_REL)
     for rel, b in sorted(drafts.items()):
         f = out_dir / Path(rel).name
         if f.exists() and f.read_bytes() != b:
@@ -349,6 +392,10 @@ def main(argv=None):
         return 0
     except Refusal as e:
         print("mint-publication: refused — %s" % e, file=sys.stderr)
+        return 2
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        print("mint-publication: refused — malformed plan, overlay or "
+              "record: %s %s" % (type(e).__name__, e), file=sys.stderr)
         return 2
 
 

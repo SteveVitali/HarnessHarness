@@ -14,12 +14,19 @@
               rotation, and never calls the value a credential (REQ-LB-327
               — the lexicon check over the record text)
   refusals    each plan mutation refuses (exit 2) and writes nothing:
-              exposure wording near hf_, a wrong supersedes, a revision the
+              exposure wording near hf_ (the lexicon's own entry), the
+              word credential near hf_ (REQ-LB-327), a wrong supersedes, a revision the
               scan does not read, a card that is not the revision's
               README.md, a home path, an unknown plan member, a unit
-              without inputs, a missing scan_refs file
+              without inputs, a missing scan_refs file, a supersession
+              block without a head and a head without one, a plan member
+              missing (malformed → exit 2, not a traceback)
   drift       one changed byte, a missing or an extra draft → exit 1
   write-once  --write over a different existing draft refuses
+  pub-dir     --write into docs/results/publication/ refuses
+  landed      after a simulated landing commit (drafts in the publication
+              directory, overlay applied to inputs.json) the re-mint still
+              equals the drafts — the check leg survives R8.23
 The committed drafts are frozen gate artifacts (the GATE-G43 readout lists
 their bytes), so the check leg's equality is an invariant, not a living
 pin. Exit 0 green, 1 a leg failed.
@@ -143,7 +150,16 @@ def _reason(p, text):
 
 CASES = [
     ("exposure", lambda p: _reason(
-        p, "the hf_ value is treated as exposed"), "lexicon"),
+        p, "the hf_ planted fixture value is treated as exposed"),
+     "lexicon"),
+    ("credential", lambda p: _reason(
+        p, "the hf_ planted fixture value is a credential"), "REQ-LB-327"),
+    ("orphan-block", lambda p: p["units"]["external"].__setitem__(
+        "supersession", {"reason": "x"}), "without a head"),
+    ("no-block", lambda p: p["units"]["phase-3"].pop("supersession"),
+     "without a supersession block"),
+    ("malformed", lambda p: p["units"]["phase-2"]["supersession"].pop(
+        "reason"), "malformed"),
     ("supersedes", lambda p: p["units"]["phase-2"].__setitem__(
         "supersedes", "phase-2-2026-11-20.json"), "chain head"),
     ("revision", lambda p: p["dataset"].__setitem__("revision", R1),
@@ -169,6 +185,42 @@ with tempfile.TemporaryDirectory() as tmp:
                  % (name, rc, dest.exists(), err.strip()[-160:]))
         else:
             ok("refusals", name)
+
+# ── pub-dir: --write never targets the publication directory ─────────────
+rc, _o, err = run([PLAN, "--write", ROOT / publication.PUB_DIR_REL])
+if rc != 2 or "never go to" not in err:
+    fail("pub-dir", "rc %d %r" % (rc, err.strip()[-120:]))
+else:
+    ok("pub-dir")
+
+# ── landed: after R8.23's landing commit the re-mint still matches ───────
+# simulated in a scratch copy of the publication directory and config:
+# the drafts land there and inputs.json carries the applied overlay
+# simulated without touching the repository: the drafts join the committed
+# records as landed, and the config is the committed one with the batch
+# overlay applied (what R8.23 commits). Without the tool's landed-state
+# reading this refuses twice over: each draft would be its unit's head
+# (supersedes mismatch) and the overlay's adds would repeat existing ids.
+with tempfile.TemporaryDirectory() as tmp:
+    p = M.load_plan(PLAN)
+    cfg = json.loads((ROOT / M.INPUTS_REL).read_text())
+    cfg = M.packets.apply_overlay(cfg, M.batch_overlay(ROOT, p))
+    cfg_file = Path(tmp) / "inputs.json"
+    cfg_file.write_text(json.dumps(cfg))
+    landed_recs = [("%s/%s" % (publication.PUB_DIR_REL, f.name),
+                    json.loads(f.read_bytes()))
+                   for f in sorted(DRAFTS.glob("*.json"))]
+    try:
+        landed = M.mint(ROOT, p, inputs_path=cfg_file,
+                        extra_records=landed_recs)
+        same = landed == M.mint(ROOT, p)
+        msg = "" if same else "bytes differ after landing"
+    except Exception as e:  # noqa: BLE001 — report any refusal as a fail
+        same, msg = False, "%s: %s" % (type(e).__name__, e)
+    if not same:
+        fail("landed", msg)
+    else:
+        ok("landed", "re-mint after a simulated landing equals the drafts")
 
 # ── drift ────────────────────────────────────────────────────────────────
 with tempfile.TemporaryDirectory() as tmp:
