@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """test_mint.py — R8.22 battery for ``scripts/site/mint-publication.py``
-(REQ-LB-318/327/343 drafts; note 49 F15, F16). Offline only. Legs:
+(REQ-LB-318/327/343 drafts; note 49 F15, F16), retargeted by R8.22a
+(ADR-0479) to the plan and drafts GATE-G43 decides: the R8.22a plan and
+``drafts-r8.22a`` (R8.22's plan and ``drafts/`` stay as records, no longer
+checked here). Draft names follow the plan's ``recorded_at``. Offline
+only. Legs:
 
   check       the committed LP1 drafts equal a fresh mint of the committed
               plan byte for byte (generated == source), and minting twice
@@ -9,6 +13,9 @@
               re-minted); each superseding unit supersedes its chain head;
               every draft validates at its landing path and pins the
               plan's dataset revision, the revision its scan read as head
+  ruled       the plan's scan pins a REQ-XH-105 ruling source and carries
+              its ruled status, the plan's card states that status, and
+              every draft pins that card (REQ-LB-332, DF-R8.22-1)
   reason      the committed phase-4 draft's supersession.reason names the
               planted TB 2.1 fixture, the dated LEDGER correction and no
               rotation, and never calls the value a credential (REQ-LB-327
@@ -46,8 +53,9 @@ sys.path.insert(0, str(SITE))
 
 from hhsite import publication  # noqa: E402
 
-PLAN = ROOT / "docs/build/reports/lp1/2026-12-07-lp1-mint-plan.json"
-DRAFTS = ROOT / "docs/build/reports/lp1/drafts"
+PLAN = ROOT / "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json"
+DRAFTS = ROOT / "docs/build/reports/lp1/drafts-r8.22a"
+D = json.loads(PLAN.read_text())["recorded_at"]
 _spec = importlib.util.spec_from_file_location(
     "mint_publication", SITE / "mint-publication.py")
 M = importlib.util.module_from_spec(_spec)
@@ -127,8 +135,20 @@ else:
     ok("batch", "five units; heads superseded; revision %s"
        % pl["dataset"]["revision"][:8])
 
+# ── ruled (REQ-LB-332; DF-R8.22-1) ───────────────────────────────────────
+st = scan["roles"]["req_xh_105"]
+card = (ROOT / pl["dataset"]["card"]).read_text()
+line = "**REQ-XH-105 status:** `%s`" % st
+pins = {json.loads(b)["dataset_card_ref"]["path"] for b in drafts.values()}
+if "ruling" not in scan["roles"] or st == "pending_ruling" or \
+        line not in card or pins != {pl["dataset"]["card"]}:
+    fail("ruled", "status %r, ruling pin %s, card line %s, card pins %s"
+         % (st, "ruling" in scan["roles"], line in card, sorted(pins)))
+else:
+    ok("ruled", "scan and card read %s; every draft pins the card" % st)
+
 # ── reason (REQ-LB-327) ──────────────────────────────────────────────────
-p4 = json.loads((DRAFTS / "phase-4-2026-12-07.json").read_text())
+p4 = json.loads((DRAFTS / ("phase-4-%s.json" % D)).read_text())
 reason = p4["supersession"]["reason"]
 need = ["FAKE_HUGGINGFACE_TOKEN_2", "Terminal-Bench 2.1", "planted",
         "byte-identical", "no rotation", "2026-11-30T18:09:36Z"]
@@ -225,10 +245,10 @@ with tempfile.TemporaryDirectory() as tmp:
 # ── drift ────────────────────────────────────────────────────────────────
 with tempfile.TemporaryDirectory() as tmp:
     for name, act in (
-            ("byte", lambda d: (d / "spend-2026-12-07.json").write_bytes(
-                (d / "spend-2026-12-07.json").read_bytes() + b" ")),
-            ("missing", lambda d: (d / "external-2026-12-07.json").unlink()),
-            ("extra", lambda d: (d / "phase-1-2026-12-07.json")
+            ("byte", lambda d: (d / ("spend-%s.json" % D)).write_bytes(
+                (d / ("spend-%s.json" % D)).read_bytes() + b" ")),
+            ("missing", lambda d: (d / ("external-%s.json" % D)).unlink()),
+            ("extra", lambda d: (d / ("phase-1-%s.json" % D))
              .write_text("{}"))):
         d = Path(tmp) / name
         shutil.copytree(DRAFTS, d)
@@ -243,10 +263,10 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     d = Path(tmp) / "w"
     shutil.copytree(DRAFTS, d)
-    (d / "phase-3-2026-12-07.json").write_text("{}")
+    (d / ("phase-3-%s.json" % D)).write_text("{}")
     rc, _o, err = run([PLAN, "--write", d])
     if rc != 2 or "write-once" not in err or \
-            (d / "phase-3-2026-12-07.json").read_text() != "{}":
+            (d / ("phase-3-%s.json" % D)).read_text() != "{}":
         fail("write-once", "rc %d %r" % (rc, err.strip()[-120:]))
     else:
         ok("write-once")
