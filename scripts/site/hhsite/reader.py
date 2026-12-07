@@ -265,8 +265,9 @@ def _where(key, spec, stamp_html, prefix):
     if picks.get(key):
         return True, "In this figure: " + ESC(lines[key] % _names(picks[key]))
     if key == "rail":
-        return True, ("In this figure: the column beside the chart — the "
-                      "packet’s short sha256, its schema and a link to it.")
+        return True, ("In this figure: the receipt column beside the chart "
+                      "(under its table on a phone) — the packet’s short "
+                      "sha256, its schema and a link to it.")
     if key == "table":
         return True, ("In this figure: the “How to read this” line under "
                       "the chart, and the table under that.")
