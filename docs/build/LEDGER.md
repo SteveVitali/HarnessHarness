@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.22
-lastCompleted:   R8.21d
+nextTicket: GATE-G43
+lastCompleted:   R8.22
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.21d
+chainTip:        claude/harnessharness-r8.22
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-07T10:02:01Z
+updatedAt:       2026-12-07T17:41:02Z
 ```
 
 ## OPEN FINDINGS
@@ -1804,3 +1804,5 @@ updatedAt:       2026-12-07T10:02:01Z
 - 2026-12-07T14:26:28Z · **R8.22 authorized (dispatch pre-authorization 2026-12-07T14:26:06Z).** Operator rulings recorded in GATE DECISIONS: R8.22 only, stop at GATE-G43; the sub-agent stops before DS-1 for the operator env-file path (provided: yes/no only); the PR #16 GATE-G38 tree flag accepted as a known limitation; main eeb4dcd9 non-ancestry needs no action. Next: dispatch R8.22 from claude/harnessharness-r8.21d.
 
 - 2026-12-07T14:40:25Z · **GATE-G42 act lines appended (coordinator).** R8.22 stopped before DS-1 (preflight 78936361: dataset at R0 head 65d470e5, census and DS-3 path list equal to the readout). Operator rulings 2026-12-07T14:40:03Z: the coordinator appends act-frozen lines for DS-1, DS-1R, DS-3 and act-confirmation lines (verbatim words and sha256 from the Signature) to docs/build/readouts/GATE-G42.md as a dated append; executed commands keep the <operator env file> placeholder literal. The env-file path is still to come from the operator; R8.22 resumes once it is given.
+
+- 2026-12-07 — R8.22 done — claude/harnessharness-r8.22 · PR #463 · base claude/harnessharness-r8.21d @ 2231adf0 (carries 3a95e793, 2231adf0 and ce820068 to main) · LP1 preparation: GATE-G42 acts in the frozen order, DS-1 (R1 e14c4ccb, archive_verified, cardData.license other) then DS-3 (removal ruling, the 362 listed members deleted, R2 18191dc1) then DS-0b (README.md 0 hits, census raw_receipts 0 and store_segment 0), each executed command byte-equal to its act-frozen line with the env-file placeholder literal and citing its verbatim_sha256; HF_WRITE_TOKEN provided: yes; scripts/site/mint-publication.py mints the five drafts (phase-2, phase-3 correction-only, phase-4, external, spend) from a path-only plan, every pin from committed bytes (RC-1, RC-13), drafts pin R2 with DS-0b as both scan refs; GATE-G43 readout drafted Status: PENDING (agent-drafted block 1aaefd5deb79); ADR-0478 · **Verify:** test_mint 21 ok / 0 FAIL; checker transcript at 8650dcf9 41 of 42 lines exit 0 (both profiles and --head, check-publication, build --check, 23 site batteries, both mutation batteries, offline recomputes, dataset-scan --check, register --check, living-docs, mint --check); the exit-1 secret scan is 45 label-string hits in the DS-0b record, as in the committed DS-0 record, and the drafts and plan scan exit 0; internal overlay preview tree b64f0b0d9bb9; public preview n/a until R8.23 · **Deferrals:** opened DF-R8.22-1 (card still states REQ-XH-105 pending_ruling, REQ-LB-332) and DF-R8.22-2 (public preview tree sha256, REQ-LB-343 against REQ-LB-320 and REQ-LB-302); none closed · **Deviations:** the overlay-out and rehearse modes dropped (the batch refuses in the generator before R8.23); fresh-context review 0 blockers, 3 should-fix, 5 nits, all fixed or recorded; record-dates validator flags on cited confirmation dates raised as an operator question; size 659 of M 1,500 · chainTip → claude/harnessharness-r8.22 · next → GATE-G43 (operator gate; stop) · ci: pass #463@9d7da25 (build · test · fmt · drift (macos-latest) 47872941683; cargo-deny (licenses · advisories · bans · sources) 47872941683; gitleaks (full history + PR diff) 47872941683; build · test · fmt · drift (ubuntu-latest) 47872941683); ci-boundary exited 5 without --pr (no PR row yet), read with --pr 463 · layer: engineered (drafts) and public after-state reads (dataset acts) · harness: claude-code/claude-opus-5-5/subagent
