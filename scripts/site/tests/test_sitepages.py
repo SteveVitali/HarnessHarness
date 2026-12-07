@@ -367,10 +367,23 @@ def leg_home(tmp):
                 'data-src="%s#' % paths[pid] not in h:
             fail("home", "no %s reading citing %s" % (ph, pid))
     p1 = json.loads(bodies["phase1.json"])["body"]
+    # REQ-LB-010: confounds sharing a task are "grouped or carry their slot
+    # ref" — either the slot ref verbatim on the home page, or the task's
+    # data-confounds group linking a trial page that shows it verbatim
     for c in p1["confounds"]:
-        if c["slot_ref"]["text"] not in h:
-            fail("home", "confound %s lacks its slot ref"
-                 % c["task_id"]["text"])
+        task = c["task_id"]["text"]
+        trial = out / "phase-1" / "trial" / task / "index.html"
+        grouped = ('data-confounds="%s"' % task in h and
+                   'href="phase-1/trial/%s/"' % task in h and
+                   trial.is_file() and c["slot_ref"]["text"] in
+                   trial.read_text())
+        if c["slot_ref"]["text"] not in h and not grouped:
+            fail("home", "confound %s neither grouped nor carrying its slot "
+                 "ref" % task)
+    if 'data-confounds="' not in h and len(
+            {c["task_id"]["text"] for c in p1["confounds"]}) < len(
+                p1["confounds"]):
+        fail("home", "confounds sharing a task are not grouped (DF-G41-1)")
     css = (SITE / "assets" / "site.css").read_text()
     m = re.search(r"^\.reading \{([^}]*)\}", css, re.M)
     if not m or "overflow-wrap: anywhere" not in m.group(1):

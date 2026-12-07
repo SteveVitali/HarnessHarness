@@ -685,6 +685,37 @@ if ev:
                 bad.append("method/index.html cites %s (%s) although %s "
                            "is not live" % (m_.group(1), ph, ph))
                 break
+    # R8.21c (REQ-LB-238 as amended, ADR-0476): /how-to-read/'s specimen
+    # annotates a figure of its phase's record — it cites a packet only
+    # of a phase live in this profile, renders the figure only then, and
+    # in public renders it whenever that phase is live (no specimen-less
+    # public page while its record is published)
+    _hr = own.get("how-to-read/index.html", "")
+    _sm = sp.reader.SPECIMEN_RE.search(_hr)
+    if "how-to-read/index.html" in htmls and _sm is None:
+        bad.append("how-to-read/index.html: no published-figure specimen "
+                   "region")
+    elif _sm is not None:
+        _sph, _fig = _sm.group(1), 'id="%s"' % sp.reader.SPECIMEN_FIG
+        _phase_of = {i.path: i.phase for i in _pub_inp}
+        for m_ in re.finditer(r'data-src="([^"#]+)#', _sm.group(2)):
+            ph = _phase_of.get(m_.group(1))
+            if ph is not None and ph not in published_here:
+                bad.append("how-to-read/index.html: the specimen cites %s "
+                           "(%s) although %s is not live in this profile"
+                           % (m_.group(1), ph, ph))
+                break
+        if _fig in _sm.group(2) and _sph not in published_here:
+            bad.append("how-to-read/index.html: the specimen draws a %s "
+                       "figure although %s is not live" % (_sph, _sph))
+        if _fig in _sm.group(2) and \
+                'data-src="docs/results/publication/' not in _sm.group(2):
+            bad.append("how-to-read/index.html: the specimen draws a figure "
+                       "under no publication record's citation")
+        if profile == "public" and _sph in published_here \
+                and _fig not in _sm.group(2):
+            bad.append("how-to-read/index.html: %s is published but the "
+                       "specimen shows no figure" % _sph)
     # R8.9 (REQ-LB-311/312/340; note 49 F14 (4)/(6)): the publication
     # units. Which units MUST render live is derived here from the
     # declared inputs and the records (never the renderer's own gate):
@@ -806,19 +837,19 @@ for (p, ptr), (obj, s) in sd_vals.items():
 # reader own the set — one definition)
 VERBATIM_RECORDS = frozenset((sp.reader.TERMS_REL, sp.reader.ADMISSION_REL,
                               sp.MANIFEST_REL))
-SPEC_RE = re.compile(r'<div class="specimen" data-specimen="fixture">'
-                     r'(.*?)</div><ol class="anatomy">', re.S)
 FIX_SRC = re.compile(r'data-src="(scripts/site/fixtures/[^"#]+)#')
 # (b) rendered [data-src] elements: file sha + formatted value in text
 for rel, h in htmls.items():
-    # R8.15 (REQ-LB-238; note 48 F16): a presentation fixture that is not
-    # a declared input is cited only inside /how-to-read/'s specimen
-    stray = [m for m in FIX_SRC.findall(h) if m not in _inputs]
-    inside = [m for g in SPEC_RE.findall(h) for m in FIX_SRC.findall(g)] \
-        if rel == "how-to-read/index.html" else []
-    if len(stray) != len(inside):
-        bad.append("%s: a presentation fixture cited outside the "
-                   "/how-to-read/ specimen region" % rel)
+    # R8.21c (REQ-LB-238 as amended, ADR-0476): no page cites a
+    # presentation fixture that is not a declared input — the
+    # /how-to-read/ specimen annotates a published figure, so its region
+    # no longer excuses one (R8.15's SPEC_RE allowance is retired)
+    if [m for m in FIX_SRC.findall(h) if m not in _inputs]:
+        bad.append("%s: a presentation fixture cited although it is not a "
+                   "declared input" % rel)
+    # R8.21c (ADR-0476): every numeral of the specimen region and its
+    # callouts is a cited span (the claims trace's own free-text rule)
+    bad.extend("%s: %s" % (rel, x) for x in sp.reader.specimen_uncited(h))
     pp = ProvParse()
     pp.feed(h)
     for src, sha in pp.slots:  # R8.10 plain slots: resolve + sha only
@@ -1531,12 +1562,12 @@ for rel, b in tree.items():
 # legal under the internal profile on all of them, nowhere else.
 FIXTURE_PAGES = tuple("site:" + rel for rel in tree
                       if rel.startswith(("phase-2/", "phase-3/",
-                                         "phase-4/"))
-                      # R8.15: the internal /how-to-read/ specimen
-                      or rel == "how-to-read/index.html") \
+                                         "phase-4/"))) \
     if profile == "internal" else ()
-# R8.15 (REQ-XF-142; GATE DECISIONS 2026-12-02T17:41:14Z): the specimen
-# and its fixture never reach a public build, whatever its label says
+# R8.15 (REQ-XF-142; GATE DECISIONS 2026-12-02T17:41:14Z): the fixture
+# specimen never reaches a public build, whatever its label says — R8.21c
+# (ADR-0476): retired from every page, its marks, names, path and values
+# stay refused here
 if profile == "public":
     bad.extend("%s in the public profile (a real result equal to a fixture "
                "value: change the fixture)" % x
@@ -1557,9 +1588,9 @@ for where, t in scan.items():
         for m in ESCAPED_MARKUP.finditer(t):
             bad.append("%s: escaped markup %r in visible text"
                        % (where, m.group(0)))
-    # R8.15: /how-to-read/ is excused its label only — the scans below
-    # still read it; the phase fixture pages keep their whole-page skip
-    if where in FIXTURE_PAGES and where != "site:how-to-read/index.html":
+    # the phase fixture pages keep their whole-page skip; R8.21c
+    # (ADR-0476): /how-to-read/ is no longer excused the fixture label
+    if where in FIXTURE_PAGES:
         continue
     for m in re.finditer(r"fixture ·|fixture-labelled", t):
         if where not in FIXTURE_PAGES:

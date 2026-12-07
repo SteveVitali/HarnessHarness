@@ -5,24 +5,28 @@ specimen, ``/404.html``, and the About page's three disclosure blocks —
 the terms record, the Claude Code disclosure and the non-affiliation
 statement.
 
-Every number these pages show is a cited span: the specimen's values cite
-the presentation fixture ``fixtures/specimen.json`` (internal profile only;
-check-site refuses a fixture citation outside the specimen region and any
-specimen content in a public build),
-the terms dates cite the terms record, and the Claude Code version and the
-quoted statement cite the admission record. No logo or wordmark of any
+Every number these pages show is a cited span: the specimen is chart (a)
+drawn from the published phase-2 record, its values cited to the packet
+like any published value (R8.21c, ADR-0476, amending REQ-LB-238; the
+retired presentation fixture ``fixtures/specimen.json`` feeds no page, and
+check-site refuses its marks, names, citation and values in a public
+build), the terms dates cite the terms record, and the Claude Code
+version and the quoted statement cite the admission record. No logo or wordmark of any
 vendor appears; names are plain text (REQ-LE-010).
 """
 import hashlib
 import html
+import html.parser as html_parser
 import json
 import re
 from pathlib import Path
 
-from .charts import envelope, kernel
+from .charts import audit, kernel
 from .components import ESC, prov_attrs, stamp
 
 ROOT = Path(__file__).resolve().parents[3]
+# R8.21c (ADR-0476): the retired fixture specimen — no page reads it; the
+# leak check below refuses its marks, names, path and values in public
 SPECIMEN_REL = "scripts/site/fixtures/specimen.json"
 TERMS_REL = "docs/results/terms-record.json"
 ADMISSION_REL = "crates/hh-runner/tests/fixtures/r6_22/claude-code.json"
@@ -32,8 +36,15 @@ CC_STATEMENT = "/harness/legal/qx26/disclosure"
 CC_UNMODIFIED = "/harness/legal/qx26/unmodified_pinned_binary"
 GATEWAY_TERM = "claude-code-llm-gateway"  # its terms-record entry
 UNMODIFIED = "run unmodified as published by Anthropic"
-# the plain words the REQ-XF-142 public scans refuse
+# the retired specimen's label: the plain words the REQ-XF-142 public
+# scans refuse
 SPECIMEN_LABEL = "specimen — fixture-labelled values, not a result"
+# R8.21c (REQ-LB-238 as amended by ADR-0476): the specimen annotates chart
+# (a) of the published phase-2 record; its region names that phase
+SPECIMEN_PHASE = "phase-2"
+SPECIMEN_FIG = "fig-anatomy"
+PUBLISHED_LABEL = ("specimen — a figure from a published record, annotated: "
+                   "every value is the record's own, cited")
 
 
 _SHAS = {}
@@ -86,8 +97,13 @@ def kicker(n, head):
     # R8.17 (DF-R8.15-4): the date is the head record's recorded_at —
     # when that record was written (a restore or a supersession can
     # postdate the first publication), so the lead word says so
-    return ('<p class="page-kicker">Phase %d · current publication record, '
-            'recorded %s · gate %s · <code>%s</code></p>'
+    # R8.21c (DF-G41-1 item 1): the four items read as separate lines on
+    # a phone (kit.css .ki/.sep); the text is unchanged
+    return ('<p class="page-kicker"><span class="ki">Phase %d</span>'
+            '<span class="sep"> · </span><span class="ki">current '
+            'publication record, recorded %s</span><span class="sep"> · '
+            '</span><span class="ki">gate %s</span><span class="sep"> · '
+            '</span><span class="ki"><code>%s</code></span></p>'
             % (n, cite(rel, "/recorded_at", doc["recorded_at"], sha),
                cite(rel, "/gate_row", doc["gate_row"], sha),
                ESC(rel.rsplit("/", 1)[-1])))
@@ -115,9 +131,9 @@ def with_strip(html, strip, prefix):
 
 # ── /how-to-read/ (REQ-LB-238; note 48 F16) ────────────────────────────
 def specimen_spec():
-    """Chart (a)'s row spec over the presentation fixture: every value
-    cites the fixture file at its own sha256 (a fixture is never a
-    packet; the specimen region is the one place it may be cited)."""
+    """The retired fixture specimen's row spec (R8.15): read only by
+    ``specimen_leaks``, so the public build is checked against every
+    mark, name and value it once carried — it renders nowhere."""
     doc = json.loads((ROOT / SPECIMEN_REL).read_text())
     sha = _sha(SPECIMEN_REL)
     rows = []
@@ -138,22 +154,22 @@ def specimen_spec():
 
 
 CALLOUTS = (
-    ("Needle", "the point estimate."),
-    ("Solid interval", "the recorded test separated this arm from the "
-     "reference."),
-    ("Outline interval", "the recorded test did not separate it; an "
-     "outline is never a claim."),
-    ("Hollow diamond and dashed whisker", "an external reference (the HF "
-     "board), drawn in the outline register: a different serving setup, "
-     "never an HH measurement."),
-    ("Receipt rail", "the packet's short sha256, schema and date, linking "
-     "to the record at the source commit."),
-    ("How to read this, and the data table", "the estimand, interval and "
-     "source in words, and every value as text."),
-    ("Disposition stamp", "a glyph and the record's verbatim text, never "
-     "colour alone."),
-    ("Typed absence", "a dotted ring and its token stand where a value is "
-     "missing, with the reason it is missing."))
+    ("needle", "Needle", "the point estimate."),
+    ("int", "Solid interval", "the recorded test separated this arm from "
+     "the reference."),
+    ("int-open", "Outline interval", "the recorded test did not separate "
+     "it; an outline is never a claim."),
+    ("ext", "Hollow diamond and dashed whisker", "an external reference "
+     "(the HF board), drawn in the outline register: a different serving "
+     "setup, never an HH measurement."),
+    ("rail", "Receipt rail", "the packet's short sha256, schema and date, "
+     "linking to the record at the source commit."),
+    ("table", "How to read this, and the data table", "the estimand, "
+     "interval and source in words, and every value as text."),
+    ("stamp", "Disposition stamp", "a glyph and the record's verbatim "
+     "text, never colour alone."),
+    ("absent", "Typed absence", "a dotted ring and its token stand where a "
+     "value is missing, with the reason it is missing."))
 
 READING = (
     ("“not confirmed” is not “confirmed”",
@@ -181,13 +197,18 @@ STAMP_WORDS = (
     ("flagged", "an integrity flag awaiting or after review"))
 
 
+# the retired region mark in any quoting (R8.21c review)
+_FIXTURE_MARK = re.compile(r"data-specimen\s*=\s*[\"']?fixture")
+
+
 def specimen_leaks(files):
-    """Findings over {name: text} of a public build — specimen marks, row
-    names, the fixture path, and every displayed or raw fixture value, in
-    text, attributes or data (one rule for check-site and the battery).
-    The fixture's values appear nowhere else in a public build."""
+    """Findings over {name: text} of a public build — the retired fixture
+    specimen's marks, row names, path, and every displayed or raw fixture
+    value, in text, attributes or data (one rule for check-site and the
+    battery). The fixture's values appear nowhere in a public build; the
+    published-figure specimen (ADR-0476) carries none of its marks."""
     spec, _receipt = specimen_spec()
-    marks = [SPECIMEN_REL, "data-specimen", "fig-specimen", SPECIMEN_LABEL]
+    marks = [SPECIMEN_REL, "fig-specimen", SPECIMEN_LABEL]
     marks.extend(r["name"] for r in spec["rows"])
     shown, raw = set(), set()
     for r in spec["rows"]:
@@ -204,42 +225,179 @@ def specimen_leaks(files):
     for name, text in sorted(files.items()):
         out.extend("%s: specimen content %r" % (name, m)
                    for m in marks if m in text)
+        out.extend("%s: specimen content %r" % (name, m.group(0))
+                   for m in _FIXTURE_MARK.finditer(text))
         out.extend("%s: specimen value %r" % (name, m.group(0))
                    for m in (p.search(text) or p.search(html.unescape(
                        re.sub(r"<[^>]+>", "", text))) for p in pats) if m)
     return out
 
 
-def specimen_section(prefix=""):
-    """The annotated specimen — fixture-labelled, internal profile only
-    (GATE DECISIONS 2026-12-02T17:41:14Z): REQ-XF-142 refuses
-    fixture-labelled values in public; REQ-LB-238's public half is
-    DF-R8.15-3."""
-    spec, receipt = specimen_spec()
-    fig = envelope.figure(
-        "fig-specimen", "Specimen: success rate by arm",
-        "share of attempts that succeeded, per arm, on a fixed full-range "
-        "scale — fixture-labelled values", spec,
-        (("estimand", "a per-arm success rate"),
-         ("interval", "solid when separated by the recorded test, outline "
-          "when not"),
-         ("external", "the hollow diamond row is an external reference"),
-         ("source", "the presentation fixture, never a packet")),
-        receipt, ["needle", "int", "int-open", "ext-pt", "ext-int",
-                  "absent"], ("arm", "success rate", "interval"), prefix)
+def _names(rows):
+    """'MS mini-swe-agent, CC Claude Code and PI Pi' — the rows' labels."""
+    names = ["%s %s" % (r["mono"], r["name"]) for r in rows]
+    return " and ".join((", ".join(names[:-1]), names[-1])) \
+        if len(names) > 1 else "".join(names)
+
+
+def _where(key, spec, stamp_html, prefix):
+    """(instance?, html): where callout ``key`` points in the annotated
+    figure, or — when the figure has no instance of the mark — a reading-
+    guide line naming where it appears; never an invented value."""
+    if spec is None:  # no figure in this build: only the token is here
+        return (key == "absent", "Here: the token in place of the figure "
+                "above." if key == "absent" else "Not in this build: the "
+                "figure it would point at is absent (the token above says "
+                "why).")
+    rows = spec.get("rows", [])
+    valued = [r for r in rows if not kernel.absence(r)]
+    picks = {"needle": valued,
+             "int": [r for r in valued if r.get("kind") == "int"],
+             "int-open": [r for r in valued if r.get("kind") == "int-open"],
+             "ext": [r for r in rows if r.get("kind") == "ext-int"
+                     or r.get("point_mark") == "ext-pt"],
+             "absent": [r for r in rows if kernel.absence(r)]}
+    lines = {"needle": "the tick on the row of %s.",
+             "int": "the filled bar on the row of %s.",
+             "int-open": "the outlined bar on the row of %s.",
+             "ext": "the row of %s, labelled (external).",
+             "absent": "the row of %s."}
+    if picks.get(key):
+        return True, "In this figure: " + ESC(lines[key] % _names(picks[key]))
+    if key == "rail":
+        return True, ("In this figure: the column beside the chart — the "
+                      "packet’s short sha256, its schema and a link to it.")
+    if key == "table":
+        return True, ("In this figure: the “How to read this” line under "
+                      "the chart, and the table under that.")
+    if key == "stamp" and 'data-stamp="' in stamp_html:
+        return True, ("In this figure: the stamp above the chart — the "
+                      "phase’s recorded disposition, quoted from its "
+                      "packet.")
+    return False, {
+        "needle": "Not in this figure: no arm here has a value.",
+        "int": "Not in this figure: the recorded test separated no arm "
+               "here, so no interval is drawn solid; where one is, the "
+               "figure’s legend lists the solid key.",
+        "int-open": "Not in this figure: every interval here is drawn "
+                    "solid.",
+        "ext": "Not in this figure: chart (a) is drawn from HH’s own "
+               "record, and the line under it names the external "
+               "reference’s absence. The <a href=\"%sexternal/\">external "
+               "reference page</a> draws its rows this way, labelled "
+               "(external), once a publication record pins them." % prefix,
+        "stamp": "Not in this figure: the phase carries no recorded "
+                 "disposition here.",
+        "absent": "Not in this figure: every arm here has a value. The "
+                  "<a href=\"#typed-absences\">typed-absence table</a> "
+                  "below lists each token and what it means."}[key]
+
+
+SPECIMEN_ABSENT = {  # why the region holds no figure: (token, reason)
+    "unpublished": ("not_yet_available", "the figure this section annotates "
+                    "is drawn from a published record, and no publication "
+                    "record pins its phase in this build"),
+    "shape": ("not_computed", "the figure this section annotates is drawn "
+              "per arm, and its phase's packet in this build records no "
+              "per-arm members")}
+
+
+def specimen_section(fig=None, spec=None, stamp_html="", source_html="",
+                     prefix="", absent="unpublished"):
+    """The annotated specimen (REQ-LB-238 as amended by ADR-0476; GATE
+    DECISIONS 2026-12-03T17:27:22Z "Real published figure"): ``fig`` is
+    chart (a) rendered from the published phase-2 record (``spec`` its row
+    spec), under that record's kicker (``source_html``) and the phase's
+    cited disposition stamp — one implementation in both profiles. With no
+    figure the region holds a typed absence with its reason (``absent``,
+    a ``SPECIMEN_ABSENT`` key). Each numbered callout points at its
+    instance in the figure, or reads as a guide line naming where the
+    mark appears; the figure itself carries no numbered markers (the
+    callouts name the marks in words)."""
+    if fig is None:
+        tok, why = SPECIMEN_ABSENT[absent]
+        body = ('<p class="specimen-absent"><code class="tok">%s</code> — '
+                '%s.</p>' % (tok, why))
+    else:
+        body = '%s<p class="specimen-stamp">%s</p>%s' % (
+            source_html, stamp_html, fig)
+    items = []
+    for key, name, meaning in CALLOUTS:
+        inst, where = _where(key, None if fig is None else spec,
+                             stamp_html, prefix)
+        items.append('<li data-callout="%s" data-instance="%s"><b>%s</b> — '
+                     '%s <span class="callout-where">%s</span></li>'
+                     % (key, "figure" if inst else "guide", ESC(name),
+                        ESC(meaning), where))
     return "".join((
         '<h2>Anatomy of a figure</h2>',
-        '<div class="specimen" data-specimen="fixture"><p class='
-        '"specimen-label">%s</p>%s</div>' % (ESC(SPECIMEN_LABEL), fig),
-        '<ol class="anatomy">%s</ol>' % "".join(
-            '<li><b>%s</b> — %s</li>' % (ESC(a), ESC(b))
-            for a, b in CALLOUTS)))
+        '<p class="prose">The figure below is chart (a) as its results page '
+        'renders it, from the published record. The numbered notes after '
+        'it point at each mark it draws, and say where to find the marks '
+        'it does not draw.</p>',
+        '<div class="specimen" data-specimen="published" data-phase="%s">'
+        '<p class="specimen-label">%s</p>%s</div>'
+        % (SPECIMEN_PHASE, ESC(PUBLISHED_LABEL), body),
+        '<ol class="anatomy">%s</ol>' % "".join(items)))
 
 
-def how_to_read_body(absent_phrases, prefix="", specimen=False):
-    """``specimen`` — the internal profile's annotated figure and its
-    callouts; the typed-absence table, the reading guide and the stamps
-    legend render in both profiles."""
+_GENERATED = ("data-src", "data-inputs", "data-tpl", "data-slot",
+              "data-label-srcs", "data-axis", "data-desc", "data-count")
+
+
+_VOID = frozenset(("area", "base", "br", "col", "embed", "hr", "img",
+                   "input", "link", "meta", "source", "track", "wbr"))
+
+
+class _FreeText(html_parser.HTMLParser):
+    """Visible text of one region outside cited or generated elements —
+    the claims trace's own reading of a page (``scripts/claims/trace.py``
+    ``SiteText.GENERATED``): a cited span is the provenance leg's, an axis
+    or a desc the chart audit's."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.free = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _VOID:  # never on the stack: it has no end tag
+            return
+        a = dict(attrs)
+        gen = any(k in a for k in _GENERATED) or tag in ("script", "style")
+        self.stack.append((tag, gen or bool(self.stack and
+                                            self.stack[-1][1])))
+
+    def handle_endtag(self, tag):
+        while self.stack and self.stack.pop()[0] != tag:
+            continue
+
+    def handle_data(self, d):
+        if not (self.stack and self.stack[-1][1]):
+            self.free.append(d)
+
+
+SPECIMEN_RE = re.compile(r'<div class="specimen" data-specimen="published" '
+                         r'data-phase="([a-z0-9-]+)">(.*?)<ol class='
+                         r'"anatomy">(.*?)</ol>', re.S)
+
+
+def specimen_uncited(page):
+    """R8.21c (ADR-0476): numerals in the specimen region and its callouts
+    outside every cited or generated element — an uncited specimen value
+    (R8.12's one tokenizer; one rule for check-site and the battery)."""
+    m = SPECIMEN_RE.search(page)
+    if m is None:
+        return []
+    p = _FreeText()
+    p.feed("".join(m.group(2, 3)))
+    return ["specimen value %r outside a cited span" % n.raw
+            for n in audit._numerals(" ".join(p.free))]
+
+
+def how_to_read_body(absent_phrases, prefix="", specimen=""):
+    """``specimen`` — the annotated-figure section (``specimen_section``),
+    the same in both profiles; the typed-absence table, the reading guide
+    and the stamps legend follow it."""
     absent_rows = "".join(  # code.tok: the glossary links each token
         '<tr><td><code class="tok">%s</code></td><td>%s</td></tr>'
         % (ESC(tok), ESC(words)) for tok, words in sorted(
@@ -253,8 +411,9 @@ def how_to_read_body(absent_phrases, prefix="", specimen=False):
         'packet-set digest and the command that recomputes the site. Add '
         '<code>#open=all</code> to a page address to open every collapsed '
         'section at once.</p>',
-        specimen_section(prefix) if specimen else "",
-        '<h2>Typed absences</h2><p class="prose">A missing value is never '
+        specimen,
+        '<h2 id="typed-absences">Typed absences</h2><p class="prose">A '
+        'missing value is never '
         'a blank or a zero: a token names why it is missing, and each '
         'token links to its glossary entry.</p><div class="table-wrap">'
         '<table class="data"><thead><tr><th>token</th><th>in plain words, '

@@ -301,11 +301,42 @@ def _key(body, ptr):
                 "reason": "member %s absent from this packet shape" % ptr}
 
 
+def _confounds(p1):
+    """REQ-LB-010 "grouped or carry their slot ref" (R8.21c; DF-G41-1 item
+    2; ADR-0476): confounds sharing a task read as one line — the task,
+    each distinct kind, and a link to the task's trial page, which shows
+    every slot ref verbatim; a lone confound, or one whose task has no
+    trial page, carries its slot ref inline."""
+    trials = {t["task_id"]["text"] for t in p1["tasks"]}
+    groups = {}
+    for c in p1["confounds"]:
+        groups.setdefault(c["task_id"]["text"], []).append(c)
+    out = []
+    for task, cs in groups.items():
+        if len(cs) > 1 and task in trials:
+            kinds = {}
+            for c in cs:  # each distinct kind, cited at its first confound
+                kinds.setdefault(c["kind"]["text"], c["kind"])
+            out.append('<span data-confounds="%s">confounds %s · %s — never '
+                       'a verdict; slot refs on <a href="phase-1/trial/%s/">'
+                       'its trial page</a></span>' % (
+                           ESC(task), _span(cs[0]["task_id"]),
+                           " · ".join(_span(k) for k in kinds.values()),
+                           ESC(task)))
+            continue
+        for c in cs:
+            slot = c.get("slot_ref") or {}
+            out.append("confound %s · %s · slot %s — never a verdict" % (
+                _span(c["task_id"]), _span(c["kind"]),
+                _span(slot) if "text" in slot else _tree_cell(slot)))
+    return out
+
+
 def _readings(sd, live, p1_pub):
     """REQ-LB-010 (R8.8; note 46 F15) inside REQ-LB-207's experiments list
     (R8.15; ADR-0468): each published phase's readings from the site-data
     its page renders — every numeral a cited span (REQ-LA-001); confounds
-    sharing a task carry their slot ref. {phase: [li html]}."""
+    sharing a task are grouped (``_confounds``). {phase: [li html]}."""
     out = {"phase-1": [], "phase-2": [], "phase-3": [], "phase-4": []}
     if p1_pub:
         p1 = json.loads(sd["phase1.json"])["body"]
@@ -323,12 +354,7 @@ def _readings(sd, live, p1_pub):
                 _span(xc["basis_B"]["agree"]), _span(xc["basis_B"]["tasks"])),
             "study report: %s · %s" % (_span(study["disposition"]),
                                        _span(study["study"]))]
-        for c in p1["confounds"]:
-            slot = c.get("slot_ref") or {}
-            out["phase-1"].append(
-                "confound %s · %s · slot %s — never a verdict" % (
-                    _span(c["task_id"]), _span(c["kind"]),
-                    _span(slot) if "text" in slot else _tree_cell(slot)))
+        out["phase-1"].extend(_confounds(p1))
         out["phase-1"].append("spend: inference %s · compute "
                               "unrecorded{pre_schema}"
                               % _span(sp["inference_usd"]))
@@ -2348,14 +2374,23 @@ def _tree_table(obj, title=None):
             % ('<h3>%s</h3>' % ESC(title) if title else "", rows))
 
 
-def _pkt_cite(pkts, want_ids):
+def record_items(parts):
+    """R8.21c (DF-G41-1 item 1; ADR-0476): a phase page head's record
+    line — one " · "-separated line, which reads as one item per line on
+    a phone (kit.css ``.mi``/``.sep``); the text is unchanged."""
+    return '<span class="sep"> · </span>'.join(
+        '<span class="mi">%s</span>' % x for x in parts)
+
+
+def _pkt_cite(pkts, want_ids, items=False):
     """The page-label packet citation: schema + sha256 + path for every
-    input the page renders (every label cites what it renders)."""
-    return '<p class="meta">renders ' + " · ".join(
-        '<code>%s</code> %s <code>%s</code>'
-        % (ESC(pkts[i]["schema"]), ESC(pkts[i]["path"]),
-           ESC(pkts[i]["sha256"][:16])) for i in want_ids
-        if i in pkts) + "</p>"
+    input the page renders (every label cites what it renders); ``items``
+    — a phase page head's line (``record_items``)."""
+    cites = ['<code>%s</code> %s <code>%s</code>'
+             % (ESC(pkts[i]["schema"]), ESC(pkts[i]["path"]),
+                ESC(pkts[i]["sha256"][:16])) for i in want_ids if i in pkts]
+    return '<p class="meta">renders %s</p>' % (
+        record_items(cites) if items else " · ".join(cites))
 
 
 def _baseline_block(p):
@@ -2401,13 +2436,13 @@ def _fp_withheld_page(sd, pkts, commit, title, path):
 
     body = [
         '<h1 class="display-2">%s</h1>' % ESC(title),
-        '<p class="meta">claim <code>%s</code> · packet disposition %s · '
-        'metric %s</p>'
-        % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
-           _span(p["metric"])),
+        '<p class="meta">%s</p>' % record_items((
+            "claim <code>%s</code>" % ESC(p["claim"]["text"]),
+            "packet disposition %s" % _tree_cell(p["packet_disposition"]),
+            "metric %s" % _span(p["metric"]))),
         '<p class="meta">%s</p>' % _span(p["expected_precision"]),
         '<p class="meta">%s</p>' % _span(p["executed_evidence"]),
-        _pkt_cite(pkts, ("p2-fp",)), phasefigs.n5_caveat(),
+        _pkt_cite(pkts, ("p2-fp",), items=True), phasefigs.n5_caveat(),
         '<p class="small"><a href="%sphase-2/">Phase 2 overview</a> — the '
         'plain-language result, chart and integrity panel</p>' % pre]
     if path in ("phase-2/fp/", "phase-2/fp/tasks/"):
@@ -2690,14 +2725,14 @@ def phase2_page(sd, pkts, commit):
         "<h2>Family</h2>", _holm_table(p["family"])])
     body = [
         '<h1 class="display-2">Phase 2 — three harnesses on one model</h1>',
-        '<p class="meta">claim <code>%s</code> · packet disposition %s · '
-        'metric %s</p>'
-        % (_tree_cell(member(p, "claim")),
-           _tree_cell(member(p, "packet_disposition")),
-           _span(p["metric"])),
+        '<p class="meta">%s</p>' % record_items((
+            "claim <code>%s</code>" % _tree_cell(member(p, "claim")),
+            "packet disposition %s" % _tree_cell(member(
+                p, "packet_disposition")),
+            "metric %s" % _span(p["metric"]))),
         '<p class="meta">%s</p>' % _tree_cell(member(p,
                                                      "expected_precision")),
-        _pkt_cite(pkts, ("p2-fp",)), phasefigs.n5_caveat(),
+        _pkt_cite(pkts, ("p2-fp",), items=True), phasefigs.n5_caveat(),
         _plain(pkts, "p2-fp", record=figs) or figs]
     return pages.shell("Phase 2 — three harnesses on one model", "phase-2/",
                        "".join(body), _labels(claims, results=True),
@@ -2758,13 +2793,14 @@ def phase3_page(sd, pkts, commit):
     body = [
         '<h1 class="display-2">Phase 3 — HIR parity%s</h1>'
         % (" (fixture)" if fixture else ""),
-        '<p class="meta">claim <code>%s</code> · packet disposition '
-        '%s · ε %s · planned N %s · served N %s</p>'
-        % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
-           _span(p["epsilon_ppm"]), _span(p["planned_n"]),
-           _span(p["served_n"])),
+        '<p class="meta">%s</p>' % record_items((
+            "claim <code>%s</code>" % ESC(p["claim"]["text"]),
+            "packet disposition %s" % _tree_cell(p["packet_disposition"]),
+            "ε %s" % _span(p["epsilon_ppm"]),
+            "planned N %s" % _span(p["planned_n"]),
+            "served N %s" % _span(p["served_n"]))),
         '<p class="meta">%s</p>' % _span(p["expected_precision"]),
-        _pkt_cite(pkts, ("p3-l1", "p3-l2", "p3-l3")),
+        _pkt_cite(pkts, ("p3-l1", "p3-l2", "p3-l3"), items=True),
         _plain(pkts, "p3-l1"),
         # R8.14 (REQ-LB-236; note 48 F15): chart (j) closes the L2 block
         _plain(pkts, "p3-l2", record=ladder) or ladder,
@@ -3199,14 +3235,14 @@ def phase4_page(sd, pkts, commit, publications=()):
     body = [
         '<h1 class="display-2">Phase 4 — configuration experiments%s'
         '</h1>' % (" (fixture)" if fixture else ""),
-        '<p class="meta">claim <code>%s</code> · packet disposition %s · '
-        'metric %s</p>'
-        % (ESC(p["claim"]["text"]), _tree_cell(p["packet_disposition"]),
-           _span(p["metric"])),
+        '<p class="meta">%s</p>' % record_items((
+            "claim <code>%s</code>" % ESC(p["claim"]["text"]),
+            "packet disposition %s" % _tree_cell(p["packet_disposition"]),
+            "metric %s" % _span(p["metric"]))),
         '<p class="meta">%s</p>' % _span(p["expected_precision"]),
         '<p class="meta">%s</p>' % _span(p["executed_evidence"]),
         _pkt_cite(pkts, ("p4-fp", "p3-l2", "p4c-confirm",
-                         "p4c-confirm-completion")),
+                         "p4c-confirm-completion"), items=True),
         _baseline_block(p),
         _p4c_completion_section(p, pkts, publications, commit),
         "" if hist else second,
@@ -3275,13 +3311,35 @@ def _terms_record():
     return doc
 
 
-def how_to_read_page(claims, calib, public):
-    """`/how-to-read/` (REQ-LB-238; note 48 F16); the fixture-labelled
-    specimen renders in the internal profile only (DF-R8.15-3)."""
+def specimen_html(sd, pkts, commit, live, head, stamp_html):
+    """REQ-LB-238 as amended (ADR-0476; GATE DECISIONS 2026-12-03T17:27:22Z
+    "Real published figure"): the /how-to-read/ specimen annotates chart
+    (a) of the phase-2 record, rendered as /phase-2/ renders it — values
+    cited to the packet — under the head record's kicker and the phase's
+    cited stamp. It draws only when ``live`` (the phase pages' own gate)
+    and a publication record heads the phase (``head``); otherwise, or
+    over a packet shape without per-arm members, the section holds its
+    typed absence with its reason. One implementation in both profiles
+    (no fixture, no profile fork)."""
+    p = json.loads(sd["tfp.json"])["body"]
+    if not live or head is None:  # internal: a live phase, no record
+        return reader.specimen_section(prefix="../")
+    if not p.get("harnesses"):  # a fixture packet shape (internal only)
+        return reader.specimen_section(prefix="../", absent="shape")
+    return reader.specimen_section(
+        phasefigs.fig_rates_p2(p, _receipt(pkts["p2-fp"], commit),
+                               fid=reader.SPECIMEN_FIG),
+        phasefigs.rates_p2(p), stamp_html, reader.kicker(2, head), "../")
+
+
+def how_to_read_page(claims, calib, specimen):
+    """`/how-to-read/` (REQ-LB-238 as amended by ADR-0476; note 48 F16):
+    ``specimen`` is ``specimen_html``'s section, the same in both
+    profiles (DF-R8.15-3)."""
     return pages.shell("How to read this site", "how-to-read/",
                        reader.how_to_read_body(
                            _plain_registry().doc["absent_phrases"],
-                           "../", specimen=not public),
+                           "../", specimen=specimen),
                        _labels(claims), "how-to-read", calib=calib)
 
 
@@ -3465,7 +3523,9 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "": lambda: home_page(bodies, pkts, commit, published=published,
                               live=live, heads=heads,
                               publications=publications, ulive=ulive),
-        "how-to-read/": lambda: how_to_read_page(claims, calib(), public),
+        "how-to-read/": lambda: how_to_read_page(claims, calib(), (
+            specimen_html(bodies, pkts, commit, fp_live,
+                          heads.get("phase-2"), disp["phase-2"]))),
         "glossary/": lambda: glossary_page(claims, calib()),
         "phase-1/": lambda: phase1_page(bodies, pkts, commit),
         "method/": lambda: method_page(bodies, pkts, commit, live=live,
