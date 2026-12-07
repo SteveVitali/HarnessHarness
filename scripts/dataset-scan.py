@@ -11,7 +11,10 @@ is never re-implemented as the gate). Non-UTF-8 members are counted as
 ``skipped_binary``, never as clean. Every OCI image is scanned (42/42).
 The record carries the REQ-XH-105 role census with the pinned path
 lists DS-3 would need, the canary-GUID census and the REQ-LE-009 check
-for Claude Code package paths. Scratch copies are deleted as each file's
+for Claude Code package paths. REQ-XH-105's status is read from its
+committed ``hh-dataset-ruling/1`` source (R8.22a; ADR-0479), pinned as
+``roles.ruling``; with no source it reads ``pending_ruling``, and under a
+removal a census that counts a removed role refuses. Scratch copies are deleted as each file's
 findings are recorded; at most one large file is on disk at a time, and
 the scan stops before a download would leave less than ``--min-free-gib``
 free (operator ruling, LEDGER GATE DECISIONS 2026-12-04T03:24:10Z).
@@ -28,8 +31,8 @@ shapes); a class whose census count disagrees with the scanner's reads
 
 ``--check`` (offline): codec + sidecar byte-equality, the arithmetic the
 codec does not do, the tree listing digest, the role path-list digests,
-the procedure pin (this file or a committed version of it) and the
-REQ-LE-009 repository leg (``git ls-files``), every committed
+the procedure pin (this file or a committed version of it), the
+ruling pin and the removal census, the REQ-LE-009 repository leg (``git ls-files``), every committed
 ``hh-dataset-scan-review/1`` companion and every dataset card (the
 card lint). ``--review`` re-streams only the files holding the reviewed
 hit kinds (ADR-0474). Exit 0 clean · 1 drift · 2 refusal · 3 stopped
@@ -80,6 +83,7 @@ SAMPLES = 5
 FILE_ROLES = ("raw_receipts", "transcript", "atif", "egress_log",
               "native_log", "store_segment")
 XH105_ROLES = ("raw_receipts", "store_segment")  # REQ-XH-105's text
+RULING_GLOB = "docs/build/reports/dataset-acts/*-req-xh-105-ruling.json"
 ROLE_RULE = ("file name ends -<role>.tar, <role> in hh-runner "
              "receipt_index::FILE_ROLES")
 LISTING_RULE = ("sha256 over sorted 'path\\tlfs_oid|blob_oid\\tsize' "
@@ -532,7 +536,8 @@ def file_row(entry, sha, res, outcome):
             "claude_code_members": [_hygienic(s) for s in res["cc"]]}
 
 
-def assemble(args, api, files, rows, base, started, tool):
+def assemble(args, api, files, rows, base, started, tool,
+             ruled=("pending_ruling", None, None)):
     tot = {"text": 0, "binary": 0, "undecoded": 0, "layers": 0}
     hits, disp, unreg, canary, surf, cc, mism = {}, {}, {}, 0, {}, [], 0
     for r in rows:
@@ -586,6 +591,10 @@ def assemble(args, api, files, rows, base, started, tool):
                  "deleted": sorted(set(old) - set(new)),
                  "modified": sorted(p for p in set(new) & set(old)
                                     if new[p] != old[p])}
+    roles = {"vocabulary": list(FILE_ROLES), "rule": ROLE_RULE,
+             "census": census, "req_xh_105": ruled[0], "path_lists": lists}
+    if ruled[1]:
+        roles["ruling"] = ruled[1]
     return {
         "schema": records.DATASET_SCAN_SCHEMA,
         "dataset": {"repo": args.repo, "revision": args.revision,
@@ -621,9 +630,7 @@ def assemble(args, api, files, rows, base, started, tool):
         "contamination": {"canary_guid": {
             "guid": CANARY.decode(), "occurrences": canary,
             "by_surface": dict(sorted(surf.items()))}},
-        "roles": {"vocabulary": list(FILE_ROLES), "rule": ROLE_RULE,
-                  "census": census, "req_xh_105": "pending_ruling",
-                  "path_lists": lists},
+        "roles": roles,
         "oci": {"total": len(oci),
                 "scanned": sum(r["outcome"] == "scanned" for r in oci),
                 "carried": sum(r["outcome"] == "carried" for r in oci),
@@ -659,10 +666,16 @@ def scan(args):
     tool = {"name": "hh-secret-scan", "git_head": head,
             "binary_sha256": records.sha256_hex(scanner.read_bytes()),
             "argv": ["scan", "--fixture-registry", REGISTRY]}
+    ruled = ruled_status()
     api = api_dataset(args.repo, args.revision)
     if api["sha"] != args.revision:
         raise Refusal("API sha %s is not the pinned revision" % api["sha"])
     files = tree(args.repo, args.revision)
+    errs = census_errors(ruled[2], {k: sum(role_of(f["path"]) == k
+                                           for f in files)
+                                    for k in FILE_ROLES})
+    if errs:
+        raise Refusal(errs[0])
     base = None
     if args.base:
         raw = (ROOT / args.base).read_bytes()
@@ -726,8 +739,8 @@ def scan(args):
         shutil.rmtree(scratch, ignore_errors=True)
     if os.path.exists(scratch):
         raise Refusal("scratch not deleted: %s" % scratch)
-    rec = assemble(args, api, files, rows, base, started, tool)
-    errs = consistency(rec)
+    rec = assemble(args, api, files, rows, base, started, tool, ruled)
+    errs = consistency(rec) + ruling_errors(rec)
     if errs:
         raise Refusal("assembled record inconsistent: %s" % errs[:3])
     sha = records.write_record(ROOT, args.out, rec)
@@ -1139,6 +1152,89 @@ def consistency(rec):
     return errs
 
 
+# ── REQ-XH-105's ruled status (R8.22a; DF-R8.22-1; ADR-0479) ─────────
+
+def status_of(doc):
+    return "%s{%s %s}" % (doc["ruling"], doc["gate"], doc["decided_at"])
+
+
+def ruling_source_errors(root, rel):
+    """The hh-dataset-ruling/1 source: codec, canonical bytes and sidecar,
+    the operator's words against their sha256, the roles REQ-XH-105
+    names, and the executing act's receipt and path list."""
+    doc = json.loads((Path(root) / rel).read_text())
+    errs = records.validate(doc)
+    if errs:
+        return errs
+    errs = records.check_record(root, rel, doc)
+    if records.sha256_hex(doc["verbatim"].encode()) != doc["verbatim_sha256"]:
+        errs.append("verbatim_sha256 is not the sha256 of the verbatim")
+    if not set(doc["roles"]) <= set(XH105_ROLES):
+        errs.append("roles outside REQ-XH-105's %s" % (XH105_ROLES,))
+    eb = doc.get("executed_by")
+    if eb and records.file_sha256(root, eb["path"]) != eb["sha256"]:
+        errs.append("executed_by: %s does not have its sha256" % eb["path"])
+    elif eb and paths_sha256(f["path"] for f in json.loads(
+            (Path(root) / eb["path"]).read_text()).get("files", [])) \
+            != eb["path_list_sha256"]:
+        errs.append("executed_by: the receipt's path list does not "
+                    "recompute to path_list_sha256")
+    return errs
+
+
+def ruled_status(root=ROOT):
+    """(status, roles.ruling pin, source) from the one committed ruling
+    source; no source keeps pending_ruling. An uncommitted, edited or
+    invalid source refuses — the status is never typed in."""
+    found = sorted(Path(root).glob(RULING_GLOB))
+    if not found:
+        return "pending_ruling", None, None
+    rels = [str(f.relative_to(root)) for f in found]
+    if len(rels) > 1:
+        raise Refusal("more than one REQ-XH-105 ruling source: %s" % rels)
+    git = ["git", "-C", str(root)]
+    if subprocess.run(git + ["ls-files", "--error-unmatch", rels[0]],
+                      capture_output=True).returncode or subprocess.run(
+            git + ["diff", "--quiet", "HEAD", "--", rels[0]],
+            capture_output=True).returncode:
+        raise Refusal("ruling source %s is not committed as read" % rels[0])
+    errs = ruling_source_errors(root, rels[0])
+    if errs:
+        raise Refusal("ruling source %s: %s" % (rels[0], errs[0]))
+    doc = json.loads(found[0].read_text())
+    return status_of(doc), {"path": rels[0], "sha256": records.file_sha256(
+        root, rels[0])}, doc
+
+
+def census_errors(doc, census):
+    """Under a removal, a census that counts a removed role refuses."""
+    if not doc or doc["ruling"] != "removal":
+        return []
+    return ["under %s the census counts %d %s member(s): refused, never "
+            "recorded as compliant" % (status_of(doc), census.get(k, 0), k)
+            for k in doc["roles"] if census.get(k, 0)]
+
+
+def ruling_errors(rec, root=ROOT):
+    """A record's status equals its pinned source's, and a ruled status
+    never stands without that pin."""
+    r = rec["roles"]
+    st, pin = r["req_xh_105"], r.get("ruling")
+    if pin is None:
+        return ["roles.req_xh_105 %s has no roles.ruling source pin" % st] \
+            if st.startswith(("removal{", "deviation{")) else []
+    f = Path(root) / pin["path"]
+    if not f.is_file() or records.sha256_hex(f.read_bytes()) != pin["sha256"]:
+        return ["roles.ruling: %s does not have the pinned sha256"
+                % pin["path"]]
+    doc = json.loads(f.read_text())
+    errs = ruling_source_errors(root, pin["path"])
+    if not errs and st != status_of(doc):
+        errs.append("roles.req_xh_105 %r is not the source's %r"
+                    % (st, status_of(doc)))
+    return errs + census_errors(doc, r["census"])
+
+
 def _git(*a):
     return subprocess.run(["git", "-C", str(ROOT)] + list(a),
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -1246,7 +1342,8 @@ def check(paths):
         doc = json.loads((ROOT / rel).read_text())
         errs = records.validate(doc)
         if not errs:
-            errs = records.check_record(ROOT, rel, doc) + consistency(doc)
+            errs = records.check_record(ROOT, rel, doc) + \
+                consistency(doc) + ruling_errors(doc)
             rev8 = doc["dataset"]["revision"][:8]
             if not rel.endswith("-dataset-scan-%s.json" % rev8):
                 errs.append("file name does not name revision %s" % rev8)

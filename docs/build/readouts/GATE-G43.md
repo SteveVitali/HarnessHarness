@@ -160,4 +160,224 @@ Two gaps are yours to disposition. The public preview tree cannot be built befor
 3. DF-R8.22-1 (the card's REQ-XH-105 status): an inserted card-correction ticket before R8.23 (new card, confirmed upload act, delta scan, re-minted drafts) — or accept the uploaded card with a named later owner and the withheld claim.
 4. ADR-0463 decisions 3, 10, 11 and the sentence wording: acknowledge — or redirect.
 
+## Card correction (DF-R8.22-1) — appended by R8.22a 2026-12-07T19:37:40Z   <!-- dated append; nothing above is edited or deleted -->
+
+Appended by R8.22a (claude-code/claude-opus-5-5/subagent; run ledger `docs/build/runs/R8.22a.md`; contract `docs/tickets/369a_R8.22a__dataset-card-correction.md` deliverable 8). `Status:` stays PENDING and nothing above is edited. **For the decision, this section supersedes Item 1's records table and Item 2's "Dataset scan refs and card sha".** Item 1's table lists the same landing paths with R8.22's bytes; those drafts (`docs/build/reports/lp1/drafts/`) are kept as a record and are not landed. R8.23 lands only the bytes in the table below.
+
+### Records (supersedes Item 1's table)
+
+Minted by `python3 scripts/site/mint-publication.py docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json --write docs/build/reports/lp1/drafts-r8.22a` (ADR-0478; ADR-0479 for the retarget) from the path-only plan `docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json` (sha256 `d1683459c7af85a4f72a6cfea638b0c02ce7ad394302b07762a3a266512a43e3`); `--check` re-mints the same bytes (transcript below). Layer: engineered (drafts; nothing published).
+
+| landing path | draft path | sha256 | bytes | supersedes |
+|---|---|---|---|---|
+| `docs/results/publication/phase-2-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a/phase-2-2026-12-07.json` | `605142948de7ea516a079b45af6077fb0e1bfc70190c22eab209c8a96ed23f9f` | 5291 | `phase-2-2026-11-20-flip.json` |
+| `docs/results/publication/phase-3-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a/phase-3-2026-12-07.json` | `f5c1386ee746be37336c87303a7f7275fb6e15a3411536674639ddea7ee56aa4` | 5046 | `phase-3-2026-11-20-flip.json` |
+| `docs/results/publication/phase-4-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a/phase-4-2026-12-07.json` | `07ac7307767406fb26122c1f8405d93b677e437d28c6ea9f50649522cab5676f` | 6765 | `phase-4-2026-11-28.json` |
+| `docs/results/publication/external-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a/external-2026-12-07.json` | `179a7109560c8af45752174e6b36ebf1962fdb1aaa0f5a704accb06eb031c14e` | 2326 | none (first record of the unit) |
+| `docs/results/publication/spend-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a/spend-2026-12-07.json` | `806634a062397e1ac810b36e60467b068d618cb25df0c101459f20bfabd5cb39` | 1997 | none (first record of the unit) |
+
+Phase-1 is not re-minted. Each draft supersedes the same head as R8.22's draft of its unit, carries `gate_row` "370 GATE-G43 (370_GATE-G43__lp1-publication.md)", `readout` this file and `recorded_at` 2026-12-07, and `supersession.ticket` R8.22a where it supersedes.
+
+### The corrected card and DS-4
+
+- Card: `docs/results/dataset/2026-12-07-dataset-card.md` (sha256 `39d675b20d4980139ab8766cdbdb499082efa01e8fe546c1b17243bfd6164b2b`, 8,040 bytes, git blob `ef38943d3d514512b88dc655766cf7b2271e9c16`); its status line reads `removal{GATE-G42 2026-12-04T21:15:07Z}`, the status DS-0c and DS-0d carry. The 2026-12-04 card is unchanged and stays the record of what DS-1 uploaded.
+- DS-4 ran 2026-12-07T19:18:32Z under the per-act confirmation of 2026-12-07T19:17:35Z; its act rows and act lines are in `docs/build/readouts/GATE-G42.md` § "Card correction acts DS-4 and DS-4R" (cited here, not repeated). Result: R3 = `a1dc23f6b434b39a9580fbffb47fb3c56229eaae`; `verify` reads `archive_verified` with read-back sha256 `39d675b20d4980139ab8766cdbdb499082efa01e8fe546c1b17243bfd6164b2b`; tree diff R2→R3 = {README.md modified}; `cardData.license` = `other`; receipts `docs/build/reports/archive/2026-12-07-launch-ds4-upload.json` and `docs/build/reports/archive/2026-12-07-launch-ds4-verify.json`. DS-4R not run.
+
+### Dataset scans
+
+- DS-0c (pre-act rescan of R2, the scan the card cites; REQ-LB-331): `docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json` (sha256 `59181e67a04e606a3860a59b80f7cf989bf77de5150ba91e3dfed9e843e870e7`; API head R2 `18191dc1`; base DS-0b; delta {}).
+- DS-0d (delta scan after DS-4): `docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json` (sha256 `4a375088405ee5b4a215f78c2c6eabe990571036e3a4b2e107b68e15071ba2cc`; API head R3 `a1dc23f6`; base DS-0c; delta {README.md modified}; README.md scanned, 0 hits; census raw_receipts 0, store_segment 0).
+- Every draft: revision R3, `secret_scan_ref` = `contamination_scan_ref` = DS-0d; `scan_refs` add DS-0c and DS-0d after R8.22's three dataset records; `dataset_card_ref` = the corrected card.
+- Ruling record both scans pin: `docs/build/reports/dataset-acts/2026-12-07-req-xh-105-ruling.json` (sha256 `a771f54237c26f0fd1de04be0668ce0ba94812a85c66a9b1a619d80a91c9ce5b`).
+
+### Per-unit change against R8.22's drafts
+
+A member-by-member JSON diff of each new draft against R8.22's draft of the same unit:
+
+- all five units: `dataset.revision` `18191dc1…` → `a1dc23f6…`; `dataset.secret_scan_ref` and `dataset.contamination_scan_ref` DS-0b → DS-0d; `dataset_card_ref` the 2026-12-04 card (`14ca1e92…`) → the corrected card (`39d675b2…`); `scan_refs` gain DS-0c (`59181e67…`) and DS-0d (`4a375088…`) at the end.
+- phase-2, phase-3, phase-4 also: `supersession.ticket` R8.22 → R8.22a, and the dataset clause of `supersession.reason`, the rest of each reason byte-unchanged:
+  - before: "the dataset pin moves to the revision after the GATE-G42 dataset acts (DS-1 card upload, DS-3 removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling), whose DS-0b delta scan is both scan references (RC-2)"
+  - after: "the dataset pin moves to revision R3 (a1dc23f6), the head after the card-correction act DS-4 (R8.22a), which followed the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) and replaced the uploaded card with one that states that ruling; its DS-0d delta scan is both scan references (RC-2)"
+- external and spend: nothing else. No input, `inputs_digest`, page, label or supersedes value changed.
+
+### Internal overlay preview tree sha256 (re-read)
+
+`python3 scripts/site/build.py --inputs-overlay scripts/site/fixtures/overlay-lp1.json --out <scratch>` at `dbc2fa09` → 67 pages, tree sha256 `3ecbcaf8c77e1ffb178835139cd8e9d77f4155a68c6a5d89ea44fdac50011e33` (read 2026-12-07T19:27:22Z). It differs from Item 2's `b64f0b0d…` only by the source commit the pages stamp (the calibration footer and the packet links): rebuilt at R8.22's `7c1a8e22` the tree reproduces `b64f0b0d…`, and with the 12-hex source-commit stamps normalized the trees at `7c1a8e22` and at this row's `a4a0b007` are equal page for page. The pages do not render the dataset card or the drafts. The public profile's tree stays with R8.23 (DF-R8.22-2, GATE DECISIONS 2026-12-07T17:58:55Z). Layer: engineered (internal preview).
+
+### Checker transcript (REQ-LB-321)
+
+Run at `dbc2fa09` 2026-12-07T19:27:19Z–19:37:18Z (tools, plan, drafts and records committed; this section not yet committed). An earlier run at `a4a0b007` stopped on one red line, `test_sitedata.py` [code-audit], which flagged list addition in the new ruling codec; dbc2fa09 fixed it and this run is complete; each line: start UTC, exit, command. `check-ci-gating.sh` is not required (`ci.yml` unchanged).
+
+```
+2026-12-07T19:27:19Z exit=0 :: bash scripts/check-site.sh
+2026-12-07T19:27:22Z exit=0 :: bash scripts/check-site.sh --head
+2026-12-07T19:27:39Z exit=0 :: bash scripts/check-site.sh --profile public
+2026-12-07T19:27:43Z exit=0 :: bash scripts/check-site.sh --profile public --head
+2026-12-07T19:27:58Z exit=0 :: bash scripts/check-publication.sh
+2026-12-07T19:27:59Z exit=0 :: python3 scripts/site/tests/test_charts.py
+2026-12-07T19:28:00Z exit=0 :: python3 scripts/site/tests/test_dataset_scan.py
+2026-12-07T19:28:01Z exit=0 :: python3 scripts/site/tests/test_external.py
+2026-12-07T19:28:06Z exit=0 :: python3 scripts/site/tests/test_extpages.py
+2026-12-07T19:28:12Z exit=0 :: python3 scripts/site/tests/test_fp_seal.py
+2026-12-07T19:28:12Z exit=0 :: python3 scripts/site/tests/test_glossary.py
+2026-12-07T19:28:13Z exit=0 :: python3 scripts/site/tests/test_mint.py
+2026-12-07T19:28:21Z exit=0 :: python3 scripts/site/tests/test_phase2.py
+2026-12-07T19:28:23Z exit=0 :: python3 scripts/site/tests/test_phase2b.py
+2026-12-07T19:28:24Z exit=0 :: python3 scripts/site/tests/test_phase34.py
+2026-12-07T19:28:36Z exit=0 :: python3 scripts/site/tests/test_phase4c.py
+2026-12-07T19:28:45Z exit=0 :: python3 scripts/site/tests/test_phasepages.py
+2026-12-07T19:28:46Z exit=0 :: python3 scripts/site/tests/test_publication_relocations.py
+2026-12-07T19:28:47Z exit=0 :: python3 scripts/site/tests/test_reader.py
+2026-12-07T19:28:50Z exit=0 :: python3 scripts/site/tests/test_records.py
+2026-12-07T19:28:53Z exit=0 :: python3 scripts/site/tests/test_scope.py
+2026-12-07T19:28:53Z exit=0 :: python3 scripts/site/tests/test_sentences.py
+2026-12-07T19:28:53Z exit=0 :: python3 scripts/site/tests/test_site.py
+2026-12-07T19:28:54Z exit=0 :: python3 scripts/site/tests/test_sitedata.py
+2026-12-07T19:28:54Z exit=0 :: python3 scripts/site/tests/test_sitepages.py
+2026-12-07T19:28:56Z exit=0 :: python3 scripts/site/tests/test_tokens.py
+2026-12-07T19:28:57Z exit=0 :: python3 scripts/site/tests/test_units.py
+2026-12-07T19:29:00Z exit=0 :: python3 scripts/site/tests/test_verify_deploy.py
+2026-12-07T19:29:12Z exit=0 :: python3 scripts/spend/spend_summary.py --check
+2026-12-07T19:29:12Z exit=0 :: python3 scripts/external/hf_reference.py --check-offline
+2026-12-07T19:29:12Z exit=0 :: python3 scripts/external/hf_reference_v2.py --check-offline
+2026-12-07T19:29:13Z exit=0 :: python3 scripts/external/gap_extract.py --check-manifests
+2026-12-07T19:29:13Z exit=0 :: python3 scripts/external/gap_analysis.py --check
+2026-12-07T19:29:14Z exit=0 :: python3 scripts/dataset-scan.py --check
+2026-12-07T19:29:15Z exit=0 :: python3 scripts/site/build.py --check
+2026-12-07T19:29:15Z exit=0 :: bash scripts/ci/test-check-publication.sh
+2026-12-07T19:29:26Z exit=0 :: bash scripts/ci/test-check-site.sh
+2026-12-07T19:37:15Z exit=0 :: python3 scripts/site/mint-publication.py docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json --check docs/build/reports/lp1/drafts-r8.22a
+2026-12-07T19:37:15Z exit=0 :: python3 scripts/claims/register.py --check
+2026-12-07T19:37:15Z exit=0 :: bash scripts/check-living-docs.sh
+2026-12-07T19:37:18Z exit=1 :: target/debug/hh-secret-scan scan docs/build/reports/lp1/drafts-r8.22a/external-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-2-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-3-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-4-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/spend-2026-12-07.json docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json
+2026-12-07T19:37:18Z exit=0 :: target/debug/hh-secret-scan scan --fixture-registry scripts/secret-scan/benchmark-fixtures.json docs/build/reports/lp1/drafts-r8.22a/external-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-2-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-3-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/phase-4-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a/spend-2026-12-07.json docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a.json docs/results/dataset/2026-12-07-dataset-card.md docs/build/reports/dataset-acts/2026-12-07-req-xh-105-ruling.json
+```
+
+Every line exits 0 except the first secret-scan line (exit 1). Its 90 hits are 45 in DS-0c and 45 in DS-0d, all pattern `hf_token`, and all match detector and class label strings; both records carry the same five distinct label names, with the same counts, as the DS-0b record Item 2's transcript explains. No token value. The last line scans the five drafts, the plan, the corrected card and the ruling record with the fixture registry and exits 0. `test_mint.py` runs 22 legs (22 ok, the new [ruled] leg among them); the `test-check-site.sh` and `test-check-publication.sh` mutation batteries report OK.
+
+<!-- agent-drafted:begin sha256=17a1050c1e30cc2952928e58af5b86af0cb27ae04af6a42527fb9f3a934f0434 -->
+**Agent-drafted summary (not a decision).** R8.22a corrected the dataset card that DF-R8.22-1 named. The scanner now reads REQ-XH-105's status from a committed record of the GATE-G42 removal ruling, so the scans and the card state `removal{GATE-G42 2026-12-04T21:15:07Z}` instead of `pending_ruling`. The new card says the 362 raw_receipts and store_segment files are gone from `main` and that the two earlier revisions still serve them.
+
+After your per-act confirmation, DS-4 uploaded the card as `README.md` (R3 `a1dc23f6`, `archive_verified`, only `README.md` changed); DS-4R was not needed. DS-0d scanned R3 (README.md clean; census 0 and 0).
+
+The five drafts were re-minted from a plan that differs from R8.22's only in the dataset pin, the scan references, the card, the ticket and one clause of three reasons. Decision 1 now refers to the table in this section, not to Item 1's table; R8.23 lands these bytes.
+<!-- agent-drafted:end -->
+
+### Decisions requested (supersedes the list above)
+
+1. REQ-LB-318: authorize the five re-minted drafts, by the sha256 in this section's records table, for R8.23 to land byte-equal — or redirect.
+2. REQ-LB-343, DF-R8.22-2 (the public preview tree sha256): already ruled, GATE DECISIONS 2026-12-07T17:58:55Z "R8.23 appends it (Recommended)"; listed for completeness.
+3. DF-R8.22-1 (the card's REQ-XH-105 status): dispositioned by the 2026-12-07T17:58:55Z pre-authorization "Insert row before GATE-G43 (Recommended)" and discharged by R8.22a (the corrected card above, uploaded by DS-4); listed for completeness.
+4. ADR-0463 decisions 3, 10, 11 and the sentence wording: acknowledge — or redirect (unchanged).
+
+## Card marker (DS-5) — appended by R8.22a 2026-12-07T21:33:08Z   <!-- dated append; nothing above is edited or deleted -->
+
+Appended by R8.22a (claude-code/claude-opus-5-5/subagent) under the operator ruling "Bind numbers, DS-5 (Recommended)" (GATE DECISIONS 2026-12-07T20:28:05Z; ADR-0480). `Status:` stays PENDING and nothing above is edited. **For the decision, this section supersedes the records table, card, scans and decisions list of the section "Card correction (DF-R8.22-1) — appended by R8.22a 2026-12-07T19:37:40Z", and with it Item 1's table and Item 2's card and scan lines.** The first R8.22a drafts (`docs/build/reports/lp1/drafts-r8.22a/`) and R8.22's (`docs/build/reports/lp1/drafts/`) stay as records and are not landed. R8.23 lands only the bytes in the table below.
+
+### Records (supersedes every records table above)
+
+Minted by `python3 scripts/site/mint-publication.py docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json --write docs/build/reports/lp1/drafts-r8.22a-ds5` from the path-only plan `docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json` (sha256 `53c9686eaafcfc0c383f15fdb897e19e47f95b195a069690a5dd393ef44c083c`); `--check` re-mints the same bytes (transcript below). Layer: engineered (drafts; nothing published).
+
+| landing path | draft path | sha256 | bytes | supersedes |
+|---|---|---|---|---|
+| `docs/results/publication/phase-2-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a-ds5/phase-2-2026-12-07.json` | `cb75ad09f425d0ef2074f2cebdec540ae096652fe91a1a90c56a561396ef0050` | 5497 | `phase-2-2026-11-20-flip.json` |
+| `docs/results/publication/phase-3-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a-ds5/phase-3-2026-12-07.json` | `67c1e235b0d672b855d3018a53e447a87cebd3b1b3f0c53ca1bc81cbc4e626a5` | 5252 | `phase-3-2026-11-20-flip.json` |
+| `docs/results/publication/phase-4-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a-ds5/phase-4-2026-12-07.json` | `40b8c05a6d4dd9f88f10133ca28d05a99178cd0f1ba7e73afba9744ba7302039` | 6971 | `phase-4-2026-11-28.json` |
+| `docs/results/publication/external-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a-ds5/external-2026-12-07.json` | `dcf890048d37eac9f12b241bc0d0f3dda99ba35ae19faf734e427693e994fb4e` | 2504 | none (first record of the unit) |
+| `docs/results/publication/spend-2026-12-07.json` | `docs/build/reports/lp1/drafts-r8.22a-ds5/spend-2026-12-07.json` | `afe390cab293e15670275776922c33bb8d22368bdc1ceeb62fb58f5341c82afb` | 2175 | none (first record of the unit) |
+
+Phase-1 is not re-minted. Each draft supersedes the same head as before, carries `gate_row` "370 GATE-G43 (370_GATE-G43__lp1-publication.md)", `readout` this file and `recorded_at` 2026-12-07, and `supersession.ticket` R8.22a where it supersedes.
+
+### The marked card and DS-5
+
+- Card: `docs/results/dataset/2026-12-07-dataset-card.md` (sha256 `878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0`, 8,070 bytes, git blob `45bdb79c2e468635586c3e5e8d63c5f2dca34879`). It is the DS-4 card (`39d675b2…`, 8,040 bytes) plus one marker, ` <!-- cl:NR-07,NR-08,NR-09 -->`, at the end of paragraph 16. NR-07 reads the DS-0c scan's file count and role census, NR-08 the DS-0 R0 census of the two removed roles, NR-09 the length of the DS-3 receipt's file list (`count` derivation; ADR-0480). `bash scripts/ci/test-check-claims-trace.sh` passes.
+- DS-5 ran 2026-12-07T21:03:31Z under the per-act confirmation of 2026-12-07T21:00:01Z; its act rows and act lines are in `docs/build/readouts/GATE-G42.md` § "Card marker act DS-5 and DS-5R" (cited here, not repeated). Result: R4 = `8803d5ef8b261931673f4dcb6ec2159ef4af6603`; `verify` reads `archive_verified` with read-back sha256 `878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0`; tree diff R3→R4 = {README.md modified} (1,146 files); `cardData.license` = `other`; receipts `docs/build/reports/archive/2026-12-07-launch-ds5-upload.json` and `docs/build/reports/archive/2026-12-07-launch-ds5-verify.json`. DS-5R not run.
+
+### Dataset scans
+
+- DS-0e (delta scan after DS-5): `docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json` (sha256 `d922240922b0f97f518a864f8dfb90cc035cba6e3cc7a6c8187f56af35eb609c`; API head R4 `8803d5ef`; base DS-0d; delta {README.md modified}; README.md scanned, 0 hits; census raw_receipts 0, store_segment 0; the ruled status, pinned to the ruling record).
+- Every draft: revision R4, `secret_scan_ref` = `contamination_scan_ref` = DS-0e; `scan_refs` add DS-0e after the five dataset records of the first R8.22a set; `dataset_card_ref` = the marked card.
+
+### Per-unit change against the first R8.22a drafts
+
+A member-by-member JSON diff of each new draft against the same unit in `drafts-r8.22a/`:
+
+- all five units: `dataset.revision` `a1dc23f6…` → `8803d5ef…`; `dataset.secret_scan_ref` and `dataset.contamination_scan_ref` DS-0d → DS-0e; `dataset_card_ref.sha256` `39d675b2…` → `878b92cc…` (same path); `scan_refs` gain DS-0e (`d9222409…`) at the end.
+- phase-2, phase-3, phase-4 also: the dataset clause of `supersession.reason`, the rest of each reason byte-unchanged:
+  - before: "the dataset pin moves to revision R3 (a1dc23f6), the head after the card-correction act DS-4 (R8.22a), which followed the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) and replaced the uploaded card with one that states that ruling; its DS-0d delta scan is both scan references (RC-2)"
+  - after: "the dataset pin moves to revision R4 (8803d5ef), the head after the R8.22a card acts: DS-4 replaced the card uploaded by the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) with one that states that ruling, and DS-5 added the claims marker that binds its counts; its DS-0e delta scan is both scan references (RC-2)"
+- external and spend: nothing else. No input, `inputs_digest`, page, label, ticket or supersedes value changed.
+
+### Internal overlay preview tree sha256 (re-read)
+
+`python3 scripts/site/build.py --inputs-overlay scripts/site/fixtures/overlay-lp1.json --out <scratch>` at `cb3beb8f` → 67 pages, tree sha256 `36837ecc2748366e54d6d7b292567198a17b43fa6c4d713dd4804dc62ab86219` (read 2026-12-07T21:05:23Z). It differs from the first R8.22a section's `3ecbcaf8…` only by the source commit the pages stamp: rebuilt at `dbc2fa09` the tree reproduces `3ecbcaf8…`, and with the 12-hex source-commit stamps normalized the two trees are equal page for page. The pages do not render the dataset card or the drafts. The public profile's tree stays with R8.23 (DF-R8.22-2). Layer: engineered (internal preview).
+
+### Checker transcript (REQ-LB-321)
+
+Run at `cb3beb8f` 2026-12-07T21:05:21Z–21:33:01Z (tools, plan, drafts and records committed; this section not yet committed). The list is the first R8.22a section's, with the plan and drafts of this section, plus `scripts/claims/tests/test_claims.py` and `scripts/ci/test-check-claims-trace.sh`, which R8.22's list omitted. Each line: start UTC, exit, command.
+
+```
+2026-12-07T21:05:21Z exit=0 :: bash scripts/check-site.sh
+2026-12-07T21:05:27Z exit=0 :: bash scripts/check-site.sh --head
+2026-12-07T21:06:10Z exit=0 :: bash scripts/check-site.sh --profile public
+2026-12-07T21:06:18Z exit=0 :: bash scripts/check-site.sh --profile public --head
+2026-12-07T21:06:51Z exit=0 :: bash scripts/check-publication.sh
+2026-12-07T21:06:53Z exit=0 :: python3 scripts/site/tests/test_charts.py
+2026-12-07T21:06:54Z exit=0 :: python3 scripts/site/tests/test_dataset_scan.py
+2026-12-07T21:06:57Z exit=0 :: python3 scripts/site/tests/test_external.py
+2026-12-07T21:07:17Z exit=0 :: python3 scripts/site/tests/test_extpages.py
+2026-12-07T21:07:36Z exit=0 :: python3 scripts/site/tests/test_fp_seal.py
+2026-12-07T21:07:36Z exit=0 :: python3 scripts/site/tests/test_glossary.py
+2026-12-07T21:07:37Z exit=0 :: python3 scripts/site/tests/test_mint.py
+2026-12-07T21:08:03Z exit=0 :: python3 scripts/site/tests/test_phase2.py
+2026-12-07T21:08:08Z exit=0 :: python3 scripts/site/tests/test_phase2b.py
+2026-12-07T21:08:09Z exit=0 :: python3 scripts/site/tests/test_phase34.py
+2026-12-07T21:08:36Z exit=0 :: python3 scripts/site/tests/test_phase4c.py
+2026-12-07T21:08:57Z exit=0 :: python3 scripts/site/tests/test_phasepages.py
+2026-12-07T21:09:01Z exit=0 :: python3 scripts/site/tests/test_publication_relocations.py
+2026-12-07T21:09:04Z exit=0 :: python3 scripts/site/tests/test_reader.py
+2026-12-07T21:09:14Z exit=0 :: python3 scripts/site/tests/test_records.py
+2026-12-07T21:09:18Z exit=0 :: python3 scripts/site/tests/test_scope.py
+2026-12-07T21:09:19Z exit=0 :: python3 scripts/site/tests/test_sentences.py
+2026-12-07T21:09:21Z exit=0 :: python3 scripts/site/tests/test_site.py
+2026-12-07T21:09:23Z exit=0 :: python3 scripts/site/tests/test_sitedata.py
+2026-12-07T21:09:25Z exit=0 :: python3 scripts/site/tests/test_sitepages.py
+2026-12-07T21:09:32Z exit=0 :: python3 scripts/site/tests/test_tokens.py
+2026-12-07T21:09:32Z exit=0 :: python3 scripts/site/tests/test_units.py
+2026-12-07T21:09:45Z exit=0 :: python3 scripts/site/tests/test_verify_deploy.py
+2026-12-07T21:10:10Z exit=0 :: python3 scripts/spend/spend_summary.py --check
+2026-12-07T21:10:10Z exit=0 :: python3 scripts/external/hf_reference.py --check-offline
+2026-12-07T21:10:11Z exit=0 :: python3 scripts/external/hf_reference_v2.py --check-offline
+2026-12-07T21:10:13Z exit=0 :: python3 scripts/external/gap_extract.py --check-manifests
+2026-12-07T21:10:13Z exit=0 :: python3 scripts/external/gap_analysis.py --check
+2026-12-07T21:10:16Z exit=0 :: python3 scripts/dataset-scan.py --check
+2026-12-07T21:10:19Z exit=0 :: python3 scripts/site/build.py --check
+2026-12-07T21:10:19Z exit=0 :: bash scripts/ci/test-check-publication.sh
+2026-12-07T21:10:45Z exit=0 :: bash scripts/ci/test-check-site.sh
+2026-12-07T21:31:45Z exit=0 :: python3 scripts/site/mint-publication.py docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json --check docs/build/reports/lp1/drafts-r8.22a-ds5
+2026-12-07T21:31:46Z exit=0 :: python3 scripts/claims/register.py --check
+2026-12-07T21:31:46Z exit=0 :: python3 scripts/claims/tests/test_claims.py
+2026-12-07T21:31:46Z exit=0 :: bash scripts/ci/test-check-claims-trace.sh
+2026-12-07T21:32:58Z exit=0 :: bash scripts/check-living-docs.sh
+2026-12-07T21:33:01Z exit=1 :: target/debug/hh-secret-scan scan docs/build/reports/lp1/drafts-r8.22a-ds5/external-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-2-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-3-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-4-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/spend-2026-12-07.json docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json
+2026-12-07T21:33:01Z exit=0 :: target/debug/hh-secret-scan scan --fixture-registry scripts/secret-scan/benchmark-fixtures.json docs/build/reports/lp1/drafts-r8.22a-ds5/external-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-2-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-3-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/phase-4-2026-12-07.json docs/build/reports/lp1/drafts-r8.22a-ds5/spend-2026-12-07.json docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json docs/results/dataset/2026-12-07-dataset-card.md docs/build/reports/dataset-acts/2026-12-07-req-xh-105-ruling.json
+```
+
+Every line exits 0 except the first secret-scan line (exit 1). Its hits are all `hf_token` label strings in the three dataset scan records DS-0c, DS-0d and DS-0e (45 each), the same five label names and counts as DS-0b; no token value. The last line scans the five drafts, the plan, the marked card and the ruling record with the fixture registry and exits 0.
+
+<!-- agent-drafted:begin sha256=a149324a0ea016ff3d09f98564ae49b8c53d22be6d8060322c72860c5652137f -->
+**Agent-drafted summary (not a decision).** The first corrected card failed the claims check in CI: its paragraph on the removal states counts (287, 75, 1,146, 244, 55, four 0s, 362) that no claim bound. Under your ruling "Bind numbers, DS-5", three NR rows now read each count from committed records (the DS-0c scan, the DS-0 census and the DS-3 receipt), and one invisible marker at the end of that paragraph binds them; no word of the card changed.
+
+After your per-act confirmation, DS-5 uploaded the marked card (R4 `8803d5ef`, `archive_verified`, only `README.md` changed); DS-5R was not needed. DS-0e scanned R4 (README.md clean; census 0 and 0).
+
+The five drafts were re-minted once more; against the first R8.22a set only the dataset revision, the scan references, the card's sha256 and one clause of three reasons changed. Decision 1 now refers to the table in this section; R8.23 lands these bytes.
+<!-- agent-drafted:end -->
+
+### Decisions requested (supersedes both lists above)
+
+1. REQ-LB-318: authorize the five drafts of `drafts-r8.22a-ds5`, by the sha256 in this section's records table, for R8.23 to land byte-equal — or redirect.
+2. REQ-LB-343, DF-R8.22-2 (the public preview tree sha256): already ruled, GATE DECISIONS 2026-12-07T17:58:55Z "R8.23 appends it (Recommended)"; listed for completeness.
+3. DF-R8.22-1 (the card's REQ-XH-105 status): discharged by R8.22a (DS-4, then DS-5 for the claims marker under the 2026-12-07T20:28:05Z ruling); listed for completeness.
+4. ADR-0463 decisions 3, 10, 11 and the sentence wording: acknowledge — or redirect (unchanged).
+
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->

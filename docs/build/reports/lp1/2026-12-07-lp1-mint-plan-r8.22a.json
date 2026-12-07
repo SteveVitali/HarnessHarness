@@ -1,0 +1,120 @@
+{
+ "batch": "LP1 (batch 1)",
+ "dataset": {
+  "card": "docs/results/dataset/2026-12-07-dataset-card.md",
+  "revision": "a1dc23f6b434b39a9580fbffb47fb3c56229eaae",
+  "scan": "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json",
+  "scan_refs": [
+   "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+   "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json"
+  ]
+ },
+ "gate": "GATE-G43",
+ "gate_row": "370 GATE-G43 (370_GATE-G43__lp1-publication.md)",
+ "labels": {
+  "evidence_class": "recorded execution",
+  "outside_verified": false
+ },
+ "overlay": "scripts/site/fixtures/overlay-lp1.json",
+ "readout": "docs/build/readouts/GATE-G43.md",
+ "recorded_at": "2026-12-07",
+ "retire": [
+  "p2-pilot",
+  "p2-quote",
+  "p2-index"
+ ],
+ "schema": "hh-site-mint-plan/1",
+ "ticket": "R8.22a",
+ "units": {
+  "external": {
+   "pages": [
+    "/external/"
+   ],
+   "supersedes": null
+  },
+  "phase-2": {
+   "pages": [
+    "/phase-2/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-11-19-fp-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+    "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+   ],
+   "supersedes": "phase-2-2026-11-20-flip.json",
+   "supersession": {
+    "corrections": [
+     "docs/build/reports/2026-11-30-launch-record-corrections.md",
+     "docs/build/reports/2026-12-01-launch-record-corrections.md"
+    ],
+    "reason": "GATE-G43 (LP1) batch-1 supersession: the phase-2 input set drops the three fixture inputs p2-pilot, p2-quote and p2-index (Q-L19) and adds the method pre-registration p2-prereg and the per-task outcome records p2-w4-outcomes and p2-w4x-outcomes (REQ-LB-303); the dataset pin moves to revision R3 (a1dc23f6), the head after the card-correction act DS-4 (R8.22a), which followed the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) and replaced the uploaded card with one that states that ruling; its DS-0d delta scan is both scan references (RC-2); scan_refs pin the committed bytes of each named file, so the flagged-review pin is 64 hex (RC-1) and the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z)",
+    "review": {
+     "readout": "docs/build/readouts/HUMAN-H20.md",
+     "record": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+    }
+   }
+  },
+  "phase-3": {
+   "pages": [
+    "/phase-3/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-11-19-fp-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+    "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+   ],
+   "supersedes": "phase-3-2026-11-20-flip.json",
+   "supersession": {
+    "corrections": [
+     "docs/build/reports/2026-11-30-launch-record-corrections.md",
+     "docs/build/reports/2026-12-01-launch-record-corrections.md"
+    ],
+    "reason": "GATE-G43 (LP1) correction-only supersession: the phase-3 input set is unchanged, and p3-l1 is pinned at its current reports/l1/ path with the same bytes (RC-7); the dataset pin moves to revision R3 (a1dc23f6), the head after the card-correction act DS-4 (R8.22a), which followed the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) and replaced the uploaded card with one that states that ruling; its DS-0d delta scan is both scan references (RC-2); scan_refs pin the committed bytes of each named file, so the flagged-review pin is 64 hex (RC-1) and the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z)",
+    "review": {
+     "readout": "docs/build/readouts/HUMAN-H20.md",
+     "record": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+    }
+   }
+  },
+  "phase-4": {
+   "pages": [
+    "/phase-4/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-11-19-fp-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+    "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+   ],
+   "supersedes": "phase-4-2026-11-28.json",
+   "supersession": {
+    "corrections": [
+     "docs/build/reports/2026-11-30-launch-record-corrections.md",
+     "docs/build/reports/2026-12-01-launch-record-corrections.md",
+     "docs/build/reports/2026-12-02-launch-record-corrections.md"
+    ],
+    "reason": "GATE-G43 (LP1) batch-1 supersession: the phase-4 input set adds p4c-prereg, p4-levels-gen3, p4x-selection, p4x-exploration, p4-activation-refold, p4c-completion-auth and the P4-C window record p4c-window-r5c (REQ-LB-304, Q-L32); the dataset pin moves to revision R3 (a1dc23f6), the head after the card-correction act DS-4 (R8.22a), which followed the GATE-G42 dataset acts DS-1 (card upload) and DS-3 (removal of the raw_receipts and store_segment members under the REQ-XH-105 removal ruling) and replaced the uploaded card with one that states that ruling; its DS-0d delta scan is both scan references (RC-2); scan_refs pin the committed bytes of each named file, so the flagged-review pin is 64 hex (RC-1) and the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z). Correction of the superseded record's reason (RC-8, Q-L54): the hf_-prefixed value in the uploaded p4c run-root tree is the planted Terminal-Bench 2.1 sanitize-git-repo fixture FAKE_HUGGINGFACE_TOKEN_2, byte-identical to the upstream fixture value (28 of 34 occurrences equal it; the other 6 are byte-prefix truncations of it); it is a public benchmark fixture, so there is no rotation and no purge (LEDGER dated correction 2026-11-30T18:09:36Z; REQ-LE-001). The p4c-window-r5c pin is its committed bytes, as RC-14 records"
+   }
+  },
+  "spend": {
+   "pages": [
+    "/spend/"
+   ],
+   "supersedes": null
+  }
+ }
+}

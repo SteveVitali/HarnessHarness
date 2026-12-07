@@ -1,0 +1,24 @@
+{
+ "dataset": {
+  "public_release": "docs/build/readouts/GATE-G42.md#DS-5",
+  "repo": "SteveVitali/harnessharness-archive",
+  "revision": "a1dc23f6b434b39a9580fbffb47fb3c56229eaae",
+  "visibility": "public"
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "role": "dataset_card",
+   "src": "/private/tmp/hh-ds5/stage/README.md"
+  }
+ ],
+ "harvest": {
+  "manifest": "/private/tmp/hh-ds5/manifest.sha256",
+  "root": "/private/tmp/hh-ds5/stage"
+ },
+ "index": "docs/build/reports/dataset-acts/2026-12-07-ds5-index.json",
+ "phase": "launch",
+ "schema": "hh-archive-upload-decl/1",
+ "ticket": "R8.22a",
+ "window": "ds5"
+}

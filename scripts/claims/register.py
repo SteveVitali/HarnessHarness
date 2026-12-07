@@ -33,7 +33,7 @@ SURFACES = ("readme", "reader", "write_up", "kit", "dataset_card",
             "github_description", "site", "post")
 KIT_KINDS = ("kit", "github_description", "post")
 DERIVATIONS = ("verbatim", "D-2.pct", "D-2.pts", "D-2.usd", "D-2.p",
-               "phase-number")
+               "phase-number", "count")  # count: R8.22a, ADR-0480
 _HEX = re.compile(r"^[0-9a-f]{64}$")
 
 
