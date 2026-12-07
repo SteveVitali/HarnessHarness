@@ -123,6 +123,11 @@ M=$(seed nr); rm "$M/docs/build/reports/launch/"*-line-census.json
 expect_leg untraced "NR numeral without its record (REQ-LE-111)" "$M"
 M=$(seed recompute); edit "$M/docs/launch/kit.md" 's.replace("1,262 files", "1,263 files")'
 expect_leg recompute "NR value off by one" "$M"
+C=docs/results/dataset/2026-12-07-dataset-card.md  # R8.22a (ADR-0480): the card's NR rows
+M=$(seed cardcount); edit "$M/$C" 's.replace("the 362 removed", "the 363 removed")'
+expect_leg recompute "card count off by one (NR-09, count derivation)" "$M"
+M=$(seed cardmark); edit "$M/$C" 's.replace(" <!-- cl:NR-07,NR-08,NR-09 -->", "")'
+expect_leg untraced "card counts without their marker" "$M"
 M=$(seed wrong); edit "$M/docs/launch/kit.md" 's.replace("unchanged. <!-- cl:CL-15 -->", "unchanged. <!-- cl:CL-13 -->")'
 expect_leg recompute "40% bound to the wrong claim (REQ-LE-119)" "$M"
 M=$(seed head); edit "$M/docs/launch/kit.md" 's.replace("The Rust sources span", "# The Rust sources span")'

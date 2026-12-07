@@ -1,0 +1,13 @@
+{
+ "artifacts": [
+  {
+   "bytes": 8070,
+   "path": "README.md",
+   "sha256": "878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0",
+   "upload": "archived"
+  }
+ ],
+ "attempts": [],
+ "card": "docs/results/dataset/2026-12-07-dataset-card.md",
+ "note": "DS-5 read-back index: the one uploaded member and the marked card's bytes (the corrected card plus its claims marker; ADR-0480)"
+}

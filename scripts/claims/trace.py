@@ -139,6 +139,8 @@ class Audit(object):
         return out
 
     def _derive(self, v, der):
+        if der == "count":  # a list's length (R8.22a; ADR-0480)
+            return str(len(v)) if isinstance(v, list) else ""
         if not isinstance(v, (int, str)) or isinstance(v, bool):
             return ""
         if der == "phase-number":  # "phase-4" → "4" (R8.21d; ADR-0477)
