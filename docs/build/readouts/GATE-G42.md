@@ -191,3 +191,4 @@ Order: DS-0c (done before this append, read-only) → the per-act confirmation �
 
 - **act-frozen** act: DS-4 · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-07-ds4-decl.json`
 - **act-frozen** act: DS-4R · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-07-ds4r-decl.json`
+- **act-confirmation** acts: DS-4, DS-4R · utc: 2026-12-07T19:17:35Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog · verbatim: "Confirm DS-4 and DS-4R (Recommended)" · verbatim_sha256: aa0966cd89de6d20809b8a6d70093afca8737d0b6d8f39c50f7266e539a914b6
