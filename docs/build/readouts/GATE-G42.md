@@ -232,3 +232,4 @@ Order: the per-act confirmation → DS-5 → its `verify` and tree reads → DS-
 
 - **act-frozen** act: DS-5 · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-07-ds5-decl.json`
 - **act-frozen** act: DS-5R · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-07-ds5r-decl.json`
+- **act-confirmation** acts: DS-5, DS-5R · utc: 2026-12-07T21:00:01Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog · verbatim: "Confirm DS-5 and DS-5R (Recommended)" · verbatim_sha256: 3442a12ad462dc1afd357922ab5fe4f9403a2dac047e0059ee1f7088e39e138a
