@@ -35,7 +35,6 @@ A history region (<!-- history:begin/end -->) is a dated record inside a
 living page: lexicon, jargon, numbers, commands and the unmarked-statement
 check skip it (§D5 rule 11). Exit 0 green, 1 a leg failed, 2 usage.
 """
-import hashlib
 import json
 import os
 import re
@@ -49,13 +48,13 @@ for _p in (CODE, CODE / "claims", CODE / "site"):
     sys.path.insert(0, str(_p))
 import clidispatch  # noqa: E402
 import numerals as N  # noqa: E402
+from histpin import (HIST, HISTORY_AT, HISTORY_SHA, dated_heads,  # noqa: E402
+                     history_paras, region_lines, sha)
 import trace as TR  # noqa: E402
 from hhsite import docblocks, sentences  # noqa: E402
 
 LEGS = ("scope", "lexicon", "jargon", "numbers", "commands", "anchors",
         "diagrams", "history", "quotes", "results")
-HIST = re.compile(r"<!--\s*history:begin\s*-->.*?<!--\s*history:end\s*-->",
-                  re.S)
 QUOTE = re.compile(r"<!--\s*quote:([^#\s]+)#(\S*?):begin\s*-->(.*?)"
                    r"<!--\s*quote:end\s*-->", re.S)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
@@ -91,23 +90,8 @@ SVG_MAX = 60 * 1024
 CLASSES_RS = "crates/hh-ledger/src/classes.rs"  # CC10: the class table
 CLASS_TOKEN = re.compile(r"(?<![\w.-])[a-z_]+(?:\.[a-z_]+)+(?![\w-])")
 TERMS_PAGES = ("docs/concepts.md",)  # note 52 §D3.1 acceptance
-# REQ-LC-218: the dated paragraphs of docs/status.md at 844f199d (L10–38,
-# L94–209), in order; re-derived from the blob whenever history is present
-HISTORY_AT = ("844f199d", "docs/status.md", ((10, 38), (94, 209)))
-HISTORY_SHA = (
-    "67a6056e71989d189633e408f776b0b694656372f270f413770135a54204d7f0",
-    "74144e9b4879ffc85123d30a3e7d520d28f4e03200370b74cc2f5b365d66ee89",
-    "8a22b2d2090d743cb9f3803fcc691acffabd56a6fb55b1a1460c5291f7740873",
-    "b72cfdf990073561b21336942c54e952b6ce366c47d8f400b66af7384889af9a",
-    "6a00a3f1ece13546fe092725dc11d8ac638fdffd1c47fc1110dded3d9dad81fc",
-    "302d851837e8ddfcc5198b3723b10dec551321ae7f78ea2b4d62c9a8b4c424b3",
-    "9f6de1eb0c123c72bb2287d0d554ef9382dba0daa1c1f60f4ea2c804d314f650",
-    "e051167e4025b6620b6fe9891a061b45bd413aa9e512c3b2851bd6fd37f53fa3",
-    "327d60d020f051473ca65fc7a268c95069f96c8f1d72fb0b4b60a78e46bcd2ae",
-    "67e3507755ff98c462d2ae7c9c40c18cf5d701f45beb4239067b841c02224fb2",
-    "4a95d47b00d41415c277e321142323850f3c94cc3d9c134ac820a07f35e919c7",
-    "42f65ef2e14c7bfdc41da5d5ede942a2b7519f54b9b323331f7f2cef8cd2bb1c",
-)
+# REQ-LC-218: the status History pin table lives in claims/histpin.py,
+# shared with the claims trace (R8.21d; ADR-0477; CC1)
 
 
 class Check(object):
@@ -193,22 +177,6 @@ def json_pointer(doc, ptr):
         part = part.replace("~1", "/").replace("~0", "~")
         doc = doc[int(part)] if isinstance(doc, list) else doc[part]
     return doc
-
-
-def history_paras(lines):
-    out, buf = [], []
-    for ln in lines + [""]:
-        if not ln.strip() or ln.startswith("#"):
-            if buf:
-                out.append("\n".join(buf))
-            buf = []
-        else:
-            buf.append(ln)
-    return out
-
-
-def sha(s):
-    return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
 def run(root):
@@ -431,9 +399,8 @@ def run(root):
                "begin/end --> region, under its ## History heading (%d "
                "found) — another region would exempt new text" % len(regions))
     else:
-        lines = hm.group(0).split("\n")[1:-1]
-        heads = [x for x in lines if x.startswith("#")]
-        if any(not re.match(r"### \d{4}-\d{2}-\d{2} — \S", x) for x in heads):
+        lines = region_lines(hm.group(0))
+        if not dated_heads(lines):
             c.fail("history", "a History heading is not a dated H3")
         got = tuple(sha(p) for p in history_paras(lines))
         if got != HISTORY_SHA:

@@ -3,7 +3,8 @@
 run in CI with test-check-claims-trace.sh. Legs: tokenizer (REQ-LE-118)
 · weight (note 56 F4) · register (REQ-LE-116, REQ-LA-018) · imports
 (REQ-LE-115, REQ-LH-044) · kit-lexicon (REQ-LE-124, one mutation per
-phrase; REQ-LE-113) · site (decision 7, conditions) · census (REQ-LE-111).
+phrase; REQ-LE-113) · site (decision 7, conditions) · census (REQ-LE-111)
+· histpin (R8.21d, ADR-0477: one pin table, region parsing, exemption).
 """
 import ast
 import copy
@@ -13,8 +14,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parent.parent
-sys.path[:0] = [str(HERE), str(ROOT / "scripts" / "site")]
+sys.path[:0] = [str(HERE), str(ROOT / "scripts" / "site"),
+                str(ROOT / "scripts")]
 
+import histpin as HP  # noqa: E402
 import numerals as N  # noqa: E402
 import register as RG  # noqa: E402
 import trace as T  # noqa: E402
@@ -97,7 +100,8 @@ def leg_register():
           "Appendix B parse: CL-01…CL-19, K1…K13")
     bad = copy.deepcopy(doc)
     bad["claims"][0]["may_state"] = "Y"
-    check("register", RG.dump(RG.sync(bad, spec)) == RG.dump(doc),
+    check("register", RG.dump(RG.sync(bad, RG.spec_rows(*RG._texts(
+        ROOT)))) == RG.dump(doc),
           "--write restores a drifted spec column")
     for what, key, i, field, v in (
             ("a CL row without a source", "claims", 3, "sources", []),
@@ -109,6 +113,36 @@ def leg_register():
         bad = copy.deepcopy(doc)
         bad[key][i][field] = v
         check("register", RG.lint(bad, ROOT), what)
+    spec_t, man = RG._texts(ROOT)  # R8.21d: amendment-line CL rows
+    added = RG.amendments(man)
+    line = next((ln for ln in man.split("\n") if RG._AMEND.match(ln)), "")
+    stray = copy.deepcopy(doc)
+    stray["claims"].append(dict(doc["claims"][0], id="CL-98"))
+    for what, d, m, ok in (
+            ("an amendment-line CL row passes", doc, man, True),
+            ("removing its amendment line fails", doc,
+             man.replace(line + "\n", ""), False),
+            ("a CL row with no B.1 row and no amendment line fails", stray,
+             man, False)):
+        check("register", (RG.dump(RG.sync(copy.deepcopy(d), RG.spec_rows(
+            spec_t, m))) == RG.dump(d)) == ok and added and line, what)
+    for k, v in (("amendment", "ADR-9999"), ("approved", "2000-01-01T00:00Z")):
+        bad = copy.deepcopy(doc)
+        bad["claims"][-1][k] = v
+        check("register", RG.amend_errors(bad, ROOT) and not RG.amend_errors(
+            doc, ROOT), "an amendment row without its ADR or GATE row")
+    real, RG.amend_errors = RG.amend_errors, lambda d, r: ["x"]
+    check("register", "x" in RG.check(ROOT), "--check runs amend_errors")
+    RG.amend_errors = real
+    for a, b in (("approver: operator,", "approver: agent,"), (" · ADR-0",
+                 " · no ADR-0"), ("Appendix B.1", "Appendix B.4"), (
+                 "`docs/launch-spec.md` bytes", "the spec bytes")):
+        check("register", not RG.amendments("\n## Spec amendments applied"
+                                            "\n" + line.replace(a, b, 1)),
+              "a malformed amendment line adds no row (%s)" % b)
+    dup = copy.deepcopy(doc)
+    dup["claims"][1]["id"] = dup["claims"][0]["id"]
+    check("register", "duplicate CL ids" in RG.lint(dup, ROOT), "dup ids")
     check("register", not any(x in (ROOT / RG.REL).read_text()
                               for x in ("58%", "47%", "0.034")),
           "the register copies no rendered number (REQ-LE-116)")
@@ -126,7 +160,7 @@ def leg_imports():
                     node, ast.Import) else [node.module or ""] if isinstance(
                     node, ast.ImportFrom) else []:
                 check("imports", n.split(".")[0] in _STDLIB | {
-                    "numerals", "register", "trace", "hhsite"},
+                    "numerals", "register", "trace", "hhsite", "histpin"},
                     "%s imports %s (no new package)" % (f.name, n))
     src = (HERE / "trace.py").read_text()
     check("imports", "import numerals" in src and "derive" in src and
@@ -208,9 +242,42 @@ def leg_census():
     done("census", "dated record with the src/tests split (Q-L64)")
 
 
+def leg_histpin():
+    import readerdocs as RD
+    check("histpin", RD.HISTORY_SHA is HP.HISTORY_SHA and RD.HIST is HP.HIST
+          and RD.history_paras is HP.history_paras, "readerdocs reads the "
+          "one pin table (CC1)")
+    st = (ROOT / HP.HISTORY_AT[1]).read_text()
+    reg = HP.HIST.search(st).group(0)
+    check("histpin", HP.history_paras(["a", "", "### h", "b", "c"]) ==
+          ["a", "b\nc"] and HP.region_lines("<!-- b -->\nx\n<!-- e -->")
+          == ["x"], "paragraphs split on blank lines and headings")
+    edited = reg.replace("\n\n", "\n\nEdited.\n", 1)
+    undated = reg.replace("### 2", "### Undated 2", 1)
+    new_head = reg.replace("\n### 2", "\n### 2099-01-01 — 58%\n\n### 2", 1)
+    on_begin = reg.replace("-->", "--> 58% better", 1)
+    on_end = reg[:-len("<!-- history:end -->")] + "99%. <!-- history:end -->"
+    check("histpin", HP.intact(HP.HISTORY_AT[1], reg) == "%s:%s" %
+          HP.HISTORY_AT[:2] and not any(HP.intact(p, r) for p, r in [
+              (HP.HISTORY_AT[1], x) for x in (edited, undated, new_head,
+                                              on_begin, on_end)] + [
+              ("docs/results/README.md", reg)]), "intact only as pinned: "
+          "paragraphs, headings and both comment lines")
+    au = T.Audit.__new__(T.Audit)
+    text = "x\n" + reg + "\ny\n"
+    out, ex = au.pinned_history(HP.HISTORY_AT[1], text)
+    check("histpin", out.count("\n") == text.count("\n") and "<!--" not in
+          out and ex == [{"lines": [2, 2 + reg.count("\n")], "pin": "%s:%s"
+                          % HP.HISTORY_AT[:2]}] and au.pinned_history(
+              HP.HISTORY_AT[1], "x\n" + edited)[0] == "x\n" + edited,
+          "an intact region is blanked line for line, an edited one kept")
+    done("histpin", "one pin table; regions exempt only while intact")
+
+
 def main():
     for leg in (leg_tokenizer, leg_weight, leg_register, leg_imports,
-                leg_kit_lexicon, leg_site_and_conditions, leg_census):
+                leg_kit_lexicon, leg_site_and_conditions, leg_census,
+                leg_histpin):
         leg()
     print("test_claims: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
