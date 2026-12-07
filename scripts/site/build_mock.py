@@ -94,7 +94,10 @@ def build(out_dir, profile="internal"):
         elif path == "how-to-read/":  # R8.15 reader pages, mock-labelled
             html = pages.shell(title, path, reader.how_to_read_body(
                 json.loads((ROOT / "config" / "sentences.json").read_text())
-                ["absent_phrases"], "../", specimen=profile == "internal"),
+                ["absent_phrases"], "../",
+                # R8.21c (ADR-0476): the specimen annotates a published
+                # figure; a mock has none, so its typed absence renders
+                specimen=reader.specimen_section(prefix="../")),
                 [pages.mock_label()], section)
         elif path == "glossary/":
             html = pages.shell(title, path, glossary.page_body(

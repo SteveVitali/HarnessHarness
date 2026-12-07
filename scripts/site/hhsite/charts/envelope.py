@@ -27,9 +27,13 @@ def svg(fid, render, title, rows, size, body, kind="row"):
                did, ESC(desc_text(rows)), body))
 
 
-def pair(fid, title, spec):
-    """Both renders of one row chart plus its table rows."""
+def pair(fid, title, spec, cells=None):
+    """Both renders of one row chart plus its table rows; ``cells`` (spec,
+    rows) → rows retypes a figure's own padded cells (R8.21c), so the
+    table and the desc read the same cells."""
     rows = kernel.table_rows(spec)
+    if cells is not None:
+        rows = cells(spec, rows)
     out = []
     for render in ("wide", "compact"):
         w, h, body = kernel.row_chart(spec, render)
@@ -82,12 +86,14 @@ def table(rows, head=("arm", "value", "interval")):
 
 
 def figure(fid, title, subtitle, spec, howto, receipt, legend_names=(),
-           head=("arm", "value", "interval"), prefix="", after=""):
+           head=("arm", "value", "interval"), prefix="", after="",
+           cells=None):
     """The figure envelope v2 around one row chart, or around panels
     (``spec`` a list of (panel id, caption, spec)); ``after`` is
-    numberless or cited HTML placed under the chart (captions, notes)."""
+    numberless or cited HTML placed under the chart (captions, notes);
+    ``cells`` — see ``pair``."""
     chart, rows = panels(fid, title, spec) if isinstance(spec, list) \
-        else pair(fid, title, spec)
+        else pair(fid, title, spec, cells)
     chart = "".join((chart, after))
     dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), ESC(v))
                  for k, v in howto)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -982,8 +982,9 @@ K=$(r815 r815-l hhsite/sitepages.py 'ESC(card["block"]), ESC(card["link"]), rece
 expect_leg "sentences" "(r815-l) a findings card not linking its result block" "$K"
 K=$(r815 r815-m hhsite/sitepages.py 's.role, ESC(s.tpl), s.sha, s.html, mini,' 's.role, ESC(s.tpl), s.sha, s.html.replace("separated", "split"), mini,')
 expect_leg "sentences" "(r815-m) a findings sentence off its registered render" "$K"
-K=$(r815 r815-n hhsite/reader.py '"specimen-label">%s</p>%s</div>' '"specimen-label">%s</p></div>%s')
-expect_leg "provenance" "(r815-n) a fixture cited outside the specimen region" "$K"
+# R8.21c (ADR-0476): the specimen region no longer excuses a fixture
+K=$(r815 r815-n hhsite/reader.py '% (SPECIMEN_PHASE, ESC(PUBLISHED_LABEL), body),' '% (SPECIMEN_PHASE, ESC(PUBLISHED_LABEL), body + cite(SPECIMEN_REL, "/schema", "hh-chart-fixture/1")),')
+expect_leg "provenance" "(r815-n) a fixture cited inside the specimen region" "$K"
 K=$(r815 r815-o hhsite/sitepages.py '        second if hist else "",' '        "",')
 pmut "$K/scripts/site/hhsite/sitepages.py" '        "" if hist else second,' '        second,'
 expect_leg "a11y-static" "(r815-o) /phase-4/ History before the first pass" "$K"
@@ -1003,17 +1004,27 @@ K=$(r815 r815-u hhsite/sitepages.py '% (ESC(cp["about"]["intro"]), reader.claude
 expect_leg "disclosures" "(r815-u) About without its Claude Code disclosure" "$K"
 K=$(r815 r815-v hhsite/sitepages.py "body = ['<div class=\"hero\"><p class=\"eyebrow\">" "body = ['<div class=\"hero\" style=\"color:red\"><p class=\"eyebrow\">")
 expect_leg "no-third-party" "(r815-v) an inline style attribute" "$K"
-K=$(r815 r815-w hhsite/reader.py "'<h2>Typed absences</h2>" "'<script type=\"module\">void 0</script><h2>Typed absences</h2>")
+K=$(r815 r815-w hhsite/reader.py "'<h2 id=\"typed-absences\">Typed absences</h2>" "'<script type=\"module\">void 0</script><h2 id=\"typed-absences\">Typed absences</h2>")
 expect_leg "no-third-party" "(r815-w) an unhashed inline script" "$K"
 
-# (r815-x/y) the fixture-labelled specimen never reaches public
-# (REQ-XF-142): the public scan refuses its label; relabelled so that scan
-# cannot see it, the leak check still fails hygiene
-K=$(r815 r815-x hhsite/sitepages.py 'specimen=not public),' 'specimen=True),')
-expect_leg "hygiene" "(r815-x) the specimen in a public build" --profile public "$K"
-pmut "$K/scripts/site/hhsite/reader.py" 'specimen — fixture-labelled values, not a result' 'specimen — illustrative values'
-pmut "$K/scripts/site/hhsite/reader.py" 'scale — fixture-labelled values' 'scale'
-expect_leg "hygiene" "(r815-y) a relabelled specimen in a public build" --profile public "$K"
+# (r815-x/y) the retired fixture specimen never reaches public
+# (REQ-XF-142; R8.21c, ADR-0476): the public scan refuses its label;
+# its names and values without the label, the leak check fails hygiene
+K=$(r815 r815-x hhsite/reader.py '% (SPECIMEN_PHASE, ESC(PUBLISHED_LABEL), body),' '% (SPECIMEN_PHASE, ESC(SPECIMEN_LABEL), body),')
+expect_leg "hygiene" "(r815-x) the fixture specimen's label in a public build" --profile public "$K"
+K=$(r815 r815-y hhsite/reader.py '"unpublished": ("not_yet_available", "the figure this section annotates "' '"unpublished": ("not_yet_available", "specimen arm A, not separated: 51% (39% to 63%); the figure this section annotates "')
+expect_leg "hygiene" "(r815-y) fixture names and values, unlabelled, in a public build" --profile public "$K"
+# (r821c-a/b/c) R8.21c (REQ-LB-238 as amended, ADR-0476): the specimen's
+# numerals are cited spans; it draws only a phase live in this profile,
+# and in public always draws a published one
+D=$(seed mut-r821c-a pub-real)
+pmut "$D/scripts/site/hhsite/reader.py" '"needle": "the tick on the row of %s.",' '"needle": "the tick at 58 on the row of %s.",'
+expect_leg "provenance" "(r821c-a) an uncited numeral in a specimen callout (public)" --profile public "$D"
+K=$(r815 r821c-b hhsite/sitepages.py '    if not live or head is None:  # internal: a live phase, no record' '    if False:')
+expect_leg "availability" "(r821c-b) a specimen drawn from an unpublished phase" --profile public "$K"
+D=$(seed mut-r821c-c pub-real)
+pmut "$D/scripts/site/hhsite/sitepages.py" 'specimen_html(bodies, pkts, commit, fp_live,' 'specimen_html(bodies, pkts, commit, False,'
+expect_leg "availability" "(r821c-c) a published phase 2 with no specimen figure (public)" --profile public "$D"
 
 # (r815-z…ad) the second review's guards
 K=$(seed r815-z pub-real)

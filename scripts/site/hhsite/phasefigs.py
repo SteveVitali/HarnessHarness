@@ -90,12 +90,14 @@ def rates_p2(p):
     return {"axis": "rate", "rows": rows}
 
 
-def fig_rates_p2(p, receipt, prefix=""):
+def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2"):
+    """Chart (a)'s figure; ``fid`` names it where a second page renders it
+    (R8.21c: the /how-to-read/ specimen, ADR-0476)."""
     spec = rates_p2(p)
     names = [n for n in ("needle", "int-open", "int") if n != "int" or any(
         r["kind"] == "int" for r in spec["rows"])]
     return envelope.figure(
-        "fig-dw-p2", "Success rate by arm",
+        fid, "Success rate by arm",
         "share of attempts that succeeded, per arm, on a fixed full-range "
         "scale; finite-manifest interval, outline when the Holm test did "
         "not separate the arm",
@@ -170,10 +172,13 @@ def noise_p2(p):
         swap = [v for k, v in sorted((fl.get("swap_vs") or {}).items())
                 if _is_ref(k, ref)]
         if h["id"] == ref or not swap:
+            # R8.21c (DF-G41-1 item 4): this row's own point and interval
+            # are the rerun values, so its rerun-floor cells are typed
             rows.append(dict(mono=mono, name="%s — rerun" % name,
                              kind="floor", point=fl["rerun"]["point"],
                              low=fl["rerun"]["low"],
-                             high=fl["rerun"]["high"]))
+                             high=fl["rerun"]["high"],
+                             typed_pad=NOISE_REF_TOKEN))
             continue
         s = swap[0]
         rows.append(dict(mono=mono, name="%s — swap" % name,
@@ -182,6 +187,25 @@ def noise_p2(p):
                          extra=[("floor", fl["rerun"]["point"],
                                  fl["rerun"]["low"])]))
     return {"axis": "flip-share", "rows": rows}
+
+
+NOISE_REF_TOKEN = "not_applicable{reference_arm}"
+
+
+def typed_pad(spec, rows):
+    """R8.21c (DF-G41-1 item 4; GATE DECISIONS 2026-12-03T17:27:22Z): a
+    row whose spec names ``typed_pad`` renders that absent_phrases token
+    in its padded cells (D-13 reads its head), never a blank — local to
+    the figure; ``kernel.table_rows``'s shared padding is unchanged. A row
+    whose value is itself an absence keeps its pad: its token stands for
+    the interval too."""
+    out = []
+    for row, (lbl, cs) in zip(spec["rows"], rows):
+        tok = None if kernel.absence(row) else row.get("typed_pad")
+        out.append((lbl, [(tok, '<code class="tok" data-absent="%s">%s'
+                                '</code>' % (ESC(tok), ESC(tok)))
+                          if tok and c == ("", "") else c for c in cs]))
+    return out
 
 
 def excess_notes(p):
@@ -220,7 +244,7 @@ def fig_noise_p2(p, receipt, prefix=""):
                   "needle"],
         ("row", "flip share", "interval", "rerun floor", "rerun interval"),
         prefix, after='<p class="ck-cap">%s</p>%s'
-        % (_txt(lab), excess_notes(p)))
+        % (_txt(lab), excess_notes(p)), cells=typed_pad)
 
 
 # ── (e) cost: the P2 strip and the frontier refusal ────────────────────

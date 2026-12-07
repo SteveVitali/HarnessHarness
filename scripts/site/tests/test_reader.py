@@ -11,10 +11,13 @@ Legs over a real internal and public build:
   home       hero, three findings cards (registered sentence, mini-chart,
              block link, receipt), strip, experiments list, teaser
   copy       the copy table lints; each REQ-LB-208/209 mutation refuses
-  reader     /how-to-read/ specimen, absences, stamps; /glossary/ families
-  public-specimen  nothing of the fixture-labelled specimen (marks, names,
-             values, citations) in any public file; the public scan and the
-             leak check each refuse a forced leak
+  reader     /how-to-read/ specimen (R8.21c, ADR-0476: chart (a) of the
+             published phase-2 record, cited; callouts at their instances),
+             absences, stamps; /glossary/ families
+  public-specimen  the same specimen in public; nothing of the retired
+             fixture specimen (marks, names, values, citations) in any
+             public file; the public scan and the leak check each refuse a
+             forced leak; an uncited specimen numeral is named
   about      terms entries, Claude Code disclosure, names; /404.html
   meta       head set, sitemap, robots, OG card and touch icon
   template   F5 order on every results page; History last
@@ -179,20 +182,71 @@ def leg_copy():
            "description")
 
 
+def _specimen(h):
+    m = reader.SPECIMEN_RE.search(h)
+    return (m.group(1), m.group(2), m.group(3)) if m else (None, "", "")
+
+
 def leg_reader(t):
+    """R8.21c (REQ-LB-238 as amended, ADR-0476): the internal page holds
+    the published-figure specimen — chart (a) of the phase-2 record, every
+    value a cited span of that record — and no fixture."""
     h = t["how-to-read/index.html"]
-    spec = re.search(r'<div class="specimen" data-specimen="fixture">(.*?)'
-                     r'</div><ol class="anatomy">', h, re.S)
-    expect("reader", spec and reader.SPECIMEN_LABEL in spec.group(1) and
-           'id="fig-specimen"' in spec.group(1) and
-           h.count(reader.SPECIMEN_REL) == spec.group(1).count(
-               reader.SPECIMEN_REL) > 0, "the fixture-labelled specimen "
-           "figure; the fixture cited only inside it")
-    expect("reader", len(re.findall(r"<li>", h.split('class="anatomy"')[1]
-                                    .split("</ol>")[0])) == 8,
-           "eight numbered callouts")
-    expect("reader", "fixture-labelled" in reader.SPECIMEN_LABEL,
-           "the internal specimen says fixture-labelled in words")
+    inputs, _d, bodies = build.emit_bodies()
+    p2 = next(i for i in inputs if i.id == "p2-fp")
+    tfp = json.loads(bodies["tfp.json"])["body"]
+    ph, region, notes = _specimen(h)
+    srcs = re.findall(r'data-src="([^"#]+)#', region)
+    expect("reader", ph == reader.SPECIMEN_PHASE and 'id="%s"'
+           % reader.SPECIMEN_FIG in region and html.escape(
+               reader.PUBLISHED_LABEL) in region and srcs.count(p2.path) > 0 and set(srcs) <= {
+               p2.path, "docs/results/publication/" + re.search(
+                   r"<code>([^<]+)</code></span></p>", region).group(1)},
+           "the specimen is chart (a) of the published phase-2 record: "
+           "every value cites p2-fp (%d spans), the kicker its head "
+           "record" % srcs.count(p2.path))
+    expect("reader", reader.specimen_uncited(h) == [] and
+           reader.SPECIMEN_REL not in h and "fixture" not in
+           h.split("<main", 1)[1].split("</main>", 1)[0].lower(),
+           "no uncited specimen numeral; no fixture path, label or word")
+    rows = sitepages.phasefigs.rates_p2(tfp)["rows"]
+    want = {"needle": True, "int": any(r["kind"] == "int" for r in rows),
+            "int-open": any(r["kind"] == "int-open" for r in rows),
+            "ext": False, "rail": True, "table": True, "stamp": True,
+            "absent": False}
+    got = dict(re.findall(r'<li data-callout="([a-z-]+)" '
+                          r'data-instance="(figure|guide)">', notes))
+    expect("reader", [k for k, _n, _m in reader.CALLOUTS] == list(got) and
+           all(got[k] == ("figure" if v else "guide")
+               for k, v in want.items()),
+           "eight numbered callouts, each at its instance in the figure or "
+           "a guide line where the figure has none (%s)"
+           % ", ".join("%s=%s" % kv for kv in got.items()))
+    expect("reader", 'href="#typed-absences"' in notes and
+           '<h2 id="typed-absences">' in h, "the typed-absence callout "
+           "points at the typed-absence table")
+    no_fig = reader.specimen_section(prefix="../")
+    expect("reader", "<figure" not in no_fig and "data-src" not in no_fig
+           and '<code class="tok">not_yet_available</code>' in no_fig and
+           no_fig.count('data-instance="figure"') == 1 and
+           'data-callout="absent" data-instance="figure"' in no_fig,
+           "a build whose phase is not live holds the typed absence: no "
+           "figure, no citation; the token is the only instance")
+    # the gate (review finding): a live phase with no publication record
+    # (internal), and a packet with no per-arm members, each hold their
+    # own typed absence — never a "published record" label over a figure
+    pk = {"p2-fp": {"path": p2.path, "sha256": "0" * 64,
+                    "schema": "hh-comparative-results/1"}}
+    shape = dict(bodies, **{"tfp.json": json.dumps({"body": dict(
+        tfp, harnesses=None)})})
+    head = ("docs/results/publication/x.json", {})
+    unrec = sitepages.specimen_html(bodies, pk, "0" * 40, True, None, "")
+    noarm = sitepages.specimen_html(shape, pk, "0" * 40, True, head, "")
+    expect("reader", "<figure" not in unrec + noarm and
+           '<code class="tok">not_yet_available</code>' in unrec and
+           '<code class="tok">not_computed</code>' in noarm,
+           "no record heading the phase → not_yet_available; no per-arm "
+           "members → not_computed; neither draws a figure")
     absent = json.loads((SITE / "config/sentences.json").read_text())[
         "absent_phrases"]
     expect("reader", all(">%s</code>" % k in h for k in absent),
@@ -211,19 +265,35 @@ def leg_reader(t):
            "#g-<id>, each definition cited")
 
 
-def leg_public_specimen(out):
+def leg_public_specimen(out, t):
+    """R8.21c (ADR-0476): the public page holds the same published-figure
+    specimen while a record publishes phase 2; nothing of the retired
+    fixture specimen (marks, names, values, citations) reaches any public
+    file, and REQ-XF-142's refusals still catch a forced leak."""
     files = {str(p.relative_to(out)): p.read_text(errors="replace")
              for p in out.rglob("*") if p.is_file()}
     expect("public-specimen", reader.specimen_leaks(files) == [],
-           "no specimen mark, name, citation or value in %d public files"
-           % len(files))
+           "no retired-specimen mark, name, citation or value in %d public "
+           "files" % len(files))
     h = files["how-to-read/index.html"]
+    from hhsite import publication
+    recs, _e = publication.load_dir(ROOT)
+    pub = _specimen(h)
+    expect("public-specimen", pub[0] == reader.SPECIMEN_PHASE and (
+        ('id="%s"' % reader.SPECIMEN_FIG in pub[1]) == any(
+            d["phase"] == reader.SPECIMEN_PHASE for _r, d in recs)) and
+        pub == _specimen(t["how-to-read/index.html"]),
+        "public /how-to-read/ holds the specimen figure iff a record "
+        "publishes its phase, byte-equal to the internal one (no profile "
+        "fork)")
     expect("public-specimen", "fixture" not in h.split("<main", 1)[1].split(
-        "</main>", 1)[0].lower() and all(x in h for x in (
-            "Typed absences", "Reading a result", "Stamps legend")),
-        "public /how-to-read/ keeps the absence table, guide and legend")
-    leak = "<main>%s</main>" % reader.how_to_read_body(
-        {}, "../", specimen=True)
+        "</main>", 1)[0].lower() and reader.specimen_uncited(h) == [] and
+        all(x in h for x in ("Typed absences", "Reading a result",
+                             "Stamps legend")),
+        "public /how-to-read/: no fixture word, no uncited specimen "
+        "numeral; the absence table, guide and legend")
+    leak = h.replace('<p class="specimen-label">', '<p class="specimen-label">'
+                     '%s ' % reader.SPECIMEN_LABEL, 1)
     try:
         sitepages._public_scan(leak, "how-to-read/")
         refused = False
@@ -231,12 +301,15 @@ def leg_public_specimen(out):
         refused = True
     expect("public-specimen", refused and reader.specimen_leaks(dict(
         files, **{"how-to-read/index.html": leak})) != [],
-        "a forced leak: the REQ-XF-142 scan refuses it, the test names it")
+        "a forced leak of the fixture label: the REQ-XF-142 scan refuses "
+        "it, the leak check names it")
     for what, rel, text in (
-            ("a relabelled specimen", "how-to-read/index.html", re.sub(
-                r'<p class="specimen-label">.*?</p>', "", leak).replace(
-                "fixture-labelled", "").replace(' data-specimen="fixture"',
-                                                "")),
+            ("a fixture row name", "how-to-read/index.html", h.replace(
+                "MS mini-swe-agent", "SB specimen arm B, separated", 1)),
+            ("the fixture path", "how-to-read/index.html", h.replace(
+                "</main>", "<code>%s</code></main>" % reader.SPECIMEN_REL)),
+            ("the fixture region mark", "how-to-read/index.html", h.replace(
+                'data-specimen="published"', 'data-specimen="fixture"')),
             ("a value in text on another page", "404.html", "84% (71% to "
              "93%)"), ("a value split by markup", "404.html",
              "<b>84</b>&#37;"),
@@ -245,6 +318,13 @@ def leg_public_specimen(out):
             ("a raw value in data", "site-data/x.json", "[510000]")):
         expect("public-specimen", reader.specimen_leaks({rel: text}) != [],
                "caught: %s" % what)
+    uncited = h.replace("In this figure: the tick", "In this figure: at "
+                        "58%, the tick", 1)
+    expect("public-specimen", reader.specimen_uncited(uncited) != [] and
+           reader.specimen_uncited(h.replace(
+               "</ol>", "<li><span data-src=\"x#/y\">58%</span></li></ol>",
+               1)) == [], "an uncited numeral in a callout is named; a cited "
+           "span is not")
 
 
 def leg_fixes(t):
@@ -447,7 +527,7 @@ def main():
         leg_home(t, tp)
         leg_copy()
         leg_reader(t)
-        leg_public_specimen(pub)
+        leg_public_specimen(pub, t)
         leg_fixes(t)
         leg_about(t)
         leg_meta(out, t, tmp)

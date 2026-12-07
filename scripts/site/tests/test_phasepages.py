@@ -14,6 +14,8 @@ battery. `--update-goldens` rewrites golden/phase/ (review the diff).
   delta       REQ-LA-003: the Δ guard and its mutations
   unmetered   REQ-LA-005: no $0 on a Pi/Claude Code cost; the token cites
               cost/per_trial/basis; the _cost_tree mutation is caught
+  noise-typed R8.21c (DF-G41-1 item 4): chart (h)'s table has no blank cell;
+              the reference row's two cells read the typed token
   optimism    REQ-LB-229: label-only fixture → verbatim caption, no band;
               code audit (no prose parsing in the builders)
   words       (h) excess never "difference"/"separat…"; (a) external
@@ -292,6 +294,44 @@ def leg_unmetered(texts):
            "cite cost/per_trial/basis; the mutation shows $0" % n)
 
 
+def blank_cells(fig):
+    """The data-table cells of one figure that render nothing."""
+    t = re.search(r'<table class="data ck-table">.*?</table>', fig, re.S)
+    return [c for c in re.findall(r'<td class="num">(.*?)</td>',
+                                  t.group(0) if t else "", re.S)
+            if not re.sub(r"<[^>]+>", "", c).strip()]
+
+
+def leg_noise_typed():
+    """R8.21c (DF-G41-1 item 4; GATE DECISIONS 2026-12-03T17:27:22Z "One
+    deferral, fix before G43"): chart (h)'s table has no blank cell — the
+    reference arm's rerun-floor and rerun-interval cells carry the typed
+    token, in the table and the desc alike; a mutation dropping the typing
+    leaves blanks this leg names."""
+    tfp = _sd("tfp.json")
+    h = F.fig_noise_p2(tfp, RC)
+    tok = F.NOISE_REF_TOKEN
+    cell = '<code class="tok" data-absent="%s">%s</code>' % (tok, tok)
+    desc = re.search(r'<desc [^>]*>(.*?)</desc>', h).group(1)
+    bad = ["blank cell %r" % c for c in blank_cells(h)]
+    if h.count(cell) != 2 or desc.count(tok) != 2:
+        bad.append("the reference row's two cells are not the typed token "
+                   "(table %d, desc %d)" % (h.count(cell), desc.count(tok)))
+    if tok.split("{")[0] not in json.loads((SITE / "config/sentences.json")
+                                           .read_text())["absent_phrases"]:
+        bad.append("%s is not in the absent_phrases vocabulary" % tok)
+    keep = F.typed_pad
+    F.typed_pad = lambda spec, rows: rows  # mutation: the shared padding
+    try:
+        if len(blank_cells(F.fig_noise_p2(tfp, RC))) != 2:
+            bad.append("mutation (no typing) does not leave the two blanks")
+    finally:
+        F.typed_pad = keep
+    report("noise-typed", bad, "chart (h): no blank table cell; the "
+           "reference row's rerun floor and interval read %s (table and "
+           "desc); without the typing the leg sees two blanks" % tok)
+
+
 def leg_optimism():
     p4 = _sd("phase4.json")
     st = p4["p4c_completion"]["claims"]["statement_exploratory"]
@@ -330,7 +370,7 @@ def leg_optimism():
                F.fig_rates_p2, F.reliability_p2, F.fig_reliability_p2,
                F.noise_p2, F.excess_notes, F.fig_noise_p2, F.cost_p2,
                F.fig_cost_p2, F.frontier_refusal, F.ladder_p3, F.cost_p4c,
-               F.fig_cost_p4c, F.delta_caption):
+               F.fig_cost_p4c, F.delta_caption, F.typed_pad):
         for n in ast.walk(ast.parse(inspect.getsource(fn).lstrip())):
             name = getattr(getattr(n, "func", None), "id", None) or getattr(
                 getattr(n, "func", None), "attr", None)
@@ -492,6 +532,7 @@ def main(argv):
     if argv:
         return 0
     leg_audit()
+    leg_noise_typed()
     leg_optimism()
     leg_export()
     leg_figdrift()
