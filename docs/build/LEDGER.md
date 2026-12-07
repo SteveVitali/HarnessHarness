@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.21c
-lastCompleted:   R8.21b
+nextTicket: R8.21d
+lastCompleted:   R8.21c
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.21b
+chainTip:        claude/harnessharness-r8.21c
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-07T06:01:09Z
+updatedAt:       2026-12-07T07:39:53Z
 ```
 
 ## OPEN FINDINGS
@@ -1785,3 +1785,4 @@ updatedAt:       2026-12-07T06:01:09Z
 - 2026-12-05 — R8.21b done — claude/harnessharness-r8.21b · PR #458 · base claude/harnessharness-r8.21a @ 1271f673 (carries a5b1231b, f77c3b2a, 1271f673 to main) · external-reference record v2 (run-time insert 368b; DF-R8.17-1): second producer hf_reference_v2.py writes docs/build/reports/2026-12-05-hf-external-reference.json (sha256 d44204ca…7731), derived offline from the 2026-12-02 record's facts; six pairs low − high computed by the producer (each the exact negation of the prior value), two cells reworded, supersedes pin; validator one sign per record; overlay re-pointed; chart (k) draws HF rows and the P4-C contrast with its pre-registered credible interval (operator ruling) or a typed token; source audit refuses a negated value; CL-19 re-pointed; ADR-0475 · **Verify:** 22/22 site batteries and 18/18 checks green on the final working tree; on the committed head 22/22 batteries, check-site --head internal and public (21 legs each), position/examples/trace/contributing --head OK, both --check-offline byte-equal; stage-0 public and internal trees byte-identical to 1271f673; overlay build: 0 withheld, lexicon and sentences ok · **Deferrals:** closed DF-R8.17-1 · **Deviations:** none from the contract; size 761 of M 1,500; fresh-context review 0 blockers, all ten findings fixed; interim battery exit codes miscaptured and re-run · chainTip → claude/harnessharness-r8.21b · next → R8.21c · ci: pass #458@471aead (cargo-deny (licenses · advisories · bans · sources) 47462720934; gitleaks (full history + PR diff) 47462720934; build · test · fmt · drift (ubuntu-latest) 47462720934; build · test · fmt · drift (macos-latest) 47462720934) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-05T02:18:35Z · **R8.21b close confirmed; build paused on the operator request.** Coordinator §2.3: PR #458 OPEN at e4e32acf (not merged); ci: pass #458@471aead (code head, run 47462720934), CI on the records-only head e4e32acf queued at confirmation; worktree clean, no target/ created; the 2026-12-02 record, scripts/external/hf_reference.py and README.md byte-unchanged over 1271f673..e4e32acf; new record docs/build/reports/2026-12-05-hf-external-reference.json sha256 d44204ca149f (re-hashed); DF-R8.17-1 DONE 2026-12-05T02:12:49Z (stock history validator flags the flip, the accepted limitation; PR #16 validator clean); CURRENT STATE nextTicket R8.21c, chainTip claude/harnessharness-r8.21b. Ruling 2026-12-05T01:20:12Z: agent-skills PR #18 kept as written (clock checks). pauseRequested true. Resume: unset pauseRequested, full guard PASS route DISPATCH — R8.21c and green CI on #458, then dispatch R8.21c (prompt from R8-worker.md; contract 368c), then R8.21d; stop before R8.22.
 - 2026-12-07T06:01:09Z · **Resumed** (operator "resume", 2026-12-07T06:00:27Z); pauseRequested false. External state at resume: PR #458 merged by the operator 2026-12-05T02:42:07Z as 6bae0d44 (carries 83322117); main ci success on 6bae0d44 (run 47469090735); main pages run 47469090740 failed at the GitHub Pages deploy step ("Deployment failed, try again later."; the public-profile build step passed; R8.21b left the public build byte-identical, so the served site is unchanged from the 32b12b06 deploy; the next merge redeploys). agent-skills PR #18 still OPEN. Host: 29 GiB free, 5.3 GiB swap. Next: full guard, then dispatch R8.21c.
+- 2026-12-07 — R8.21c done — claude/harnessharness-r8.21c · PR #461 · base claude/harnessharness-r8.21b @ e0af2c97 (carries e0af2c97 to main) · public specimen + G41 residuals (run-time insert 368c; DF-R8.15-3 part A, DF-G41-1 part B): /how-to-read/ annotates chart (a) of the published phase-2 record (every value a cited p2-fp span, one page in both profiles, typed absence with its reason otherwise), callouts 1–8 at their instances or as guide lines; ADR-0476 amends REQ-LB-238 (one Spec amendments applied line); check-site retires the specimen-region fixture allowance, adds uncited-numeral and specimen-phase checks, REQ-XF-142 refusals unchanged; phase-head items one per line at 390, confounds grouped with a trial-page link, compact task grids at 390, noise cells not_applicable{reference_arm} via an envelope hook (kernel.table_rows unchanged) · **Verify:** 22/22 site batteries; check-site internal and public, working tree and --head; overlay FAIL set equal to base; test-check-site.sh 135 ok / 0 FAIL; claims self-tests OK, trace counts unchanged (how-to-read 0); doc checkers both modes; review record 2026-12-07 green (1,704 shots + 284 reflow, 4 PNGs) · **Deferrals:** closed DF-G41-1; DF-R8.15-3 dated OPEN note (operator acknowledgement of the two /how-to-read/ PNGs owed) · **Deviations:** none from the contract; size 801 of M 1,500; review 0 blockers, all 8 findings fixed; r815-w stale target caught by the full battery and fixed (b916ecba) · chainTip → claude/harnessharness-r8.21c · next → R8.21d · ci: pass #461@b916ecb (cargo-deny (licenses · advisories · bans · sources) 47768385117; gitleaks (full history + PR diff) 47768385117; build · test · fmt · drift (ubuntu-latest) 47768385117; build · test · fmt · drift (macos-latest) 47768385117) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
