@@ -135,3 +135,13 @@ Same session, received 2026-12-04T21:21:23Z: DF-R8.21-1 "Keep with R8.26 (Recomm
 GATE DECISIONS row: 2026-12-04T21:15:07Z · GATE-G42
 Operator confirmation of agent-drafted text (verbatim, 2026-12-04T21:21:23Z): "Confirm; keep the edit (Recommended)" — covers sha256:342f0c2f0789
 Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
+
+## Act lines — appended 2026-12-07T14:40:25Z   <!-- dated append; nothing above is edited or deleted -->
+
+Appended by claude-code/claude-opus-5-5/orchestrator on the operator ruling "Coordinator appends them (Recommended)" (GATE DECISIONS 2026-12-07T14:40:03Z), in the guard's act-readout grammar (ADR-0456; docs/build/tools/supplement_guard.py). A late recording (retro: the Signature above and the act rows, both unchanged since b743a9b7 and the 2026-12-04 signing). Nothing new is confirmed or signed: the frozen commands are copied verbatim from the act rows above, and the confirmations are the operator words recorded in the Signature (received 2026-12-04T21:15:07Z). Command form (operator ruling "Keep placeholder literal (Recommended)", same row): the placeholder `<operator env file>` stays literal in the frozen and executed lines and the real path is supplied only through the environment, never recorded; DS-1's frozen act is its upload command, and its frozen `… verify docs/build/reports/dataset-acts/2026-12-04-ds1-decl.json` command is DS-1's after-state read.
+
+- **act-frozen** act: DS-1 · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-04-ds1-decl.json`
+- **act-frozen** act: DS-1R · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh delete docs/build/reports/dataset-acts/2026-12-04-ds1r-decl.json`
+- **act-frozen** act: DS-3 · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh delete docs/build/reports/dataset-acts/2026-12-04-ds3-decl.json`
+- **act-confirmation** acts: DS-1, DS-1R · utc: 2026-12-04T21:15:07Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog (retro: the Signature above) · verbatim: "Confirm; token: yes" · verbatim_sha256: 87cf90324406d73bdaef3f94f2f7de135e1b0b425f1901a2894096e50d03f23d
+- **act-confirmation** acts: DS-3 · utc: 2026-12-04T21:15:07Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog (retro: the Signature above) · verbatim: "Confirm DS-3 (Recommended)" · verbatim_sha256: 96e40a4d28cb9b853d73496e8c08dda1422e4fff955cfda003af420cf679f891
