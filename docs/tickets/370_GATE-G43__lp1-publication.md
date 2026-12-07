@@ -65,3 +65,7 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Dated note — 2026-12-01T16:51:39Z (operator ruling, LEDGER GATE DECISIONS row 2026-12-01T16:51:39Z)
 
 - The readout lists ADR-0463 (R8.10) decisions 3 (amended P4-C sentence rendered at page time from the publication record), 10 (K8/K9/K11 templates against contract pointers) and 11 (facts no pinned input carries are omitted), together with the registered sentence wording and its goldens (note 47 F9), for the operator's acknowledgement. Operator: "Acknowledge at GATE-G43 (Recommended)".
+
+## Dated note — 2026-12-07T19:38:05Z (R8.22a, DF-R8.22-1 card correction)
+
+- The readout's records are R8.22a's re-minted set (`docs/build/reports/lp1/drafts-r8.22a/`, pinned to dataset revision R3 a1dc23f6 and the corrected card), presented in its dated section "Card correction (DF-R8.22-1) — appended by R8.22a 2026-12-07T19:37:40Z" with a restated decisions list that supersedes Item 1's table and Item 2's card and scan lines for the decision. DF-R8.22-1 is DONE (R8.22a, PR #465).
