@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.21d
-lastCompleted:   R8.21c
+nextTicket: R8.22
+lastCompleted:   R8.21d
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.21c
+chainTip:        claude/harnessharness-r8.21d
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-07T08:50:43Z
+updatedAt:       2026-12-07T10:02:01Z
 ```
 
 ## OPEN FINDINGS
@@ -1791,3 +1791,4 @@ updatedAt:       2026-12-07T08:50:43Z
 - 2026-12-07 — R8.21c done — claude/harnessharness-r8.21c · PR #461 · base claude/harnessharness-r8.21b @ e0af2c97 (carries e0af2c97 to main) · public specimen + G41 residuals (run-time insert 368c; DF-R8.15-3 part A, DF-G41-1 part B): /how-to-read/ annotates chart (a) of the published phase-2 record (every value a cited p2-fp span, one page in both profiles, typed absence with its reason otherwise), callouts 1–8 at their instances or as guide lines; ADR-0476 amends REQ-LB-238 (one Spec amendments applied line); check-site retires the specimen-region fixture allowance, adds uncited-numeral and specimen-phase checks, REQ-XF-142 refusals unchanged; phase-head items one per line at 390, confounds grouped with a trial-page link, compact task grids at 390, noise cells not_applicable{reference_arm} via an envelope hook (kernel.table_rows unchanged) · **Verify:** 22/22 site batteries; check-site internal and public, working tree and --head; overlay FAIL set equal to base; test-check-site.sh 135 ok / 0 FAIL; claims self-tests OK, trace counts unchanged (how-to-read 0); doc checkers both modes; review record 2026-12-07 green (1,704 shots + 284 reflow, 4 PNGs) · **Deferrals:** closed DF-G41-1; DF-R8.15-3 dated OPEN note (operator acknowledgement of the two /how-to-read/ PNGs owed) · **Deviations:** none from the contract; size 801 of M 1,500; review 0 blockers, all 8 findings fixed; r815-w stale target caught by the full battery and fixed (b916ecba) · chainTip → claude/harnessharness-r8.21c · next → R8.21d · ci: pass #461@b916ecb (cargo-deny (licenses · advisories · bans · sources) 47768385117; gitleaks (full history + PR diff) 47768385117; build · test · fmt · drift (ubuntu-latest) 47768385117; build · test · fmt · drift (macos-latest) 47768385117) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-07T08:10:22Z · **R8.21c close confirmed; DF-R8.15-3 acknowledged and DONE.** Coordinator §2.3: PR #461 OPEN at d2adaae6; ci: pass #461@b916ecb (4 checks green); the operator merged main into the branch as 0f8957a7 (ci.yml, 2 lines; expected operator merge), CI on d2adaae6 running at confirmation; worktree clean, no target/; docs/launch-spec.md, docs/design/, ADR-0468 and ADR-0469 unchanged over e0af2c97..d2adaae6; DF-G41-1 DONE (worker); ADR-0476; ~/MetaHarness-harnessharness verified clean on its own branch after the worker read-only slip. The coordinator read both /how-to-read/ PNGs before asking. Operator 2026-12-07T08:09:56Z: acknowledgement recorded, DF-R8.15-3 flipped DONE by the coordinator; DF-R8.21c-1 opened for the mutation-battery silent pass. Next: green CI on #461, full guard, then dispatch R8.21d; stop before R8.22.
 - 2026-12-07T08:50:43Z · **R8.21d stopped at a requirement conflict and re-scoped by the operator.** Worker stop (no branch, no PR, digest 93cac154 on claude/harnessharness-r8.21c): new CL rows fail register.py --check (CL rows from launch-spec Appendix B only). Coordinator verified scripts/claims/register.py appendix() and the CI step (ci.yml l.281), and that REQ-LH-024 keeps launch-spec.md bytes frozen. Operator 2026-12-07T08:50:24Z: "Amendment-line CL rows (Recommended)". Dated note on contract 368d. Next: R8.21d resumes.
+- 2026-12-07 — R8.21d done — claude/harnessharness-r8.21d · PR #462 · base claude/harnessharness-r8.21c @ 5b571ab9 (carries 93cac154 and 5b571ab9 to main) · claims trace history regions (run-time insert 368d; DF-R8.12-1 history part): one pin module scripts/claims/histpin.py for readerdocs and trace; the trace skips the status History only while intact (paragraphs, dated headings, lone comment lines; record field exempted); register.py reads Appendix B plus manifest amendment lines; CL-20 to CL-23 (P4-C packet, verbatim, history regions only) and NR-03 to NR-06 bind the results index's 16 history numerals; ADR-0477 and one Spec amendments applied line (ruling 2026-12-07T08:50:24Z) · **Verify:** register --check OK; test_claims OK; test-check-claims-trace 53 ok / 0 FAIL; reader-docs and its self-test OK; doc checkers working tree and --head OK; trace status History 43 + 1 lexicon to 0, results-index regions 16 to 0, no new FAIL · **Deferrals:** none opened or closed; DF-R8.12-1 dated OPEN note · **Deviations:** first dispatch stopped on a requirement conflict, re-scoped by the operator; review 1 blocker, 2 major, 4 minor, 5 nits, all fixed or recorded; size 354 of S 600 · chainTip → claude/harnessharness-r8.21d · next → R8.22 (pre-authorization stops before it) · ci: pass #462@af0e9b5 (build · test · fmt · drift (macos-latest) 47788642729; cargo-deny (licenses · advisories · bans · sources) 47788642729; gitleaks (full history + PR diff) 47788642729; build · test · fmt · drift (ubuntu-latest) 47788642729) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
