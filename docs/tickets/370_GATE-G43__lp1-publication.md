@@ -69,3 +69,7 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Dated note — 2026-12-07T19:38:05Z (R8.22a, DF-R8.22-1 card correction)
 
 - The readout's records are R8.22a's re-minted set (`docs/build/reports/lp1/drafts-r8.22a/`, pinned to dataset revision R3 a1dc23f6 and the corrected card), presented in its dated section "Card correction (DF-R8.22-1) — appended by R8.22a 2026-12-07T19:37:40Z" with a restated decisions list that supersedes Item 1's table and Item 2's card and scan lines for the decision. DF-R8.22-1 is DONE (R8.22a, PR #465).
+
+## Dated note — 2026-12-07T21:33:27Z (R8.22a, DS-5 card marker)
+
+- The readout's records are now R8.22a's DS-5 set (`docs/build/reports/lp1/drafts-r8.22a-ds5/`, pinned to dataset revision R4 8803d5ef and the marked card), presented in its second dated section "Card marker (DS-5) — appended by R8.22a 2026-12-07T21:33:08Z", whose decisions list supersedes both earlier lists.
