@@ -1,0 +1,24 @@
+{
+ "dataset": {
+  "public_release": "docs/build/readouts/GATE-G42.md#DS-4",
+  "repo": "SteveVitali/harnessharness-archive",
+  "revision": "18191dc166e23f09ebde908c42a244112d084476",
+  "visibility": "public"
+ },
+ "files": [
+  {
+   "path": "README.md",
+   "role": "dataset_card",
+   "src": "/private/tmp/hh-ds4/stage/README.md"
+  }
+ ],
+ "harvest": {
+  "manifest": "/private/tmp/hh-ds4/manifest.sha256",
+  "root": "/private/tmp/hh-ds4/stage"
+ },
+ "index": "docs/build/reports/dataset-acts/2026-12-07-ds4-index.json",
+ "phase": "launch",
+ "schema": "hh-archive-upload-decl/1",
+ "ticket": "R8.22a",
+ "window": "ds4"
+}

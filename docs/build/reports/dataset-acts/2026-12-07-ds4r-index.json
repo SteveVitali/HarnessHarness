@@ -1,0 +1,13 @@
+{
+ "artifacts": [
+  {
+   "bytes": 6941,
+   "path": "README.md",
+   "sha256": "14ca1e929b4945f2d8c934a81f6950c30d974af42a1d4555381addc6c5e75973",
+   "upload": "archived"
+  }
+ ],
+ "attempts": [],
+ "card": "docs/results/dataset/2026-12-04-dataset-card.md",
+ "note": "DS-4R read-back index: the one re-uploaded member and the 2026-12-04 card's bytes (the rollback of DS-4)"
+}
