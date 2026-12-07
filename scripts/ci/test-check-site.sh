@@ -1004,7 +1004,7 @@ K=$(r815 r815-u hhsite/sitepages.py '% (ESC(cp["about"]["intro"]), reader.claude
 expect_leg "disclosures" "(r815-u) About without its Claude Code disclosure" "$K"
 K=$(r815 r815-v hhsite/sitepages.py "body = ['<div class=\"hero\"><p class=\"eyebrow\">" "body = ['<div class=\"hero\" style=\"color:red\"><p class=\"eyebrow\">")
 expect_leg "no-third-party" "(r815-v) an inline style attribute" "$K"
-K=$(r815 r815-w hhsite/reader.py "'<h2>Typed absences</h2>" "'<script type=\"module\">void 0</script><h2>Typed absences</h2>")
+K=$(r815 r815-w hhsite/reader.py "'<h2 id=\"typed-absences\">Typed absences</h2>" "'<script type=\"module\">void 0</script><h2 id=\"typed-absences\">Typed absences</h2>")
 expect_leg "no-third-party" "(r815-w) an unhashed inline script" "$K"
 
 # (r815-x/y) the retired fixture specimen never reaches public
