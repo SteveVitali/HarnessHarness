@@ -20,7 +20,8 @@ UNIT_DRAFTS="$ROOT/docs/build/reports/lp1/drafts-r8.22a-ds5"
 seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations,
   # pub-real (the committed records), units (pub-real plus the external
   # and spend units declared and their LP1 drafts as records), units-off
-  # (no unit input declared) or pub-units-off (pub-real, no unit at all)
+  # (both units bound to an undeclared input) or pub-units-off (pub-real,
+  # units bound so, no unit record)
   local d="$TMP/$1"
   mkdir -p "$d/scripts" "$d/docs/results/site-data" "$d/docs/results" \
           "$d/docs/build/reports" "$d/docs/build/readouts" \
@@ -56,6 +57,27 @@ if sys.argv[3] == "fp-fixture":
     lp1 = {e["id"] for e in json.loads(
         (root / "scripts/site/fixtures/overlay-lp1.json").read_text())["add"]}
     cfg["inputs"] = [i for i in cfg["inputs"] if i["id"] not in lp1]
+    # ... and its three phase-2 fixture inputs with their FILES entries,
+    # which R8.23's landing commit retires (REQ-LB-302: the fixture files
+    # remain for the test batteries)
+    have = {i["id"] for i in cfg["inputs"]}
+    for rid, name, schema in (
+            ("p2-pilot", "phase2-pilot", "hh-pilot-measure/1"),
+            ("p2-quote", "phase2-quote", "comparative-quote/1"),
+            ("p2-index", "phase2-receipt-index", "hh-receipt-index/1")):
+        if rid not in have:
+            cfg["inputs"].append({"id": rid, "fixture": True,
+                                  "phase": "phase-2", "schema": schema,
+                                  "path": "scripts/site/fixtures/%s.json"
+                                  % name})
+    pf = d / "scripts/site/hhsite/project.py"
+    src = pf.read_text()
+    if '"trials-fp.json"' not in src:
+        assert src.count("\nFILES = {\n") == 1
+        pf.write_text(src.replace("\nFILES = {\n", "\nFILES = {\n"
+            '    "pilot.json": (pilot, ("p2-pilot",)),\n'
+            '    "quote.json": (quote, ("p2-quote",)),\n'
+            '    "trials-fp.json": (trials_fp, ("p2-fp", "p2-index")),\n'))
     entries = [i for i in cfg["inputs"] if i["id"] == "p2-fp"]
     assert len(entries) == 1
     entries[0].update(path="scripts/site/fixtures/phase2-fp-results.json",
@@ -63,25 +85,32 @@ if sys.argv[3] == "fp-fixture":
     entries[0].pop("frozen", None)
     (d / "scripts/site/config/inputs.json").write_text(
         json.dumps(cfg, indent=2) + "\n")
-# R8.22b: the units' input sets on or off whatever the committed state
-if sys.argv[3] in ("units", "units-off", "pub-units-off"):
-    unit_ph = ("external", "spend")
+# R8.22b: the units' input sets on or off whatever the committed state —
+# on: their overlay inputs declared; off: both units bound to an input no
+# config declares (the generator and the checker read one UNIT_INPUT_SETS)
+if sys.argv[3] == "units":
     ov = json.loads((root / "scripts/site/fixtures/overlay-lp1.json")
                     .read_text())
     have = {i["id"] for i in cfg["inputs"]}
-    if sys.argv[3] == "units":
-        cfg["inputs"] += [e for e in ov["add"]
-                          if e["phase"] in unit_ph and e["id"] not in have]
-    else:
-        cfg["inputs"] = [i for i in cfg["inputs"] if i["phase"] not in unit_ph]
+    cfg["inputs"] += [e for e in ov["add"] if e["phase"] in
+                      ("external", "spend") and e["id"] not in have]
     (d / "scripts/site/config/inputs.json").write_text(
         json.dumps(cfg, indent=2, sort_keys=True))
+if sys.argv[3] in ("units-off", "pub-units-off"):
+    sp = d / "scripts/site/hhsite/sitepages.py"
+    src = sp.read_text()
+    old = ('    "external": frozenset({"ext-hf-ref", "gap-extract", '
+           '"gap-analysis"}),\n    "spend": frozenset({"spend-summary"})}')
+    assert src.count(old) == 1
+    sp.write_text(src.replace(old, '    "external": frozenset({"no-such-'
+                              'input"}),\n    "spend": frozenset({"no-such-'
+                              'input"})}'))
 for i in cfg["inputs"]:
     dst = d / i["path"]
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(root / i["path"], dst)
 PY
-  case "${2:-real}" in fp-fixture|units|units-off|pub-units-off)
+  case "${2:-real}" in fp-fixture|units)
     python3 "$d/scripts/site/build.py" --emit >/dev/null ;; esac
   case "${2:-real}" in pub-real|units|pub-units-off)  # R8.8: the records
     mkdir -p "$d/docs/build/readouts"
@@ -406,6 +435,24 @@ p = sys.argv[1]; t = open(p).read()
 old = "            % (ESC(pages.EXTERNAL_TITLE), ESC(EXTERNAL_LABEL),\n"
 assert t.count(old) == 1
 open(p, "w").write(t.replace(old, '            % (ESC(pages.EXTERNAL_TITLE), "context",\n'))
+PY
+# R8.22b: and every A2 label span the record supplies once the external
+# record is a site input (the landed state) — the page then has none
+python3 - "$D/scripts/site/hhsite/extpages.py" <<'PY'
+import sys
+p = sys.argv[1]; t = open(p).read()
+for old, new in (
+        ('    lbs = list(ref["labels"])\n',
+         '    lbs = [lb for lb in ref["labels"]\n'
+         '           if _txt(lb) != _txt(ref["label"])]\n'),
+        ('    own = [lb for lb in lbs if _txt(lb) == _txt(ref["label"])][:1] \\\n'
+         '        or [ref["label"]]\n', '    own = []\n'),
+        ('% _span(ref["label"]) if lede', '% "" if lede'),
+        ('(_span(ref["attribution"]), _span(ref["label"]),',
+         '(_span(ref["attribution"]), "",')):
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
+open(p, "w").write(t)
 PY
 expect_leg "labels" "(r89-c2) live /external/ page without A2's label" "$D"
 
