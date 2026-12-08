@@ -51,6 +51,11 @@ cfg = json.loads((root / "scripts/site/config/inputs.json").read_text())
 # The ranks, zero-solve and private-viewer mutations exercise fixture
 # surfaces absent from the frozen all-withheld first-pass packet.
 if sys.argv[3] == "fp-fixture":
+    # R8.22b: the pre-LP1 stage either way — the LP1 overlay's entries
+    # (p2-w4-outcomes needs the frozen packet's seed_material) left out
+    lp1 = {e["id"] for e in json.loads(
+        (root / "scripts/site/fixtures/overlay-lp1.json").read_text())["add"]}
+    cfg["inputs"] = [i for i in cfg["inputs"] if i["id"] not in lp1]
     entries = [i for i in cfg["inputs"] if i["id"] == "p2-fp"]
     assert len(entries) == 1
     entries[0].update(path="scripts/site/fixtures/phase2-fp-results.json",
@@ -288,7 +293,7 @@ expect_leg "provenance" "(r88-d, public) §8.8 paraphrase on the published page"
 # R8.9 (REQ-LB-312/337/340; note 49 F14 (4), F19): unit fragments and
 # the declared reference links.
 # (r89-a) the external panel renders content while the unit is not live
-D=$(seed mut-r89a)
+D=$(seed mut-r89a units-off)  # R8.22b: not live in either landing state
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
@@ -297,7 +302,7 @@ assert t.count(old) == 1
 open(p, "w").write(t.replace(old, '    if True:\n        inner = render_live()'))
 PY
 expect_leg "availability" "(r89-a) unpublished external panel renders content" "$D"
-D=$(seed mut-r89a-pub pub-real)
+D=$(seed mut-r89a-pub pub-units-off)
 cp "$TMP/mut-r89a/scripts/site/hhsite/sitepages.py" "$D/scripts/site/hhsite/"
 expect_leg "availability" "(r89-a, public) unpublished panel renders content" --profile public "$D"
 # (r89-b) the absent fallback dropped from a live /phase-4/
