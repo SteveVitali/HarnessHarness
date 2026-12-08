@@ -76,6 +76,35 @@ def report(name, bad, msg):
      ok(name, msg))
 
 
+# R8.22b (ADR-0481): the one landing-state predicate. The LP1 set is the
+# overlay preview before R8.23's landing commit and the committed config
+# after it — the live legs read the same pages either way
+LANDED = packets.plan_state(ROOT) == packets.LANDED
+LIVE = () if LANDED else ("--inputs-overlay", str(OVERLAY))
+
+
+def stage0_build(out, profile):
+    """Stage 0′ — the site without the LP1 batch, the same tree before
+    and after the landing commit: the committed config less the overlay's
+    adds, the committed records less the plan's landing paths."""
+    import build as B
+    from hhsite import publication, sitepages
+    plan = json.loads((ROOT / packets.LP1_PLAN_REL).read_text())
+    adds = {e["id"] for e in json.loads(OVERLAY.read_text())["add"]}
+    landing = {"%s/%s-%s.json" % (publication.PUB_DIR_REL, u,
+                                  plan["recorded_at"]) for u in plan["units"]}
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    cfg["inputs"] = [e for e in cfg["inputs"] if e["id"] not in adds]
+    cfg_path = Path(out).parent / ("stage0-%s.json" % profile)
+    cfg_path.write_text(json.dumps(cfg))
+    inputs, digest, bodies = B.emit_bodies(cfg_path=cfg_path)
+    recs = [r for r in publication.load_dir(ROOT)[0] if r[0] not in landing]
+    sitepages.build(Path(out), inputs, digest, bodies, profile=profile,
+                    publications=recs)
+    return {str(p.relative_to(out)): p.read_text()
+            for p in Path(out).rglob("*.html")}
+
+
 def build(out, *args):
     r = subprocess.run([sys.executable, str(SITE / "build.py"), "--out",
                         str(out), *args], capture_output=True, text=True)
@@ -211,7 +240,7 @@ def leg_styling(t, tmp):
         if m == h or not audit.external(m, is_ext):
             bad.append("mutation %r passes the sub-check" % k)
     out = Path(tmp) / "mut"
-    build(out, "--inputs-overlay", str(OVERLAY))
+    build(out, *LIVE)
     (out / "external" / "index.html").write_text(muts["connector"])
     r = subprocess.run(["bash", str(ROOT / "scripts" / "check-site.sh"),
                         str(ROOT), str(out)], capture_output=True, text=True)
@@ -595,8 +624,16 @@ GOLDENS = (("external/index.html", "fig-ext-p2-10"),
            ("method/index.html", "fig-pipeline"))
 
 
+# one golden per state where the expected render differs (R8.22b): the live
+# pipeline figure cites each unit's head publication record, which the
+# landing commit replaces with the LP1 records
+PER_STATE = {"fig-pipeline"}
+
+
 def fragments(live, stage0):
-    out = {"%s.html" % fid: fig(live[rel], fid) for rel, fid in GOLDENS}
+    out = {"%s%s.html" % (fid, "-landed" if LANDED and fid in PER_STATE
+                          else ""): fig(live[rel], fid)
+           for rel, fid in GOLDENS}
     out["pipeline-stage0.html"] = fig(stage0["method/index.html"],
                                       "fig-pipeline")
     for name, h, key in (
@@ -644,13 +681,12 @@ def main(argv):
         print("usage: test_extpages.py [--update-goldens]", file=sys.stderr)
         return 2
     with tempfile.TemporaryDirectory(prefix="hh-r817.") as tmp:
-        stage0 = {p: build(Path(tmp) / p, "--profile", p)
+        stage0 = {p: stage0_build(Path(tmp) / p, p)
                   for p in ("internal", "public")}
-        live = build(Path(tmp) / "ov", "--inputs-overlay", str(OVERLAY))
+        live = build(Path(tmp) / "ov", *LIVE)
         sd = Path(tmp) / "sd"
-        subprocess.run([sys.executable, str(SITE / "build.py"),
-                        "--inputs-overlay", str(OVERLAY), "--emit",
-                        "--site-data", str(sd)], check=True,
+        subprocess.run([sys.executable, str(SITE / "build.py"), *LIVE,
+                        "--emit", "--site-data", str(sd)], check=True,
                        capture_output=True)
         leg_goldens(live, stage0["public"], bool(argv))
         if argv:
