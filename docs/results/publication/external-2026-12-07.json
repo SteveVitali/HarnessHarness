@@ -1,0 +1,65 @@
+{
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+    "revision": "8803d5ef8b261931673f4dcb6ec2159ef4af6603",
+    "secret_scan_ref": "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/results/dataset/2026-12-07-dataset-card.md",
+    "sha256": "878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0"
+  },
+  "gate_row": "370 GATE-G43 (370_GATE-G43__lp1-publication.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/2026-12-02-gap-analysis.json",
+      "sha256": "95ff4be28a2ac964df66a18b3755769eb22ea84fbc98ddd9d1d7212591dbc48e"
+    },
+    {
+      "path": "docs/build/reports/2026-12-02-gap-extract.json",
+      "sha256": "75c82dd7970b5502173c09131dab009a63515c08e1b7208f521a414fc637c6a9"
+    },
+    {
+      "path": "docs/build/reports/2026-12-05-hf-external-reference.json",
+      "sha256": "d44204ca149f11b09299bc89cc4e8c2022173061b52a51f7809f9f515d487731"
+    }
+  ],
+  "inputs_digest": "sha256:345fcd086b34d32ebaaebb92e8a27018fdf51a99045d07812098c7bda4c6177e",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/external/"
+  ],
+  "phase": "external",
+  "readout": "docs/build/readouts/GATE-G43.md",
+  "recorded_at": "2026-12-07",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+      "sha256": "43da1387fa0756411ada7577def7b27a78fd51dd5086dda306b9f0c71b621b07"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+      "sha256": "e3cd57d4cb35c72bfc698b4477446b936e2da5c34c95dd00670bb7d17bde2803"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+      "sha256": "97bffb93997a2b72a59bbf311f20a0fa70d2aa57bebb7408bfaf658317e85403"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json",
+      "sha256": "59181e67a04e606a3860a59b80f7cf989bf77de5150ba91e3dfed9e843e870e7"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json",
+      "sha256": "4a375088405ee5b4a215f78c2c6eabe990571036e3a4b2e107b68e15071ba2cc"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+      "sha256": "d922240922b0f97f518a864f8dfb90cc035cba6e3cc7a6c8187f56af35eb609c"
+    }
+  ],
+  "schema": "hh-site-publication/1"
+}

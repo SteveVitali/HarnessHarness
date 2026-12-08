@@ -1741,7 +1741,4 @@ FILES = {
                                           "gap-analysis?")),
     "phase2.json": (unitdata.phase2, ("p2-fp", "p2-w4-outcomes?",
                                       "p2-w4x-outcomes?")),
-    "pilot.json": (pilot, ("p2-pilot",)),
-    "quote.json": (quote, ("p2-quote",)),
-    "trials-fp.json": (trials_fp, ("p2-fp", "p2-index")),
 }

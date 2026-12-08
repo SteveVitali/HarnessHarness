@@ -57,29 +57,6 @@
       "schema": "hh-comparative-results/1"
     },
     {
-      "fixture": true,
-      "id": "p2-pilot",
-      "note": "declared fixture for the \u00a76.6 pilot packet \u2014 producer schema pending (R6.40); REQ-XD-043 fields only",
-      "path": "scripts/site/fixtures/phase2-pilot.json",
-      "phase": "phase-2",
-      "schema": "hh-pilot-measure/1"
-    },
-    {
-      "fixture": true,
-      "id": "p2-quote",
-      "path": "scripts/site/fixtures/phase2-quote.json",
-      "phase": "phase-2",
-      "schema": "comparative-quote/1"
-    },
-    {
-      "fixture": true,
-      "id": "p2-index",
-      "note": "strict codec \u2014 the packet itself can carry no fixture member; dataset.visibility stays private so every trial renders withheld{dataset_private}",
-      "path": "scripts/site/fixtures/phase2-receipt-index.json",
-      "phase": "phase-2",
-      "schema": "hh-receipt-index/1"
-    },
-    {
       "id": "p3-l1",
       "path": "docs/build/reports/l1/2026-11-18-fp-ws1-l1-conformance.json",
       "phase": "phase-3",
@@ -119,6 +96,105 @@
       "path": "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json",
       "phase": "phase-4",
       "schema": "hh-p4-c-confirmation/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_prereg.rs (Rust; the site checks schema and pointers only)",
+      "id": "p2-prereg",
+      "path": "docs/build/reports/2026-11-10-fp-prereg.json",
+      "phase": "phase-2",
+      "schema": "hh-fp-prereg/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_w4.rs",
+      "id": "p2-w4-outcomes",
+      "path": "docs/build/reports/2026-11-19-fp-w4-outcomes.json",
+      "phase": "phase-2",
+      "schema": "hh-fp-w4-outcomes/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_w4x.rs",
+      "id": "p2-w4x-outcomes",
+      "path": "docs/build/reports/2026-11-20-fp-w4x-outcomes.json",
+      "phase": "phase-2",
+      "schema": "hh-fp-w4x-outcomes/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_p4c_fold.rs",
+      "id": "p4c-prereg",
+      "path": "docs/build/reports/2026-11-24-fp-p4c-prereg.json",
+      "phase": "phase-4",
+      "schema": "hh-p4-c-prereg/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/bin/p4_prereg.rs",
+      "id": "p4-levels-gen3",
+      "path": "docs/build/reports/2026-11-21-fp-p4-levels-gen3.json",
+      "phase": "phase-4",
+      "schema": "hh-p4-levels/1"
+    },
+    {
+      "codec": "crates/hh-lab/src/p4x.rs",
+      "id": "p4x-selection",
+      "path": "docs/build/reports/2026-11-24-fp-p4x-selection.json",
+      "phase": "phase-4",
+      "schema": "hh-p4-selection/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_p4x_fold.rs",
+      "id": "p4x-exploration",
+      "path": "docs/build/reports/2026-11-24-fp-p4x-exploration.json",
+      "phase": "phase-4",
+      "schema": "hh-p4-x-exploration/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/fp_p4_refold.rs",
+      "id": "p4-activation-refold",
+      "path": "docs/build/reports/2026-11-26-fp-p4-activation-refold.json",
+      "phase": "phase-4",
+      "schema": "hh-p4-activation-refold/1"
+    },
+    {
+      "codec": "round-7 provisioning tooling (producer not traced; note 49 F13)",
+      "id": "p4c-completion-auth",
+      "path": "docs/build/reports/2026-11-28-fp-p4c-completion-authorization.json",
+      "phase": "phase-4",
+      "schema": "hh-fp-authorization/1"
+    },
+    {
+      "codec": "scripts/gce-backend/p4c-main-driver.py (the window driver emits it; the site checks schema and pointers only)",
+      "id": "p4c-window-r5c",
+      "note": "Q-L32 P4-C window record added to the F13 register by R8.17 (REQ-LB-304); internal-only overlay, the GATE-G43 batch-1 register (ADR-0471)",
+      "path": "docs/build/reports/2026-11-28-fp-p4c-window-r5c.json",
+      "phase": "phase-4",
+      "schema": "hh-fp-window/1"
+    },
+    {
+      "codec": "scripts/site/hhsite/records.py",
+      "id": "ext-hf-ref",
+      "path": "docs/build/reports/2026-12-05-hf-external-reference.json",
+      "phase": "external",
+      "schema": "hh-external-reference/1"
+    },
+    {
+      "codec": "scripts/site/hhsite/records.py",
+      "id": "gap-extract",
+      "path": "docs/build/reports/2026-12-02-gap-extract.json",
+      "phase": "external",
+      "schema": "hh-gap-extract/1"
+    },
+    {
+      "codec": "scripts/site/hhsite/records.py",
+      "id": "gap-analysis",
+      "path": "docs/build/reports/2026-12-02-gap-analysis.json",
+      "phase": "external",
+      "schema": "hh-gap-analysis/1"
+    },
+    {
+      "codec": "scripts/site/hhsite/records.py",
+      "id": "spend-summary",
+      "path": "docs/build/reports/spend/2026-11-30-spend-summary.json",
+      "phase": "spend",
+      "schema": "hh-spend-summary/1"
     }
   ],
   "note": "R6.5 (F2-b) \u2014 every input the generator reads, named by path, schema and phase; never globbed (REQ-XF-119). The record participates with format markdown-bounds: its declared schema hh-p1-bounds-record/1 is the <!-- bounds --> block contract of REQ-XA-119, not JSON. R6.54: the first-pass packet inputs re-pin to the executed-W4 frozen copies (ADR-0452 supersession \u2014 the R6.50 pins stay append-only history).",
