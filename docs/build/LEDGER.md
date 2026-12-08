@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.24
-lastCompleted:   R8.23
+nextTicket: R8.25
+lastCompleted:   R8.24
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T08:57:33Z
+updatedAt:       2026-12-08T11:16:00Z
 ```
 
 ## OPEN FINDINGS
@@ -1867,3 +1867,5 @@ updatedAt:       2026-12-08T08:57:33Z
 - 2026-12-08T08:16:55Z — R8.23 done — claude/harnessharness-r8.23-landing · PR #468 · base 57a7c373 (169dd560 + the Stop 2 rulings; PR #467 merged as 9e54014e at 2026-12-08T04:46:17Z, tree-equal to df389e98; expected under the standing row 2026-12-01T04:47:06Z) · LP1 landing: f5302505 makes the claims self-test pin2 case state-independent (BM-TEST-01); commit C a882b2af = the 27 rehearsed paths (inputs.json 18 → 29, project.py FILES per "Listed path", site-data re-emitted and 3 stale removed, five records + sidecars byte-equal to the GATE-G43 DS-5 table) + the results-README rows and the NR-04 re-pin ("Widen R8.23 in place", 2026-12-08T06:17:55Z); branch rewritten once by force-with-lease (replaced 6d8e19c5, b0906420, a674a75c, 450c2d60) · **Verify:** rehearsal at f5302505 30 of 30; CI script replay at a882b2af 84 of 84 (57 ci.yml commands + 3 extras + 24 batteries); check-publication 6 strict, 0 disclosed; cargo steps CI only; trees internal dcff6e24…, public 6af87354… · **Deferrals:** closed DF-R8.22-2, DF-R8.9-1; none opened · **Deviations:** commit C paths widened by ruling; results README prose routed to R8.24 (contract 372 dated note) · chainTip claude/harnessharness-r8.23-landing · next → R8.24 · ci: pass #468@6cfdd0c (gitleaks (full history + PR diff) 48011549206; build · test · fmt · drift (ubuntu-latest) 48011549206; build · test · fmt · drift (macos-latest) 48011549206; cargo-deny (licenses · advisories · bans · sources) 48011549206) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-08T08:57:33Z · **R8.23 close confirmed (coordinator, §2.3); R8.24–R8.26 authorized.** PR #468 head 567e0011, all four CI checks green (run 48019155448); commit C a882b2af 29 paths; the five records equal the GATE-G43 DS-5 hashes (coordinator re-hashed); claims self-test and check-reader-docs OK; DF-R8.22-2 and DF-R8.9-1 DONE; GATE-G43 dated tree-sha note present; guard --no-checker PASS route DISPATCH — R8.24; no target/; side branch claude/harnessharness-r8.23-rulings removed (57a7c373 carried). #468 sent to the factory poller (merge deploys LP1). Operator 2026-12-08T08:57:17Z: REQ-LB-319 replay accepted for LP1; dispatch R8.24, R8.25, R8.26, stop before HUMAN-H22. chainTip → claude/harnessharness-r8.24.
+
+- 2026-12-08T11:16:00Z — R8.24 done — claude/harnessharness-r8.24 · PR #469 · base 9165ba08 (#468 merged as 7d7297a4 before dispatch) · README reader-first rewrite in §D1.1 order: badges, hero picture, generated findings block = the home findings cards plus a registered caption (ADR-0482), HF paragraph, Claude Code disclosure, Try it with the R8.27 slot, Readiness at a glance; docs/faq.md (14 answers); docs map reader copy; results index after LP1 · **Verify:** CI script replay at 588eec58 in clean clones 73 of 73 incl. check-quickstart; doc checkers both modes; quickstart blocks byte-equal to 844f199d; claims trace 184 → 176 FAIL lines, none new; 166 of M 1,500 · **Deferrals:** opened DF-R8.24-1; closed DF-R8.20-2 · **Deviations:** FAQ adds note 56 F17 A11; ADR-0482 supersedes ADR-0472 decision 3 for the findings block; disk fell to about 3.3 GiB mid-replay (one clone failure, re-run green) · chainTip claude/harnessharness-r8.24 · next → R8.25 · ci: pass #469@d3817f7 (build · test · fmt · drift (macos-latest) 48039373830; cargo-deny (licenses · advisories · bans · sources) 48039373830; build · test · fmt · drift (ubuntu-latest) 48039373830; gitleaks (full history + PR diff) 48039373830) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
