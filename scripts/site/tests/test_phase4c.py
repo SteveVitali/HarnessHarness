@@ -56,7 +56,11 @@ ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
 import build  # noqa: E402
-from hhsite import publication, sitepages  # noqa: E402
+from hhsite import packets, publication, sitepages  # noqa: E402
+
+# R8.22b (ADR-0481): the one landing-state predicate selects the legs whose
+# expected value differs before and after R8.23's landing commit
+LANDED = packets.plan_state(ROOT) == packets.LANDED
 
 fails = 0
 PKT = json.loads(
@@ -217,7 +221,12 @@ def leg_public(tmp):
     ok("public", "second pass live under GATE-G38 in the public build")
 
 
-GOLDEN_HEAD = SITE / "tests" / "golden" / "phase4-completion-head.html"
+# one golden per state (R8.22b): once LP1 lands the lead header carries the
+# declared authorization line instead of its typed absence
+GOLDEN_HEAD = SITE / "tests" / "golden" / (
+    "phase4-completion-head-landed.html" if LANDED
+    else "phase4-completion-head.html")
+UPDATE = False
 
 
 def leg_order(tmp):
@@ -263,6 +272,8 @@ def leg_order(tmp):
     m = re.search(r'<h2>[^<]*GATE-G39[^<]*</h2>(?:<p class="meta">.*?</p>)'
                   r'{2}', h, re.S)
     frag = m.group(0) if m else ""
+    if UPDATE and frag:  # --update-golden: this state's golden, generated
+        GOLDEN_HEAD.write_text(frag + "\n")
     if not GOLDEN_HEAD.is_file() or \
             GOLDEN_HEAD.read_text().rstrip("\n") != frag:
         fail("order", "lead header drifted from %s" % GOLDEN_HEAD.name)
@@ -336,10 +347,12 @@ def leg_metadata(tmp):
                 i, e["schema"]))
     auth = ent["p4c-completion-auth"]["path"]
     comp = "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json"
+    # the LP1 set: previewed through the overlay before the landing
+    # commit, the committed config once landed
     r = subprocess.run([sys.executable, str(SITE / "build.py"),
-                        "--inputs-overlay", str(SITE / "fixtures" /
-                                                "overlay-lp1.json"),
-                        "--out", str(Path(tmp) / "ov")],
+                        "--out", str(Path(tmp) / "ov")] + ([] if LANDED else [
+                            "--inputs-overlay", str(SITE / "fixtures" /
+                                                    "overlay-lp1.json")]),
                        capture_output=True, text=True)
     h = (Path(tmp) / "ov" / "phase-4" / "index.html").read_text() \
         if r.returncode == 0 else ""
@@ -353,18 +366,30 @@ def leg_metadata(tmp):
         fail("metadata", "the completion's gate/date/window/quote do not "
              "all cite the authorization record: %r" % cited)
     stage0 = _page(tmp, "public").get("phase-4/index.html", "")
-    if 'data-auth="completion">authorization record: <code' not in stage0 \
-            or "hh-fp-authorization/1" not in stage0 or auth in stage0:
+    if LANDED:  # the published page: the declared authorization line
+        if 'data-auth="completion">authorization record: <code' in stage0 \
+                or 'data-src="%s#' % auth not in stage0:
+            fail("metadata", "landed: the public authorization line does "
+                 "not cite %s" % auth)
+    elif 'data-auth="completion">authorization record: <code' not in \
+            stage0 or "hh-fp-authorization/1" not in stage0 or \
+            auth in stage0:
         fail("metadata", "stage 0: the authorization line is not its typed "
              "absence")
     if fails == n0:
         ok("metadata", "register: 7 phase-4 entries with schema and codec "
-           "home; the completion line cites %s four times (%s); stage 0 "
-           "renders its typed absence" % (auth.rsplit("/", 1)[-1], ", ".join(
-               ptr for _p, ptr in cited)))
+           "home; the completion line cites %s four times (%s); %s"
+           % (auth.rsplit("/", 1)[-1], ", ".join(
+               ptr for _p, ptr in cited), "landed: the public page cites it"
+            if LANDED else "stage 0 renders its typed absence"))
 
 
 def main():
+    global UPDATE
+    if sys.argv[1:] not in ([], ["--update-golden"]):
+        print("usage: test_phase4c.py [--update-golden]", file=sys.stderr)
+        return 2
+    UPDATE = bool(sys.argv[1:])
     tmp = tempfile.mkdtemp(prefix="t4c-")
     leg_claims(tmp)
     leg_absences(tmp)
