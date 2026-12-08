@@ -3650,7 +3650,11 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
                                   ["text"],
                                   "hh-parity-tranche-report/1",
                                   "GATE-G22", "phase-1", calib()))
-    tf = json.loads(bodies["trials-fp.json"])["body"]
+    # R8.22b (REQ-LB-302; ADR-0481): once p2-index's FILES entry is
+    # retired the trials-fp.json body is absent — no per-trial pages, and
+    # /phase-2/fp/trial/ renders its URL_MAP absent tuple (P2_FIXTURE_PATHS)
+    tf = json.loads(bodies["trials-fp.json"])["body"] \
+        if "trials-fp.json" in bodies else {"trials": []}
     if p2_live:
         for tr in tf["trials"]:
             emit("phase-2/fp/trial/%s/" % tr["slot"],
