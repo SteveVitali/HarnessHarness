@@ -1133,7 +1133,10 @@ expect_leg "lexicon" "(r816-b) slow serving as a cause (REQ-LA-212)" "$K"
 K=$(r815 r816-c hhsite/reader.py '<p class="prose">Each value on ' '<p class="prose">The result diverges from the HF board. Each value on ')
 expect_leg "lexicon" "(r816-c) 'diverges' without an interval (REQ-LA-107)" "$K"
 
-K=$(r815 r816-d hhsite/pages.py '("not_yet_available", "hh-external-reference/1", "GATE-G43"), "external"),' '("not_yet_available", "hh-external-reference/1; P4-C sits below HF", "GATE-G43"), "external"),')
+# R8.22b: the /external/ absent tuple renders only while the unit is not
+# live — units-off holds that before and after the landing commit
+K=$(seed r816-d units-off)
+pmut "$K/scripts/site/hhsite/pages.py" '("not_yet_available", "hh-external-reference/1", "GATE-G43"), "external"),' '("not_yet_available", "hh-external-reference/1; P4-C sits below HF", "GATE-G43"), "external"),'
 expect_leg "labels" "(r816-d) a P4-C to HF statement without no-network (REQ-LA-208)" "$K"
 
 # (r822b-*) R8.22b (ADR-0481): the publication units live — external and
