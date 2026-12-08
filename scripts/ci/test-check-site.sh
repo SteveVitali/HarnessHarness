@@ -1114,6 +1114,15 @@ K=$(seed r822b-e units)
 pmut "$K/scripts/site/hhsite/sitepages.py" 'spend_rollup_fragment(ulive["spend"], public,' 'spend_rollup_fragment(False, public,'
 expect_leg "availability" "(r822b-e) a live spend fragment rendering absent" "$K"
 expect_leg "availability" "(r822b-e, public) a live spend fragment rendering absent" --profile public "$K"
+K=$(seed r822b-f units)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'if pg != "/" and ("/" + path).startswith(pg)' 'if pg not in ("/", "/spend/") and ("/" + path).startswith(pg)'
+expect_leg "meta" "(r822b-f) live spend/ without its head's lastmod" "$K"
+expect_leg "meta" "(r822b-f, public) live spend/ without its head's lastmod" --profile public "$K"
+K=$(seed r822b-g pub-units-off)
+pmut "$K/scripts/site/hhsite/sitepages.py" '    for rel, doc in publications:  # a record' '    lastmod["spend/"] = "2026-12-07"
+    for rel, doc in publications:  # a record'
+expect_leg "meta" "(r822b-g) spend/ with a lastmod while spend is not live" "$K"
+expect_leg "meta" "(r822b-g, public) spend/ with a lastmod while spend is not live" --profile public "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
