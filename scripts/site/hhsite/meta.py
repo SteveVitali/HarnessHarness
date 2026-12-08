@@ -43,10 +43,15 @@ FORBIDDEN = (("every call receipted", False), ("replicat", True))
 # (v0.1.12, huggingface.co); a mention inside A2's own label text is not
 # a new mention.
 _HF = re.compile(r"(?i)\b(hf|hugging\s?face)\b")
-_HF_BOARD = re.compile(r"(?i)board|figure")
-_HF_LABEL = re.compile(r"(?i)external prior|different serving setup")
-_SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z]|\s*$)")
 HF_WINDOW = 200
+# the clause after a mention: up to its sentence end, at most 440
+# characters (the board word's window and the label's window, 2 × 200, and
+# the words themselves) — regex bounds, no position arithmetic (REQ-LB-237)
+_HF_CLAUSE = re.compile(r"[\s\S]{0,440}?(?=[.!?](?:\s+[A-Z]|\s*$))"
+                        r"|[\s\S]{0,440}")
+_HF_BOARD = re.compile(r"(?i)board|figure")
+_HF_LABEL = re.compile(r"(?i)[\s\S]{0,200}?(?:external prior|"
+                       r"different serving setup)")
 _ROOT = Path(__file__).resolve().parents[3]
 _CACHE = {}
 
@@ -85,15 +90,12 @@ def hf_unlabelled(text):
     for m in _HF.finditer(text):
         if any(a <= m.start() < b for a, b in own):
             continue  # A2's label text names HF; it is not a board mention
-        stop = min(len(text), m.end() + 2 * HF_WINDOW + 40)
-        end = _SENTENCE_END.search(text, m.end(), stop)
-        clause = text[m.end():end.start() if end else stop]
+        clause = _HF_CLAUSE.match(text, m.end()).group(0)
         board = _HF_BOARD.search(clause, 0, HF_WINDOW)
         if board is None:
             continue
-        lab = _HF_LABEL.search(clause, board.end())
-        if lab is None or lab.start() - board.end() > HF_WINDOW:
-            out.append(text[m.start():m.end() + board.end()][:60])
+        if _HF_LABEL.match(clause, board.end()) is None:
+            out.append("".join((m.group(0), clause[:board.end()]))[:60])
     return out
 
 
