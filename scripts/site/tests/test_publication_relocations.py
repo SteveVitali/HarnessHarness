@@ -294,8 +294,14 @@ class Relocations(unittest.TestCase):
 
         inputs, _digest, _bodies = build.emit_bodies()
         records = build.load_publications(inputs)
+        # R8.22b (ADR-0481): the published set is the committed chain
+        # heads' units (with external and spend once LP1 lands), never a
+        # literal; the four phases are published in either state
+        heads = set(publication.chain_heads(records))
+        self.assertLessEqual({"phase-1", "phase-2", "phase-3", "phase-4"},
+                             heads)
         self.assertEqual(publication.published_phases(records, inputs, ROOT),
-                         {"phase-1", "phase-2", "phase-3", "phase-4"})
+                         heads)
         out = self.root / "actual-public"
         build.run_out(out, "public")
         home = Links()
