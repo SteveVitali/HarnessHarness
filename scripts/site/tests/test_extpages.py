@@ -507,6 +507,40 @@ def leg_gap_sign(x):
            "gap figures say 'external minus HH'")
 
 
+def leg_hf_rule(t):
+    """R8.22b finding 1 (REQ-LB-209 as written, ruling
+    2026-12-08T02:07:57Z; ADR-0481): the one rule ``meta.hf_unlabelled``
+    on its cases, and the page order — every record label naming the HF
+    board is listed before A2's label, so the label follows it."""
+    from hhsite import meta, records
+    lab = "different serving setup"
+    cases = (
+        ("version dot", "HF leaderboard v0.1.12 lists Pi at 40%% — %s." % lab,
+         False),
+        ("URL dot", "the huggingface.co board, an %s figure" % "external prior",
+         False),
+        ("sentence end", "HF board shows 40%%. The %s applies." % lab, True),
+        ("label first", "%s: the HF board shows 40%%." % lab, True),
+        ("within 200", "HF board %s %s" % ("x" * 150, lab), False),
+        ("beyond 200", "HF board %s %s" % ("x" * 201, lab), True),
+        ("own label", records.EXTERNAL_LABEL, False),
+        ("no board", "HF's harness versions differ.", False))
+    bad = ["%s: %s" % (n, "missed" if want else "flagged")
+           for n, txt, want in cases if bool(meta.hf_unlabelled(txt)) != want]
+    items = re.findall(r"<li>(.*?)</li>", re.search(
+        r'<ul class="ext-labels">(.*?)</ul>', t["external/index.html"],
+        re.S).group(1), re.S)
+    flags = [bool(meta.hf_unlabelled(text(i))) for i in items]
+    k = flags.count(True)
+    if not k or flags[:k] != [True] * k or \
+            records.EXTERNAL_LABEL not in text(items[k]):
+        bad.append("/external/ labels: board strings %r not followed by "
+                   "A2's label" % flags)
+    report("hf-rule", bad, "%d rule cases (version and URL dots, sentence "
+           "end, label first, 200 window, own label); /external/ lists %d "
+           "board label(s) then A2's label" % (len(cases), k))
+
+
 def leg_pipeline(t):
     bad = []
     h = t["method/index.html"]
@@ -633,6 +667,7 @@ def main(argv):
         leg_windows(live)
         leg_gap_sign(x)
         leg_pipeline(live)
+        leg_hf_rule(live)
         leg_markup(stage0["internal"])
     if fails:
         print("test_extpages: FAIL — %s" % ", ".join(fails), file=sys.stderr)

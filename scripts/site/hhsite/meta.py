@@ -33,7 +33,20 @@ TOUCH_ICON = 180
 NOT_FOUND = "404.html"
 # REQ-LB-208: never on the site — the record does not support either
 FORBIDDEN = (("every call receipted", False), ("replicat", True))
-_HF = re.compile(r"(?i)\b(hf|hugging\s?face)\b[^.]{0,200}")
+# REQ-LB-209 / REQ-XC-014 — the one HF label rule (check-site's labels leg
+# and the copy lint; CC1). Ruled reading, GATE DECISIONS
+# 2026-12-08T02:07:57Z "Keep spec text (Recommended)" (R8.22b, ADR-0481):
+# an "HF … board/leaderboard/figure" string is followed within 200
+# characters by A2's label or "different serving setup"; its clause ends
+# at a real sentence end — terminal punctuation, then whitespace and a
+# capital, or the end of the text — never at a version or URL dot
+# (v0.1.12, huggingface.co); a mention inside A2's own label text is not
+# a new mention.
+_HF = re.compile(r"(?i)\b(hf|hugging\s?face)\b")
+_HF_BOARD = re.compile(r"(?i)board|figure")
+_HF_LABEL = re.compile(r"(?i)external prior|different serving setup")
+_SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z]|\s*$)")
+HF_WINDOW = 200
 _ROOT = Path(__file__).resolve().parents[3]
 _CACHE = {}
 
@@ -60,15 +73,27 @@ def forbidden_hits(text):
 
 
 def hf_unlabelled(text):
-    """REQ-LB-209 / REQ-XC-014: an HF board/leaderboard/figure mention not
-    followed, inside its 200-character clause, by the external label's
-    'different serving setup' (or 'external prior')."""
+    """REQ-LB-209 / REQ-XC-014 (the ruled reading above): each HF mention
+    whose clause names a board, leaderboard or figure within 200
+    characters, and is not followed — inside that clause, within 200
+    characters after the board/figure word — by A2's label or "different
+    serving setup" (or "external prior"). Returns the offending strings."""
+    from .records import EXTERNAL_LABEL
+    own = [(m.start(), m.end())
+           for m in re.finditer(re.escape(EXTERNAL_LABEL), text)]
     out = []
     for m in _HF.finditer(text):
-        ctx = m.group(0).lower()
-        if ("board" in ctx or "figure" in ctx) and not re.search(
-                r"external prior|different serving setup", ctx):
-            out.append(m.group(0)[:60])
+        if any(a <= m.start() < b for a, b in own):
+            continue  # A2's label text names HF; it is not a board mention
+        stop = min(len(text), m.end() + 2 * HF_WINDOW + 40)
+        end = _SENTENCE_END.search(text, m.end(), stop)
+        clause = text[m.end():end.start() if end else stop]
+        board = _HF_BOARD.search(clause, 0, HF_WINDOW)
+        if board is None:
+            continue
+        lab = _HF_LABEL.search(clause, board.end())
+        if lab is None or lab.start() - board.end() > HF_WINDOW:
+            out.append(text[m.start():m.end() + board.end()][:60])
     return out
 
 

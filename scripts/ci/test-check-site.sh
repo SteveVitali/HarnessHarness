@@ -13,7 +13,14 @@ fails=0
 say() { echo "test-check-site: $*"; }
 bad() { echo "test-check-site: FAIL — $*" >&2; fails=$((fails + 1)); }
 
-seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations
+# R8.22b (ADR-0481): the publication units' seeds are built from the LP1
+# overlay and drafts (frozen gate artifacts), so each seed means the same
+# tree before and after R8.23's landing commit
+UNIT_DRAFTS="$ROOT/docs/build/reports/lp1/drafts-r8.22a-ds5"
+seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations,
+  # pub-real (the committed records), units (pub-real plus the external
+  # and spend units declared and their LP1 drafts as records), units-off
+  # (no unit input declared) or pub-units-off (pub-real, no unit at all)
   local d="$TMP/$1"
   mkdir -p "$d/scripts" "$d/docs/results/site-data" "$d/docs/results" \
           "$d/docs/build/reports" "$d/docs/build/readouts" \
@@ -51,18 +58,37 @@ if sys.argv[3] == "fp-fixture":
     entries[0].pop("frozen", None)
     (d / "scripts/site/config/inputs.json").write_text(
         json.dumps(cfg, indent=2) + "\n")
+# R8.22b: the units' input sets on or off whatever the committed state
+if sys.argv[3] in ("units", "units-off", "pub-units-off"):
+    unit_ph = ("external", "spend")
+    ov = json.loads((root / "scripts/site/fixtures/overlay-lp1.json")
+                    .read_text())
+    have = {i["id"] for i in cfg["inputs"]}
+    if sys.argv[3] == "units":
+        cfg["inputs"] += [e for e in ov["add"]
+                          if e["phase"] in unit_ph and e["id"] not in have]
+    else:
+        cfg["inputs"] = [i for i in cfg["inputs"] if i["phase"] not in unit_ph]
+    (d / "scripts/site/config/inputs.json").write_text(
+        json.dumps(cfg, indent=2, sort_keys=True))
 for i in cfg["inputs"]:
     dst = d / i["path"]
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(root / i["path"], dst)
 PY
-  if [ "${2:-real}" = fp-fixture ]; then
-    python3 "$d/scripts/site/build.py" --emit >/dev/null
-  fi
-  if [ "${2:-real}" = pub-real ]; then  # R8.8: the committed records
+  case "${2:-real}" in fp-fixture|units|units-off|pub-units-off)
+    python3 "$d/scripts/site/build.py" --emit >/dev/null ;; esac
+  case "${2:-real}" in pub-real|units|pub-units-off)  # R8.8: the records
     mkdir -p "$d/docs/build/readouts"
     cp -R "$ROOT/docs/results/publication/." "$d/docs/results/publication/"
-    cp "$ROOT/docs/build/readouts/"*.md "$d/docs/build/readouts/"
+    cp "$ROOT/docs/build/readouts/"*.md "$d/docs/build/readouts/" ;; esac
+  if [ "${2:-real}" = units ]; then
+    cp "$UNIT_DRAFTS"/external-*.json "$UNIT_DRAFTS"/spend-*.json \
+       "$d/docs/results/publication/"
+  fi
+  if [ "${2:-real}" = pub-units-off ]; then
+    rm -f "$d"/docs/results/publication/external-* \
+          "$d"/docs/results/publication/spend-*
   fi
   git -C "$d" init -q >/dev/null
   git -C "$d" config user.email t@t; git -C "$d" config user.name t
@@ -1057,6 +1083,33 @@ expect_leg "lexicon" "(r816-c) 'diverges' without an interval (REQ-LA-107)" "$K"
 
 K=$(r815 r816-d hhsite/pages.py '("not_yet_available", "hh-external-reference/1", "GATE-G43"), "external"),' '("not_yet_available", "hh-external-reference/1; P4-C sits below HF", "GATE-G43"), "external"),')
 expect_leg "labels" "(r816-d) a P4-C to HF statement without no-network (REQ-LA-208)" "$K"
+
+# (r822b-*) R8.22b (ADR-0481): the publication units live — external and
+# spend declared, their LP1 drafts as records — are green in both profiles
+# (REQ-LB-209 as written, REQ-LB-002/312, REQ-LB-244, REQ-XF-142); each
+# finding's fix, removed, fails its leg
+K=$(seed r822b-a units)
+pmut "$K/scripts/site/hhsite/extpages.py" '    order = [*board, *own,' '    order = [*own, *board,'
+expect_leg "labels" "(r822b-a) the HF board line not followed by A2's label" "$K"
+K=$(seed r822b-b units)
+pmut "$K/scripts/site/hhsite/extpages.py" '_span(ref["attribution"]), _span(ref["label"]),' '_span(ref["attribution"]), "",'
+expect_leg "labels" "(r822b-b, public) the HF attribution without A2's label after it" --profile public "$K"
+K=$(seed r822b-c units)
+python3 - "$K/docs/results/site-data/external.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.loads(open(p).read())
+ref = d["body"]["reference"]
+lab = ref.pop("label")["text"]
+ref["labels"] = [x for x in ref["labels"] if x.get("text") != lab]
+open(p, "w").write(json.dumps(d))
+PY
+expect_leg "labels" "(r822b-c) site-data showing HF figures without A2's label" "$K"
+K=$(r815 r822b-d hhsite/sitepages.py "'<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'" "'<p class=\"small\">HF Harness Leaderboard v0.1.12 (2026-11-28) figures</p>'
+            '<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'")
+expect_leg "labels" "(r822b-d) a version-dotted HF board string without the label" "$K"
+K=$(r815 ok-r822b-d hhsite/sitepages.py "'<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'" "'<p class=\"small\">HF Harness Leaderboard v0.1.12 (2026-11-28) figures, an external prior</p>'
+            '<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'")
+expect ok "(r822b-d) the label after a version dot still follows its board string" "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

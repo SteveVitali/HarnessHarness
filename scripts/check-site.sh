@@ -1059,16 +1059,44 @@ for s_ in sd_texts():
     claims_hay.setdefault("site-data", "")
     claims_hay["site-data"] += "\n" + s_
 claims_hay["record"] = hay.get("record", "")
+# REQ-LA-110 per surface (ruled reading 2026-12-08T02:07:57Z, R8.22b,
+# ADR-0481): a served site-data document that shows HF figures — a value
+# sourced from an hh-external-reference/1 input — carries A2's label
+# verbatim as a member
+from hhsite.records import EXTERNAL_LABEL as _A2_LABEL  # noqa: E402
+from hhsite.records import EXTERNAL_SCHEMA as _A2_SCHEMA  # noqa: E402
+_ext_paths = {i.path for i in _pub_inp if i.schema == _A2_SCHEMA} \
+    if "_pub_inp" in globals() else set()
+
+
+def _hf_shown(o):
+    """(shows a value sourced from an external reference, carries A2's
+    label as a member): a value's provenance is a {path, ptr} object."""
+    if isinstance(o, dict):
+        src = isinstance(o.get("path"), str) and "ptr" in o \
+            and o["path"] in _ext_paths
+        kids = [_hf_shown(v) for v in o.values()]
+    elif isinstance(o, list):
+        src, kids = False, [_hf_shown(v) for v in o]
+    else:
+        return False, o == _A2_LABEL
+    return (src or any(k[0] for k in kids)), any(k[1] for k in kids)
+
+
+for name, d_ in sorted(sd_docs.items()):
+    _shown, _lab = _hf_shown(d_.get("body", d_))
+    if _shown and not _lab:
+        bad.append("site-data/%s shows HF figures without A2's label "
+                   "as a member (REQ-LA-110)" % name)
 for where, t in claims_hay.items():
     low = t.lower()
-    # REQ-XC-014: HF figures only as labelled external priors
-    for m in re.finditer(r"(?i)\b(hf|hugging\s?face)\b[^.]{0,200}", t):
-        ctx = m.group(0).lower()
-        if ("leaderboard" in ctx or "board" in ctx or "figure" in ctx) \
-                and not re.search(
-                    r"external prior|different serving setup", ctx):
-            bad.append("%s: HF figure not labelled an external prior "
-                       "from a different serving setup" % where)
+    # REQ-XC-014 / REQ-LB-209: HF figures only as labelled external
+    # priors — the one rule (meta.hf_unlabelled; R8.22b, ADR-0481) over
+    # visible text and the record; site-data documents are judged as
+    # documents above, never as prose
+    for h_ in (sitemeta.hf_unlabelled(t) if where != "site-data" else ()):
+        bad.append("%s: HF figure not labelled an external prior "
+                   "from a different serving setup: %r" % (where, h_))
     # REQ-XC-120: 'same participant' only as catalog_declared + limits
     for m in re.finditer(r"(?i)same participant", t):
         ctx = low[max(0, m.start() - 400):m.end() + 400]
