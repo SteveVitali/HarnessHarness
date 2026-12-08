@@ -155,6 +155,27 @@ def leg_home(t, tp):
     pub = tp["index.html"]
     expect("home", pub.count('<article class="card finding"') == 3,
            "public: the three cards render (live or typed absent)")
+    # R8.24 (REQ-LC-208; ADR-0482): the README findings block is the public
+    # home's cards — each title and sentence equal, in card order
+    readme = (ROOT / "README.md").read_text()
+    blk = readme.split("<!-- findings:begin -->")[1] \
+        .split("<!-- findings:end -->")[0]
+    groups = [g.strip().split("\n") for g in blk.strip().split("\n\n")]
+    cards = re.findall(r'<article class="card finding".*?</article>', pub,
+                       re.S)
+    caption = json.loads((ROOT / meta.COPY_REL).read_text())["findings"][
+        "caption"]
+    same = len(cards) == len(groups) - 1 == 3 and groups[-1] == [caption]
+    for c, g in zip(cards, groups):
+        h3 = re.search(r"<h3[^>]*>(.*?)</h3>", c, re.S)
+        s = re.search(r'<p class="plain"[^>]*>(.*?)</p>', c, re.S)
+        m = re.match(r"^-\s+(.*?)\s+<!--", g[-1])
+        same = same and len(g) == 2 and h3 and s and m and \
+            html.unescape(re.sub("<[^>]+>", "", h3.group(1))) == \
+            g[0].strip("*") and \
+            html.unescape(re.sub("<[^>]+>", "", s.group(1))) == m.group(1)
+    expect("home", bool(same), "the README findings titles and sentences "
+           "equal the public home's cards, in order, then the registered caption")
 
 
 def leg_copy():

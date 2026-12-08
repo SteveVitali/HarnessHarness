@@ -323,6 +323,55 @@ out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --
   || { printf '%s\n' "$out" | grep -q 'docs/status.md' && say "ok  build.py --check reports the drifted block" \
        || bad "build.py --check failed without naming docs/status.md: $(printf '%s\n' "$out" | tail -2)"; }
 
+# R8.24 (REQ-LC-208; ADR-0482): the README findings block is the home's
+# cards over the export — registered title, picked line — then the caption
+D=$(seed findings-title)
+region "$D/README.md" '<!--\s*findings:begin\s*-->' '**Low effort: less recorded' '**Low effort: much less recorded'
+expect_leg results "a findings card title edited" "$D"
+out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --check passed a drifted findings block" \
+  || { printf '%s\n' "$out" | grep -q 'README.md' && say "ok  build.py --check reports the drifted findings block" \
+       || bad "build.py --check failed without naming README.md: $(printf '%s\n' "$out" | tail -2)"; }
+D=$(seed findings-pick)
+sub "$D/scripts/site/config/copy.json" '"pick": "p4c.cost@1"' '"pick": "p4c.nonesuch@1"'
+expect_msg results "picks 0 export line" "a findings card whose pick matches no export line" "$D"
+cp "$D/README.md" "$TMP/readme-before"
+if (cd "$D" && python3 scripts/site/build.py --result-blocks >/dev/null 2>&1); then
+  bad "--result-blocks wrote with a findings card that picks nothing"
+elif cmp -s "$D/README.md" "$TMP/readme-before"; then
+  say "ok  --result-blocks refuses a card that picks nothing and leaves README.md unchanged"
+else bad "--result-blocks changed README.md although a card picks nothing"; fi
+D=$(seed findings-write)  # the written layout: cards one blank line apart, then the caption
+cp "$D/README.md" "$TMP/readme-want"
+python3 - "$D/README.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+open(p, "w").write(re.sub(r"(<!-- findings:begin -->\n).*?(<!-- findings:end -->)", r"\1\2", t, flags=re.S))
+PY
+(cd "$D" && python3 scripts/site/build.py --result-blocks >/dev/null 2>&1) \
+  && cmp -s "$D/README.md" "$TMP/readme-want" \
+  && say "ok  --result-blocks rewrites an emptied findings block byte for byte" \
+  || bad "--result-blocks did not restore the findings block byte for byte"
+if python3 - "$D" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1] + "/scripts/site")
+from hhsite import docblocks
+_, why = docblocks.sync("<!-- findings:begin -->\n<!-- findings:end -->\n", "")
+sys.exit(0 if any("without the copy table" in w for w in why) else 1)
+PY
+then say "ok  sync without the root refuses a findings block"
+else bad "sync without the root did not refuse a findings block"; fi
+D=$(seed findings-caption)
+python3 - "$D/scripts/site/config/copy.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p)); del d["findings"]["caption"]
+open(p, "w").write(json.dumps(d, ensure_ascii=False, indent=2))
+PY
+expect_msg results "no findings caption" "a copy table without the findings caption" "$D"
+D=$(seed findings-extra)
+region "$D/README.md" '<!--\s*findings:begin\s*-->' '**Three harnesses' "$(grep -m1 -F '<!-- p3-l1 · ' "$D/docs/status.md")
+**Three harnesses"
+expect_leg results "an export line the home does not show, added to the findings block" "$D"
+
 D=$(seed table-split)
 python3 - "$D/docs/results/README.md" <<'PY'
 import re, sys

@@ -314,7 +314,7 @@ def main(argv=None):
             from hhsite import docblocks
             bad = docblocks.sync_reader_docs(
                 ROOT, findings_export(args.site_data))
-            if any("unknown block" in b for b in bad):
+            if any(r in b for b in bad for r in docblocks.REFUSE):
                 raise values.Refusal("; ".join(bad))
             print("build: reader-doc result blocks current (%d rewritten)"
                   % len(bad))

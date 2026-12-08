@@ -6,9 +6,10 @@
 -->
 # Documentation
 
-Start with the guides below for the current project. The specification,
-decisions, research, and build records provide the detailed contracts and
-history behind it.
+Start with the guides below for the current project: what HarnessHarness
+is, how to try it, how its experiments work and what they found. The
+specification, decisions, research, and build records provide the detailed
+contracts and history behind it.
 
 ## Reader paths
 
@@ -16,7 +17,7 @@ history behind it.
 flowchart LR
     %% budget: 12
     accTitle: Documentation map
-    accDescr: Three reader paths through the documentation. A newcomer goes from the README to getting started and then the first-experiment tutorial. Someone learning the design goes from concepts to architecture and then the reference. An evaluator goes from status and the results index to how experiments work and the evidence cards. Every path can look up a term in the glossary.
+    accDescr: Three reader paths through the documentation. A newcomer goes from the README to getting started and then the first-experiment tutorial. Someone learning the design goes from concepts to architecture and then the reference. An evaluator goes from status and the results index to how experiments work and the evidence cards. Every path can look up a term in the glossary, and the README also leads to the FAQ.
     README[README] --> GS[Getting started]
     GS --> TUT[First-experiment tutorial]
     README --> CON[Concepts]
@@ -28,6 +29,7 @@ flowchart LR
     STATUS --> EVID[Evidence cards]
     TUT --> HEW
     CON --> GLOSS[Glossary]
+    README --> FAQ[FAQ]
 ```
 
 Text description: there are three paths. To try the project, read the
@@ -38,14 +40,19 @@ the design, read [concepts](concepts.md), then
 judge the results, read [status](status.md), the
 [results index](results/README.md), [how experiments work](how-experiments-work.md)
 and the [evidence cards](evidence.md). The tutorial also leads to how
-experiments work, and any term can be looked up in the
-[glossary](glossary.md).
+experiments work, any term can be looked up in the
+[glossary](glossary.md), and the [FAQ](faq.md) answers the questions people
+ask most often.
 
 ## New here
 
 | Task | Document |
 |---|---|
+| Learn the ideas | [Concepts](concepts.md) — harnesses, definitions, runs, the ledger, replay and the Lab |
+| Look up a term | [Glossary](glossary.md) — terms, labels and identifiers, including the typed absences such as `withheld{…}` |
 | Try the runtime | [Getting started](getting-started.md) — build, run an offline example, inspect the result, connect a local model |
+| Run a first experiment offline | [Tutorial: your first experiment](tutorial-first-experiment.md) — a two-arm comparison on a fixture, with no model or API key |
+| Find a quick answer | [FAQ](faq.md) — the leaderboard question, the HF comparison, cost, Windows, Claude Code and more |
 | Understand the design | [Architecture](architecture.md) — kernel, Laboratory, components, and contracts |
 
 ## Use HarnessHarness
@@ -54,12 +61,14 @@ experiments work, and any term can be looked up in the
 |---|---|
 | Find a command or integration surface | [Reference](reference.md) — CLI, configuration, APIs, and source entry points |
 | Inspect a recorded run | [Inspect a run](inspect-a-run.md) — the annotated trace: six excerpts with event/cause coordinates, prerequisites and recovery |
-| Run the example families | [Offline examples](examples.md) — EX-01–04 cards: jobs, pins, costs, commands, semantic checks and failure routes |
+| Run the example families | [Offline examples](examples.md) — the four example cards: jobs, pins, costs, commands, semantic checks and failure routes |
 
 ## Results and evidence
 
 | Task | Document |
 |---|---|
+| See every published result with its caveats | [Results site](https://stevevitali.github.io/HarnessHarness/) — the phase pages, the external reference and the recorded spend, generated from committed records |
+| Learn how a result is produced | [How experiments work](how-experiments-work.md) — the method stage by stage, with one committed example record per stage |
 | Read a phase record | [Results](results/README.md) — dated phase records, starting with the phase-1 execution-surface replay record |
 | Check evidence and the portfolio | [Evidence and readiness](evidence.md) — per-surface cards, gate states, the selected job, and the capability catalogue |
 | Assess readiness | [Status and limitations](status.md) — the dated current state, available distribution, evidence, and known limits |
@@ -85,7 +94,7 @@ ticket contract. Follow the row-wise navigation rules in
 
 | Program | Records |
 |---|---|
-| Founding | [Founding program records](program/README.md#founding) — the frontier survey, genealogy and anatomy study, and meta-plan (“docs 1–3”); the MetaHarness program ledger is the root [research/](../research/) tree |
+| Founding | [Founding program records](program/README.md#founding) — the frontier survey, genealogy and anatomy study, and meta-plan (the three founding documents); the MetaHarness program ledger is the root [research/](../research/) tree |
 | Evidence and adoption | [Evidence and adoption records](program/README.md#evidence-and-adoption) — founding brief, research/design ledger, outline trace, ratified supplement, decomposition handoff, ratification guide and protocol/resource review; [Round-5 partition](build/planning/2026-10-30_evidence-decomposition.md) and [ownership trace](build/planning/2026-10-30_evidence-coverage.md) |
 | Experiments (harness evaluations, HIR parity, sweeps, results site) | [Experiments records](program/README.md#experiments) — founding brief, research/design ledger, outline trace, ratified experiments supplement and decomposition hand-off; [Round-6 partition](build/planning/2026-11-07_round6-decomposition.md) and [REQ-X ownership register](build/planning/2026-11-07_round6-coverage.md) |
 | Round-7 phase-4 second pass | [Decision memo](build/planning/2026-11-19_round7-decision-memo.md), [decomposition](build/planning/2026-11-20_round7-decomposition.md), [acceptance readout](build/readouts/GATE-G37.md), [O-3 scope-out record](build/reports/round7/O3-scope-out.md), [gap analysis](build/reports/2026-11-26-round7-gap-analysis.md), [P4-C confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json) (`inconclusive{unresolved_cell}`; published on the site under GATE-G38, then completed under GATE-G39 by the [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json), which amends its fold; the packet itself is unchanged — see [results](results/README.md#phase-4-completion--published-under-gate-g39)) |
@@ -128,6 +137,7 @@ mechanical rules over the reader set.
 | [concepts.md](concepts.md) | living | The explanation of the model: harnesses, definitions, runs, the ledger, replay and the Lab |
 | [tutorial-first-experiment.md](tutorial-first-experiment.md) | living | The first-experiment tutorial over the EX-02 card; its marked command block is checked against the card by `scripts/check-examples.sh` |
 | [how-experiments-work.md](how-experiments-work.md) | living | The experiment method, stage by stage, with one committed example record per stage |
+| [faq.md](faq.md) | living | Short answers to common questions, each linking its committed source; any number in it comes only from a generated block |
 | [glossary.md](glossary.md) | living | Terms, labels and identifiers; the prose head is living, the `glossary:begin/end` block is **generated** from `scripts/glossary.json` by `python3 scripts/site/build.py --glossary-md` |
 | [reference.md](reference.md) | living | Commands, configuration, and integration entry points |
 | [status.md](status.md) | living | A dated current-state table, availability, evidence, and limitations; its `## History` keeps the dated updates byte-identical (append-only within the page) |

@@ -22,10 +22,16 @@ tables below list every record, and nothing here is outside-verified.
 
 The numbers behind these lines are on the site pages and in
 [status](../status.md#current-state), quoted from the site's generated
-sentences. The comparison with the external Hugging Face board is in the
-[gap-analysis record](../build/reports/2026-12-02-gap-analysis.json), which
-is not yet published on the site. Every record is an internal record; not
-outside-verified, and none is `live-executed`.
+sentences. The comparison with the external Hugging Face board is on the
+site's [external reference page](https://stevevitali.github.io/HarnessHarness/external/),
+published from the external-reference record and the
+[gap-analysis record](../build/reports/2026-12-02-gap-analysis.json); it is
+descriptive; not causal, and the board's figures are an external reference
+from a different serving setup, never a HarnessHarness measurement. The
+recorded spend is on the site's
+[spend page](https://stevevitali.github.io/HarnessHarness/spend/). Every
+record is an internal record; not outside-verified, and none is
+`live-executed`.
 
 ## Phase records
 
@@ -71,15 +77,17 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-12-07 | spend | [spend-2026-12-07.json](publication/spend-2026-12-07.json) — the first record of the spend unit: the spend summary; dataset revision `8803d5ef…` (`inputs_digest` `sha256:9bd5e0abdc6723db…`) | [GATE-G43](../build/readouts/GATE-G43.md) PASSED |
 
 The [results site](https://stevevitali.github.io/HarnessHarness/)
-renders the pinned phase-1, phase-2 and phase-3 pages and the phase-4
-page with its second pass and the completion window — an internal
-record; not outside-verified. As of the 2026-11-28 record, the dataset
-`SteveVitali/harnessharness-archive` is public at pinned revision
-`65d470e56cd30ea7903a3a1304e49a30ec673c4c` (re-pinned from
-`a11591e9…` through `9a3feaaa…` when the sanitized phase-4 archive was
-uploaded) — sanitized derivatives only; transcripts link to it, with no
-in-site viewer. Deployment follows only the operator's merge of the
-record to `main` through `pages.yml`.
+renders the pinned phase-1 to phase-4 pages — the phase-4 page with its
+second pass, the completion window and the held-out confirmation — and,
+from the 2026-12-07 records, the external reference page and the spend
+page — an internal record; not outside-verified. As of the 2026-12-07
+records, the dataset `SteveVitali/harnessharness-archive` is public at
+pinned revision `8803d5ef8b261931673f4dcb6ec2159ef4af6603` (re-pinned
+from `a11591e9…` through `9a3feaaa…` and `65d470e5…`; the
+[dataset card](dataset/2026-12-07-dataset-card.md) describes it) —
+sanitized derivatives only; transcripts link to it, with no in-site
+viewer. Deployment follows only the operator's merge of the record to
+`main` through `pages.yml`.
 
 ### Phase-4 completion — published under GATE-G39
 

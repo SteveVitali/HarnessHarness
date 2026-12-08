@@ -41,7 +41,7 @@ diagram lives, in which format, and its state.
 
 | Id | Diagram | Where | Format | State |
 |---|---|---|---|---|
-| G1 | The idea in one picture: a definition with swappable slots, the kernel, the hash-chained ledger, the Lab comparison and results with receipts | `hero-light.svg`, `hero-dark.svg` | hand-drawn SVG pair | Committed. The README shows it through `<picture>` when the README is rewritten to the reader-first outline |
+| G1 | The idea in one picture: a definition with swappable slots, the kernel, the hash-chained ledger, the Lab comparison and results with receipts | `hero-light.svg`, `hero-dark.svg` | hand-drawn SVG pair | Committed. The README's first screen shows it through `<picture>` (dark source, light `<img>` fallback, alt text under 300 characters) since the reader-first rewrite |
 | G2 | Mental-model map | [concepts](../concepts.md) | Mermaid flowchart, at most 8 nodes | Committed |
 | G3 | Extended component map | [architecture](../architecture.md) | Mermaid flowchart, at most 25 nodes | Committed |
 | G4 | One run, step by step, labelled with the recorded event classes | [concepts](../concepts.md) | Mermaid sequence diagram | Committed; each class is checked against the ledger's class table |

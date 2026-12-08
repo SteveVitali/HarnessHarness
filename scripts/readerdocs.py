@@ -28,9 +28,10 @@ Legs (each has a mutation in scripts/ci/test-check-reader-docs.sh):
             of 844f199d byte-identical, in order (REQ-LC-218)
   quotes    a §8.8 quote block equals its packet field; a §8.8 statement
             outside one fails (REQ-LC-225)
-  results   result/findings blocks equal the --readme-findings export;
-            results/README.md lists each publication record once; no
-            table is split by a blank line (REQ-LC-016/258)
+  results   result blocks equal the --readme-findings export, and the
+            README findings block the home's cards over it (R8.24,
+            REQ-LC-208); results/README.md lists each publication record
+            once; no table is split by a blank line (REQ-LC-016/258)
 A history region (<!-- history:begin/end -->) is a dated record inside a
 living page: lexicon, jargon, numbers, commands and the unmarked-statement
 check skip it (§D5 rule 11). Exit 0 green, 1 a leg failed, 2 usage.
@@ -467,7 +468,7 @@ def run(root):
                    % exp.stderr.strip()[-200:])
         else:
             for rel, t in texts.items():
-                for prob in docblocks.sync(t, exp.stdout)[1]:
+                for prob in docblocks.sync(t, exp.stdout, R)[1]:
                     c.fail("results", "%s: %s" % (rel, prob))
     for rel, t in texts.items():
         for blk in re.findall(r"(?:^\|.*\n?)+", blank(t, FENCE), re.M):
@@ -492,7 +493,8 @@ def run(root):
             c.fail("results", "docs/results/README.md lists %s, which is "
                    "not a committed record" % r)
     if c.fails == n0:
-        c.ok("results", "%d generated block(s) equal the export; tables "
+        c.ok("results", "%d generated block(s) equal the export (the "
+             "findings block: the home's cards over it); tables "
              "whole; publication rows equal the records" % nb)
 
     if c.fails:
