@@ -109,7 +109,9 @@ drafts = M.mint(ROOT, M.load_plan(PLAN))
 units = sorted(json.loads(b)["phase"] for b in drafts.values())
 want = ["external", "phase-2", "phase-3", "phase-4", "spend"]
 recs, _e = publication.load_dir(ROOT)
-heads = publication.chain_heads(recs)
+# the heads before the batch: the records without the drafts' own landing
+# paths — the same set before and after R8.23's landing commit (R8.22b)
+heads = publication.chain_heads([r for r in recs if r[0] not in drafts])
 pl = plan()
 scan = json.loads((ROOT / pl["dataset"]["scan"]).read_text())
 bad = []
@@ -221,26 +223,36 @@ else:
 # overlay applied (what R8.23 commits). Without the tool's landed-state
 # reading this refuses twice over: each draft would be its unit's head
 # (supersedes mismatch) and the overlay's adds would repeat existing ids.
+# R8.22b (ADR-0481): once the landing commit is real (the one predicate,
+# packets.plan_state) the committed config and records are the landed
+# state themselves; either way the config read is landed by the predicate
+# and the re-mint equals the committed drafts byte for byte.
 with tempfile.TemporaryDirectory() as tmp:
     p = M.load_plan(PLAN)
+    ov = M.batch_overlay(ROOT, p)
     cfg = json.loads((ROOT / M.INPUTS_REL).read_text())
-    cfg = M.packets.apply_overlay(cfg, M.batch_overlay(ROOT, p))
+    landed_recs = []
+    if M.packets.plan_state(ROOT) == M.packets.PRE_LANDING:
+        cfg = M.packets.apply_overlay(cfg, ov)
+        landed_recs = [("%s/%s" % (publication.PUB_DIR_REL, f.name),
+                        json.loads(f.read_bytes()))
+                       for f in sorted(DRAFTS.glob("*.json"))]
     cfg_file = Path(tmp) / "inputs.json"
     cfg_file.write_text(json.dumps(cfg))
-    landed_recs = [("%s/%s" % (publication.PUB_DIR_REL, f.name),
-                    json.loads(f.read_bytes()))
-                   for f in sorted(DRAFTS.glob("*.json"))]
     try:
         landed = M.mint(ROOT, p, inputs_path=cfg_file,
                         extra_records=landed_recs)
-        same = landed == M.mint(ROOT, p)
-        msg = "" if same else "bytes differ after landing"
+        same = M._landed(cfg, ov) and landed == {
+            "%s/%s" % (publication.PUB_DIR_REL, f.name): f.read_bytes()
+            for f in DRAFTS.glob("*.json")}
+        msg = "" if same else "not landed, or bytes differ after landing"
     except Exception as e:  # noqa: BLE001 — report any refusal as a fail
         same, msg = False, "%s: %s" % (type(e).__name__, e)
     if not same:
         fail("landed", msg)
     else:
-        ok("landed", "re-mint after a simulated landing equals the drafts")
+        ok("landed", "re-mint of the landed state (simulated before R8.23) "
+           "equals the drafts")
 
 # ── drift ────────────────────────────────────────────────────────────────
 with tempfile.TemporaryDirectory() as tmp:
