@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.26
-lastCompleted:   R8.25
+nextTicket: HUMAN-H22
+lastCompleted:   R8.26
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T21:57:01Z
+updatedAt:       2026-12-08T23:52:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1889,3 +1889,5 @@ updatedAt:       2026-12-08T21:57:01Z
 - 2026-12-08T21:41:24Z — R8.25 done — claude/harnessharness-r8.25 · PR #472 (carries the coordinator commit 694dccd7; parent #471 merged) · base 694dccd7 · CHANGELOG [0.2.0] rounds 5–8 with cited ids, notes moved under [0.1.0] verbatim; crates/AGENTS.md 55/50 with check-doc-counts.sh; GATE-G44 readout PENDING (GH-1…GH-11, GH-9-01…09, BR-U-1…6 frozen; BR-M and GH-6B lines at presentation); scripts/branch-select.sh; ADR-0484 · **Verify:** CI replay at 27183608 in a clean clone 23 of 41 run steps (82 command lines) all exit 0, nothing left (18 skipped: Build-dependent, cargo-deny, gitleaks, decide, dispatch-only spike; green in PR CI but the spike); new tests with mutants; claims trace 176 FAIL lines as at base, 16 surfaces; check-changelog OK; 354 of M 1,500 · **Deferrals:** none opened or closed · **Deviations:** GH-1 already near-met (no trailing slash); GH-11 enables Dependabot alerts first; seeds 8, 11, 12 dropped (ADR-0484) · chainTip claude/harnessharness-r8.25 · next → R8.26 · ci: pass #472@2718360 (build · test · fmt · drift (macos-latest) 48158960391; cargo-deny (licenses · advisories · bans · sources) 48158960391; gitleaks (full history + PR diff) 48158960391; build · test · fmt · drift (ubuntu-latest) 48158960391) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-08T21:57:01Z · **R8.25 close confirmed (coordinator, §2.3).** PR #472 head 9f2533d9 (ci: pass #472@2718360; records-head run in progress at the check); GATE-G44 readout Status PENDING with 25 act-frozen lines and no Signature; guard --no-checker PASS route DISPATCH — R8.26. Operator 2026-12-08T21:56:46Z: CHANGELOG tag date at release, DF-R8.25-1 (owner R8.26), nine issue drafts accepted, GH-6B-<n> act ids. GH-1 and GH-11 act choices are left for the GATE-G44 review. chainTip → claude/harnessharness-r8.26; R8.26 dispatch under the 2026-12-08T13:41:19Z pre-authorization.
+
+- 2026-12-08T23:52:54Z — R8.26 done — claude/harnessharness-r8.26 · PR #473 (carries the coordinator commit 66447cf1; parent #472 merged) · base 66447cf1 · workspace 0.2.0 by bump-version.sh (9a503db4, last code change before the tag); pre-release evidence in docs/build/reports/2026-12-08-r8.26-prerelease/; DF-R8.25-1 passed-gate rule (b19d7476); GATE-G44 § Release acts REL-1…REL-4 frozen, Status PENDING; tag-date commit assigned to R8.27 (dated note on 377); ADR-0485 · **Verify:** at 9a503db4 cargo test --workspace 4,933 passed 0 failed 47 ignored; fmt clean; publish dry run 50 packaged and verified (4 min 12 s); check-only 49 ours-update + 1 free; check-docsrs, check-publish-metadata, rustdoc -D warnings, MSRV green; CI replay 37 of 41 run steps green (33 whole, 101 command lines; cargo-deny, Linux gitleaks install, dispatch-only spike not run; full-history gitleaks hits only on a local-only branch); doc-surface checkers both modes; 968 of M 1,500 · **Deferrals:** DF-R8.25-1 closed; DF-R8.21-1 PARTIAL (v0.1.0 leg 0 hits; v0.2.0 leg in REL-1/REL-2 after-state reads, R8.27; owner change put to the operator) · **Deviations:** REL-2 tags origin/main bound by its precondition read; REL-4 confirmation recorded in both grammars (ADR-0485); first workspace test run hit SUN_LEN from a long TMPDIR, re-run with a short path · chainTip claude/harnessharness-r8.26 · next → HUMAN-H22 · ci: pass #473@7dfe256 (build · test · fmt · drift (macos-latest) 48182680138; cargo-deny (licenses · advisories · bans · sources) 48182680138; build · test · fmt · drift (ubuntu-latest) 48182680138; gitleaks (full history + PR diff) 48182680138) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
