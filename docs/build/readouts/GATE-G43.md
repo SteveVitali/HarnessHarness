@@ -387,3 +387,12 @@ Decisions 2 and 3 were ruled before signing: DF-R8.22-2 "R8.23 appends it (Recom
 GATE DECISIONS row: 2026-12-07T22:43:03Z · GATE-G43
 Operator confirmation of agent-drafted text (verbatim, 2026-12-07T22:43:53Z): "Confirm all three (Recommended)" (verbatim_sha256 f5da9f15ff12e1baa173d2f59d8e6dcf2a15d0374a8b43f1c841c0f4ec69632f) — covers sha256:1aaefd5deb79, sha256:17a1050c1e30, sha256:a149324a0ea0
 Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
+
+## Dated note — 2026-12-08T07:30:09Z (R8.23 landing commit; DF-R8.22-2)   <!-- dated append below the Signature; nothing above is edited, Status unchanged -->
+
+Appended by R8.23 (claude-code/claude-opus-5-5/subagent; run ledger `docs/build/runs/R8.23.md`) under the ruling "R8.23 appends it (Recommended)" (GATE DECISIONS 2026-12-07T17:58:55Z). The LP1 landing commit is `a882b2afa913b8fc52f1f2c6f06f5728ed68445a` on `claude/harnessharness-r8.23-landing` (PR #468). It carries the five records of the "Card marker (DS-5)" table byte-equal (phase-2 `cb75ad09…`, phase-3 `67c1e235…`, phase-4 `40b8c05a…`, external `dcf89004…`, spend `afe390ca…`), and its paths are widened under GATE DECISIONS 2026-12-08T06:17:55Z. Rendered tree sha256 at that commit: sha256 over the sorted `<file sha256>  <path>` lines of `python3 scripts/site/build.py --out <dir> --profile <p>` (the `rehearse-landing.tree_sha256` reading), computed in a clean clone at `a882b2af` and reproduced for the internal profile in the build worktree:
+
+- internal: `dcff6e24cdb67b401e1d342dba6c92599deb56d519168b3f9baa7f4acfe929e8` (96 files)
+- public: `6af873548a1c66acdcb33986ab175163511622ef5e7fbf2cfd1d8a0109f20bd4` (96 files)
+
+The pages embed the source commit (`a882b2afa913`), so a tree built at another commit differs. The replaced first build of commit C (`6d8e19c5`, force-pushed away under GATE DECISIONS 2026-12-08T06:17:55Z "Force-with-lease (Recommended)") is not cited.
