@@ -2330,11 +2330,14 @@ for loc, lm in re.findall(r"<loc>([^<]*)</loc><lastmod>([^<]*)</lastmod>",
             str(gov.get("recorded_at", ""))[:10] != lm:
         bad.append("sitemap lastmod %r for %s is not its governing "
                    "publication record's date" % (lm, pth or "/"))
-# a live phase's indexable pages and every archive marker carry one
+# a live phase's or unit's indexable pages and every archive marker carry
+# one (R8.22b, REQ-LB-244/311: a live unit — internal: its inputs
+# declared — with a head governs its own pages in either profile)
 _lm = dict(re.findall(r"<loc>([^<]*)</loc><lastmod>([^<]*)</lastmod>", sm))
+_live_here = set(published_here) | set(globals().get("units_here", ()))
 for pth in sorted(indexable):
     ph = pth.split("/", 1)[0]
-    if (pth in _own or ph in published_here and _hd.get(ph)) \
+    if (pth in _own or ph in _live_here and _hd.get(ph)) \
             and ORIGIN + pth not in _lm:
         bad.append("sitemap: %s has a governing record but no lastmod"
                    % pth)
