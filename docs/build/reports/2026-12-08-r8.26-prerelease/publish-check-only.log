@@ -1,0 +1,108 @@
+# head 9a503db44a29e0767973f066d5816a747c7329c2 · started 2026-12-08T22:34:39Z
+publish-order: 50 publishable crates, 5 publish=false (ADR-0380 (a) set)
+publish-order: topological publish order:
+   1. hharness-tls
+   2. hharness-wire
+   3. hharness-embed-client-generated
+   4. hharness-provenance
+   5. hharness-identity
+   6. hharness-embed-schema
+   7. hharness-codegen
+   8. hharness-ontology
+   9. hharness-hir
+  10. hharness-ledger
+  11. hharness-budget
+  12. hharness-plugin
+  13. hharness-registry
+  14. hharness-assembly
+  15. hharness-compiler
+  16. hharness-lab
+  17. hharness-debt
+  18. hharness-monitor
+  19. hharness-containment
+  20. hharness-fleet
+  21. hharness-fleet-adapter
+  22. hharness-helper
+  23. hharness-secrets
+  24. hharness-verification
+  25. hharness-eval
+  26. hharness-bench
+  27. hharness-experiment
+  28. hharness-evolution
+  29. hharness-telemetry
+  30. hharness-bundle
+  31. hharness-context
+  32. hharness-env
+  33. hharness-gateway
+  34. hharness-control
+  35. hharness-hosting
+  36. hharness-mcp
+  37. hharness-acp
+  38. hharness-cli
+  39. hharness-results
+  40. hharness-analysis
+  41. hharness-embed
+  42. hharness-kernel
+  43. hharness-mcp-lab
+  44. hharness-runner
+  45. hharness-subagent
+  46. hharness-orchestrator
+  47. hharness-varhost
+  48. hharness-web
+  49. hharness-xcheck
+  50. hharness
+publish-order: crates.io availability re-check at v0.2.0 — 50 names (2026-12-08T22:34:40Z)
+2026-12-08T22:34:40Z  hharness                                200           ours-update
+2026-12-08T22:34:42Z  hharness-acp                            200           ours-update
+2026-12-08T22:34:45Z  hharness-analysis                       200           ours-update
+2026-12-08T22:34:47Z  hharness-assembly                       200           ours-update
+2026-12-08T22:34:50Z  hharness-bench                          200           ours-update
+2026-12-08T22:34:53Z  hharness-budget                         200           ours-update
+2026-12-08T22:34:55Z  hharness-bundle                         200           ours-update
+2026-12-08T22:34:58Z  hharness-cli                            200           ours-update
+2026-12-08T22:35:00Z  hharness-codegen                        200           ours-update
+2026-12-08T22:35:03Z  hharness-compiler                       200           ours-update
+2026-12-08T22:35:06Z  hharness-containment                    200           ours-update
+2026-12-08T22:35:08Z  hharness-context                        200           ours-update
+2026-12-08T22:35:11Z  hharness-control                        200           ours-update
+2026-12-08T22:35:14Z  hharness-debt                           200           ours-update
+2026-12-08T22:35:17Z  hharness-embed                          200           ours-update
+2026-12-08T22:35:19Z  hharness-embed-client-generated         200           ours-update
+2026-12-08T22:35:22Z  hharness-embed-schema                   200           ours-update
+2026-12-08T22:35:24Z  hharness-env                            200           ours-update
+2026-12-08T22:35:27Z  hharness-eval                           200           ours-update
+2026-12-08T22:35:30Z  hharness-evolution                      200           ours-update
+2026-12-08T22:35:32Z  hharness-experiment                     200           ours-update
+2026-12-08T22:35:35Z  hharness-fleet                          200           ours-update
+2026-12-08T22:35:38Z  hharness-fleet-adapter                  200           ours-update
+2026-12-08T22:35:40Z  hharness-gateway                        200           ours-update
+2026-12-08T22:35:43Z  hharness-helper                         200           ours-update
+2026-12-08T22:35:46Z  hharness-hir                            200           ours-update
+2026-12-08T22:35:48Z  hharness-hosting                        200           ours-update
+2026-12-08T22:35:51Z  hharness-identity                       200           ours-update
+2026-12-08T22:35:53Z  hharness-kernel                         200           ours-update
+2026-12-08T22:35:56Z  hharness-lab                            200           ours-update
+2026-12-08T22:35:59Z  hharness-ledger                         200           ours-update
+2026-12-08T22:36:01Z  hharness-mcp                            200           ours-update
+2026-12-08T22:36:04Z  hharness-mcp-lab                        200           ours-update
+2026-12-08T22:36:07Z  hharness-monitor                        200           ours-update
+2026-12-08T22:36:09Z  hharness-ontology                       200           ours-update
+2026-12-08T22:36:12Z  hharness-orchestrator                   200           ours-update
+2026-12-08T22:36:15Z  hharness-plugin                         200           ours-update
+2026-12-08T22:36:17Z  hharness-provenance                     200           ours-update
+2026-12-08T22:36:20Z  hharness-registry                       200           ours-update
+2026-12-08T22:36:23Z  hharness-results                        200           ours-update
+2026-12-08T22:36:25Z  hharness-runner                         404           free
+2026-12-08T22:36:27Z  hharness-secrets                        200           ours-update
+2026-12-08T22:36:29Z  hharness-subagent                       200           ours-update
+2026-12-08T22:36:32Z  hharness-telemetry                      200           ours-update
+2026-12-08T22:36:35Z  hharness-tls                            200           ours-update
+2026-12-08T22:36:37Z  hharness-varhost                        200           ours-update
+2026-12-08T22:36:40Z  hharness-verification                   200           ours-update
+2026-12-08T22:36:42Z  hharness-web                            200           ours-update
+2026-12-08T22:36:45Z  hharness-wire                           200           ours-update
+2026-12-08T22:36:47Z  hharness-xcheck                         200           ours-update
+publish-order: verdicts at v0.2.0 — 49 ours-update, 1 free, 0 already-published
+publish-order: all 50 publish-set names publishable at v0.2.0 (owners: SteveVitali).
+bash scripts/publish-order.sh --check-only --expect-count 50  1.40s user 1.02s system 1% cpu 2:10.72 total
+# exit 0 · ended 2026-12-08T22:36:50Z

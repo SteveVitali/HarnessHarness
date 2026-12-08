@@ -1,0 +1,2 @@
+bump-version: 0.1.0 -> 0.2.0: workspace.package + 423 path-dep reqs in 53 manifests (cross-checked against cargo metadata)
+bump-version: Cargo.lock: 55 workspace entries 0.1.0 -> 0.2.0; 0 registry entries changed

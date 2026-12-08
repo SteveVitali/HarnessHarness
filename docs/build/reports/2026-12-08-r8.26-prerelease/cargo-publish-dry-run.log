@@ -1,0 +1,558 @@
+# head 9a503db44a29e0767973f066d5816a747c7329c2 · crates/Cargo.toml/Cargo.lock porcelain lines: 0 · started 2026-12-08T22:38:35Z
+# command: cargo publish --workspace --dry-run
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+   Packaging hharness-wire v0.2.0 (<worktree>/crates/hh-wire)
+    Packaged 16 files, 127.6KiB (37.9KiB compressed)
+   Packaging hharness-provenance v0.2.0 (<worktree>/crates/hh-provenance)
+    Updating crates.io index
+    Blocking waiting for file lock on package cache
+    Packaged 21 files, 399.2KiB (96.2KiB compressed)
+   Packaging hharness-identity v0.2.0 (<worktree>/crates/hh-identity)
+    Updating crates.io index
+    Packaged 23 files, 195.0KiB (55.2KiB compressed)
+   Packaging hharness-ontology v0.2.0 (<worktree>/crates/hh-ontology)
+    Updating crates.io index
+    Packaged 24 files, 492.6KiB (114.0KiB compressed)
+   Packaging hharness-hir v0.2.0 (<worktree>/crates/hh-hir)
+    Updating crates.io index
+    Packaged 34 files, 744.9KiB (167.5KiB compressed)
+   Packaging hharness-ledger v0.2.0 (<worktree>/crates/hh-ledger)
+    Updating crates.io index
+    Packaged 56 files, 1.6MiB (373.3KiB compressed)
+   Packaging hharness-budget v0.2.0 (<worktree>/crates/hh-budget)
+    Updating crates.io index
+    Packaged 24 files, 412.5KiB (99.2KiB compressed)
+   Packaging hharness-plugin v0.2.0 (<worktree>/crates/hh-plugin)
+    Updating crates.io index
+    Packaged 13 files, 117.8KiB (35.1KiB compressed)
+   Packaging hharness-registry v0.2.0 (<worktree>/crates/hh-registry)
+    Updating crates.io index
+    Packaged 64 files, 1.1MiB (250.9KiB compressed)
+   Packaging hharness-assembly v0.2.0 (<worktree>/crates/hh-assembly)
+    Updating crates.io index
+    Packaged 28 files, 492.5KiB (115.7KiB compressed)
+   Packaging hharness-compiler v0.2.0 (<worktree>/crates/hh-compiler)
+    Updating crates.io index
+    Packaged 49 files, 1.2MiB (295.5KiB compressed)
+   Packaging hharness-lab v0.2.0 (<worktree>/crates/hh-lab)
+    Updating crates.io index
+    Packaged 45 files, 1.4MiB (324.5KiB compressed)
+   Packaging hharness-monitor v0.2.0 (<worktree>/crates/hh-monitor)
+    Updating crates.io index
+    Packaged 31 files, 705.5KiB (161.9KiB compressed)
+   Packaging hharness-containment v0.2.0 (<worktree>/crates/hh-containment)
+    Updating crates.io index
+    Packaged 23 files, 428.8KiB (103.7KiB compressed)
+   Packaging hharness-secrets v0.2.0 (<worktree>/crates/hh-secrets)
+    Updating crates.io index
+    Packaged 38 files, 543.1KiB (129.3KiB compressed)
+   Packaging hharness-verification v0.2.0 (<worktree>/crates/hh-verification)
+    Updating crates.io index
+    Packaged 31 files, 734.2KiB (152.5KiB compressed)
+   Packaging hharness-telemetry v0.2.0 (<worktree>/crates/hh-telemetry)
+    Updating crates.io index
+    Packaged 29 files, 461.4KiB (108.0KiB compressed)
+   Packaging hharness-bundle v0.2.0 (<worktree>/crates/hh-bundle)
+    Updating crates.io index
+    Packaged 54 files, 832.8KiB (193.8KiB compressed)
+   Packaging hharness-context v0.2.0 (<worktree>/crates/hh-context)
+    Updating crates.io index
+    Packaged 35 files, 1.1MiB (256.6KiB compressed)
+   Packaging hharness-helper v0.2.0 (<worktree>/crates/hh-helper)
+    Updating crates.io index
+    Packaged 22 files, 248.7KiB (68.0KiB compressed)
+   Packaging hharness-tls v0.2.0 (<worktree>/crates/hh-tls)
+    Updating crates.io index
+    Packaged 26 files, 93.8KiB (37.3KiB compressed)
+   Packaging hharness-env v0.2.0 (<worktree>/crates/hh-env)
+    Updating crates.io index
+    Packaged 107 files, 3.9MiB (768.3KiB compressed)
+   Packaging hharness-mcp v0.2.0 (<worktree>/crates/hh-mcp)
+    Updating crates.io index
+    Packaged 21 files, 241.6KiB (64.8KiB compressed)
+   Packaging hharness-acp v0.2.0 (<worktree>/crates/hh-acp)
+    Updating crates.io index
+    Packaged 20 files, 252.8KiB (64.4KiB compressed)
+   Packaging hharness-eval v0.2.0 (<worktree>/crates/hh-eval)
+    Updating crates.io index
+    Packaged 71 files, 1.6MiB (382.1KiB compressed)
+   Packaging hharness-experiment v0.2.0 (<worktree>/crates/hh-experiment)
+    Updating crates.io index
+    Packaged 18 files, 469.0KiB (108.9KiB compressed)
+   Packaging hharness-results v0.2.0 (<worktree>/crates/hh-results)
+    Updating crates.io index
+    Packaged 29 files, 495.8KiB (115.0KiB compressed)
+   Packaging hharness-analysis v0.2.0 (<worktree>/crates/hh-analysis)
+    Updating crates.io index
+    Packaged 34 files, 915.5KiB (204.0KiB compressed)
+   Packaging hharness-bench v0.2.0 (<worktree>/crates/hh-bench)
+    Updating crates.io index
+    Packaged 62 files, 432.0KiB (104.9KiB compressed)
+   Packaging hharness-embed-client-generated v0.2.0 (<worktree>/crates/hh-embed-client-generated)
+    Updating crates.io index
+    Packaged 10 files, 334.8KiB (41.9KiB compressed)
+   Packaging hharness-cli v0.2.0 (<worktree>/crates/hh-cli)
+    Updating crates.io index
+    Packaged 22 files, 536.0KiB (127.2KiB compressed)
+   Packaging hharness-gateway v0.2.0 (<worktree>/crates/hh-gateway)
+    Updating crates.io index
+    Packaged 43 files, 1.1MiB (252.5KiB compressed)
+   Packaging hharness-control v0.2.0 (<worktree>/crates/hh-control)
+    Updating crates.io index
+    Packaged 35 files, 1.5MiB (344.5KiB compressed)
+   Packaging hharness-debt v0.2.0 (<worktree>/crates/hh-debt)
+    Updating crates.io index
+    Packaged 18 files, 191.3KiB (48.3KiB compressed)
+   Packaging hharness-embed-schema v0.2.0 (<worktree>/crates/hh-embed-schema)
+    Updating crates.io index
+    Packaged 14 files, 390.2KiB (81.9KiB compressed)
+   Packaging hharness-evolution v0.2.0 (<worktree>/crates/hh-evolution)
+    Updating crates.io index
+    Packaged 23 files, 678.2KiB (146.2KiB compressed)
+   Packaging hharness-fleet v0.2.0 (<worktree>/crates/hh-fleet)
+    Updating crates.io index
+    Packaged 25 files, 437.7KiB (102.1KiB compressed)
+   Packaging hharness-embed v0.2.0 (<worktree>/crates/hh-embed)
+    Updating crates.io index
+    Packaged 109 files, 3.3MiB (752.9KiB compressed)
+   Packaging hharness-fleet-adapter v0.2.0 (<worktree>/crates/hh-fleet-adapter)
+    Updating crates.io index
+    Packaged 15 files, 79.9KiB (24.0KiB compressed)
+   Packaging hharness-hosting v0.2.0 (<worktree>/crates/hh-hosting)
+    Updating crates.io index
+    Packaged 37 files, 744.1KiB (173.6KiB compressed)
+   Packaging hharness-mcp-lab v0.2.0 (<worktree>/crates/hh-mcp-lab)
+    Updating crates.io index
+    Packaged 30 files, 585.6KiB (140.6KiB compressed)
+   Packaging hharness-subagent v0.2.0 (<worktree>/crates/hh-subagent)
+    Updating crates.io index
+    Packaged 23 files, 503.9KiB (115.9KiB compressed)
+   Packaging hharness-orchestrator v0.2.0 (<worktree>/crates/hh-orchestrator)
+    Updating crates.io index
+    Packaged 17 files, 187.4KiB (43.8KiB compressed)
+   Packaging hharness-varhost v0.2.0 (<worktree>/crates/hh-varhost)
+    Updating crates.io index
+    Packaged 28 files, 353.2KiB (84.2KiB compressed)
+   Packaging hharness-web v0.2.0 (<worktree>/crates/hh-web)
+    Updating crates.io index
+    Packaged 21 files, 202.5KiB (56.2KiB compressed)
+   Packaging hharness-xcheck v0.2.0 (<worktree>/crates/hh-xcheck)
+    Updating crates.io index
+    Packaged 133 files, 548.2KiB (84.1KiB compressed)
+   Packaging hharness v0.2.0 (<worktree>/crates/hharness)
+    Updating crates.io index
+    Packaged 35 files, 404.2KiB (98.2KiB compressed)
+   Packaging hharness-codegen v0.2.0 (<worktree>/crates/hh-codegen)
+    Updating crates.io index
+    Packaged 11 files, 103.0KiB (30.0KiB compressed)
+   Packaging hharness-kernel v0.2.0 (<worktree>/crates/hh-kernel)
+    Updating crates.io index
+    Packaged 13 files, 77.4KiB (25.0KiB compressed)
+   Packaging hharness-runner v0.2.0 (<worktree>/crates/hh-runner)
+    Updating crates.io index
+    Packaged 158 files, 2.8MiB (662.4KiB compressed)
+   Verifying hharness-wire v0.2.0 (<worktree>/crates/hh-wire)
+   Compiling hharness-wire v0.2.0 (<worktree>/target/package/hharness-wire-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 42.48s
+   Verifying hharness-provenance v0.2.0 (<worktree>/crates/hh-provenance)
+    Updating crates.io index
+   Unpacking hharness-wire v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-wire v0.2.0
+   Compiling hharness-provenance v0.2.0 (<worktree>/target/package/hharness-provenance-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.37s
+   Verifying hharness-identity v0.2.0 (<worktree>/crates/hh-identity)
+    Updating crates.io index
+   Unpacking hharness-provenance v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-provenance v0.2.0
+   Compiling hharness-identity v0.2.0 (<worktree>/target/package/hharness-identity-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 54.53s
+   Verifying hharness-ontology v0.2.0 (<worktree>/crates/hh-ontology)
+    Updating crates.io index
+   Unpacking hharness-identity v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-identity v0.2.0
+   Compiling hharness-ontology v0.2.0 (<worktree>/target/package/hharness-ontology-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 02s
+   Verifying hharness-hir v0.2.0 (<worktree>/crates/hh-hir)
+    Updating crates.io index
+   Unpacking hharness-ontology v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-ontology v0.2.0
+   Compiling hharness-hir v0.2.0 (<worktree>/target/package/hharness-hir-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 10s
+   Verifying hharness-ledger v0.2.0 (<worktree>/crates/hh-ledger)
+    Updating crates.io index
+   Compiling hharness-ledger v0.2.0 (<worktree>/target/package/hharness-ledger-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 18s
+   Verifying hharness-budget v0.2.0 (<worktree>/crates/hh-budget)
+    Updating crates.io index
+   Unpacking hharness-hir v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-ledger v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-hir v0.2.0
+   Compiling hharness-ledger v0.2.0
+   Compiling hharness-budget v0.2.0 (<worktree>/target/package/hharness-budget-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 24s
+   Verifying hharness-plugin v0.2.0 (<worktree>/crates/hh-plugin)
+    Updating crates.io index
+   Compiling hharness-plugin v0.2.0 (<worktree>/target/package/hharness-plugin-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 24s
+   Verifying hharness-registry v0.2.0 (<worktree>/crates/hh-registry)
+    Updating crates.io index
+   Unpacking hharness-plugin v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-plugin v0.2.0
+   Compiling hharness-registry v0.2.0 (<worktree>/target/package/hharness-registry-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 27s
+   Verifying hharness-assembly v0.2.0 (<worktree>/crates/hh-assembly)
+    Updating crates.io index
+   Unpacking hharness-budget v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-registry v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-budget v0.2.0
+   Compiling hharness-registry v0.2.0
+   Compiling hharness-assembly v0.2.0 (<worktree>/target/package/hharness-assembly-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 30s
+   Verifying hharness-compiler v0.2.0 (<worktree>/crates/hh-compiler)
+    Updating crates.io index
+   Unpacking hharness-assembly v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-assembly v0.2.0
+   Compiling hharness-compiler v0.2.0 (<worktree>/target/package/hharness-compiler-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 34s
+   Verifying hharness-lab v0.2.0 (<worktree>/crates/hh-lab)
+    Updating crates.io index
+   Unpacking hharness-compiler v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-compiler v0.2.0
+   Compiling hharness-lab v0.2.0 (<worktree>/target/package/hharness-lab-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 40s
+   Verifying hharness-monitor v0.2.0 (<worktree>/crates/hh-monitor)
+    Updating crates.io index
+   Compiling hharness-monitor v0.2.0 (<worktree>/target/package/hharness-monitor-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 41s
+   Verifying hharness-containment v0.2.0 (<worktree>/crates/hh-containment)
+    Updating crates.io index
+   Unpacking hharness-monitor v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-monitor v0.2.0
+   Compiling hharness-containment v0.2.0 (<worktree>/target/package/hharness-containment-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 43s
+   Verifying hharness-secrets v0.2.0 (<worktree>/crates/hh-secrets)
+    Updating crates.io index
+   Unpacking hharness-containment v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.5
+   Compiling untrusted v0.9.0
+   Compiling ring v0.17.14
+   Compiling hharness-containment v0.2.0
+   Compiling getrandom v0.2.17
+   Compiling hharness-secrets v0.2.0 (<worktree>/target/package/hharness-secrets-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 54s
+   Verifying hharness-verification v0.2.0 (<worktree>/crates/hh-verification)
+    Updating crates.io index
+   Compiling hharness-verification v0.2.0 (<worktree>/target/package/hharness-verification-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 58s
+   Verifying hharness-telemetry v0.2.0 (<worktree>/crates/hh-telemetry)
+    Updating crates.io index
+   Unpacking hharness-verification v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-verification v0.2.0
+   Compiling hharness-telemetry v0.2.0 (<worktree>/target/package/hharness-telemetry-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 06s
+   Verifying hharness-bundle v0.2.0 (<worktree>/crates/hh-bundle)
+    Updating crates.io index
+   Unpacking hharness-lab v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-secrets v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-telemetry v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-telemetry v0.2.0
+   Compiling hharness-lab v0.2.0
+   Compiling hharness-secrets v0.2.0
+   Compiling hharness-bundle v0.2.0 (<worktree>/target/package/hharness-bundle-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 27s
+   Verifying hharness-context v0.2.0 (<worktree>/crates/hh-context)
+    Updating crates.io index
+   Compiling hharness-context v0.2.0 (<worktree>/target/package/hharness-context-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 34s
+   Verifying hharness-helper v0.2.0 (<worktree>/crates/hh-helper)
+    Updating crates.io index
+   Compiling hharness-helper v0.2.0 (<worktree>/target/package/hharness-helper-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 36s
+   Verifying hharness-tls v0.2.0 (<worktree>/crates/hh-tls)
+   Compiling zeroize v1.9.1
+   Compiling subtle v2.6.1
+   Compiling once_cell v1.21.4
+   Compiling rustls v0.23.46
+   Compiling rustls-pki-types v1.15.1
+   Compiling rustls-webpki v0.103.16
+   Compiling webpki-roots v1.0.10
+   Compiling hharness-tls v0.2.0 (<worktree>/target/package/hharness-tls-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 41s
+   Verifying hharness-env v0.2.0 (<worktree>/crates/hh-env)
+    Updating crates.io index
+   Unpacking hharness-context v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-helper v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-tls v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-context v0.2.0
+   Compiling hharness-tls v0.2.0
+   Compiling hharness-helper v0.2.0
+   Compiling hharness-env v0.2.0 (<worktree>/target/package/hharness-env-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 53s
+   Verifying hharness-mcp v0.2.0 (<worktree>/crates/hh-mcp)
+    Updating crates.io index
+   Unpacking hharness-bundle v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-env v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-bundle v0.2.0
+   Compiling hharness-env v0.2.0
+   Compiling hharness-mcp v0.2.0 (<worktree>/target/package/hharness-mcp-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 56s
+   Verifying hharness-acp v0.2.0 (<worktree>/crates/hh-acp)
+    Updating crates.io index
+   Unpacking hharness-mcp v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-mcp v0.2.0
+   Compiling hharness-acp v0.2.0 (<worktree>/target/package/hharness-acp-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 57s
+   Verifying hharness-eval v0.2.0 (<worktree>/crates/hh-eval)
+    Updating crates.io index
+   Compiling hharness-eval v0.2.0 (<worktree>/target/package/hharness-eval-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 04s
+   Verifying hharness-experiment v0.2.0 (<worktree>/crates/hh-experiment)
+    Updating crates.io index
+   Unpacking hharness-eval v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-eval v0.2.0
+   Compiling hharness-experiment v0.2.0 (<worktree>/target/package/hharness-experiment-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 08s
+   Verifying hharness-results v0.2.0 (<worktree>/crates/hh-results)
+    Updating crates.io index
+   Unpacking hharness-experiment v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-experiment v0.2.0
+   Compiling hharness-results v0.2.0 (<worktree>/target/package/hharness-results-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 11s
+   Verifying hharness-analysis v0.2.0 (<worktree>/crates/hh-analysis)
+    Updating crates.io index
+   Unpacking hharness-results v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-results v0.2.0
+   Compiling hharness-analysis v0.2.0 (<worktree>/target/package/hharness-analysis-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 15s
+   Verifying hharness-bench v0.2.0 (<worktree>/crates/hh-bench)
+    Updating crates.io index
+   Compiling hharness-bench v0.2.0 (<worktree>/target/package/hharness-bench-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 17s
+   Verifying hharness-embed-client-generated v0.2.0 (<worktree>/crates/hh-embed-client-generated)
+    Updating crates.io index
+   Compiling hharness-embed-client-generated v0.2.0 (<worktree>/target/package/hharness-embed-client-generated-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 18s
+   Verifying hharness-cli v0.2.0 (<worktree>/crates/hh-cli)
+    Updating crates.io index
+   Unpacking hharness-acp v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-embed-client-generated v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-embed-client-generated v0.2.0
+   Compiling hharness-acp v0.2.0
+   Compiling hharness-cli v0.2.0 (<worktree>/target/package/hharness-cli-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 20s
+   Verifying hharness-gateway v0.2.0 (<worktree>/crates/hh-gateway)
+    Updating crates.io index
+   Compiling hharness-gateway v0.2.0 (<worktree>/target/package/hharness-gateway-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 22s
+   Verifying hharness-control v0.2.0 (<worktree>/crates/hh-control)
+    Updating crates.io index
+   Unpacking hharness-gateway v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-gateway v0.2.0
+   Compiling hharness-control v0.2.0 (<worktree>/target/package/hharness-control-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 25s
+   Verifying hharness-debt v0.2.0 (<worktree>/crates/hh-debt)
+    Updating crates.io index
+   Compiling hharness-debt v0.2.0 (<worktree>/target/package/hharness-debt-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 26s
+   Verifying hharness-embed-schema v0.2.0 (<worktree>/crates/hh-embed-schema)
+    Updating crates.io index
+   Compiling hharness-embed-schema v0.2.0 (<worktree>/target/package/hharness-embed-schema-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 27s
+   Verifying hharness-evolution v0.2.0 (<worktree>/crates/hh-evolution)
+    Updating crates.io index
+   Compiling hharness-evolution v0.2.0 (<worktree>/target/package/hharness-evolution-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 29s
+   Verifying hharness-fleet v0.2.0 (<worktree>/crates/hh-fleet)
+    Updating crates.io index
+   Unpacking hharness-embed-schema v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-embed-schema v0.2.0
+   Compiling hharness-fleet v0.2.0 (<worktree>/target/package/hharness-fleet-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 30s
+   Verifying hharness-embed v0.2.0 (<worktree>/crates/hh-embed)
+    Updating crates.io index
+   Unpacking hharness-analysis v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-control v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-debt v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-evolution v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-fleet v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-fleet v0.2.0
+   Compiling hharness-debt v0.2.0
+   Compiling hharness-evolution v0.2.0
+   Compiling hharness-control v0.2.0
+   Compiling hharness-analysis v0.2.0
+   Compiling hharness-embed v0.2.0 (<worktree>/target/package/hharness-embed-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 40s
+   Verifying hharness-fleet-adapter v0.2.0 (<worktree>/crates/hh-fleet-adapter)
+    Updating crates.io index
+   Compiling hharness-fleet-adapter v0.2.0 (<worktree>/target/package/hharness-fleet-adapter-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 41s
+   Verifying hharness-hosting v0.2.0 (<worktree>/crates/hh-hosting)
+    Updating crates.io index
+   Compiling hharness-hosting v0.2.0 (<worktree>/target/package/hharness-hosting-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 43s
+   Verifying hharness-mcp-lab v0.2.0 (<worktree>/crates/hh-mcp-lab)
+    Updating crates.io index
+   Unpacking hharness-embed v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-embed v0.2.0
+   Compiling hharness-mcp-lab v0.2.0 (<worktree>/target/package/hharness-mcp-lab-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 48s
+   Verifying hharness-subagent v0.2.0 (<worktree>/crates/hh-subagent)
+    Updating crates.io index
+   Compiling hharness-subagent v0.2.0 (<worktree>/target/package/hharness-subagent-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 50s
+   Verifying hharness-orchestrator v0.2.0 (<worktree>/crates/hh-orchestrator)
+    Updating crates.io index
+   Unpacking hharness-subagent v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-subagent v0.2.0
+   Compiling hharness-orchestrator v0.2.0 (<worktree>/target/package/hharness-orchestrator-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 51s
+   Verifying hharness-varhost v0.2.0 (<worktree>/crates/hh-varhost)
+    Updating crates.io index
+   Compiling hharness-varhost v0.2.0 (<worktree>/target/package/hharness-varhost-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 52s
+   Verifying hharness-web v0.2.0 (<worktree>/crates/hh-web)
+    Updating crates.io index
+   Compiling hharness-web v0.2.0 (<worktree>/target/package/hharness-web-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 53s
+   Verifying hharness-xcheck v0.2.0 (<worktree>/crates/hh-xcheck)
+    Updating crates.io index
+   Compiling hharness-xcheck v0.2.0 (<worktree>/target/package/hharness-xcheck-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 54s
+   Verifying hharness v0.2.0 (<worktree>/crates/hharness)
+    Updating crates.io index
+   Unpacking hharness-bench v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-cli v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-fleet-adapter v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-hosting v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-mcp-lab v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-orchestrator v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-varhost v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-web v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Unpacking hharness-xcheck v0.2.0 (registry `<worktree>/target/package/tmp-registry`)
+   Compiling hharness-xcheck v0.2.0
+   Compiling hharness-fleet-adapter v0.2.0
+   Compiling hharness-bench v0.2.0
+   Compiling hharness-web v0.2.0
+   Compiling hharness-varhost v0.2.0
+   Compiling hharness-hosting v0.2.0
+   Compiling hharness-orchestrator v0.2.0
+   Compiling hharness-cli v0.2.0
+   Compiling hharness-mcp-lab v0.2.0
+   Compiling hharness v0.2.0 (<worktree>/target/package/hharness-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 58s
+   Verifying hharness-codegen v0.2.0 (<worktree>/crates/hh-codegen)
+    Updating crates.io index
+   Compiling hharness-codegen v0.2.0 (<worktree>/target/package/hharness-codegen-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 59s
+   Verifying hharness-kernel v0.2.0 (<worktree>/crates/hh-kernel)
+    Updating crates.io index
+   Compiling hharness-kernel v0.2.0 (<worktree>/target/package/hharness-kernel-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 03s
+   Verifying hharness-runner v0.2.0 (<worktree>/crates/hh-runner)
+    Updating crates.io index
+   Compiling hharness-runner v0.2.0 (<worktree>/target/package/hharness-runner-0.2.0)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 11s
+   Uploading hharness-tls v0.2.0 (<worktree>/crates/hh-tls)
+warning: aborting upload due to dry run
+   Uploading hharness-wire v0.2.0 (<worktree>/crates/hh-wire)
+warning: aborting upload due to dry run
+   Uploading hharness-embed-client-generated v0.2.0 (<worktree>/crates/hh-embed-client-generated)
+warning: aborting upload due to dry run
+   Uploading hharness-provenance v0.2.0 (<worktree>/crates/hh-provenance)
+warning: aborting upload due to dry run
+   Uploading hharness-identity v0.2.0 (<worktree>/crates/hh-identity)
+warning: aborting upload due to dry run
+   Uploading hharness-embed-schema v0.2.0 (<worktree>/crates/hh-embed-schema)
+warning: aborting upload due to dry run
+   Uploading hharness-ontology v0.2.0 (<worktree>/crates/hh-ontology)
+warning: aborting upload due to dry run
+   Uploading hharness-codegen v0.2.0 (<worktree>/crates/hh-codegen)
+warning: aborting upload due to dry run
+   Uploading hharness-hir v0.2.0 (<worktree>/crates/hh-hir)
+warning: aborting upload due to dry run
+   Uploading hharness-ledger v0.2.0 (<worktree>/crates/hh-ledger)
+warning: aborting upload due to dry run
+   Uploading hharness-plugin v0.2.0 (<worktree>/crates/hh-plugin)
+warning: aborting upload due to dry run
+   Uploading hharness-budget v0.2.0 (<worktree>/crates/hh-budget)
+warning: aborting upload due to dry run
+   Uploading hharness-registry v0.2.0 (<worktree>/crates/hh-registry)
+warning: aborting upload due to dry run
+   Uploading hharness-verification v0.2.0 (<worktree>/crates/hh-verification)
+warning: aborting upload due to dry run
+   Uploading hharness-assembly v0.2.0 (<worktree>/crates/hh-assembly)
+warning: aborting upload due to dry run
+   Uploading hharness-telemetry v0.2.0 (<worktree>/crates/hh-telemetry)
+warning: aborting upload due to dry run
+   Uploading hharness-xcheck v0.2.0 (<worktree>/crates/hh-xcheck)
+warning: aborting upload due to dry run
+   Uploading hharness-compiler v0.2.0 (<worktree>/crates/hh-compiler)
+warning: aborting upload due to dry run
+   Uploading hharness-context v0.2.0 (<worktree>/crates/hh-context)
+warning: aborting upload due to dry run
+   Uploading hharness-lab v0.2.0 (<worktree>/crates/hh-lab)
+warning: aborting upload due to dry run
+   Uploading hharness-monitor v0.2.0 (<worktree>/crates/hh-monitor)
+warning: aborting upload due to dry run
+   Uploading hharness-containment v0.2.0 (<worktree>/crates/hh-containment)
+warning: aborting upload due to dry run
+   Uploading hharness-debt v0.2.0 (<worktree>/crates/hh-debt)
+warning: aborting upload due to dry run
+   Uploading hharness-eval v0.2.0 (<worktree>/crates/hh-eval)
+warning: aborting upload due to dry run
+   Uploading hharness-fleet v0.2.0 (<worktree>/crates/hh-fleet)
+warning: aborting upload due to dry run
+   Uploading hharness-bench v0.2.0 (<worktree>/crates/hh-bench)
+warning: aborting upload due to dry run
+   Uploading hharness-experiment v0.2.0 (<worktree>/crates/hh-experiment)
+warning: aborting upload due to dry run
+   Uploading hharness-fleet-adapter v0.2.0 (<worktree>/crates/hh-fleet-adapter)
+warning: aborting upload due to dry run
+   Uploading hharness-helper v0.2.0 (<worktree>/crates/hh-helper)
+warning: aborting upload due to dry run
+   Uploading hharness-secrets v0.2.0 (<worktree>/crates/hh-secrets)
+warning: aborting upload due to dry run
+   Uploading hharness-bundle v0.2.0 (<worktree>/crates/hh-bundle)
+warning: aborting upload due to dry run
+   Uploading hharness-env v0.2.0 (<worktree>/crates/hh-env)
+warning: aborting upload due to dry run
+   Uploading hharness-evolution v0.2.0 (<worktree>/crates/hh-evolution)
+warning: aborting upload due to dry run
+   Uploading hharness-gateway v0.2.0 (<worktree>/crates/hh-gateway)
+warning: aborting upload due to dry run
+   Uploading hharness-web v0.2.0 (<worktree>/crates/hh-web)
+warning: aborting upload due to dry run
+   Uploading hharness-control v0.2.0 (<worktree>/crates/hh-control)
+warning: aborting upload due to dry run
+   Uploading hharness-hosting v0.2.0 (<worktree>/crates/hh-hosting)
+warning: aborting upload due to dry run
+   Uploading hharness-mcp v0.2.0 (<worktree>/crates/hh-mcp)
+warning: aborting upload due to dry run
+   Uploading hharness-results v0.2.0 (<worktree>/crates/hh-results)
+warning: aborting upload due to dry run
+   Uploading hharness-runner v0.2.0 (<worktree>/crates/hh-runner)
+warning: aborting upload due to dry run
+   Uploading hharness-subagent v0.2.0 (<worktree>/crates/hh-subagent)
+warning: aborting upload due to dry run
+   Uploading hharness-varhost v0.2.0 (<worktree>/crates/hh-varhost)
+warning: aborting upload due to dry run
+   Uploading hharness-acp v0.2.0 (<worktree>/crates/hh-acp)
+warning: aborting upload due to dry run
+   Uploading hharness-analysis v0.2.0 (<worktree>/crates/hh-analysis)
+warning: aborting upload due to dry run
+   Uploading hharness-orchestrator v0.2.0 (<worktree>/crates/hh-orchestrator)
+warning: aborting upload due to dry run
+   Uploading hharness-cli v0.2.0 (<worktree>/crates/hh-cli)
+warning: aborting upload due to dry run
+   Uploading hharness-embed v0.2.0 (<worktree>/crates/hh-embed)
+warning: aborting upload due to dry run
+   Uploading hharness-kernel v0.2.0 (<worktree>/crates/hh-kernel)
+warning: aborting upload due to dry run
+   Uploading hharness-mcp-lab v0.2.0 (<worktree>/crates/hh-mcp-lab)
+warning: aborting upload due to dry run
+   Uploading hharness v0.2.0 (<worktree>/crates/hharness)
+warning: aborting upload due to dry run
+cargo publish --workspace --dry-run  303.27s user 31.17s system 132% cpu 4:11.86 total
+# exit 0 · ended 2026-12-08T22:42:47Z

@@ -1,0 +1,2 @@
+# head 9a503db44a29e0767973f066d5816a747c7329c2 · 2026-12-08T22:34:39Z
+check-publish-metadata: OK — 50 publishable crates carry the full metadata set at v0.2.0/rust 1.94; 5 publish=false (ADR-0380 (a) set); repository/homepage name no MetaHarness; 50 × 2 licence links resolve to the root files
