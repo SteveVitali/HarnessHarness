@@ -181,6 +181,38 @@ def apply_overlay(cfg, overlay):
     return dict(cfg, inputs=entries)
 
 
+LANDED, PRE_LANDING = "landed", "pre-landing"
+
+
+def overlay_state(cfg, overlay):
+    """The one landing-state predicate (R8.22b, ADR-0481; CC1): where the
+    committed ``hh-site-inputs/1`` config stands against an
+    ``hh-site-inputs-overlay/1`` batch. ``LANDED`` when every ``add`` and
+    ``replace`` entry is present as given and every ``remove`` id is gone
+    (the state after the landing commit); ``PRE_LANDING`` when the overlay
+    would still apply in full (no ``add`` id present, every ``replace``
+    and ``remove`` id present, no entry already applied). A tree that is
+    neither — part of the batch applied — refuses: it is never guessed
+    (honest refusal). Reads the config only; pins no living value."""
+    have = {e.get("id"): e for e in cfg.get("inputs", [])}
+    done, todo, bad = [], [], []
+    for e in overlay.get("add", ()):
+        rid = e.get("id")
+        (done if have.get(rid) == e else
+         todo if rid not in have else bad).append("add %r" % rid)
+    for e in overlay.get("replace", ()):
+        rid = e.get("id")
+        (done if have.get(rid) == e else
+         todo if rid in have else bad).append("replace %r" % rid)
+    for rid in overlay.get("remove", ()):
+        (todo if rid in have else done).append("remove %r" % rid)
+    if bad or (done and todo):
+        raise Refusal("inputs overlay: a mixed tree — neither landed nor "
+                      "pre-landing (applied: %s; pending: %s; conflicting: "
+                      "%s)" % (done or "none", todo or "none", bad or "none"))
+    return PRE_LANDING if todo else LANDED
+
+
 def load_inputs(inputs_path, repo_root, overlay=None):
     """Load config/inputs.json and every named input. Never globs.
     ``overlay`` (an ``hh-site-inputs-overlay/1`` document) previews an
