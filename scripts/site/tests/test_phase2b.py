@@ -95,8 +95,67 @@ def _page(tmp, profile="internal"):
             for p in out.rglob("*.html")}, bodies
 
 
+def leg_retired(tmp):
+    """R8.22b (REQ-LB-302, REQ-LB-319; ADR-0481): with the three fixture
+    inputs and their FILES entries retired (R8.23's commit C) the build
+    still renders, and /phase-2/pilot/, /phase-2/quote/ and
+    /phase-2/fp/trial/ are their URL_MAP absent tuples in both profiles,
+    with no per-trial page — the same tree before and after the landing."""
+    from hhsite import pages
+    gone = {e["id"] for e, _n, _f, _i in P2_FIXTURES}
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    cfg["inputs"] = [e for e in cfg["inputs"] if e["id"] not in gone]
+    cfg_path = Path(tmp) / "inputs-retired.json"
+    cfg_path.write_text(json.dumps(cfg))
+    saved = dict(project.FILES)
+    bad = []
+    try:
+        # honest refusal: a FILES entry whose input is undeclared refuses
+        # (only the retired entries' removal lets the build render)
+        project.FILES.update({n: (f, i) for _e, n, f, i in P2_FIXTURES})
+        try:
+            build.emit_bodies(cfg_path=cfg_path)
+            bad.append("a FILES entry naming an undeclared input rendered")
+        except (KeyError, build.values.Refusal):
+            pass  # the existing fail-closed lookup; never made tolerant
+        for _e, n, _f, _i in P2_FIXTURES:
+            project.FILES.pop(n, None)
+        inputs, digest, bodies = build.emit_bodies(cfg_path=cfg_path)
+        pubs = build.load_publications(inputs, preview=True)
+        for prof in ("internal", "public"):
+            out = Path(tmp) / ("retired-" + prof)
+            sitepages.build(out, inputs, digest, bodies, profile=prof,
+                            publications=pubs)
+            for path, _t, absent, _s in pages.URL_MAP:
+                if path not in ("phase-2/pilot/", "phase-2/quote/",
+                                "phase-2/fp/trial/"):
+                    continue
+                reason, schema, gate = absent
+                f = out / path / "index.html"
+                h = f.read_text() if f.is_file() else ""
+                if schema not in h or html.escape(gate) not in h or \
+                        prof == "internal" and reason not in h:
+                    bad.append("%s %s is not its absent tuple" % (prof, path))
+            extra = [q for q in (out / "phase-2" / "fp" / "trial").iterdir()
+                     if q.is_dir()]
+            if extra:
+                bad.append("%s: per-trial pages %s" % (prof, extra[:2]))
+    except Exception as e:  # noqa: BLE001 — a crashed build fails the leg
+        bad.append("%s: %s" % (type(e).__name__, e))
+    finally:
+        project.FILES.clear()
+        project.FILES.update(saved)
+    if bad:
+        fail("retired", "; ".join(bad[:4]))
+    else:
+        ok("retired", "an undeclared FILES input refuses; with the entries "
+           "retired, pilot, quote and trial index render their absent "
+           "tuples in both profiles; no per-trial page")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="hh-p2b.") as tmp:
+        leg_retired(tmp)
         texts, bodies = _page(tmp)
         tfp = json.loads(bodies["tfp.json"])["body"]
         trials = json.loads(bodies["trials-fp.json"])["body"]
