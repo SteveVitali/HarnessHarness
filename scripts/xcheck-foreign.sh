@@ -34,6 +34,9 @@ fi
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/hh-xcheck-foreign.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
+# R8.24a (ADR-0483): hh-xcheck's `temp_dir()` stores (selfcheck keeps its
+# plugin-manifest store for the process's life) land in the trapped $TMP
+mkdir "$TMP/rt"; export TMPDIR="$TMP/rt"
 
 FAILED=0
 SKIPPED=0

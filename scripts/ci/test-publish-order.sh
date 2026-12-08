@@ -268,7 +268,14 @@ grep -q 'fix-umb' "$W/calls" && fail "p3 a dependent was attempted after a failu
 printf 'fix-b\tverify\n' > "$W/scenario"
 out="$(run_pub)" && rc=0 || rc=$?
 [ "$rc" -eq 5 ] && [ ! -s "$W/sleeps" ] || fail "p10 other failure not an immediate exit 5 (rc=$rc)"
+# R8.24a (ADR-0483): --publish leaves nothing in a private TMPDIR on an
+# exit-5 path (p10) and on the success path (p1), observed from outside
+. "$ROOT/scripts/ci/lib-temp-hygiene.sh"; TH_BASE="$W"
+temp_hygiene_observe p10-tmp run_pub >/dev/null 2>&1
+[ "$TH_RC" -eq 5 ] && [ -z "$TH_LEFT" ] || fail "p10 left temp files (rc=$TH_RC): $TH_LEFT"
 : > "$W/scenario"
+temp_hygiene_observe p1-tmp run_pub >/dev/null 2>&1
+[ "$TH_RC" -eq 0 ] && [ -z "$TH_LEFT" ] || fail "p1 left temp files (rc=$TH_RC): $TH_LEFT"
 refused() { # refused <label> <rc> <out> <token>
   if [ "$2" -ne 4 ]; then fail "$1: expected exit 4, rc=$2: $3"
   elif ! printf '%s\n' "$3" | grep -qF -- "$4"; then fail "$1: refused without '$4': $3"

@@ -157,6 +157,17 @@ mutate() { sed -i '' "$2" "$1" 2>/dev/null || sed -i "$2" "$1"; }
 
 D=$(seed good)
 expect ok "seeded tree" "$D"
+# R8.24a (ADR-0483): check-site.sh removes its scratch tree on a pass and on
+# a failing leg, observed from outside in a private TMPDIR
+. "$ROOT/scripts/ci/lib-temp-hygiene.sh"; TH_BASE="$TMP"
+hyg() {  # $1 = expected rc, $2 = label, $3+ = check-site.sh args
+  local want="$1" label="$2"; shift 2
+  temp_hygiene_observe "$label" bash "$CHK" "$@" >/dev/null 2>&1
+  [ "$TH_RC" -eq "$want" ] && [ -z "$TH_LEFT" ] \
+    && say "ok  $label (rc $want) leaves nothing in TMPDIR" \
+    || bad "$label: rc=$TH_RC (want $want), left [$TH_LEFT]"
+}
+hyg 0 "(r824a) seeded tree" "$D"
 F=$(seed good-fp fp-fixture)
 expect ok "seeded first-pass fixture tree" "$F"
 expect ok "seeded tree (public, zero records → nothing published)" --profile public "$D"
@@ -171,6 +182,7 @@ del b["delta"]["hi"]
 open(p, "w").write(json.dumps(d) + "\n")
 PY
 expect_leg "intervals" "(a) interval dropped" "$D"
+hyg 1 "(r824a) (a) interval dropped" "$D"
 
 # (b) a rank in the leader band — ranks (R6.20: seeded on the
 # leaderboard fixture's band label)
@@ -730,10 +742,10 @@ expect fail "input-set mismatch refused" --profile public "$D"
 
 D=$(pub_seed two two)
 out=$(bash "$CHK" --profile public "$D" 2>&1) || bad "two records: check failed: $out"
-site_dir=$(python3 - "$D" <<'PY'
+site_dir=$(python3 - "$D" "$TMP" <<'PY'
 import subprocess, sys, tempfile, os
 d = sys.argv[1]
-out = os.path.join(tempfile.mkdtemp(prefix="hh-pub-"), "s")
+out = os.path.join(tempfile.mkdtemp(prefix="hh-pub-", dir=sys.argv[2]), "s")
 r = subprocess.run(["python3", os.path.join(d, "scripts/site/build.py"),
                     "--out", out, "--profile", "public"],
                    cwd=d, capture_output=True, text=True)

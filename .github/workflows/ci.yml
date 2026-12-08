@@ -82,7 +82,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git show "refs/remotes/origin/$DEFAULT_BRANCH:.gitleaks.toml" > "$RUNNER_TEMP/gitleaks-default.toml"
-          python3 scripts/ci/gitleaks-union-config.py "$RUNNER_TEMP/gitleaks-default.toml" .gitleaks.toml > "$RUNNER_TEMP/gitleaks-union.toml"
+          bash scripts/ci/lib-temp-hygiene.sh run gitleaks-union-config python3 scripts/ci/gitleaks-union-config.py "$RUNNER_TEMP/gitleaks-default.toml" .gitleaks.toml > "$RUNNER_TEMP/gitleaks-union.toml"
           gitleaks git --redact --log-opts=--all -c "$RUNNER_TEMP/gitleaks-union.toml" .
       # The PR's own commits stay judged by the PR's own config.
       - name: PR diff scan
@@ -109,39 +109,41 @@ jobs:
       # never ship broken on a fast path.
       - name: CI scripts self-test
         run: |
-          bash scripts/ci/test-fast-path.sh
-          bash scripts/ci/test-check-ci-gating.sh
-          bash scripts/ci/test-full-run.sh
-          bash scripts/ci/test-live-verify.sh
-          bash scripts/ci/test-live-verify-workflow.sh
-          bash scripts/ci/test-check-living-docs.sh
-          bash scripts/ci/test-check-examples.sh
-          bash scripts/ci/test-check-contributing.sh
-          bash scripts/ci/test-check-position.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-fast-path bash scripts/ci/test-fast-path.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-ci-gating bash scripts/ci/test-check-ci-gating.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-full-run bash scripts/ci/test-full-run.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-live-verify bash scripts/ci/test-live-verify.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-live-verify-workflow bash scripts/ci/test-live-verify-workflow.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-living-docs bash scripts/ci/test-check-living-docs.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-examples bash scripts/ci/test-check-examples.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-contributing bash scripts/ci/test-check-contributing.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-position bash scripts/ci/test-check-position.sh
           # R8.19 (REQ-LC-237/240–243, ADR-0472): the reader-docs checker's
           # mutation battery over seeded fixture repos
-          bash scripts/ci/test-check-reader-docs.sh
-          bash scripts/ci/test-check-trace.sh
-          bash scripts/ci/test-check-site.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-reader-docs bash scripts/ci/test-check-reader-docs.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-trace bash scripts/ci/test-check-trace.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-site bash scripts/ci/test-check-site.sh
           # R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication
           # validator's mutation battery (token gates, units, strict legs)
-          bash scripts/ci/test-check-publication.sh
-          python3 scripts/site/tests/test_publication_relocations.py
-          python3 scripts/site/tests/test_records.py
-          bash scripts/ci/test-check-pages-workflow.sh
-          bash scripts/ci/test-gen-revisit-triggers.sh
-          bash scripts/ci/test-publish-order.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-publication bash scripts/ci/test-check-publication.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test_publication_relocations python3 scripts/site/tests/test_publication_relocations.py
+          bash scripts/ci/lib-temp-hygiene.sh run test_records python3 scripts/site/tests/test_records.py
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-pages-workflow bash scripts/ci/test-check-pages-workflow.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-gen-revisit-triggers bash scripts/ci/test-gen-revisit-triggers.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-publish-order bash scripts/ci/test-publish-order.sh
+          # R8.24a (ADR-0483): check-docsrs.sh's temp-file legs over a cargo stub
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-docsrs bash scripts/ci/test-check-docsrs.sh
           # R8.5 (REQ-LD-120…139; ADR-0459): the release tooling's self-tests —
           # fixture workspaces/repos only; the release-workflow lint's test
           # reads the committed ADR-0459 (a docs/ read, hence this both-mode step).
-          bash scripts/ci/test-check-publish-metadata.sh
-          bash scripts/ci/test-bump-version.sh
-          bash scripts/ci/test-check-changelog.sh
-          bash scripts/ci/test-release-steps.sh
-          bash scripts/ci/test-check-release-workflow.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-publish-metadata bash scripts/ci/test-check-publish-metadata.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-bump-version bash scripts/ci/test-bump-version.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-changelog bash scripts/ci/test-check-changelog.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh
           # R8.3 (REQ-LE-011): the data-admissions input's globs name
           # tracked docs/ paths, so its cargo-free validation runs here.
-          bash scripts/gen-third-party-notices.sh --check-data
+          bash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check-data bash scripts/gen-third-party-notices.sh --check-data
 
       # ci-mode: both — the step-mode lint reads this file and the working tree;
       # the release-workflow lint also reads docs/adr/ADR-0459 (its binary set).
@@ -149,11 +151,11 @@ jobs:
       # the readers-only scan (GATE DECISIONS 2026-11-30T23:56:16Z; ADR-0459).
       - name: CI step-mode lint
         run: |
-          bash scripts/ci/check-ci-gating.sh .github/workflows/ci.yml
-          bash scripts/ci/check-release-workflow.sh .github/workflows/release.yml
-          bash scripts/ci/check-ci-gating.sh --readers
-          bash scripts/ci/check-live-verify-workflow.sh
-          bash scripts/ci/check-pages-workflow.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-ci-gating bash scripts/ci/check-ci-gating.sh .github/workflows/ci.yml
+          bash scripts/ci/lib-temp-hygiene.sh run check-release-workflow bash scripts/ci/check-release-workflow.sh .github/workflows/release.yml
+          bash scripts/ci/lib-temp-hygiene.sh run check-ci-gating-readers bash scripts/ci/check-ci-gating.sh --readers
+          bash scripts/ci/lib-temp-hygiene.sh run check-live-verify-workflow bash scripts/ci/check-live-verify-workflow.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-pages-workflow bash scripts/ci/check-pages-workflow.sh
 
       # ci-mode: both — the guard reads committed living human-facing files
       # (markdown, manifests, workflows), which a docs-only head can change;
@@ -161,7 +163,7 @@ jobs:
       # are exempt by the launch ruling. Placed before `id: path` so the
       # check can never sit behind the gate.
       - name: Living-docs personal-path guard
-        run: bash scripts/check-living-docs.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-living-docs bash scripts/check-living-docs.sh
 
       - name: Docs-only fast-path decision
         id: path
@@ -186,8 +188,8 @@ jobs:
       # drifts them must not take the fast path green.
       - name: Example cards static check
         run: |
-          bash scripts/check-examples.sh
-          bash scripts/check-examples.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-examples bash scripts/check-examples.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-examples-head bash scripts/check-examples.sh --head
 
       # ci-mode: both — reads committed contribution-route docs and forms
       # (CONTRIBUTING.md lanes, the issue/PR templates) and resolves
@@ -196,8 +198,8 @@ jobs:
       # path green.
       - name: Contribution routes static check
         run: |
-          bash scripts/check-contributing.sh
-          bash scripts/check-contributing.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-contributing bash scripts/check-contributing.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-contributing-head bash scripts/check-contributing.sh --head
 
       # ci-mode: both — reads committed reader-spine/evidence-card docs
       # (the README spine block, docs/evidence.md, docs/README.md) and the
@@ -206,16 +208,16 @@ jobs:
       # or a claim→source link must not take the fast path green.
       - name: Reader spine + evidence cards static check
         run: |
-          bash scripts/check-position.sh
-          bash scripts/check-position.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-position bash scripts/check-position.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-position-head bash scripts/check-position.sh --head
 
       # ci-mode: both — reads committed reader docs (the claims register's
       # reader set, the site export, the publication records); a docs-only
       # head that drifts a result block or a history paragraph must fail.
       - name: Reader docs static check
         run: |
-          bash scripts/check-reader-docs.sh
-          bash scripts/check-reader-docs.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs bash scripts/check-reader-docs.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs-head bash scripts/check-reader-docs.sh --head
 
       # ci-mode: both — reads committed trace/examples docs plus the
       # pinned executed packets and card run members; a docs-only head that
@@ -223,8 +225,8 @@ jobs:
       # take the fast path green.
       - name: Annotated trace + example families static check
         run: |
-          bash scripts/check-trace.sh
-          bash scripts/check-trace.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-trace bash scripts/check-trace.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-trace-head bash scripts/check-trace.sh --head
 
       # ci-mode: both — reads committed docs/program relocation records and
       # stubs (the hh-docs-relocation/1 map, the moved records, the redirect
@@ -240,10 +242,10 @@ jobs:
              && [ "$(git rev-parse --is-shallow-repository)" = true ]; then
             git fetch --quiet --no-tags --unshallow origin
           fi
-          bash scripts/ci/test-check-relocations.sh
-          bash scripts/check-relocations.sh
-          bash scripts/check-relocations.sh --head
-          python3 scripts/gen-redirect-stubs.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-relocations bash scripts/ci/test-check-relocations.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-relocations bash scripts/check-relocations.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-relocations-head bash scripts/check-relocations.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run gen-redirect-stubs-check python3 scripts/gen-redirect-stubs.py --check
 
       # ci-mode: both — reads committed packets under docs/build/reports and
       # the generated docs/results/site-data layer; a docs-only head that
@@ -260,18 +262,18 @@ jobs:
       # DS-0 records, their review companions and the dataset cards.
       - name: Results site build + claims/provenance/a11y check
         run: |
-          bash scripts/check-site.sh
-          bash scripts/check-site.sh --head
-          bash scripts/check-site.sh --profile public
-          bash scripts/check-site.sh --profile public --head
-          bash scripts/check-publication.sh
-          for t in scripts/site/tests/test_*.py; do python3 "$t"; done
-          python3 scripts/spend/spend_summary.py --check
-          python3 scripts/external/hf_reference.py --check-offline
-          python3 scripts/external/hf_reference_v2.py --check-offline
-          python3 scripts/external/gap_extract.py --check-manifests
-          python3 scripts/external/gap_analysis.py --check
-          python3 scripts/dataset-scan.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run check-site bash scripts/check-site.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-site-head bash scripts/check-site.sh --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public bash scripts/check-site.sh --profile public
+          bash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public-head bash scripts/check-site.sh --profile public --head
+          bash scripts/ci/lib-temp-hygiene.sh run check-publication bash scripts/check-publication.sh
+          for t in scripts/site/tests/test_*.py; do bash scripts/ci/lib-temp-hygiene.sh run "$t" python3 "$t"; done
+          bash scripts/ci/lib-temp-hygiene.sh run spend_summary-check python3 scripts/spend/spend_summary.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run hf_reference-check-offline python3 scripts/external/hf_reference.py --check-offline
+          bash scripts/ci/lib-temp-hygiene.sh run hf_reference_v2-check-offline python3 scripts/external/hf_reference_v2.py --check-offline
+          bash scripts/ci/lib-temp-hygiene.sh run gap_extract-check-manifests python3 scripts/external/gap_extract.py --check-manifests
+          bash scripts/ci/lib-temp-hygiene.sh run gap_analysis-check python3 scripts/external/gap_analysis.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run dataset-scan-check python3 scripts/dataset-scan.py --check
 
       # ci-mode: both — reads committed docs/launch, docs/results and README
       # (R8.12, REQ-LE-116/122: register == spec Appendix B plus the manifest
@@ -279,15 +281,15 @@ jobs:
       # mutation per leg over a seed of the committed packets and records).
       - name: Claims register + claims-trace self-test
         run: |
-          python3 scripts/claims/register.py --check
-          python3 scripts/claims/tests/test_claims.py
-          bash scripts/ci/test-check-claims-trace.sh
+          bash scripts/ci/lib-temp-hygiene.sh run register-check python3 scripts/claims/register.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run test_claims python3 scripts/claims/tests/test_claims.py
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-claims-trace bash scripts/ci/test-check-claims-trace.sh
 
       # ci-mode: both — validates committed hh-compute-receipt/1 and
       # hh-compute-decl/1 files; a docs-only head that drifts a receipt or
       # declaration must not take the fast path green.
       - name: Compute declaration + receipt schema check
-        run: bash scripts/check-compute-receipts.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-compute-receipts bash scripts/check-compute-receipts.sh
 
       # rust-toolchain.toml pins the channel + rustfmt; this action honors it.
       - name: Install pinned toolchain
@@ -328,9 +330,9 @@ jobs:
       - name: License metadata + third-party notices check
         if: steps.path.outputs.mode != 'fast'
         run: |
-          bash scripts/check-licenses.sh
-          bash scripts/gen-third-party-notices.sh --check
-          bash scripts/ci/test-gen-third-party-notices.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-licenses bash scripts/check-licenses.sh
+          bash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check bash scripts/gen-third-party-notices.sh --check
+          bash scripts/ci/lib-temp-hygiene.sh run test-gen-third-party-notices bash scripts/ci/test-gen-third-party-notices.sh
 
       - name: Build
         if: steps.path.outputs.mode != 'fast'
@@ -345,21 +347,21 @@ jobs:
       # secret path, fully deterministic with no GCP call/credential.
       - name: GCE backend fake-shim battery (offline)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-gce-backend.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-gce-backend bash scripts/check-gce-backend.sh
 
       # R6.23 (manifest 276): the offline §4.10 upload-kit battery — fake
       # `hf` shim, fixture harvest + env file; every REQ-XH-102/103/104/107
       # refusal and the upload/verify/remediate paths, no HF call or token.
       - name: HF upload kit fake-shim battery (offline)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-hf-upload.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-hf-upload bash scripts/check-hf-upload.sh
 
       # R6.14 (manifest 267): the offline settlement battery — fake-clock
       # + fixture reads, no Ollama call; builds fixtures, not committed
       # docs content, so it stays gated like the build legs.
       - name: Settlement act + poller battery (offline)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-settlement.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-settlement bash scripts/check-settlement.sh
 
       # L4.7: the README's hermetic quickstart block executed verbatim
       # from a clean clone of this head (clone → build → doctor → a
@@ -367,7 +369,7 @@ jobs:
       # gated like the other build legs; one matrix leg suffices.
       - name: Quickstart (clean clone, verbatim)
         if: steps.path.outputs.mode != 'fast' && matrix.os == 'ubuntu-latest'
-        run: bash scripts/check-quickstart.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-quickstart bash scripts/check-quickstart.sh
 
       # §7.3 "full offline" lane (R5.30): the committed offline example
       # cards executed on one Linux leg after the build — scratch stores,
@@ -375,31 +377,31 @@ jobs:
       # docs/research read). The live lane is recorded skipped, never run.
       - name: Offline example cards (EX-01–04)
         if: steps.path.outputs.mode != 'fast' && matrix.os == 'ubuntu-latest'
-        run: bash scripts/run-examples.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run run-examples bash scripts/run-examples.sh
 
       - name: Schema drift check (CC7)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-drift.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-drift bash scripts/check-drift.sh
 
       # R6.8 / ADR-0427 (AR-04): the runner stays below hh-embed — no edge
       # into hh-embed/hh-cli/hosting/kernel/orchestrator/fleet (K-2).
       - name: Runner K-2 edge check (AR-04)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-runner-edges.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-runner-edges bash scripts/check-runner-edges.sh
 
       # R6.12 / REQ-XC-125 (ADR-0430): every proxy-machinery acceptance
       # test runs on a fixture or replay upstream; a live endpoint
       # literal must be #[ignore]d and cite ADR-0363.
       - name: Proxy offline-only check (REQ-XC-125)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-proxy-offline.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-proxy-offline bash scripts/check-proxy-offline.sh
 
       # R6.25 / REQ-XC-329: hosting-machinery acceptance is offline —
       # smoke, build and runner-check live legs must be #[ignore]d and
       # cite ADR-0363.
       - name: Hosting offline-only check (REQ-XC-329)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/check-hosting-offline.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-hosting-offline bash scripts/check-hosting-offline.sh
 
       # L4.3 / MINOR-2: rustdoc warnings are build noise the public repo
       # cannot carry; one matrix leg suffices.
@@ -427,13 +429,13 @@ jobs:
       # build legs. One matrix leg suffices.
       - name: Publish metadata check
         if: steps.path.outputs.mode != 'fast' && matrix.os == 'ubuntu-latest'
-        run: bash scripts/check-publish-metadata.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-publish-metadata bash scripts/check-publish-metadata.sh
 
       # L4.5 / ADR-0380 (d): every publishable crate documents clean under
       # its declared docs.rs settings (`[package.metadata.docs.rs]`).
       - name: docs.rs settings doc check
         if: steps.path.outputs.mode != 'fast' && matrix.os == 'ubuntu-latest'
-        run: bash scripts/check-docsrs.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-docsrs bash scripts/check-docsrs.sh
 
       # R4.5 / DF-S0.3-2: E1 self-check + E2 (python3) + E3 (node >= 22)
       # foreign verifies, answers regenerated at run time. Reads crates/ +
@@ -441,24 +443,24 @@ jobs:
       # the runner exits 3 (honest red, never a silent skip in CI).
       - name: Cross-implementation foreign replay (E1 + E2 + E3)
         if: steps.path.outputs.mode != 'fast'
-        run: bash scripts/xcheck-foreign.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run xcheck-foreign bash scripts/xcheck-foreign.sh
 
       # ci-mode: both — reads committed content under docs/ (DEFERRALS rows and
       # spec sections), so it runs on the fast path too.
       - name: Build-memory row-tool self-test (BM-ORIENT-01)
-        run: bash scripts/check-bm-tools.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-bm-tools bash scripts/check-bm-tools.sh
 
       # ci-mode: both — validates committed hh-live-evidence/1 records under
       # docs/build/reports/live/; a docs-only head that touches them must not
       # skip this check (ADR-0363 D9).
       - name: Live-evidence validator (hh-live-evidence/1)
-        run: bash scripts/check-live-evidence.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run check-live-evidence bash scripts/check-live-evidence.sh
 
       # ci-mode: both — the generated catalogue reads committed docs/adr
       # `## Revisit trigger` sections + docs/build/BACKLOG.csv; a docs-only
       # head that adds or re-homes a trigger must not skip this check (L4.2).
       - name: Revisit-trigger catalogue drift check (L4.2)
-        run: bash scripts/gen-revisit-triggers.sh --check
+        run: bash scripts/ci/lib-temp-hygiene.sh run gen-revisit-triggers-check bash scripts/gen-revisit-triggers.sh --check
 
       - name: S2 boundary spike (AC-R-2.11.4-9 first measurement, non-gating)
         # Non-gating by design (this is an internal tier-B measurement, not a gate
@@ -470,7 +472,7 @@ jobs:
         # workflow_dispatch full runs.
         if: steps.path.outputs.mode != 'fast' && github.event_name == 'workflow_dispatch'
         continue-on-error: true
-        run: bash scripts/spike-s2-boundary.sh
+        run: bash scripts/ci/lib-temp-hygiene.sh run spike-s2-boundary bash scripts/spike-s2-boundary.sh
 
       - name: Upload boundary measurement sheet
         if: steps.path.outputs.mode != 'fast' && github.event_name == 'workflow_dispatch'
@@ -488,7 +490,7 @@ jobs:
           CI_EVENT_NAME: ${{ github.event_name }}
           CI_ANCHOR_JOB: build-test-drift
         run: |
-          bash scripts/ci/fast-path.sh record ci-anchor.txt > anchor-name.txt
+          bash scripts/ci/lib-temp-hygiene.sh run fast-path-record bash scripts/ci/fast-path.sh record ci-anchor.txt > anchor-name.txt
           echo "name=$(cat anchor-name.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Upload anchor

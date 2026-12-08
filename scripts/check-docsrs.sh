@@ -16,7 +16,8 @@ command -v cargo   >/dev/null || { echo "check-docsrs: cargo absent" >&2; exit 2
 command -v python3 >/dev/null || { echo "check-docsrs: python3 absent" >&2; exit 2; }
 
 PLAN="$(mktemp "${TMPDIR:-/tmp}/hh-docsrs-plan.XXXXXX")"
-trap 'rm -f "$PLAN"' EXIT
+CUR=""  # R8.24a: the log of the crate being documented, until it is settled
+trap 'rm -f "$PLAN" ${CUR:+"$CUR"}' EXIT
 python3 - > "$PLAN" <<'PY'
 import json, subprocess, sys
 try:
@@ -50,6 +51,7 @@ echo "check-docsrs: documenting $TOTAL publishable crates under their docs.rs se
 FAIL=""
 while IFS=$'\t' read -r name args; do
   [ -n "$name" ] || continue
+  CUR="${TMPDIR:-/tmp}/hh-docsrs-$name.log"
   # shellcheck disable=SC2086
   if ! RUSTDOCFLAGS="-D warnings" cargo doc -p "$name" --no-deps $args \
       >"${TMPDIR:-/tmp}/hh-docsrs-$name.log" 2>&1; then
@@ -57,8 +59,10 @@ while IFS=$'\t' read -r name args; do
     tail -20 "${TMPDIR:-/tmp}/hh-docsrs-$name.log" >&2
     FAIL="$FAIL $name"
   else
+    rm -f "${TMPDIR:-/tmp}/hh-docsrs-$name.log"  # R8.24a: a failing crate's log stays
     echo "  ok $name (${args:-defaults})"
   fi
+  CUR=""
 done < "$PLAN"
 [ -z "$FAIL" ] || { echo "check-docsrs: FAIL —$FAIL" >&2; exit 1; }
 echo "check-docsrs: OK — $TOTAL publishable crates document clean under their docs.rs settings"

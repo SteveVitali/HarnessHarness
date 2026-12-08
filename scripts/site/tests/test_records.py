@@ -645,7 +645,11 @@ def leg_review():
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="trec-")
+    with tempfile.TemporaryDirectory(prefix="trec-") as tmp:  # R8.24a: removed on every exit
+        return run_legs(tmp)
+
+
+def run_legs(tmp):
     mod = _load_producer()
     leg_codec()
     leg_registry()

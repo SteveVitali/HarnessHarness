@@ -102,6 +102,28 @@ assert ex["docs/results/README.md"] == [] and ex["docs/launch/kit.md"] == []
 PY
 out=$(bash "$CHK" --head --no-site --surface "hn-title=$D/title.txt" --surface "x=$D/thread.txt" "$D" 2>&1) \
   && say "ok  clean seed passes --head" || bad "--head: $out"
+# R8.24a (ADR-0483): --head removes its clone on a pass and on a failing
+# leg (no exec past the EXIT trap), observed from outside in a private
+# TMPDIR; a caller's --out is honoured in --head mode, and without it the
+# record still lands in the seed's docs/build/reports/launch/
+. "$ROOT/scripts/ci/lib-temp-hygiene.sh"; TH_BASE="$TMP"
+recs() { ls "$1"/*-claims-trace-*.json 2>/dev/null || true; }
+H=$(seed headtmp); L="$H/docs/build/reports/launch"
+temp_hygiene_observe "--head pass" run "$H" --head >"$TMP/h.out" 2>&1
+[ "$TH_RC" -eq 0 ] && [ -z "$TH_LEFT" ] && [ -n "$(recs "$L")" ] \
+  && say "ok  --head pass (rc 0) leaves nothing in TMPDIR; record at the default path" \
+  || bad "--head pass: rc=$TH_RC, left [$TH_LEFT], records [$(recs "$L")]: $(tail -2 "$TMP/h.out")"
+rm -f $(recs "$L")
+temp_hygiene_observe "--head --out" run "$H" --head --out "$TMP/h-out" >"$TMP/h.out" 2>&1
+[ "$TH_RC" -eq 0 ] && [ -z "$TH_LEFT" ] && [ -n "$(recs "$TMP/h-out")" ] && [ -z "$(recs "$L")" ] \
+  && say "ok  --head honours a caller's --out (rc 0, nothing left)" \
+  || bad "--head --out: rc=$TH_RC, left [$TH_LEFT], out [$(recs "$TMP/h-out")], default [$(recs "$L")]"
+H=$(seed headtmp-fail); edit "$H/docs/launch/kit.md" 's + "\nWe ran 150 trials.\n"'
+git -C "$H" commit -qam mutation
+temp_hygiene_observe "--head fail" run "$H" --head >"$TMP/h.out" 2>&1
+[ "$TH_RC" -eq 1 ] && [ -z "$TH_LEFT" ] && grep -q "FAIL \[untraced\]" "$TMP/h.out" \
+  && say "ok  --head failing leg (rc 1) leaves nothing in TMPDIR" \
+  || bad "--head fail: rc=$TH_RC, left [$TH_LEFT]: $(grep FAIL "$TMP/h.out" | head -2)"
 out=$(bash "$CHK" --render "x=$D/thread.txt" 2>&1)
 ! grep -q "cl:" <<<"$out" && grep -q "render #1 — 156 characters, 156 weighted" \
   <<<"$out" && say "ok  --render strips markers and counts" || bad "--render: $out"

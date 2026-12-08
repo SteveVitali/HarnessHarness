@@ -10,6 +10,7 @@ nonzero. No network, credential or provider call.
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,6 +47,7 @@ for line in sys.stdin:
 class SessionEndTests(unittest.TestCase):
     def run_shim(self, fail="", seal=False, silent=""):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)  # R8.24a
         fake = os.path.join(d, "fake-proxy")
         with open(fake, "w") as f:
             f.write(FAKE)

@@ -54,6 +54,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 GUARD_SCHEMA = "hh-supplement-guard/1"
 GUARD_VERSION = "1.3.0"
@@ -2107,19 +2108,24 @@ def run_stock_checker(root):
         limit = int(os.environ.get("CHECK_BUILD_MEMORY_TIMEOUT", "3600"))
     except ValueError:
         return None, "CHECK_BUILD_MEMORY_TIMEOUT is not an integer (seconds)"
-    try:
-        out = subprocess.run(["bash", script, "."], cwd=root, check=False,
-                             capture_output=True, text=True, timeout=limit)
-    except Exception as e:  # noqa: BLE001 - report, never crash the guard
-        return None, f"stock checker run failed: {e}"
-    json_path = None
-    for line in out.stdout.splitlines():
-        if line.strip().startswith("JSON:"):
-            json_path = line.split("JSON:", 1)[1].strip()
-    if not json_path or not os.path.isfile(json_path):
-        return None, "stock checker emitted no JSON sidecar"
-    with open(json_path, encoding="utf-8") as f:
-        return f.read(), None
+    # R8.24a: the sidecar goes to a --json path in a directory the guard owns
+    # and removes, never to the checker's default file under TMPDIR.
+    with tempfile.TemporaryDirectory(prefix="hh-guard-") as td:
+        try:
+            out = subprocess.run(
+                ["bash", script, ".", "--json",
+                 os.path.join(td, "build-memory-check.json")], cwd=root,
+                check=False, capture_output=True, text=True, timeout=limit)
+        except Exception as e:  # noqa: BLE001 - report, never crash the guard
+            return None, f"stock checker run failed: {e}"
+        json_path = None
+        for line in out.stdout.splitlines():
+            if line.strip().startswith("JSON:"):
+                json_path = line.split("JSON:", 1)[1].strip()
+        if not json_path or not os.path.isfile(json_path):
+            return None, "stock checker emitted no JSON sidecar"
+        with open(json_path, encoding="utf-8") as f:
+            return f.read(), None
 
 
 def main():

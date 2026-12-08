@@ -18,6 +18,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import types
 import unittest
@@ -527,6 +528,7 @@ class ProbeTests(unittest.TestCase):
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d, True)  # R8.24a
         os.makedirs(os.path.join(self.d, "blobs"))
         self.a = types.SimpleNamespace(model="glm-5.3-flash", effort="high",
                                        listen="x", store_root=self.d,
@@ -627,6 +629,7 @@ class ProbeTests(unittest.TestCase):
 class ConfigAndTeardownTests(unittest.TestCase):
     def write(self, obj):
         fd, p = tempfile.mkstemp(suffix=".json")
+        self.addCleanup(os.unlink, p)  # R8.24a
         with os.fdopen(fd, "w") as f:
             json.dump(obj, f)
         return p
@@ -651,6 +654,7 @@ class ConfigAndTeardownTests(unittest.TestCase):
         dup = good.replace('"c": 4', '"c": 4, "c": 8', 1)
         self.assertNotEqual(dup, good)
         fd, p = tempfile.mkstemp(suffix=".json")
+        self.addCleanup(os.unlink, p)  # R8.24a
         with os.fdopen(fd, "w") as f:
             f.write(dup)
         with self.assertRaises(drv.ContinuationConfigError) as e:
@@ -659,6 +663,7 @@ class ConfigAndTeardownTests(unittest.TestCase):
 
     def test_run_end_probe_failure_is_an_evidence_deficit_not_a_leak(self):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)  # R8.24a
         s = os.path.join(d, "proxy-session.json")
         with open(s + ".end", "w") as f:
             json.dump({"revoked": ["a"], "stop": "failed{run_end_probe:drift}"}, f)
@@ -676,6 +681,7 @@ class ConfigAndTeardownTests(unittest.TestCase):
 
     def test_session_end_is_clean_only_when_acknowledged(self):
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)  # R8.24a
         s = os.path.join(d, "proxy-session.json")
         g = ["a", "b"]
         self.assertEqual(drv.verify_session_end(s, g, 0)["status"],
