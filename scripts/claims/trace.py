@@ -43,7 +43,9 @@ SITE_LEGS = {"lexicon": "lexicon", "conditional": "lexicon",
 CODE = ("scripts/claims/trace.py", "scripts/claims/numerals.py",
         "scripts/claims/register.py", "scripts/claims/histpin.py",
         "scripts/site/config/inputs.json",
-        "docs/results/site-data/plain.json")
+        "docs/results/site-data/plain.json",
+        "scripts/site/config/copy.json",  # R8.24: the README findings
+        "scripts/site/hhsite/docblocks.py")  # titles, caption and picks
 
 
 def sha(b):
@@ -83,8 +85,9 @@ class Audit(object):
         self.root = Path(root).resolve()
         sys.path.insert(0, str(self.root / "scripts" / "site"))
         from hhsite import (packets, publication, sentences, derive,
-                            publication_relocations as moved)
+                            docblocks, publication_relocations as moved)
         self.S, self.D2 = sentences, derive.DERIVATIONS["D-2"]
+        self.B = docblocks
         self.reg = sentences.load(self.root)
         self.lex = self.reg.lexicon
         self.doc = json.loads((self.root / RG.REL).read_text())
@@ -380,11 +383,19 @@ class Audit(object):
         """drift vs the export; recompute vs a fresh render; may-state."""
         where = "%s:%d" % (surf, raw[:m.start()].count("\n") + 1)
         got = [ln for ln in m.group(3).strip().split("\n") if ln.strip()]
-        if got != self.export_lines(m.group(2)):
+        want = self.export_lines(m.group(2))
+        if got != want:
             self.find("drift", where, "generated %s block != its export"
                       % m.group(1))
+        # R8.24 (ADR-0482): a findings block's card titles and caption are
+        # registered copy, not sentences — lexicon and gap language only
+        copy = set(want) - set(self.export_lines("")) \
+            if m.group(2) is None else set()
         texts = []
         for ln in got:
+            if ln in copy:
+                texts.append(ln.strip("*"))
+                continue
             g = GEN_LINE.match(ln)
             tpl = g.group(3) if g else "?"
             ok = g is not None and g.group(1) in self.forms.get(tpl, [])
@@ -410,8 +421,11 @@ class Audit(object):
                                         self.pubs)
             self._export = self.S.readme_findings(plain, bound).strip() \
                 .split("\n")
+        if bid is None:  # the README findings block (R8.24; ADR-0482)
+            return self.B.findings_lines(self.root,
+                                         "\n".join(self._export))[0]
         return [ln for ln in self._export
-                if bid is None or "<!-- %s · " % bid in ln]
+                if not bid or "<!-- %s · " % bid in ln]
 
     def length(self, surf, kind, text):
         t, posts = text.strip(), re.split(r"(?m)^---\s*$", text)

@@ -40,9 +40,16 @@ for p in sorted(paths):
         (d / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / p, d / p)
 PY
-  local fx
+  local fx fb
   fx=$(python3 "$d/scripts/site/build.py" --readme-findings)
-  { printf '# Readme fixture\n\n<!-- findings:begin -->\n%s\n<!-- findings:end -->\n\n' "$fx"
+  # R8.24 (REQ-LC-208; ADR-0482): the findings block is the home's cards —
+  # registered title, picked export line — then the registered caption
+  fb=$(python3 -c 'import json, sys; sys.path.insert(0, sys.argv[1] + "/scripts/site")
+from hhsite import docblocks as B
+g, p = B.findings_groups(sys.stdin.read(), json.load(open(sys.argv[1] + "/" + B.COPY_REL)))
+assert not p, p
+print("\n\n".join("\n".join(x) for x in g))' "$d" <<<"$fx")
+  { printf '# Readme fixture\n\n<!-- findings:begin -->\n%s\n<!-- findings:end -->\n\n' "$fb"
     printf '<!-- result:p3-l1:begin -->\n%s\n<!-- result:p3-l1:end -->\n' \
       "$(grep -F '<!-- p3-l1 · ' <<<"$fx")"; } > "$d/README.md"
   cp "$ROOT/scripts/ci/fixtures/claims-trace/kit.md" "$d/docs/launch/"
@@ -134,7 +141,9 @@ M=$(seed head); edit "$M/docs/launch/kit.md" 's.replace("The Rust sources span",
 expect_leg may-state "line census as a headline (Q-L64)" "$M"
 M=$(seed kitcl); edit "$M/docs/launch/kit.md" 's + "\n" + open(p.replace("docs/launch/kit.md", "README.md")).read().split("<!-- result:p3-l1:begin -->")[1].split("  <!--")[0].lstrip("\n- ") + " <!-- cl:CL-10 -->\n"'
 expect_leg may-state "CL-10 (no K row) in the kit" "$M"
-M=$(seed gen); edit "$M/docs/launch/kit.md" 's + "\n<!-- findings:begin -->" + open(p.replace("docs/launch/kit.md", "README.md")).read().split("<!-- findings:begin -->")[1].split("<!-- findings:end -->")[0] + "<!-- findings:end -->\n"'
+# R8.24 (ADR-0482): the README findings block now carries only the home's
+# kit-stateable cards, so the non-kit generated block is the p3-l1 one
+M=$(seed gen); edit "$M/docs/launch/kit.md" 's + "\n<!-- result:p3-l1:begin -->" + open(p.replace("docs/launch/kit.md", "README.md")).read().split("<!-- result:p3-l1:begin -->")[1].split("<!-- result:p3-l1:end -->")[0] + "<!-- result:p3-l1:end -->\n"'
 expect_leg may-state "generated block carrying non-kit claims in the kit" "$M"
 M=$(seed may); edit "$M/docs/launch/kit.md" 's + "\nTwo knobs were withheld before spending. <!-- cl:CL-16 -->\n"'
 expect_leg may-state "CL-16 cited before its pin" "$M"
@@ -181,6 +190,12 @@ M=$(seed marker); edit "$M/docs/launch/kit.md" 's.replace("<!-- cl:CL-13 -->", "
 expect_leg marker "marker naming CL-99" "$M"
 M=$(seed drift); edit "$M/README.md" 's.replace("success rates were 58%", "success rates were 59%", 1)'
 expect_leg drift "edited generated findings block" "$M"
+# R8.24 (REQ-LC-208; ADR-0482): the card titles and caption are registered
+# copy — an edited title or caption drifts, a banned word in one is caught
+M=$(seed tdrift); edit "$M/README.md" 's.replace("**Low effort: less recorded", "**Low effort: much less recorded", 1)'
+expect_leg drift "edited findings card title" "$M"
+M=$(seed cdrift); edit "$M/README.md" 's.replace("is the same configuration at reasoning effort low.", "is the same configuration at reasoning effort low, which beats it.", 1)'
+expect_leg lexicon "a banned word in the findings caption" "$M"
 M=$(seed rdrift); edit "$M/README.md" 's.replace("<!-- result:p3-l1:end -->", "- extra line\n<!-- result:p3-l1:end -->")'
 expect_leg drift "edited generated result block" "$M"
 M=$(seed p95); edit "$M/docs/launch/kit.md" 's.replace("(adjusted p = 1 for both)", "(adjusted p = 1 for both; 95% interval)")'
