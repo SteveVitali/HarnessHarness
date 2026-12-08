@@ -134,10 +134,7 @@ def batch_overlay(root, plan):
     if ov.get("remove"):
         raise Refusal("plan.overlay already removes ids; name retirements "
                       "only in plan.retire")
-    out = dict(ov)
-    if plan["retire"]:
-        out["remove"] = list(plan["retire"])
-    return out
+    return packets.batch_overlay(ov, plan["retire"])
 
 
 def _landed(cfg, ov):

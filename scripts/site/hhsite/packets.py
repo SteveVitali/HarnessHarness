@@ -213,6 +213,32 @@ def overlay_state(cfg, overlay):
     return PRE_LANDING if todo else LANDED
 
 
+# The launch batch the batteries' two-state legs are bound to (R8.22b,
+# ADR-0481; retired with the pre-landing branches — DEFERRALS DF-R8.22b-1)
+LP1_PLAN_REL = "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json"
+INPUTS_REL = "scripts/site/config/inputs.json"
+
+
+def batch_overlay(overlay, retire):
+    """A mint plan's composed overlay: its overlay document plus its
+    ``retire`` ids as ``remove`` (one composition: mint-publication, the
+    landing rehearsal and the batteries)."""
+    out = dict(overlay)
+    if retire:
+        out["remove"] = list(retire)
+    return out
+
+
+def plan_state(repo_root, plan_rel=LP1_PLAN_REL):
+    """``overlay_state`` of the committed config against a mint plan's
+    composed overlay: LANDED or PRE_LANDING (a mixed tree refuses)."""
+    root = Path(repo_root)
+    plan = json.loads((root / plan_rel).read_text(encoding="utf-8"))
+    ov = json.loads((root / plan["overlay"]).read_text(encoding="utf-8"))
+    cfg = json.loads((root / INPUTS_REL).read_text(encoding="utf-8"))
+    return overlay_state(cfg, batch_overlay(ov, plan["retire"]))
+
+
 def load_inputs(inputs_path, repo_root, overlay=None):
     """Load config/inputs.json and every named input. Never globs.
     ``overlay`` (an ``hh-site-inputs-overlay/1`` document) previews an
