@@ -56,17 +56,26 @@ def expect(name, cond, msg):
     (ok if cond else fail)(name, msg)
 
 
+# R8.22b (ADR-0481): a unit bound to an input no config declares is not
+# live — the units' stage 0 in either landing state
+UNDECLARED = {"no-such-input"}
+
+
 def render(tmp, tag, profile="internal", live_ids=None, extra_pubs=()):
     """Build the site; ``live_ids`` rebinds both units' input sets to
-    declared ids (a unit made live by its declared inputs), ``extra_pubs``
-    appends synthetic unit records to the committed ones."""
+    declared ids (a unit made live by its declared inputs; UNDECLARED
+    keeps it off), ``extra_pubs`` appends synthetic unit records to the
+    committed ones. A rebound build carries no committed unit record, so
+    each leg means the same tree before and after the LP1 landing."""
     saved = dict(sitepages.UNIT_INPUT_SETS)
     try:
         if live_ids is not None:
             for u in sitepages.UNIT_INPUT_SETS:
                 sitepages.UNIT_INPUT_SETS[u] = frozenset(live_ids)
         inputs, digest, bodies = build.emit_bodies()
-        pubs = list(build.load_publications(inputs)) + list(extra_pubs)
+        pubs = [r for r in build.load_publications(inputs)
+                if live_ids is None or r[1]["phase"] not in saved] + \
+            list(extra_pubs)
         out = Path(tmp) / tag
         sitepages.build(out, inputs, digest, bodies, profile=profile,
                         publications=pubs)
@@ -135,7 +144,7 @@ def leg_units():
 
 def leg_pages(tmp):
     for profile in ("internal", "public"):
-        t = render(tmp, "p0-" + profile, profile)
+        t = render(tmp, "p0-" + profile, profile, live_ids=UNDECLARED)
         for rel, unit in (("phase-2/index.html", "external"),
                           ("phase-4/index.html", "external"),
                           ("spend/index.html", "spend")):
@@ -202,10 +211,18 @@ def run_build(*args):
 def leg_overlay(tmp):
     ov = Path(tmp) / "overlay.json"
     spend_rel = "docs/build/reports/spend/2026-11-30-spend-summary.json"
-    ov.write_text(json.dumps({
+    # R8.22b (ADR-0481): before the landing commit the overlay previews the
+    # spend input added; once LP1 has declared it (packets.plan_state) the
+    # preview starts from the derived pre-state — the input removed, then
+    # added — so the previewed change is the same either way
+    from hhsite import packets
+    pre = {"remove": ["spend-summary"]} \
+        if packets.plan_state(ROOT) == packets.LANDED else {}
+    ov.write_text(json.dumps(dict({
         "schema": "hh-site-inputs-overlay/1",
         "add": [{"id": "spend-summary", "path": spend_rel,
-                 "phase": "spend", "schema": "hh-spend-summary/1"}]}))
+                 "phase": "spend", "schema": "hh-spend-summary/1"}]},
+        **pre)))
     rc, err = run_build("--inputs-overlay", str(ov), "--out",
                         str(Path(tmp) / "ov-pub"), "--profile", "public")
     expect("overlay", rc == 2 and "--profile public" in err,
