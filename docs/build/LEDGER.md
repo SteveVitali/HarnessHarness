@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.25
+nextTicket: R8.24a
 lastCompleted:   R8.24
 blockedOn:       (none)
 pauseRequested:  false
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T13:41:35Z
+updatedAt:       2026-12-08T15:47:12Z
 ```
 
 ## OPEN FINDINGS
@@ -1873,3 +1873,5 @@ updatedAt:       2026-12-08T13:41:35Z
 - 2026-12-08T11:16:00Z — R8.24 done — claude/harnessharness-r8.24 · PR #469 · base 9165ba08 (#468 merged as 7d7297a4 before dispatch) · README reader-first rewrite in §D1.1 order: badges, hero picture, generated findings block = the home findings cards plus a registered caption (ADR-0482), HF paragraph, Claude Code disclosure, Try it with the R8.27 slot, Readiness at a glance; docs/faq.md (14 answers); docs map reader copy; results index after LP1 · **Verify:** CI script replay at 588eec58 in clean clones 73 of 73 incl. check-quickstart; doc checkers both modes; quickstart blocks byte-equal to 844f199d; claims trace 184 → 176 FAIL lines, none new; 166 of M 1,500 · **Deferrals:** opened DF-R8.24-1; closed DF-R8.20-2 · **Deviations:** FAQ adds note 56 F17 A11; ADR-0482 supersedes ADR-0472 decision 3 for the findings block; disk fell to about 3.3 GiB mid-replay (one clone failure, re-run green) · chainTip claude/harnessharness-r8.24 · next → R8.25 · ci: pass #469@d3817f7 (build · test · fmt · drift (macos-latest) 48039373830; cargo-deny (licenses · advisories · bans · sources) 48039373830; build · test · fmt · drift (ubuntu-latest) 48039373830; gitleaks (full history + PR diff) 48039373830) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-08T13:41:35Z · **R8.24 close confirmed (coordinator, §2.3).** PR #469 head c295b0c8, ci: pass #469@d3817f7 (records-only rerun pending at the check); check-reader-docs OK; guard --no-checker PASS route DISPATCH — R8.25; DF-R8.24-1 opened, DF-R8.20-2 DONE; no target/; #468 merged 7d7297a4 (LP1 deployed on merge). Operator 2026-12-08T13:41:19Z: README keeps the home findings ids; insert a checker temp-leak fix row before R8.25 (insert, then its dispatch, then R8.25 and R8.26; stop before HUMAN-H22). chainTip → claude/harnessharness-r8.24a-insert.
+
+- 2026-12-08T15:47:12Z — R8.24a inserted — branch claude/harnessharness-r8.24a-insert (head 1672e45a before this commit; PR #469 for R8.24 merged as 06193b0a) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 372a between R8.24 (372, done) and R8.25 (373): checker temp-file cleanup for L1 check-claims-trace.sh --head, L2 check-site.sh, L3 test-check-site.sh, L4 four site batteries, L5 publish-order.sh, L6 check-docsrs.sh, L7 the supplement guard, L8 two gce-backend batteries; one helper-observed leg per leaker; ci.yml script commands wrapped in place; one ADR · proposed S (about 280–480 lines), CI full, $0, owns no REQ-L id · insert-time measurement at 1672e45a with private TMPDIRs (test-check-site.sh alone left 148 hh-check-site trees and 1 hh-pub dir, 956 MB) and Phase-4 review (revise; 0 blocker, 6 major, 7 minor, 4 nit, all dispositioned): docs/build/planning/2026-12-08_R8.24a-insert-review.md · dated note on contract 373 (chain order only) · Q1 (L1 --out in --head mode) for the operator at the coordinator check · authority: GATE DECISIONS 2026-12-08T13:41:19Z pre-authorization · nextTicket R8.25 → R8.24a; chainTip unchanged; no gate decision changed; nothing dispatched.
