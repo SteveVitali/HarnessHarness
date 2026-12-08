@@ -1,5 +1,5 @@
 # GATE-G43 — LP1 publication: five records · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -381,3 +381,9 @@ The five drafts were re-minted once more; against the first R8.22a set only the 
 4. ADR-0463 decisions 3, 10, 11 and the sentence wording: acknowledge — or redirect (unchanged).
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-07T22:43:03Z via the Claude Code orchestrator session's structured-question dialog): decision 1 (REQ-LB-318) "Authorize the five (Recommended)" (verbatim_sha256 dcefa0d1c84fb7722691feec0c0809be9a177e045e81405c0bf4f3704ae7a34e) — the five drafts of `docs/build/reports/lp1/drafts-r8.22a-ds5/` by the sha256 in the section "Card marker (DS-5)" records table (phase-2 cb75ad09…, phase-3 67c1e235…, phase-4 40b8c05a…, external dcf89004…, spend afe390ca…) are authorized for R8.23 to land byte-equal; phase-1 is not re-minted. Decision 4 (ADR-0463 decisions 3, 10, 11 and the registered sentence wording) "Acknowledge (Recommended)" (verbatim_sha256 fd3d9ce6ad037f20ed47742b08284c7fc91738fe6ff70bc7e08684f592236c2b).
+Decisions 2 and 3 were ruled before signing: DF-R8.22-2 "R8.23 appends it (Recommended)" (GATE DECISIONS 2026-12-07T17:58:55Z); DF-R8.22-1 discharged by R8.22a (DS-4 under 2026-12-07T19:17:35Z, DS-5 under 2026-12-07T21:00:01Z).
+GATE DECISIONS row: 2026-12-07T22:43:03Z · GATE-G43
+Operator confirmation of agent-drafted text (verbatim, 2026-12-07T22:43:53Z): "Confirm all three (Recommended)" (verbatim_sha256 f5da9f15ff12e1baa173d2f59d8e6dcf2a15d0374a8b43f1c841c0f4ec69632f) — covers sha256:1aaefd5deb79, sha256:17a1050c1e30, sha256:a149324a0ea0
+Signed by: the operator. Recorded by claude-code/claude-opus-5-5/orchestrator, which does not sign.
