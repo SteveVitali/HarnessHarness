@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) and R8.22b's (r822b-a)…(r822b-h) on its named leg; the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -1088,6 +1088,9 @@ expect_leg "labels" "(r816-d) a P4-C to HF statement without no-network (REQ-LA-
 # spend declared, their LP1 drafts as records — are green in both profiles
 # (REQ-LB-209 as written, REQ-LB-002/312, REQ-LB-244, REQ-XF-142); each
 # finding's fix, removed, fails its leg
+D=$(seed ok-r822b units)
+expect ok "(r822b) external and spend live with their records" "$D"
+expect ok "(r822b, public) external and spend live; /spend/ keeps phase-1's typed absence" --profile public "$D"
 K=$(seed r822b-a units)
 pmut "$K/scripts/site/hhsite/extpages.py" '    order = [*board, *own,' '    order = [*own, *board,'
 expect_leg "labels" "(r822b-a) the HF board line not followed by A2's label" "$K"
@@ -1123,6 +1126,9 @@ pmut "$K/scripts/site/hhsite/sitepages.py" '    for rel, doc in publications:  #
     for rel, doc in publications:  # a record'
 expect_leg "meta" "(r822b-g) spend/ with a lastmod while spend is not live" "$K"
 expect_leg "meta" "(r822b-g, public) spend/ with a lastmod while spend is not live" --profile public "$K"
+K=$(seed r822b-h units)
+pmut "$K/scripts/site/fixtures/specimen.json" '"point": {"v": 820000,' '"point": {"v": 840000,'
+expect_leg "hygiene" "(r822b-h, public) a retired-specimen value equal to a live external value" --profile public "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

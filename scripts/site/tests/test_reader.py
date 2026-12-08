@@ -310,9 +310,9 @@ def leg_public_specimen(out, t):
                 "</main>", "<code>%s</code></main>" % reader.SPECIMEN_REL)),
             ("the fixture region mark", "how-to-read/index.html", h.replace(
                 'data-specimen="published"', 'data-specimen="fixture"')),
-            ("a value in text on another page", "404.html", "84% (71% to "
-             "93%)"), ("a value split by markup", "404.html",
-             "<b>84</b>&#37;"),
+            ("a value in text on another page", "404.html", "82% (71% to "
+             "92%)"), ("a value split by markup", "404.html",
+             "<b>82</b>&#37;"),
             ("a value in an attribute", "how-to-read/index.html",
                        '<p title="51%">x</p>'),
             ("a raw value in data", "site-data/x.json", "[510000]")):
