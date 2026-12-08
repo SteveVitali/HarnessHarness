@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.23
+nextTicket: R8.22b
 lastCompleted:   R8.22a
 blockedOn:       (none)
 pauseRequested:  false
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-gate-g43
+chainTip:        claude/harnessharness-r8.23-insert
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-07T22:44:23Z
+updatedAt:       2026-12-08T01:10:27Z
 ```
 
 ## OPEN FINDINGS
@@ -1845,3 +1845,5 @@ updatedAt:       2026-12-07T22:44:23Z
 - 2026-12-07T23:00:52Z · **DF-R8.9-1 and DF-R8.22-2 PARTIAL** (operator 2026-12-07T23:00:35Z): GATE-G43 PASSED leaves only their R8.23 landing exit; dated PARTIAL dispositions prepended so the stock passed-gate rule holds; R8.23 flips both DONE.
 
 - 2026-12-08T00:38:10Z · **R8.23 stopped before commit C; readiness insert authorized** (operator 2026-12-08T00:37:43Z). Coordinator read the R8.23 stop (81dae067, 253eee71; nothing landed, no PR) and confirmed REQ-LB-302 names the FILES entries. Operator: a scoped insert row before R8.23 makes the landed state green (10 batteries, sitepages.py guard, four check-site findings) without touching pinned inputs or the authorized drafts; the project.py FILES removal is a listed path of commit C. The 2026-12-07T22:43:03Z R8.23 pre-authorization is voided by the insert.
+
+- 2026-12-08T01:10:27Z — R8.22b inserted — branch claude/harnessharness-r8.23-insert (cut from claude/harnessharness-r8.23 @ 8b14c574, carrying bd4fcbb0, ded06c8d, 81dae067, 253eee71, 8b14c574 to main) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 370a between GATE-G43 (370, PASSED) and R8.23 (371): landing rehearsal (R8.23 reuses it), per-trial generator guard, eleven site batteries plus test-check-site.sh made state-aware under one predicate, check-site findings 1 (HF label: page and checker; reading Q1), 2 (/spend/ availability: checker), 3 (sitemap lastmod: generator), 4 (specimen values: fixture). Proposed M (≈ 900–1,300). Authorization: GATE DECISIONS 2026-12-08T00:37:43Z "Insert R8.22b first (Recommended)" (pre-authorization; expires with this committed row) and "Listed path (Recommended)". Probe reproduced at 8b14c574; Phase-4 review revise (0 blocker, 7 major, 5 minor, 3 nit, all dispositioned): docs/build/planning/2026-12-08_R8.22b-insert-review.md. Dated note on contract 371. CURRENT STATE nextTicket R8.23 → R8.22b; chainTip → claude/harnessharness-r8.23-insert. No gate decision changed; nothing dispatched; no pinned input or draft touched. harness: claude-code/claude-opus-5-5/subagent
