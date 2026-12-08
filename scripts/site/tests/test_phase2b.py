@@ -31,7 +31,7 @@ ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
 import build  # noqa: E402
-from hhsite import sitepages  # noqa: E402
+from hhsite import project, sitepages  # noqa: E402
 
 fails = 0
 
@@ -53,10 +53,42 @@ def _disp(body):
     return html.escape(body["packet_disposition"]["text"], quote=True)
 
 
+# R8.22b (REQ-LB-302 "the fixture files SHALL remain for the test
+# batteries"; ADR-0481): the pilot, quote and trial-index fixture pages
+# render from the fixtures in both states — the battery declares the three
+# fixture inputs and their projections itself, never through the
+# project.FILES entries R8.23's landing commit retires
+P2_FIXTURES = (
+    ({"id": "p2-pilot", "path": "scripts/site/fixtures/phase2-pilot.json",
+      "phase": "phase-2", "schema": "hh-pilot-measure/1", "fixture": True},
+     "pilot.json", project.pilot, ("p2-pilot",)),
+    ({"id": "p2-quote", "path": "scripts/site/fixtures/phase2-quote.json",
+      "phase": "phase-2", "schema": "comparative-quote/1", "fixture": True},
+     "quote.json", project.quote, ("p2-quote",)),
+    ({"id": "p2-index", "phase": "phase-2", "schema": "hh-receipt-index/1",
+      "path": "scripts/site/fixtures/phase2-receipt-index.json",
+      "fixture": True}, "trials-fp.json", project.trials_fp,
+     ("p2-fp", "p2-index")))
+
+
 def _page(tmp, profile="internal"):
     out = Path(tmp) / ("site-" + profile)
-    inputs, digest, bodies = build.emit_bodies()
-    pubs = build.load_publications(inputs)
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    have = {e["id"] for e in cfg["inputs"]}
+    cfg["inputs"] += [e for e, _n, _f, _i in P2_FIXTURES
+                      if e["id"] not in have]
+    cfg_path = Path(tmp) / "inputs-p2-fixtures.json"
+    cfg_path.write_text(json.dumps(cfg))
+    saved = dict(project.FILES)
+    try:
+        project.FILES.update({n: (f, i) for _e, n, f, i in P2_FIXTURES})
+        inputs, digest, bodies = build.emit_bodies(cfg_path=cfg_path)
+    finally:
+        project.FILES.clear()
+        project.FILES.update(saved)
+    # the fixture set is a test render: the records load without the pin
+    # comparison (the preview reading; their pins are the committed set's)
+    pubs = build.load_publications(inputs, preview=True)
     sitepages.build(out, inputs, digest, bodies, profile=profile,
                     publications=pubs)
     return {str(p.relative_to(out)): p.read_text()
