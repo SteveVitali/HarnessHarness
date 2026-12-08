@@ -11,7 +11,8 @@ ref (never the working tree, so a release is judged by what is committed):
         id · round · kind · scope (manifest) · prs (BUILD_INDEX, keyed by
         ticket id — never by seq, which is not the manifest #) · landed
         (`yes` when docs/build/runs/<id>.md or docs/build/readouts/<id>.md
-        exists at <to-ref>, else `no`) · merged (the PRs with a
+        exists at <to-ref>, else `no`; a gate row needs more, see
+        below) · merged (the PRs with a
         `Merge pull request #N ` commit in <from-tag>..<to-ref>, else `-`)
         · live_verification (the BUILD_INDEX cell verbatim, or
         `unparsed(<n> cells)` when an unescaped in-cell pipe makes the row
@@ -28,6 +29,15 @@ ref (never the working tree, so a release is judged by what is committed):
       2 usage/IO. `scripts/check-changelog.sh` is the wrapper CI and the
       release runbook call.
 
+A gate id (`GATE-…`) is landed only when it passed (DF-R8.25-1; operator
+ruling 2026-12-08T21:56:46Z): a readout with a `Status:` line lands only at
+PASSED (or SIGNED, an acceptance gate's signed state), so a PENDING gate never
+lands even with a GATE DECISIONS row (act confirmations are decision rows of a
+gate that is still PENDING); a gate whose readout has no `Status:` line (the
+early readouts) or no readout lands only with a GATE DECISIONS row in
+docs/build/LEDGER.md whose ticket cell is the gate id, whose kind is not
+`pre-authorization`, and which records the word PASSED.
+
 A ticket id is cited as a bare token of a manifest id's shape — the families
 present in the manifest (`R8.5`, `R6.45q`, `S1.25`, `CAP7.1`, `REC.1`,
 `DOC6.1`, `L4.5`, `GATE-G38`, `GATE-ACCEPT`, `HUMAN-H21`). An unknown token of
@@ -40,6 +50,10 @@ import sys
 
 MANIFEST = "docs/tickets/00_MANIFEST.md"
 INDEX = "docs/build/BUILD_INDEX.md"
+LEDGER = "docs/build/LEDGER.md"
+GATE_PASSED = {"PASSED", "SIGNED"}
+STATUS_LINE = re.compile(r"^Status:\s*\**([A-Z][A-Z_-]*)", re.M)
+PASSED_WORD = re.compile(r"(?<![A-Za-z])PASSED(?![A-Za-z])")
 ROW = re.compile(r"^\| (\d+[a-z]?) \| `([^`]+)` \| ([^|]+?) \| ([^|]+?) \|(.*)\| ([^|]*?) \|\s*$")
 HEADER_RE = r"^## \[{v}\] — \d{{4}}-\d{{2}}-\d{{2}}$"
 DEAD_GATE = re.compile(r"superseded-by-split|\bdropped\b", re.I)
@@ -105,7 +119,47 @@ def index_rows(text):
     return out
 
 
+_GATE_ROWS = {}
+
+
+def gate_decision_ids(root, ref):
+    """Gate ids with a passing GATE DECISIONS row at ref: the ticket cell is
+    the id, the kind is not `pre-authorization` (permission in advance, not a
+    decision), and the row records PASSED (an early gate's first reading can
+    be a PENDING disposition)."""
+    key = (root, ref)
+    if key not in _GATE_ROWS:
+        ids, inside = set(), False
+        text = show(root, ref, LEDGER) if exists_at(root, ref, LEDGER) else ""
+        for line in text.splitlines():
+            if line.startswith("## "):
+                inside = line.strip() == "## GATE DECISIONS"
+                continue
+            cells = split_cells(line) if inside and line.startswith("| ") else []
+            if (len(cells) > 2 and cells[-1] != "pre-authorization"
+                    and PASSED_WORD.search(line)):
+                ids.add(cells[1])
+        _GATE_ROWS[key] = ids
+    return _GATE_ROWS[key]
+
+
+def gate_state(root, ref, gid):
+    """(passed, why) for a gate id at ref — see the module docstring."""
+    ro = f"docs/build/readouts/{gid}.md"
+    has_ro = exists_at(root, ref, ro)
+    m = STATUS_LINE.search(show(root, ref, ro)) if has_ro else None
+    if m:
+        return (m.group(1) in GATE_PASSED,
+                f"readout Status {m.group(1)}; the readout's Status must be PASSED")
+    if gid in gate_decision_ids(root, ref):
+        return True, "GATE DECISIONS row"
+    return False, (("readout without a Status line" if has_ro else "no readout")
+                   + " and no GATE DECISIONS row recording PASSED")
+
+
 def landed(root, ref, tid):
+    if tid.startswith("GATE-"):
+        return gate_state(root, ref, tid)[0]
     return (exists_at(root, ref, f"docs/build/runs/{tid}.md")
             or exists_at(root, ref, f"docs/build/readouts/{tid}.md"))
 
@@ -181,6 +235,10 @@ def check(root, ref, changelog_file, version):
             bad.append(f"{tid}: cited but not a manifest row")
         elif r["kind"] == "skeleton" or DEAD_GATE.search(r["gate"]):
             bad.append(f"{tid}: cited but the manifest row is {r['kind']} / {r['gate']}")
+        elif tid.startswith("GATE-"):
+            ok, why = gate_state(root, ref, tid)
+            if not ok:
+                bad.append(f"{tid}: cited but the gate has not passed at {ref} ({why})")
         elif not landed(root, ref, tid):
             bad.append(f"{tid}: cited but not landed at {ref} (no runs/ or readouts/ record)")
     if bad:

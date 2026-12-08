@@ -38,7 +38,10 @@ contents, publish set and rollback rules are recorded in
    <from-tag> <to-ref> <rounds>` lists the ticket-keyed candidates; the
    prose is hand-written and cites ticket ids. `bash scripts/check-changelog.sh
    <x.y.z>` checks the header form and that every bullet cites ids that
-   landed. That section, verbatim, becomes the release notes.
+   landed; a cited gate must have passed (a readout at `PASSED`, or
+   `SIGNED` for an acceptance gate; for an early readout without a
+   `Status:` line, a GATE DECISIONS row that records `PASSED`). That
+   section, verbatim, becomes the release notes.
 3. **Publish readiness.** `bash scripts/publish-order.sh --check-only
    --expect-count 50` derives the publish set (50 crates for 0.2.0,
    including `hharness-runner`) and its topological order, then reads

@@ -8,7 +8,12 @@
 #     commits in from..to, live cell verbatim;
 #   check: the clean section passes; each mutation fails naming its cause —
 #     an injected fake id, a skeleton id, a superseded-by-split id, an
-#     unlanded id, an uncited bullet, a header without its date.
+#     unlanded id, an uncited bullet, a header without its date;
+#   gates (DF-R8.25-1): a cited gate passes only with a PASSED (or SIGNED)
+#     readout Status or, when its readout has no Status line, a GATE
+#     DECISIONS row recording PASSED; a PENDING readout fails even beside a
+#     decision row, and neither a pre-authorization row nor a legacy row
+#     reading PENDING passes a gate.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 CAND="$ROOT/scripts/changelog-candidates.py"
@@ -31,6 +36,13 @@ cat > "$R/docs/tickets/00_MANIFEST.md" <<'EOF'
 | 14 | `14_R8.4__split.md` | Round 8 | ticket | Split work | superseded-by-split |
 | 15 | `15_R8.9__pending.md` | Round 8 | ticket | Not yet landed | — |
 | 16 | `16_R5.1__old.md` | Round 5 | ticket | Out of the requested rounds | — |
+| 17 | `17_GATE-G7__pending.md` | Round 8 | gate | A pending gate | STOP |
+| 18 | `18_GATE-G5__legacy.md` | Round 6 | gate | An early gate, no Status line | STOP |
+| 19 | `19_GATE-G4__undecided.md` | Round 6 | gate | No Status line, no decision | STOP |
+| 20 | `20_GATE-G3__pending-decided.md` | Round 8 | gate | PENDING beside a decision row | STOP |
+| 21 | `21_GATE-G2__preauth.md` | Round 8 | gate | Only a pre-authorization row | STOP |
+| 22 | `22_GATE-G1__legacy-pending.md` | Round 6 | gate | Only a PENDING legacy row | STOP |
+| 23 | `23_GATE-ACCEPT__signed.md` | Round 8 | gate | A signed acceptance gate | STOP |
 EOF
 cat > "$R/docs/build/BUILD_INDEX.md" <<'EOF'
 | seq | ticket | kind | branch | PR | base | landed | ADRs | deferrals opened → closed | live verification | evidence |
@@ -39,7 +51,23 @@ cat > "$R/docs/build/BUILD_INDEX.md" <<'EOF'
 | 12 | R8.2 | ticket | b2 | [#13](u) | b1 | 2026-01-02 | — | a \| b | engineered | runs/R8.2.md |
 EOF
 for t in R6.1 R8.2 R8.3 R8.4; do echo "# $t" > "$R/docs/build/runs/$t.md"; done
-echo "# GATE-G9" > "$R/docs/build/readouts/GATE-G9.md"
+printf '# GATE-G9\nStatus: PASSED   <!-- the ONLY line that may change -->\n' > "$R/docs/build/readouts/GATE-G9.md"
+printf '# GATE-G7\nStatus: PENDING\n' > "$R/docs/build/readouts/GATE-G7.md"
+printf '# GATE-G3\nStatus: PENDING\n' > "$R/docs/build/readouts/GATE-G3.md"
+printf '# GATE-ACCEPT\nStatus: SIGNED   <!-- recorded at signature -->\n' > "$R/docs/build/readouts/GATE-ACCEPT.md"
+for g in GATE-G5 GATE-G4 GATE-G2 GATE-G1; do printf '# %s readout\n\nAppend-only.\n' "$g" > "$R/docs/build/readouts/$g.md"; done
+cat > "$R/docs/build/LEDGER.md" <<'EOF'
+# Build ledger
+
+## GATE DECISIONS
+| 2026-01-01 | GATE-G5 | early gate | disposition | "approved" (operator verbatim) | **PASSED** — released |
+| 2026-01-01 | GATE-G1 | early gate | disposition | PENDING — insert a gap-closure ticket first | gate stays STOPPED |
+| 2026-01-02T00:00:00Z | GATE-G3 | one act | item | "yes" (operator verbatim) | act confirmed; gate still PENDING | decision |
+| 2026-01-03T00:00:00Z | GATE-G2 | dispatch | items | "go" (operator verbatim) | the gate may be recorded PASSED later · expires: R8.9 | pre-authorization |
+
+## RETURN PASS
+| 2026-01-04T00:00:00Z | GATE-G4 | not a decision table | x | **PASSED** | z | decision |
+EOF
 cat > "$R/CHANGELOG.md" <<'EOF'
 # Changelog
 
@@ -76,6 +104,12 @@ printf '%s\n' "$out" | grep -qxF $'R8.9\t8\tticket\tNot yet landed\t-\tno\t-\t-'
   || fail "unlanded R8.9 row wrong: $out"
 printf '%s\n' "$out" | grep -qxF $'GATE-G9\t6\tgate\tA gate\t-\tyes\t-\t-' || fail "gate row not landed by readout: $out"
 printf '%s\n' "$out" | grep -q '^R5\.1' && fail "a row outside the requested rounds leaked" || true
+for row in $'GATE-G7\t8\tgate\tA pending gate\t-\tno' $'GATE-G5\t6\tgate\tAn early gate, no Status line\t-\tyes' \
+           $'GATE-G4\t6\tgate\tNo Status line, no decision\t-\tno' $'GATE-G3\t8\tgate\tPENDING beside a decision row\t-\tno' \
+           $'GATE-G2\t8\tgate\tOnly a pre-authorization row\t-\tno' $'GATE-G1\t6\tgate\tOnly a PENDING legacy row\t-\tno' \
+           $'GATE-ACCEPT\t8\tgate\tA signed acceptance gate\t-\tyes'; do
+  printf '%s\n' "$out" | grep -qF "$row"$'\t' || fail "gate candidate row wrong (want '${row//$'\t'/ | }'): $out"
+done
 
 # ── check: clean, then one mutation per cause ────────────────────────────────
 expect() { # expect ok|fail <label> <changelog-file> [token]
@@ -103,6 +137,18 @@ sed 's/^- Alpha feature (R6\.1, #12), gated by GATE-G9\./- Alpha feature without
 expect fail "uncited bullet" "$TMP/uncited.md" "bullet cites no ticket id"
 sed 's/^## \[0\.2\.0\] — 2026-12-01$/## [0.2.0]/' "$TMP/clean.md" > "$TMP/header.md"
 expect fail "header without date" "$TMP/header.md" "is not \`## [0.2.0] — YYYY-MM-DD\`"
+# gates (DF-R8.25-1): each case cites one more gate beside GATE-G9
+gate_case() { # gate_case ok|fail <label> <gate> [token]
+  sed "s/gated by GATE-G9\./gated by GATE-G9 and $3./" "$TMP/clean.md" > "$TMP/gate-$3.md"
+  expect "$1" "$2" "$TMP/gate-$3.md" "${4:-}"
+}
+gate_case ok "gate without a Status line, with a GATE DECISIONS row" GATE-G5
+gate_case ok "signed acceptance gate" GATE-ACCEPT
+gate_case fail "PENDING gate cited" GATE-G7 "GATE-G7: cited but the gate has not passed at HEAD (readout Status PENDING; the readout's Status must be PASSED)"
+gate_case fail "PENDING gate beside a decision row" GATE-G3 "GATE-G3: cited but the gate has not passed at HEAD (readout Status PENDING"
+gate_case fail "no Status line and no GATE DECISIONS row" GATE-G4 "GATE-G4: cited but the gate has not passed at HEAD (readout without a Status line and no GATE DECISIONS row recording PASSED)"
+gate_case fail "legacy row reading PENDING" GATE-G1 "GATE-G1: cited but the gate has not passed"
+gate_case fail "only a pre-authorization row" GATE-G2 "GATE-G2: cited but the gate has not passed"
 out="$(bash "$CHECK" 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 2 ] && say "ok  no arguments → usage (exit 2)" || fail "no-argument run not a usage error (rc=$rc): $out"
 out="$(bash "$CHECK" --root "$R" --changelog "$TMP/clean.md" 9.9.9 2>&1)" && rc=0 || rc=$?
