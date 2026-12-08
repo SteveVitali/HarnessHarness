@@ -661,8 +661,13 @@ if ev:
     # REQ-LB-002 (R8.8; note 46 F10): a phase rendered live may not
     # show ANY absent block on its overview or first-pass pages — not
     # only the 'publication gate pending' string (the 844f199d /phase-2/
-    # carried URL_MAP's generic absent block and stayed green).
-    for ph in sorted(p for p in published_here if p != "phase-1"):
+    # carried URL_MAP's generic absent block and stayed green). A unit
+    # (`external`, `spend`) is judged by its own content — its fragments
+    # and unit-owned pages, below — never by the phase sections its page
+    # keeps on the phase-1 record (REQ-LB-312; ADR-0462 decision 8;
+    # R8.22b, ADR-0481).
+    for ph in sorted(p for p in published_here if p != "phase-1"
+                     and p not in sp.UNIT_INPUT_SETS):
         rels = ["%s/index.html" % ph]
         if ph == "phase-2":
             rels += ["%sindex.html" % u for u in sp.P2_FROZEN_PATHS[1:]]

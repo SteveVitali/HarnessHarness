@@ -1110,6 +1110,10 @@ expect_leg "labels" "(r822b-d) a version-dotted HF board string without the labe
 K=$(r815 ok-r822b-d hhsite/sitepages.py "'<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'" "'<p class=\"small\">HF Harness Leaderboard v0.1.12 (2026-11-28) figures, an external prior</p>'
             '<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'")
 expect ok "(r822b-d) the label after a version dot still follows its board string" "$K"
+K=$(seed r822b-e units)
+pmut "$K/scripts/site/hhsite/sitepages.py" 'spend_rollup_fragment(ulive["spend"], public,' 'spend_rollup_fragment(False, public,'
+expect_leg "availability" "(r822b-e) a live spend fragment rendering absent" "$K"
+expect_leg "availability" "(r822b-e, public) a live spend fragment rendering absent" --profile public "$K"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
