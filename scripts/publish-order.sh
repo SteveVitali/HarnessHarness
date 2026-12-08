@@ -141,7 +141,7 @@ command -v curl    >/dev/null || { echo "publish-order: curl absent" >&2; exit 2
 # ── Phase 1+2: derive the publish set and the topological order ───────────────
 META_FILE="$(mktemp "${TMPDIR:-/tmp}/hh-publish-meta.XXXXXX")"
 DERIVE_FILE="$(mktemp "${TMPDIR:-/tmp}/hh-publish-derive.XXXXXX")"
-trap 'rm -f "$META_FILE" "$DERIVE_FILE"' EXIT
+trap 'rm -f "$META_FILE" "$DERIVE_FILE" "$DERIVE_FILE.order"' EXIT
 cargo metadata --no-deps --format-version 1 --manifest-path "$ROOT/Cargo.toml" --offline >"$META_FILE" 2>/dev/null \
   || cargo metadata --no-deps --format-version 1 --manifest-path "$ROOT/Cargo.toml" >"$META_FILE" 2>/dev/null \
   || { echo "publish-order: cargo metadata failed" >&2; exit 2; }

@@ -64,9 +64,11 @@ python3 - "$ROOT" "$PROFILE" "$SITE_ARG" <<'PYEOF'
 import gzip
 import hashlib
 import html as html_mod
+import atexit
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -245,6 +247,7 @@ def banned_hits(entry, text):
 
 # ── build steps (drift · determinism · the rendered profile tree) ──────
 tmp = Path(tempfile.mkdtemp(prefix="hh-check-site."))
+atexit.register(shutil.rmtree, tmp, True)  # R8.24a: every exit path
 SD = root / "docs" / "results" / "site-data"
 
 

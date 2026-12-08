@@ -5,12 +5,14 @@
 #                         [--verify-record RECORD] [--no-default] [--no-site] [ROOT]
 # --head audits committed HEAD in a clean clone (the check-site.sh
 # precedent); the record still lands in the caller's docs/build/reports/
-# launch/. Exit 0 pass, 1 a leg failed or the record is invalid, 2 usage.
+# launch/, or at a caller's --out (R8.24a). Exit 0 pass, 1 a leg failed or
+# the record is invalid, 2 usage.
 set -euo pipefail
 
 MODE=work
 ARGS=()
 ROOT_ARG=""
+HAS_OUT=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --head) MODE=head ;;
@@ -18,6 +20,7 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || { echo "check-claims-trace: $1 needs a value" >&2; exit 2; }
       p="${2#*=}"; v="$2"  # a path is read from where the caller gave it
       [ -e "$p" ] && v="${2%"$p"}$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
+      [ "$1" = --out ] && HAS_OUT=1
       ARGS+=("$1" "$v"); shift ;;
     --no-default|--no-site) ARGS+=("$1") ;;
     -*) sed -n '4,5p' "$0" | sed 's/^# */usage: /' >&2; exit 2 ;;
@@ -38,7 +41,10 @@ if [ "$MODE" = head ]; then
     git -C "$TMP/repo" checkout --quiet "$SHA"; } \
     || { echo "check-claims-trace: FAIL — clone/checkout of $SHA" >&2; exit 1; }
   ROOT="$TMP/repo"
-  OUT=(--out "$SRC/docs/build/reports/launch")
+  [ "$HAS_OUT" -eq 1 ] || OUT=(--out "$SRC/docs/build/reports/launch")
   echo "check-claims-trace: committed HEAD ${SHA:0:8} (clean clone — working-tree edits are not audited)"
 fi
-exec python3 "$ROOT/scripts/claims/trace.py" ${ARGS[@]+"${ARGS[@]}"} ${OUT[@]+"${OUT[@]}"} "$ROOT"
+PY=(python3 "$ROOT/scripts/claims/trace.py" ${ARGS[@]+"${ARGS[@]}"} ${OUT[@]+"${OUT[@]}"} "$ROOT")
+[ "$MODE" = head ] || exec "${PY[@]}"
+rc=0; "${PY[@]}" || rc=$?  # --head: no exec, so the EXIT trap removes the clone
+exit "$rc"

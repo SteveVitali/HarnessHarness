@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_266 ADRs: 214 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_267 ADRs: 215 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -250,6 +250,7 @@ _266 ADRs: 214 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0480 | Reopen when a later dataset card states counts that no committed record carries as a member or a list, or when the claims register gains a second aggregating derivation. |
 | ADR-0481 | Reopen when R8.23's landing commit lands (the pre-landing branches become dead code; DF-R8.22b-1), when a later batch (LP2, R8.38) needs a landing predicate of its own, or when a page shows an HF board string that A2's label cannot follow as a sourced span. |
 | ADR-0482 | Reopen when the home's findings cards change in number or kind (a fourth card, a card without a pick), or when R8.28's reproduce-results page or R8.29's launch kit needs the full export in a reader doc. |
+| ADR-0483 | Reopen when a CI step must keep a temp artifact across steps (it needs a declared exception here), when a new CI command cannot run under the helper, when the macOS runner's `mktemp` honours `TMPDIR` (the macOS note then lapses), or when a live-only script listed under Consequences joins CI. |
 
 ## Fired-and-answered triggers (BL-48)
 

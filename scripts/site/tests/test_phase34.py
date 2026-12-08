@@ -353,7 +353,11 @@ def leg_mutations(tmp):
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="t34-")
+    with tempfile.TemporaryDirectory(prefix="t34-") as tmp:  # R8.24a: removed on every exit
+        return run_legs(tmp)
+
+
+def run_legs(tmp):
     leg_seal(tmp)
     leg_labels(tmp)
     leg_goldens()

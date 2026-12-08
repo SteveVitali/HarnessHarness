@@ -390,7 +390,11 @@ def main():
         print("usage: test_phase4c.py [--update-golden]", file=sys.stderr)
         return 2
     UPDATE = bool(sys.argv[1:])
-    tmp = tempfile.mkdtemp(prefix="t4c-")
+    with tempfile.TemporaryDirectory(prefix="t4c-") as tmp:  # R8.24a: removed on every exit
+        return run_legs(tmp)
+
+
+def run_legs(tmp):
     leg_claims(tmp)
     leg_absences(tmp)
     leg_accounting(tmp)

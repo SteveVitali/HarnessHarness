@@ -619,8 +619,12 @@ def leg_card(ds):
 
 
 def main():
+    with tempfile.TemporaryDirectory(prefix="tds-") as tmp:  # R8.24a: removed on every exit
+        return run_legs(tmp)
+
+
+def run_legs(tmp):
     ds = load_ds()
-    tmp = tempfile.mkdtemp(prefix="tds-")
     leg_codec(ds)
     leg_registry()
     leg_load_hook(tmp)

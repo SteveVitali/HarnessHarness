@@ -417,7 +417,9 @@ class VerifyCellFixture(unittest.TestCase):
 
     def test_conflict_retries_once_then_records(self):
         import unittest.mock as mock  # noqa
-        tmp = tempfile.TemporaryDirectory().name
+        td = tempfile.TemporaryDirectory()  # R8.24a: kept and removed
+        self.addCleanup(td.cleanup)
+        tmp = td.name
         a = self._a(tmp)
         confl = type("P", (), {"returncode": 125, "stdout": "",
                                "stderr": 'the container name "x" is '
@@ -436,7 +438,9 @@ class VerifyCellFixture(unittest.TestCase):
                       runs[0])
 
     def test_persistent_conflict_types_verifier_unavailable(self):
-        tmp = tempfile.TemporaryDirectory().name
+        td = tempfile.TemporaryDirectory()  # R8.24a: kept and removed
+        self.addCleanup(td.cleanup)
+        tmp = td.name
         a = self._a(tmp)
         confl = type("P", (), {"returncode": 125, "stdout": "",
                                "stderr": 'the container name "x" is '

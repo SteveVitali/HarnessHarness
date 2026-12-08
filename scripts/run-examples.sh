@@ -18,7 +18,10 @@ cd "$ROOT"
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/hh-examples.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
 export HH_STORE_ROOT="$SCRATCH/store" HH_WORKSPACE_ROOT="$SCRATCH/workspace"
-mkdir -p "$HH_STORE_ROOT" "$HH_WORKSPACE_ROOT"
+mkdir -p "$HH_STORE_ROOT" "$HH_WORKSPACE_ROOT" "$SCRATCH/tmp"
+# R8.24a (ADR-0483): the batteries' `temp_dir()` directories land in the
+# trapped scratch, which removes them (the Rust tests never do)
+export TMPDIR="$SCRATCH/tmp"
 say() { printf '%s\n' "run-examples: $*"; }
 
 set +e
