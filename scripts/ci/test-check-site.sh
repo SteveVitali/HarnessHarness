@@ -1106,10 +1106,14 @@ K=$(seed r822b-c units)
 python3 - "$K/docs/results/site-data/external.json" <<'PY'
 import json, sys
 p = sys.argv[1]; d = json.loads(open(p).read())
-ref = d["body"]["reference"]
-lab = ref.pop("label")["text"]
-ref["labels"] = [x for x in ref["labels"] if x.get("text") != lab]
-open(p, "w").write(json.dumps(d))
+lab = d["body"]["reference"]["label"]["text"]
+def drop(o):  # every leaf equal to A2's label, wherever the document has it
+    if isinstance(o, dict):
+        return {k: drop(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [drop(v) for v in o]
+    return "context" if o == lab else o
+open(p, "w").write(json.dumps(drop(d)))
 PY
 expect_leg "labels" "(r822b-c) site-data showing HF figures without A2's label" "$K"
 K=$(r815 r822b-d hhsite/sitepages.py "'<p class=\"prose\"><a href=\"https://github.com/SteveVitali/'" "'<p class=\"small\">HF Harness Leaderboard v0.1.12 (2026-11-28) figures</p>'
