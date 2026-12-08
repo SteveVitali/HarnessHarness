@@ -1,0 +1,1 @@
+A Rust runtime and lab that treats the agent harness — the code around a model — as an experimental variable, and keeps a checkable receipt for every run.

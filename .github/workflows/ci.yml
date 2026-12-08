@@ -139,6 +139,13 @@ jobs:
           bash scripts/ci/lib-temp-hygiene.sh run test-check-publish-metadata bash scripts/ci/test-check-publish-metadata.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-bump-version bash scripts/ci/test-bump-version.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-changelog bash scripts/ci/test-check-changelog.sh
+          # R8.25 (REQ-LC-247/248, REQ-LD-134, REQ-LD-045, REQ-LD-153; ADR-0484):
+          # the committed CHANGELOG's [0.2.0] citations and frozen texts at HEAD,
+          # the doc-count checker over a fixture, and the BR-M branch recipe
+          # against a throwaway origin.
+          bash scripts/ci/lib-temp-hygiene.sh run test-changelog-record bash scripts/ci/test-changelog-record.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-doc-counts bash scripts/ci/test-check-doc-counts.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-branch-select bash scripts/ci/test-branch-select.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh
           # R8.3 (REQ-LE-011): the data-admissions input's globs name
@@ -333,6 +340,9 @@ jobs:
           bash scripts/ci/lib-temp-hygiene.sh run check-licenses bash scripts/check-licenses.sh
           bash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check bash scripts/gen-third-party-notices.sh --check
           bash scripts/ci/lib-temp-hygiene.sh run test-gen-third-party-notices bash scripts/ci/test-gen-third-party-notices.sh
+          # R8.25 (REQ-LD-045): crates/AGENTS.md's member and publishable
+          # counts equal cargo metadata.
+          bash scripts/ci/lib-temp-hygiene.sh run check-doc-counts bash scripts/check-doc-counts.sh
 
       - name: Build
         if: steps.path.outputs.mode != 'fast'

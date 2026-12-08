@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- The 54 workspace members implement the runtime, Lab, clients, and packaged variants. `Cargo.toml` at the repository root is the authoritative member list.
+- The 55 workspace members (50 publishable; the other five set `publish = false`) implement the runtime, Lab, clients, and packaged variants. `Cargo.toml` at the repository root is the authoritative member list; `scripts/check-doc-counts.sh` checks these two numbers against `cargo metadata`.
 - Read the root `AGENTS.md` first. These instructions add Rust workspace guidance; use the [README documentation links](../README.md#documentation) for the architecture explanation.
 - Package names use `hharness-*`, directories generally use `crates/hh-*`, and binaries have their own names. For example: package `hharness-kernel`, directory `crates/hh-kernel/`, binary `hh-kernel`.
 
