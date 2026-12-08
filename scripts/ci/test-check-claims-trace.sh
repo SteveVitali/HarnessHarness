@@ -140,7 +140,10 @@ M=$(seed may); edit "$M/docs/launch/kit.md" 's + "\nTwo knobs were withheld befo
 expect_leg may-state "CL-16 cited before its pin" "$M"
 M=$(seed unpinned); edit "$M/scripts/claims/register.json" 's.replace("5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f", "0" * 64)'
 expect_leg unpinned "register pin != the head-record pin" "$M"
-M=$(seed pin2); edit "$M/scripts/claims/register.json" 's.replace("2026-11-28-fp-p4c-confirmation-completion.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f", "2026-11-26-fp-p4-activation-refold.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"730f04d81bbbb9b24f8965b5f1936ceb76027c8feacdf5e2ae42b37f0b136308")'
+# R8.23 (BM-TEST-01): the source is a superseded publication record with its
+# true sha256 — never a head and never a head's input, before or after a
+# landing (LP1 pins the activation refold this case used to point at)
+M=$(seed pin2); edit "$M/scripts/claims/register.json" 's.replace("docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"5eb05b37abe1c1d72d04dc70b0477bb6911c12a3331c8be51391dc3335e7bf9f", "docs/results/publication/phase-2-2026-11-19.json\", \"pointer\": \"/estimand/arms/*/theta_ppm\", \"sha256\": \"5f7adae7acb6d167f5d8e8197c02022c35975e0da7dfc7de6b0c35dd90cbd1d3")'
 expect_leg unpinned "source not pinned by any head record (REQ-LA-013)" "$M"
 M=$(seed caveat); edit "$M/docs/launch/kit.md" 's.replace("A small first pass, planned with\nnear-zero power; ", "")'
 expect_leg caveat "short caveat missing" "$M"
