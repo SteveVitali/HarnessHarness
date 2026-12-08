@@ -28,7 +28,7 @@ ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
 import build  # noqa: E402
-from hhsite import packets, records, values  # noqa: E402
+from hhsite import packets, publication, records, values  # noqa: E402
 
 FIX = SITE / "fixtures" / "records"
 RC1_120HEX = ("27100660dcb66f5858959e96c548c75eb3c03de9b8e2be11cbcce65b91c7e201"
@@ -569,7 +569,12 @@ def leg_producer_records():
              if (ROOT / r).is_file()]
     cfg = json.loads((ROOT / "scripts/site/config/inputs.json").read_text())
     named = {e["path"] for e in cfg["inputs"]}
-    errs, found = records.producer_record_errors(files, named, set())
+    # R8.22b (ADR-0481): ``pinned_paths`` are the input pins of the
+    # committed publication records (never the config), so a record named
+    # before its landing commit still fails, before and after R8.23
+    pinned = {i["path"] for _r, d in publication.load_dir(ROOT)[0]
+              for i in d["inputs"]}
+    errs, found = records.producer_record_errors(files, named, pinned)
     want = {"docs/build/reports/spend/2026-11-30-spend-summary.json",
             "docs/build/reports/2026-11-30-launch-record-corrections.md"}
     if errs:
@@ -582,9 +587,10 @@ def leg_producer_records():
     note = dict(files)[
         "docs/build/reports/2026-11-30-launch-record-corrections.md"]
     cases = (
-        ("named before landing", files, named | {spend}, set(), True),
+        ("named before landing", files, named | {spend}, pinned - {spend},
+         True),
         ("named and pinned (the landing commit)", files, named | {spend},
-         {spend}, False),
+         pinned | {spend}, False),
         ("record outside docs/build/reports/",
          [("docs/results/spend-summary.json", body)], set(), set(), True),
         ("corrections note outside docs/build/reports/",

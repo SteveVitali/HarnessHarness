@@ -589,9 +589,19 @@ def leg_repository():
     text = json.dumps(EXT)
     expect("repository", "trial_id" not in text and "no licence ask" in text
            and "Joel Niklaus" in EXT["attribution"], "derived values only")
+    # R8.22b (ADR-0481): before the landing commit no external record is a
+    # site input; once landed, exactly the ones the LP1 overlay adds
+    from hhsite import packets
     cfg = (SITE / "config" / "inputs.json").read_text()
-    expect("repository", not any(o in cfg for o in OUTS), "not site inputs")
-    ok("repository", "no HF CSV rows tracked; records are not site inputs")
+    named = {o for o in OUTS if o in cfg}
+    adds = {e["path"] for e in json.loads(
+        (SITE / "fixtures" / "overlay-lp1.json").read_text())["add"]}
+    want = adds & set(OUTS) if packets.plan_state(ROOT) == packets.LANDED \
+        else set()
+    expect("repository", named == want and (not want or len(want) == 3),
+           "site inputs %s == %s" % (sorted(named), sorted(want)))
+    ok("repository", "no HF CSV rows tracked; the records are site inputs "
+       "only as the landed LP1 overlay names them")
 
 
 def main():

@@ -3411,6 +3411,20 @@ def phases_live(inputs, publications, public):
     return out
 
 
+def governing_unit(path, heads):
+    """The unit whose chain head governs page ``path`` (no leading
+    slash): the head whose ``pages`` URL prefixes cover ``/path`` with the
+    longest prefix, or None (REQ-LB-244: lastmod only from the governing
+    publication record)."""
+    best = None
+    for unit, (_rel, doc) in sorted(heads.items()):
+        for pg in doc.get("pages") or ():
+            if pg != "/" and ("/" + path).startswith(pg) and (
+                    best is None or len(pg) > best[0]):
+                best = (len(pg), unit)
+    return best[1] if best else None
+
+
 def build(out_dir, inputs, digest, bodies, profile="internal",
           publications=(), preview=None):
     """Render the site into out_dir: assets, rasterized glyph/OG,
@@ -3650,7 +3664,11 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
                                   ["text"],
                                   "hh-parity-tranche-report/1",
                                   "GATE-G22", "phase-1", calib()))
-    tf = json.loads(bodies["trials-fp.json"])["body"]
+    # R8.22b (REQ-LB-302; ADR-0481): once p2-index's FILES entry is
+    # retired the trials-fp.json body is absent — no per-trial pages, and
+    # /phase-2/fp/trial/ renders its URL_MAP absent tuple (P2_FIXTURE_PATHS)
+    tf = json.loads(bodies["trials-fp.json"])["body"] \
+        if "trials-fp.json" in bodies else {"trials": []}
     if p2_live:
         for tr in tf["trials"]:
             emit("phase-2/fp/trial/%s/" % tr["slot"],
@@ -3666,14 +3684,15 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
                                   "phase-2", calib()))
     # R8.15 (REQ-LB-244): the sitemap — every indexable page; lastmod only
     # from the publication record that governs the page
+    # (R8.22b, ADR-0481: a page's governing unit is the head whose
+    # ``pages`` prefixes cover it — the longest prefix — never a
+    # hard-coded path, so ``spend/`` maps to the spend head)
     lastmod = {}
     for path in pages_html:
-        unit = ("external" if path.startswith("external/") else
-                path.split("/", 1)[0] if path.startswith("phase-") else None)
-        if unit in live and live[unit] or unit == "phase-1" and p1_live or \
-                unit == "external" and ulive["external"]:
-            if heads.get(unit):
-                lastmod[path] = str(heads[unit][1].get("recorded_at"))[:10]
+        unit = governing_unit(path, heads)
+        if live.get(unit) or unit == "phase-1" and p1_live or \
+                ulive.get(unit):
+            lastmod[path] = str(heads[unit][1].get("recorded_at"))[:10]
     for rel, doc in publications:  # a record's recorded_at opens with
         # its ISO date (publication.py validates it): lastmod is that date
         lastmod["archive/%s/" % rel.rsplit("/", 1)[-1][:-5]] = \

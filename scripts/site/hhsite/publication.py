@@ -563,6 +563,15 @@ def readout_status(text):
     return m.group(1) if m else None
 
 
+def readout_lists(text, rel, sha):
+    """True when a records-table row of the readout ``text`` names the
+    record ``rel`` with its file ``sha`` — the readout leg's table reading
+    (one reading: the strict leg and the landing rehearsal use it, CC1)."""
+    return bool(sha) and any(ln.lstrip().startswith("|")
+                             and rel in ln and sha in ln
+                             for ln in text.splitlines())
+
+
 def strict_errors(rel, doc, repo_root):
     """The strict legs over one record: a list of (leg, pointer, message).
     ``rel`` is its repo-relative path. Callers decide strictness
@@ -605,10 +614,7 @@ def strict_errors(rel, doc, repo_root):
             if st != "PASSED":
                 out.append(("readout", "", "readout %s Status is %r, not "
                             "PASSED" % (doc["readout"], st)))
-            listed = sha and any(ln.lstrip().startswith("|")
-                                 and rel in ln and sha in ln
-                                 for ln in text.splitlines())
-            if not listed:
+            if not readout_lists(text, rel, sha):
                 out.append(("readout", "", "readout %s records table "
                             "does not list %s "
                             "with its file sha256 %s" % (

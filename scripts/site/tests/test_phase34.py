@@ -102,6 +102,13 @@ def _fixture_cfg(tmp):
     legs render the stage-(a) fixture surfaces while the committed
     config names the frozen records."""
     cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    # R8.22b (ADR-0481): the fixture spells the pre-LP1 stage — the LP1
+    # overlay's entries (which the fixture packets cannot serve, e.g.
+    # p2-w4-outcomes needs the frozen packet's seed_material) are left out,
+    # so the render is the same before and after R8.23's landing commit
+    lp1 = {e["id"] for e in json.loads(
+        (SITE / "fixtures" / "overlay-lp1.json").read_text())["add"]}
+    cfg["inputs"] = [e for e in cfg["inputs"] if e["id"] not in lp1]
     for e in cfg["inputs"]:
         if e["id"] in FIXTURE_PATHS:
             e.pop("frozen", None)

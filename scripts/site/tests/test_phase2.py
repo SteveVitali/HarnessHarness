@@ -62,6 +62,13 @@ def _fixture_cfg(tmp):
     the page legs below verify the computed rendering on the declared
     fixture while the committed config names the frozen records."""
     cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    # R8.22b (ADR-0481): the fixture spells the pre-LP1 stage — the LP1
+    # overlay's entries (which the fixture packets cannot serve, e.g.
+    # p2-w4-outcomes needs the frozen packet's seed_material) are left out,
+    # so the render is the same before and after R8.23's landing commit
+    lp1 = {e["id"] for e in json.loads(
+        (SITE / "fixtures" / "overlay-lp1.json").read_text())["add"]}
+    cfg["inputs"] = [e for e in cfg["inputs"] if e["id"] not in lp1]
     for e in cfg["inputs"]:
         if e["id"] in FIXTURE_PATHS:
             e.pop("frozen", None)
@@ -320,7 +327,11 @@ def leg_per_task(tmp):
     """R8.17: the P2 per-task grid's order proof on the committed
     records (through the internal-only LP1 register overlay)."""
     from hhsite import unitdata
-    ov = json.loads(OVERLAY.read_text())
+    # R8.22b (ADR-0481): before the landing commit the overlay previews
+    # the LP1 set; once landed (packets.plan_state) the committed config
+    # is that set
+    ov = json.loads(OVERLAY.read_text()) \
+        if packets.plan_state(ROOT) == packets.PRE_LANDING else None
     _cfg, ins = packets.load_inputs(SITE / "config" / "inputs.json", ROOT,
                                     overlay=ov)
     by = {i.id: i for i in ins}
@@ -357,9 +368,10 @@ def leg_per_task(tmp):
     # renders (REQ-LB-226): the rendered grid's rows are the sorted ids
     import subprocess
     out = Path(tmp) / "pt"
-    r = subprocess.run([sys.executable, str(SITE / "build.py"),
-                        "--inputs-overlay", str(OVERLAY), "--out",
-                        str(out)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(SITE / "build.py"), "--out",
+                        str(out)] + (["--inputs-overlay", str(OVERLAY)]
+                                     if ov is not None else []),
+                       capture_output=True, text=True)
     h = (out / "phase-2" / "fp" / "tasks" / "index.html").read_text() \
         if r.returncode == 0 else ""
     grid = h.split('aria-label="phase 2 per-task grid"', 1)[-1]

@@ -134,21 +134,16 @@ def batch_overlay(root, plan):
     if ov.get("remove"):
         raise Refusal("plan.overlay already removes ids; name retirements "
                       "only in plan.retire")
-    out = dict(ov)
-    if plan["retire"]:
-        out["remove"] = list(plan["retire"])
-    return out
+    return packets.batch_overlay(ov, plan["retire"])
 
 
 def _landed(cfg, ov):
-    """True when the committed config already is the batch's post-state
-    (every overlay entry present as given, every retired id gone) — the
-    state after the landing commit, so a re-mint there reproduces the
-    drafts instead of refusing a second ``add``."""
-    have = {e.get("id"): e for e in cfg.get("inputs", [])}
-    return all(have.get(e.get("id")) == e for e in
-               list(ov.get("add", [])) + list(ov.get("replace", []))) and \
-        not any(r in have for r in ov.get("remove", []))
+    """True when the committed config already is the batch's post-state —
+    the state after the landing commit, so a re-mint there reproduces the
+    drafts instead of refusing a second ``add``. The predicate is
+    ``packets.overlay_state`` (one predicate, R8.22b; a mixed tree
+    refuses)."""
+    return packets.overlay_state(cfg, ov) == packets.LANDED
 
 
 def post_inputs(root, plan, inputs_path=None):

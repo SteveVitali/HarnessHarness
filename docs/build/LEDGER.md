@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.22b
-lastCompleted:   R8.22a
+nextTicket: R8.23
+lastCompleted:   R8.22b
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.23-insert
+chainTip:        claude/harnessharness-r8.22b
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T01:10:27Z
+updatedAt:       2026-12-08T04:12:45Z
 ```
 
 ## OPEN FINDINGS
@@ -1852,3 +1852,4 @@ updatedAt:       2026-12-08T01:10:27Z
 - 2026-12-08T01:10:27Z — R8.22b inserted — branch claude/harnessharness-r8.23-insert (cut from claude/harnessharness-r8.23 @ 8b14c574, carrying bd4fcbb0, ded06c8d, 81dae067, 253eee71, 8b14c574 to main) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 370a between GATE-G43 (370, PASSED) and R8.23 (371): landing rehearsal (R8.23 reuses it), per-trial generator guard, eleven site batteries plus test-check-site.sh made state-aware under one predicate, check-site findings 1 (HF label: page and checker; reading Q1), 2 (/spend/ availability: checker), 3 (sitemap lastmod: generator), 4 (specimen values: fixture). Proposed M (≈ 900–1,300). Authorization: GATE DECISIONS 2026-12-08T00:37:43Z "Insert R8.22b first (Recommended)" (pre-authorization; expires with this committed row) and "Listed path (Recommended)". Probe reproduced at 8b14c574; Phase-4 review revise (0 blocker, 7 major, 5 minor, 3 nit, all dispositioned): docs/build/planning/2026-12-08_R8.22b-insert-review.md. Dated note on contract 371. CURRENT STATE nextTicket R8.23 → R8.22b; chainTip → claude/harnessharness-r8.23-insert. No gate decision changed; nothing dispatched; no pinned input or draft touched. harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-08T02:08:22Z · **R8.22b reviewed and authorized** (operator 2026-12-08T02:07:57Z). Coordinator checked the 370a insert (manifest row, REQ-LB-209 text, guard --no-checker PASS route DISPATCH — R8.22b at f551a778). Rulings: REQ-LB-209 read as written; size M; dispatch R8.22b then R8.23, stop before R8.24. PR #466 final at this commit for the poller override.
+- 2026-12-08T04:12:45Z — R8.22b done — claude/harnessharness-r8.22b · PR #467 · base claude/harnessharness-r8.23-insert @ e35c9f95 (PR #466 merged as 10339b73 at 2026-12-08T02:32:50Z during the run; expected under the standing row 2026-12-01T04:47:06Z) · landed-state readiness (370a): one landing predicate packets.overlay_state (plan_state, batch_overlay; mint --check bytes unchanged); landing rehearsal scripts/site/rehearse-landing.py (land = commit C, self-test test_rehearse.py in CI, the rehearsal itself not in CI); per-trial guard with its both-profile page test; finding 1 (one HF rule meta.hf_unlabelled to a real sentence end, A2's label after each HF board string as a sourced span, A2's label a member of site-data showing HF figures — ruling 2026-12-08T02:07:57Z verbatim), finding 2 (availability loop judges units by their own legs), finding 3 (lastmod from the heads' pages; internal missing-lastmod counts live units), finding 4 (specimen SB 82, 71-92); eleven batteries and test-check-site seeds state-aware, one commit each, branch-removal check red in both runs; landed rehearsal at 021db97d green, 30 of 30 steps (internal tree c5c038af…, public 7d04a459…); pre-landing suite green at HEAD; size 1,309 of M 1,500; ADR-0481; DF-R8.22b-1 opened (owner: readiness before R8.38's LP2 landing, CAP8.1 at the latest); GATE-G43 signature stands (protected-path diff empty) · pass #467@b20af4b (gitleaks (full history + PR diff) 47980048795; build · test · fmt · drift (ubuntu-latest) 47980048795; build · test · fmt · drift (macos-latest) 47980048795; cargo-deny (licenses · advisories · bans · sources) 47980048795)

@@ -76,10 +76,20 @@ def absence_line(o, what):
 def labels_html(ref, lede=True):
     """REQ-LA-110: A2's fixed label as the lede (``lede``; /external/'s
     page head prints it), then the record's labels — the label, release,
-    date, provider and effort, the version differences — cited."""
+    date, provider and effort, the version differences — cited. R8.22b
+    (REQ-LB-209 as written, ruling 2026-12-08T02:07:57Z; ADR-0481): a
+    record label naming the HF board (the one rule, ``meta.hf_unlabelled``)
+    is listed first, so A2's label — the record's own entry — follows it;
+    every span stays the record's words."""
+    lbs = list(ref["labels"])
+    board = [lb for lb in lbs if meta.hf_unlabelled(_txt(lb))]
+    own = [lb for lb in lbs if _txt(lb) == _txt(ref["label"])][:1] \
+        or [ref["label"]]
+    order = [*board, *own, *(lb for lb in lbs
+                             if lb not in board and lb not in own)]
     return '%s<ul class="ext-labels">%s</ul>' % (
         '<p class="prose">%s</p>' % _span(ref["label"]) if lede else "",
-        "".join("<li>%s</li>" % _span(lb) for lb in ref["labels"]))
+        "".join("<li>%s</li>" % _span(lb) for lb in order))
 
 
 def native(ref):
@@ -519,11 +529,14 @@ def external_body(sd, pkts, commit, prefix):
         'spend, is shown; the diagnostic renders from its own record once '
         'a publication record pins it.</p>',
         "<h2>Pins and attribution</h2>",
+        # R8.22b (REQ-LB-209; ADR-0481): A2's label (the record's span)
+        # follows the attribution, which names the HF board
         '<p class="small">Source of the HF figures above — an external '
         'reference from a different serving setup, not an HH measurement: '
-        '%s</p><p class="small">Data licence: %s · gap extract recorded %s'
-        '</p>' % (_span(ref["attribution"]), _span(ref["licence_data"]),
-                  _span(x["extract"]["recorded_at"]))))
+        '%s · %s</p><p class="small">Data licence: %s · gap extract '
+        'recorded %s</p>' % (_span(ref["attribution"]), _span(ref["label"]),
+                             _span(ref["licence_data"]),
+                             _span(x["extract"]["recorded_at"]))))
 
 
 def external_panel_body(sd, which):

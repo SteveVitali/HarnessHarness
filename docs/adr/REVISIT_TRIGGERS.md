@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_264 ADRs: 212 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_265 ADRs: 213 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -248,6 +248,7 @@ _264 ADRs: 212 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0478 | Reopen when GATE-G47 (LP2) mints its drafts (a second plan), when the publication validator gains a member the plan cannot express, when R8.23's landing commit needs bytes other than the drafts', or when a later commit changes an input or a scan the LP1 plan names (the battery's check leg then reports drift against frozen gate artifacts). |
 | ADR-0479 | Reopen when a second REQ-XH-105 ruling is recorded, when GATE-G46's DS-2 needs a ruled status of its own, or when the guard's act grammar gains a placement rule for acts added to a passed readout. |
 | ADR-0480 | Reopen when a later dataset card states counts that no committed record carries as a member or a list, or when the claims register gains a second aggregating derivation. |
+| ADR-0481 | Reopen when R8.23's landing commit lands (the pre-landing branches become dead code; DF-R8.22b-1), when a later batch (LP2, R8.38) needs a landing predicate of its own, or when a page shows an HF board string that A2's label cannot follow as a sourced span. |
 
 ## Fired-and-answered triggers (BL-48)
 
