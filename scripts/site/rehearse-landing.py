@@ -287,7 +287,7 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
         _git(clone, "remote", "remove", "origin")
         print("rehearse: %s clone of HEAD %s (full; remote removed)"
               % (now(), head[:12]))
-        touched = land(clone, plan, clone / drafts_rel, heading, mint=mint)
+        land(clone, plan, clone / drafts_rel, heading, mint=mint)
         _git(clone, "add", "-A")
         _git(clone, "-c", "user.name=rehearse-landing",
              "-c", "user.email=rehearse-landing@invalid", "commit",
@@ -295,11 +295,15 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
              "rehearsal: commit C change set of %s (never pushed)" % plan_rel)
         print("rehearse: committed locally as %s (never pushed)"
               % _git(clone, "rev-parse", "HEAD").strip()[:12])
+        # the commit's own paths (``land``'s list plus the site-data files
+        # the emit rewrote)
         print("rehearse: touched paths")
-        for rel in touched:
+        for row in _git(clone, "diff", "--name-status", "--no-renames",
+                        "HEAD~1", "HEAD").splitlines():
+            st, rel = row.split("\t", 1)
             f = clone / rel
-            print("  %s  %s" % (sha256_hex(f.read_bytes()) if f.is_file()
-                                else "(removed)" + " " * 55, rel))
+            print("  %s %s  %s" % (st, sha256_hex(f.read_bytes())
+                                   if f.is_file() else "(removed)", rel))
         for prof in ("internal", "public"):
             out = tmp / ("site-" + prof)
             r = subprocess.run([sys.executable, "scripts/site/build.py",
@@ -349,6 +353,7 @@ def main(argv=None):
     ap.add_argument("--log-dir")
     ap.add_argument("--only", action="append", default=[])
     args = ap.parse_args(argv)
+    sys.stdout.reconfigure(line_buffering=True)  # a live transcript
     try:
         return rehearse(args.plan, args.drafts, args.table_heading,
                         args.log_dir, args.only)
