@@ -19,8 +19,8 @@ name = "hh-memory-store"
 path = "src/main.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-embed-schema = { path = "../hh-embed-schema", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-embed-schema = { path = "../hh-embed-schema", version = "0.2.0" }
 hharness-plugin-fixture = { path = "../hh-plugin-fixture" }
-hharness-varhost = { path = "../hh-varhost", version = "0.1.0" }
-hharness-context = { path = "../hh-context", version = "0.1.0" }
+hharness-varhost = { path = "../hh-varhost", version = "0.2.0" }
+hharness-context = { path = "../hh-context", version = "0.2.0" }

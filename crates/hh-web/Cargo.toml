@@ -20,17 +20,17 @@ name = "hh-web"
 path = "src/main.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-embed-schema = { path = "../hh-embed-schema", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-embed-client-generated = { path = "../hh-embed-client-generated", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-embed-schema = { path = "../hh-embed-schema", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-embed-client-generated = { path = "../hh-embed-client-generated", version = "0.2.0" }
 # The declared SinkPolicy is the hharness-telemetry record (P8 — the surface is
 # a sink, not a store): content classes, redaction, field caps, consent.
-hharness-telemetry = { path = "../hh-telemetry", version = "0.1.0" }
+hharness-telemetry = { path = "../hh-telemetry", version = "0.2.0" }
 # The serving scrub — every payload sweeps `hharness_secrets::redact` before it
 # leaves (AC-6(g): the LT canary battery leaks nothing through any
 # response — SV-3's mask-before-model-visible applied at the surface).
-hharness-secrets = { path = "../hh-secrets", version = "0.1.0" }
+hharness-secrets = { path = "../hh-secrets", version = "0.2.0" }
 
 [dev-dependencies]
 hharness-embed = { path = "../hh-embed" }

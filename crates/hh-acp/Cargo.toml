@@ -16,19 +16,19 @@ description = "The ACP session boundary (spec section 5d.4, R-2.5.4 C1; ticket S
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
 # `ProtocolBinding` machinery + the pin-set/negotiate sums are shared —
 # `hharness-mcp` owns the generic edge vocabulary (never duplicated).
-hharness-mcp = { path = "../hh-mcp", version = "0.1.0" }
+hharness-mcp = { path = "../hh-mcp", version = "0.2.0" }
 # The event-class lowering/tool-kind/task-state tables (the single
 # source — ADR-0096 D5: projections live in the compiler's module).
-hharness-compiler = { path = "../hh-compiler", version = "0.1.0" }
+hharness-compiler = { path = "../hh-compiler", version = "0.2.0" }
 # `FixedSigner`/`KeyTable` for the A2A card signature fixture seam.
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
 # R2.14 — the propagation carrier's `_meta.hharness` member set is
 # hharness-telemetry's single definition (CC1).
-hharness-telemetry = { path = "../hh-telemetry", version = "0.1.0" }
+hharness-telemetry = { path = "../hh-telemetry", version = "0.2.0" }
 
 [dev-dependencies]
 # L4.6a — the live stdio leg: the generated binding-(b) client drives a

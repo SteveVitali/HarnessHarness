@@ -20,14 +20,14 @@ name = "hh-eval-oracle"
 path = "src/bin/hh_eval_oracle.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-compiler = { path = "../hh-compiler", version = "0.1.0" }
-hharness-lab = { path = "../hh-lab", version = "0.1.0" }
-hharness-verification = { path = "../hh-verification", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-compiler = { path = "../hh-compiler", version = "0.2.0" }
+hharness-lab = { path = "../hh-lab", version = "0.2.0" }
+hharness-verification = { path = "../hh-verification", version = "0.2.0" }
 
 [dev-dependencies]
 hharness-telemetry = { path = "../hh-telemetry" }

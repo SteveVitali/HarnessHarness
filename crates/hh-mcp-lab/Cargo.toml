@@ -16,17 +16,17 @@ description = "The C1 `hh-lab/1` MCP server slice (spec §7.3, R-2.11.3¹; ticke
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-embed = { path = "../hh-embed", version = "0.1.0" }
-hharness-embed-schema = { path = "../hh-embed-schema", version = "0.1.0" }
-hharness-mcp = { path = "../hh-mcp", version = "0.1.0" }
-hharness-env = { path = "../hh-env", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-telemetry = { path = "../hh-telemetry", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-embed = { path = "../hh-embed", version = "0.2.0" }
+hharness-embed-schema = { path = "../hh-embed-schema", version = "0.2.0" }
+hharness-mcp = { path = "../hh-mcp", version = "0.2.0" }
+hharness-env = { path = "../hh-env", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-telemetry = { path = "../hh-telemetry", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
 
 [dev-dependencies]
 # The open_session fixture's hir/1 document (the same shape the

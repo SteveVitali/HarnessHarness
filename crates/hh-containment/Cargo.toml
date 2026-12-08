@@ -16,14 +16,14 @@ description = "The C0/Stage-1 containment floor — ContainmentPolicy/1, KERNEL_
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
 # The spec's own edge direction (R-2.8.4 → R-2.8.1): the crate produces the
 # recorded `ContainmentGate` precondition `authorize` consumes and reads the
 # canonical-args record the SurfaceArgMap evaluator resolved.
-hharness-monitor = { path = "../hh-monitor", version = "0.1.0" }
+hharness-monitor = { path = "../hh-monitor", version = "0.2.0" }
 
 [dev-dependencies]
 hharness-compiler = { path = "../hh-compiler" }

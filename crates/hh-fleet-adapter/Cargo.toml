@@ -16,5 +16,5 @@ description = "The C4/Stage-5 work-source adapter boundary (spec §5i.1, R-2.12.
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-fleet = { path = "../hh-fleet", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-fleet = { path = "../hh-fleet", version = "0.2.0" }

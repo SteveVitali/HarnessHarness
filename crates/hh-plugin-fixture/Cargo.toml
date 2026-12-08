@@ -19,12 +19,12 @@ name = "hh-plugin-fixture"
 path = "src/main.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-embed-schema = { path = "../hh-embed-schema", version = "0.1.0" }
-hharness-varhost = { path = "../hh-varhost", version = "0.1.0" }
-hharness-control = { path = "../hh-control", version = "0.1.0" }
-hharness-verification = { path = "../hh-verification", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-embed-schema = { path = "../hh-embed-schema", version = "0.2.0" }
+hharness-varhost = { path = "../hh-varhost", version = "0.2.0" }
+hharness-control = { path = "../hh-control", version = "0.2.0" }
+hharness-verification = { path = "../hh-verification", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
