@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.23
-lastCompleted:   R8.22b
+nextTicket: R8.24
+lastCompleted:   R8.23
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T04:42:14Z
+updatedAt:       2026-12-08T08:16:55Z
 ```
 
 ## OPEN FINDINGS
@@ -1861,3 +1861,5 @@ updatedAt:       2026-12-08T04:42:14Z
 - 2026-12-08T04:42:14Z · **R8.22b close confirmed (coordinator, §2.3).** PR #467 head df389e98 (code 021db97d); ci: pass #467@b20af4b per ci-boundary, records-only rerun pending at the check; guard --no-checker PASS route DISPATCH — R8.23 (sub-agent full guard at close PASS, same route); test_rehearse OK, claims self-test OK; mint --check over drafts-r8.22a-ds5 OK; inputs.json, lp1 plans and drafts, and the HF external-reference record unchanged since e35c9f95; DF-R8.22b-1 opened; no target/. #466 merged 10339b73. Operator 2026-12-08T04:42:00Z: label-once reading accepted. chainTip → claude/harnessharness-r8.23-landing; R8.23 dispatch under the 2026-12-08T02:07:57Z pre-authorization. Finding: the R8.22b sub-agent swept 7,756 temp entries matching broad patterns in the shared TMPDIR at its close (beyond its own scratch); reported to the operator.
 
 - 2026-12-08T06:18:18Z · **R8.23 stop 2 ruled** (operator 2026-12-08T06:17:55Z). Coordinator reproduced the reader-docs and NR-04 claims failures at 6d8e19c5. Rulings: widen R8.23 in place (pin2 state-aware before commit C; README rows and NR-04 re-pin as commit C listed paths); force-with-lease rewrite from 169dd560 through this commit (replaced: 6d8e19c5, b0906420, a674a75c, 450c2d60); results README prose to R8.24.
+
+- 2026-12-08T08:16:55Z — R8.23 done — claude/harnessharness-r8.23-landing · PR #468 · base 57a7c373 (169dd560 + the Stop 2 rulings; PR #467 merged as 9e54014e at 2026-12-08T04:46:17Z, tree-equal to df389e98; expected under the standing row 2026-12-01T04:47:06Z) · LP1 landing: f5302505 makes the claims self-test pin2 case state-independent (BM-TEST-01); commit C a882b2af = the 27 rehearsed paths (inputs.json 18 → 29, project.py FILES per "Listed path", site-data re-emitted and 3 stale removed, five records + sidecars byte-equal to the GATE-G43 DS-5 table) + the results-README rows and the NR-04 re-pin ("Widen R8.23 in place", 2026-12-08T06:17:55Z); branch rewritten once by force-with-lease (replaced 6d8e19c5, b0906420, a674a75c, 450c2d60) · **Verify:** rehearsal at f5302505 30 of 30; CI script replay at a882b2af 84 of 84 (57 ci.yml commands + 3 extras + 24 batteries); check-publication 6 strict, 0 disclosed; cargo steps CI only; trees internal dcff6e24…, public 6af87354… · **Deferrals:** closed DF-R8.22-2, DF-R8.9-1; none opened · **Deviations:** commit C paths widened by ruling; results README prose routed to R8.24 (contract 372 dated note) · chainTip claude/harnessharness-r8.23-landing · next → R8.24 · ci: pass #468@6cfdd0c (gitleaks (full history + PR diff) 48011549206; build · test · fmt · drift (ubuntu-latest) 48011549206; build · test · fmt · drift (macos-latest) 48011549206; cargo-deny (licenses · advisories · bans · sources) 48011549206) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
