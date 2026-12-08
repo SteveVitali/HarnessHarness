@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.24a
-lastCompleted:   R8.24
+nextTicket: R8.25
+lastCompleted:   R8.24a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.24a-insert
+chainTip:        claude/harnessharness-r8.24a
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T15:47:12Z
+updatedAt:       2026-12-08T17:57:57Z
 ```
 
 ## OPEN FINDINGS
@@ -1878,3 +1878,5 @@ updatedAt:       2026-12-08T15:47:12Z
 - 2026-12-08T15:47:12Z — R8.24a inserted — branch claude/harnessharness-r8.24a-insert (head 1672e45a before this commit; PR #469 for R8.24 merged as 06193b0a) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 372a between R8.24 (372, done) and R8.25 (373): checker temp-file cleanup for L1 check-claims-trace.sh --head, L2 check-site.sh, L3 test-check-site.sh, L4 four site batteries, L5 publish-order.sh, L6 check-docsrs.sh, L7 the supplement guard, L8 two gce-backend batteries; one helper-observed leg per leaker; ci.yml script commands wrapped in place; one ADR · proposed S (about 280–480 lines), CI full, $0, owns no REQ-L id · insert-time measurement at 1672e45a with private TMPDIRs (test-check-site.sh alone left 148 hh-check-site trees and 1 hh-pub dir, 956 MB) and Phase-4 review (revise; 0 blocker, 6 major, 7 minor, 4 nit, all dispositioned): docs/build/planning/2026-12-08_R8.24a-insert-review.md · dated note on contract 373 (chain order only) · Q1 (L1 --out in --head mode) for the operator at the coordinator check · authority: GATE DECISIONS 2026-12-08T13:41:19Z pre-authorization · nextTicket R8.25 → R8.24a; chainTip unchanged; no gate decision changed; nothing dispatched.
 
 - 2026-12-08T16:02:19Z · **R8.24a insert checked; Q1 ruled** (operator 2026-12-08T16:02:08Z: honour --out). Coordinator verified manifest row 372a, PR #470 and guard --no-checker PASS route DISPATCH — R8.24a; size S within the 13:41:19Z ruling. PR #470 final at this commit for the poller override; R8.24a dispatched.
+
+- 2026-12-08T17:57:57Z — R8.24a done — claude/harnessharness-r8.24a · PR #471 (stacked on #470, open with the poller) · base 841bae6f · checkers remove their temp files: L1 check-claims-trace.sh --head (no exec past the trap; caller --out honoured, Q1), L2 check-site.sh, L3 test-check-site.sh, L4 four site batteries, L5 publish-order.sh, L6 check-docsrs.sh, L7 the guard, L8 two gce-backend batteries, plus L9 test_p4c_main_driver.py, L10 run-examples.sh, L11 xcheck-foreign.sh; scripts/ci/lib-temp-hygiene.sh, one leg per leaker, every ci.yml script command wrapped in place (fast-path.sh decide unwrapped); ADR-0483 · **Verify:** base re-measurement 94 of 105 (11 leaked); CI replay at 7602b732 in a clean clone 97 of 106 run, all exit 0, every private TMPDIR empty (9 skipped: decide, 8 Build-dependent, green in PR CI); full-repo --head claims trace left nothing; mutation check per leg; 453 of S 600 · **Deferrals:** none opened or closed · **Deviations:** L9–L11 beyond the contract's eight; first CI run red on r4_5's six-tool PATH (L11 mkdir), fixed in 7602b732 · chainTip claude/harnessharness-r8.24a · next → R8.25 · ci: pass #471@7602b73 (build · test · fmt · drift (macos-latest) 48114263834; gitleaks (full history + PR diff) 48114263834; cargo-deny (licenses · advisories · bans · sources) 48114263834; build · test · fmt · drift (ubuntu-latest) 48114263834) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
