@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.25
-lastCompleted:   R8.24a
+nextTicket: R8.26
+lastCompleted:   R8.25
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-08T20:01:21Z
+updatedAt:       2026-12-08T21:41:24Z
 ```
 
 ## OPEN FINDINGS
@@ -1884,3 +1884,5 @@ updatedAt:       2026-12-08T20:01:21Z
 - 2026-12-08T17:57:57Z — R8.24a done — claude/harnessharness-r8.24a · PR #471 (stacked on #470, open with the poller) · base 841bae6f · checkers remove their temp files: L1 check-claims-trace.sh --head (no exec past the trap; caller --out honoured, Q1), L2 check-site.sh, L3 test-check-site.sh, L4 four site batteries, L5 publish-order.sh, L6 check-docsrs.sh, L7 the guard, L8 two gce-backend batteries, plus L9 test_p4c_main_driver.py, L10 run-examples.sh, L11 xcheck-foreign.sh; scripts/ci/lib-temp-hygiene.sh, one leg per leaker, every ci.yml script command wrapped in place (fast-path.sh decide unwrapped); ADR-0483 · **Verify:** base re-measurement 94 of 105 (11 leaked); CI replay at 7602b732 in a clean clone 97 of 106 run, all exit 0, every private TMPDIR empty (9 skipped: decide, 8 Build-dependent, green in PR CI); full-repo --head claims trace left nothing; mutation check per leg; 453 of S 600 · **Deferrals:** none opened or closed · **Deviations:** L9–L11 beyond the contract's eight; first CI run red on r4_5's six-tool PATH (L11 mkdir), fixed in 7602b732 · chainTip claude/harnessharness-r8.24a · next → R8.25 · ci: pass #471@7602b73 (build · test · fmt · drift (macos-latest) 48114263834; gitleaks (full history + PR diff) 48114263834; cargo-deny (licenses · advisories · bans · sources) 48114263834; build · test · fmt · drift (ubuntu-latest) 48114263834) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-08T20:01:21Z · **R8.24a close confirmed (coordinator, §2.3).** PR #471 merged (head 6b492976; ci: pass #471@7602b73 both legs, records head green); guard --no-checker PASS route DISPATCH — R8.25 with an empty private TMPDIR after the run (L7 fix holds); #470 merged 86ff550c. Operator 2026-12-08T17:42:29Z: verified-duplicate deletion only, only copies kept local. Operator 2026-12-08T20:00:48Z: DF-R8.24a-1 opened for the non-CI leakers (follow-up after HUMAN-H22); macOS partial leak check accepted. chainTip → claude/harnessharness-r8.25; R8.25 dispatch under the 2026-12-08T13:41:19Z pre-authorization.
+
+- 2026-12-08T21:41:24Z — R8.25 done — claude/harnessharness-r8.25 · PR #472 (carries the coordinator commit 694dccd7; parent #471 merged) · base 694dccd7 · CHANGELOG [0.2.0] rounds 5–8 with cited ids, notes moved under [0.1.0] verbatim; crates/AGENTS.md 55/50 with check-doc-counts.sh; GATE-G44 readout PENDING (GH-1…GH-11, GH-9-01…09, BR-U-1…6 frozen; BR-M and GH-6B lines at presentation); scripts/branch-select.sh; ADR-0484 · **Verify:** CI replay at 27183608 in a clean clone 23 of 41 run steps (82 command lines) all exit 0, nothing left (18 skipped: Build-dependent, cargo-deny, gitleaks, decide, dispatch-only spike; green in PR CI but the spike); new tests with mutants; claims trace 176 FAIL lines as at base, 16 surfaces; check-changelog OK; 354 of M 1,500 · **Deferrals:** none opened or closed · **Deviations:** GH-1 already near-met (no trailing slash); GH-11 enables Dependabot alerts first; seeds 8, 11, 12 dropped (ADR-0484) · chainTip claude/harnessharness-r8.25 · next → R8.26 · ci: pass #472@2718360 (build · test · fmt · drift (macos-latest) 48158960391; cargo-deny (licenses · advisories · bans · sources) 48158960391; gitleaks (full history + PR diff) 48158960391; build · test · fmt · drift (ubuntu-latest) 48158960391) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
