@@ -25,11 +25,12 @@ into ``docs/build/reports/site-review/<date>-review.json``
 (``hh-site-review/1``; codec in ``hhsite/records.py``).
 
 ``--at-deploy`` (R8.29, S-8 run 2; ADR-0487) reviews a deployment: it
-reads a ``verified`` ``hh-site-deploy-verify/1`` record, builds every
-profile from a fresh local clone at that record's commit (its own
+reads a ``verified`` ``hh-site-deploy-verify/1`` record, builds the
+public profile from a fresh local clone at that record's commit (its own
 build.py, overlay fixture and check-site budgets), and refuses unless the
 public tree is byte-equal to the deployed tree the record fetched
-(``remote_tree_sha256``); the record then names that commit and the
+(``remote_tree_sha256``). It reviews the public profile only — the one
+that is deployed; the record then names that commit and the
 deploy record, and ``record --run N`` (N >= 2 needs one) numbers the
 run. Pages are still served from 127.0.0.1: the bytes are the deployed
 bytes, proven by the tree digest, not fetched again. Without Chrome
@@ -546,6 +547,9 @@ def make_record(run, scores, keep, commit, out_rel, run_no=1):
     }
     if run.get("deploy_verify"):
         rec["deploy_verify"] = run["deploy_verify"]
+        rec["recipe"]["profiles"] = ("public only: the deployed profile "
+                                     "(internal and overlay are never "
+                                     "deployed)")
         rec["recipe"]["build"] = (
             "a fresh local clone at the deploy record's commit; its "
             "scripts/site/build.py --out <tmp>/<profile> [--profile public] "
@@ -633,8 +637,11 @@ def cmd_shoot(args, exe):
     if args.at_deploy:
         dv, src = read_deploy(args.at_deploy), work / "src"
         clone_at(dv["commit"], src)
+    # a deployment run reviews what is deployed: the public profile (the
+    # internal and overlay profiles are never deployed)
+    full = ("public",) if dv else PROFILES
     trees = {}
-    for prof in [p for p in PROFILES if p in (args.profile or PROFILES)]:
+    for prof in [p for p in PROFILES if p in (args.profile or full)]:
         trees[prof] = work / "site" / prof
         if trees[prof].exists():
             shutil.rmtree(trees[prof])
@@ -661,7 +668,7 @@ def cmd_shoot(args, exe):
             capture_output=True, text=True).stdout.strip() and subprocess.run(
             ["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True,
             text=True).stdout.strip() == dv["commit"]
-    run["partial"] = bool(args.page) or list(trees) != list(PROFILES)
+    run["partial"] = bool(args.page) or list(trees) != list(full)
     (work / "run.json").write_text(json.dumps(run, indent=1, sort_keys=True))
     bad = [s for s in run["shots"] + run["reflow"] if s["fail"]]
     print("shoot: %d shot(s) + %d reflow probe(s) in %s; %d with findings"
