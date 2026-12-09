@@ -6,7 +6,9 @@ gives the commands, and says what you should see. None of the steps calls
 a model or spends money. We run every command from a clean full clone
 and record its output; the line below says when we last did.
 
-*Last executed: not yet recorded.*
+*Last executed: 2026-12-09, at commit `bdd4ea0d`, from a clean full
+clone; the [run record](build/reports/2026-12-09-r8.28-reproduce-run.md)
+holds every command, its output and its timestamps.*
 
 ## What you can check, and what it costs
 
@@ -199,8 +201,13 @@ python3 scripts/external/hf_reference_v2.py --check-offline
 python3 scripts/external/hf_reference.py --check-online
 ```
 
-Both end clean. If the board stops serving the pinned bytes, the second
-check reports them as unavailable rather than computing on other data.
+The first ends clean. The second ends clean only while the board still
+serves its pinned release. Once the board has moved on, it exits with
+status three and prints `unavailable{pinned_bytes_not_served}` with the
+newer release it found, rather than computing on other data. The
+committed record keeps the pinned files' hashes, so the first check
+still covers every aggregate. Our last run of this guide got that
+answer: the board had moved to a newer release.
 The [external reference page](https://stevevitali.github.io/HarnessHarness/external/)
 shows the result, labelled as an external reference from a different
 serving setup.
