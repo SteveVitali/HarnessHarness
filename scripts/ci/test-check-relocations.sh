@@ -128,6 +128,15 @@ if grep -qF '<!-- hh-redirect/1 to="docs/program/fix/record.md"' "$stub" \
   ok "stubs: marker, <a id> + heading-slug forwarding, permalink, two-target living stub"
 else bad "stub content"; sed -n '1,40p' "$stub" "$F/docs/fix.md" >&2; fi
 
+# census --to-prefix (R8.30): one move set's census; a prefix no entry has selects none
+RELO="$ROOT/docs/build/tools/relocation.py"
+if python3 "$RELO" census "$F" --to-prefix docs/program/fix/ 2>/dev/null \
+     | grep -qF 'relocation census [working-tree]: 1 files, 2 relative links' \
+   && ! python3 "$RELO" census "$F" --to-prefix docs/program/other/ >/dev/null 2>&1 \
+   && ! python3 "$RELO" census "$F" --to-prefix x --spec-table docs/x.md >/dev/null 2>&1; then
+  ok "census --to-prefix selects one move set (a non-matching prefix has no pairs)"
+else bad "census --to-prefix"; fi
+
 # mut <name> <leg> <commit:yes|no|amend> <python mutation over $1> — `amend` folds the
 # change into the move commit, so the map still only appends against its parent
 mut() {
