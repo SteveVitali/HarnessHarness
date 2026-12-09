@@ -1,0 +1,105 @@
+publish-order: 50 publishable crates, 5 publish=false (ADR-0380 (a) set)
+publish-order: topological publish order:
+   1. hharness-tls
+   2. hharness-wire
+   3. hharness-embed-client-generated
+   4. hharness-provenance
+   5. hharness-identity
+   6. hharness-embed-schema
+   7. hharness-codegen
+   8. hharness-ontology
+   9. hharness-hir
+  10. hharness-ledger
+  11. hharness-budget
+  12. hharness-plugin
+  13. hharness-registry
+  14. hharness-assembly
+  15. hharness-compiler
+  16. hharness-lab
+  17. hharness-debt
+  18. hharness-monitor
+  19. hharness-containment
+  20. hharness-fleet
+  21. hharness-fleet-adapter
+  22. hharness-helper
+  23. hharness-secrets
+  24. hharness-verification
+  25. hharness-eval
+  26. hharness-bench
+  27. hharness-experiment
+  28. hharness-evolution
+  29. hharness-telemetry
+  30. hharness-bundle
+  31. hharness-context
+  32. hharness-env
+  33. hharness-gateway
+  34. hharness-control
+  35. hharness-hosting
+  36. hharness-mcp
+  37. hharness-acp
+  38. hharness-cli
+  39. hharness-results
+  40. hharness-analysis
+  41. hharness-embed
+  42. hharness-kernel
+  43. hharness-mcp-lab
+  44. hharness-runner
+  45. hharness-subagent
+  46. hharness-orchestrator
+  47. hharness-varhost
+  48. hharness-web
+  49. hharness-xcheck
+  50. hharness
+publish-order: crates.io availability re-check at v0.2.0 — 50 names (2026-12-09T05:00:43Z)
+2026-12-09T05:00:43Z  hharness                                200           ours-update
+2026-12-09T05:00:49Z  hharness-acp                            200           ours-update
+2026-12-09T05:00:51Z  hharness-analysis                       200           ours-update
+2026-12-09T05:00:54Z  hharness-assembly                       200           ours-update
+2026-12-09T05:00:56Z  hharness-bench                          200           ours-update
+2026-12-09T05:00:59Z  hharness-budget                         200           ours-update
+2026-12-09T05:01:02Z  hharness-bundle                         200           ours-update
+2026-12-09T05:01:04Z  hharness-cli                            200           ours-update
+2026-12-09T05:01:07Z  hharness-codegen                        200           ours-update
+2026-12-09T05:01:09Z  hharness-compiler                       200           ours-update
+2026-12-09T05:01:12Z  hharness-containment                    200           ours-update
+2026-12-09T05:01:15Z  hharness-context                        200           ours-update
+2026-12-09T05:01:17Z  hharness-control                        200           ours-update
+2026-12-09T05:01:20Z  hharness-debt                           200           ours-update
+2026-12-09T05:01:22Z  hharness-embed                          200           ours-update
+2026-12-09T05:01:25Z  hharness-embed-client-generated         200           ours-update
+2026-12-09T05:01:27Z  hharness-embed-schema                   200           ours-update
+2026-12-09T05:01:30Z  hharness-env                            200           ours-update
+2026-12-09T05:01:33Z  hharness-eval                           200           ours-update
+2026-12-09T05:01:35Z  hharness-evolution                      200           ours-update
+2026-12-09T05:01:38Z  hharness-experiment                     200           ours-update
+2026-12-09T05:01:40Z  hharness-fleet                          200           ours-update
+2026-12-09T05:01:43Z  hharness-fleet-adapter                  200           ours-update
+2026-12-09T05:01:46Z  hharness-gateway                        200           ours-update
+2026-12-09T05:01:48Z  hharness-helper                         200           ours-update
+2026-12-09T05:01:51Z  hharness-hir                            200           ours-update
+2026-12-09T05:01:54Z  hharness-hosting                        200           ours-update
+2026-12-09T05:01:56Z  hharness-identity                       200           ours-update
+2026-12-09T05:01:59Z  hharness-kernel                         200           ours-update
+2026-12-09T05:02:01Z  hharness-lab                            200           ours-update
+2026-12-09T05:02:04Z  hharness-ledger                         200           ours-update
+2026-12-09T05:02:07Z  hharness-mcp                            200           ours-update
+2026-12-09T05:02:09Z  hharness-mcp-lab                        200           ours-update
+2026-12-09T05:02:12Z  hharness-monitor                        200           ours-update
+2026-12-09T05:02:14Z  hharness-ontology                       200           ours-update
+2026-12-09T05:02:17Z  hharness-orchestrator                   200           ours-update
+2026-12-09T05:02:20Z  hharness-plugin                         200           ours-update
+2026-12-09T05:02:22Z  hharness-provenance                     200           ours-update
+2026-12-09T05:02:25Z  hharness-registry                       200           ours-update
+2026-12-09T05:02:27Z  hharness-results                        200           ours-update
+2026-12-09T05:02:30Z  hharness-runner                         404           free
+2026-12-09T05:02:31Z  hharness-secrets                        200           ours-update
+2026-12-09T05:02:34Z  hharness-subagent                       200           ours-update
+2026-12-09T05:02:36Z  hharness-telemetry                      200           ours-update
+2026-12-09T05:02:39Z  hharness-tls                            200           ours-update
+2026-12-09T05:02:42Z  hharness-varhost                        200           ours-update
+2026-12-09T05:02:44Z  hharness-verification                   200           ours-update
+2026-12-09T05:02:47Z  hharness-web                            200           ours-update
+2026-12-09T05:02:49Z  hharness-wire                           200           ours-update
+2026-12-09T05:02:52Z  hharness-xcheck                         200           ours-update
+publish-order: verdicts at v0.2.0 — 49 ours-update, 1 free, 0 already-published
+publish-order: all 50 publish-set names publishable at v0.2.0 (owners: SteveVitali).
