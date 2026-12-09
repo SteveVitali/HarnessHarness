@@ -262,13 +262,10 @@ if you want to run those examples with released binaries. Replace
 `./target/debug/hh` and `./target/debug/hh-kernel` with your installed
 executable paths.
 
-The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0,
-verified through the crates.io API on 2026-10-28 (the
-[launch record](build/reports/2026-10-28-launch-record.md)); `hharness-runner`,
-a workspace crate added since, is not published
-([CLI and release research note](research/53_cli-release-ground-truth.md)). A release
-archive or a source build is still the simplest way to get the matched
-CLI and kernel pair. The [status page](status.md#current-state) tracks
+The 50 crates of the v0.2.0 publish set, `hharness-runner` included, are on
+crates.io at version 0.2.0, verified through the crates.io API on 2026-12-09
+(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). A release archive or a source build is
+still the simplest way to get the matched CLI and kernel pair. The [status page](status.md#current-state) tracks
 distribution availability.
 
 ## Troubleshooting

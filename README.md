@@ -5,6 +5,7 @@ model — as an experimental variable, and keeps a checkable receipt for
 every run.**
 
 [![CI][badge-ci]][ci]
+[![crates.io][badge-crates]][crates]
 [![License: MIT OR Apache-2.0][badge-license]][license]
 [![Results site][badge-site]][site]
 
@@ -290,7 +291,9 @@ option. Contributions use the same terms. See
 [about-cc]: https://stevevitali.github.io/HarnessHarness/about/#claude-code
 [hf]: https://huggingface.co/spaces/joelniklaus/harness-leaderboard
 [ci]: https://github.com/SteveVitali/HarnessHarness/actions/workflows/ci.yml
+[crates]: https://crates.io/crates/hharness
 [license]: #license
 [badge-ci]: https://github.com/SteveVitali/HarnessHarness/actions/workflows/ci.yml/badge.svg
+[badge-crates]: https://img.shields.io/crates/v/hharness.svg
 [badge-license]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg
 [badge-site]: https://img.shields.io/badge/results-site-1E4FC2.svg

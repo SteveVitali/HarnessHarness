@@ -6,14 +6,15 @@ how to read the evidence; older dated updates stay unchanged under History.
 
 ## Current state
 
-As of 2026-12-03, checked against commit `3cf5f307`. Each row names the
+As of 2026-12-03, checked against commit `3cf5f307`; the Release and
+distribution row as of 2026-12-09, from the v0.2.0 release record. Each row names the
 committed records it rests on; the numbers are in the generated sentences
 below the table, never in free text.
 
 | Area | Current state | Source |
 |---|---|---|
 | Runtime | The kernel, the `hh` CLI and the `hh-embed/1` boundary (in process, stdio and loopback HTTP): durable hash-chained runs, permissions, budgets, inspection, export and replay. The scope is in [What you can evaluate](#what-you-can-evaluate). The default evidence class is fixture-verified, and dated live records cover the listed legs. Neither `staging-verified` nor a production-readiness rating is claimed. | [Evidence classes](../MAINTAINING.md#evidence-classes); `scripts/check-live-evidence.sh` |
-| Release and distribution | One release, v0.1.0 (2026-10-28): macOS and Linux archives holding `hh`, `hh-kernel` and `hh-helper`, with `SHA256SUMS`. The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0; `hharness-runner`, a workspace crate added since, is not published. The v0.1.0 `hh` looks for `hh-kernel` through `--kernel-cmd`, then `HH_KERNEL_CMD`, then `PATH`, never beside itself; the source at this commit also looks beside `hh` ([ADR-0458](adr/ADR-0458-cli-help-discovery.md)), which no release carries yet. Windows is not a release target. | [Launch record](build/reports/2026-10-28-launch-record.md) (crates.io API read); [CLI and release research note](research/53_cli-release-ground-truth.md) (kernel lookup; crates.io read of 2026-11-29); [ADR-0380](adr/ADR-0380-l4.5-publish-set-rust-version-v0.1.0-targets-and-docsrs-readiness.md) |
+| Release and distribution | The latest release is v0.2.0 (tagged 2026-12-09): macOS and Linux archives holding `hh`, `hh-kernel` and `hh-helper`, with `SHA256SUMS`. The Linux binaries need glibc 2.34 or newer, and the macOS binaries are not signed. The 50 crates of the v0.2.0 publish set, `hharness-runner` included, are on crates.io at version 0.2.0. The v0.2.0 `hh` finds the `hh-kernel` beside it ([ADR-0458](adr/ADR-0458-cli-help-discovery.md)); the v0.1.0 `hh` does not. Windows is not a release target. | [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md) (GitHub and crates.io API reads); [ADR-0459](adr/ADR-0459-v0.2.0-release-binaries-runners-publish-and-rollback.md); [launch record](build/reports/2026-10-28-launch-record.md) (v0.1.0) |
 | Experiments | Phase 1 replays the execution surface with an oracle participant; it says nothing about agent quality. Phase 2 compares three harnesses on one model, and the pre-registered test separated none of them. Phase 3's request-level conformance gate passed, which is not parity evidence; verdict-level parity is unavailable. Phase 4's first-pass comparison is unavailable. Its held-out confirmation was completed on 2026-11-28 by an amended run labelled post-hoc, with the outcome `not confirmed; interval includes 0`. | Site pages: [phase 1](https://stevevitali.github.io/HarnessHarness/phase-1/), [phase 2](https://stevevitali.github.io/HarnessHarness/phase-2/), [phase 3](https://stevevitali.github.io/HarnessHarness/phase-3/), [phase 4](https://stevevitali.github.io/HarnessHarness/phase-4/); [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json); [GATE-G39 readout](build/readouts/GATE-G39.md); [publication records](results/publication/) |
 | Results site | The public profile renders every phase that a publication record pins. The latest phase-4 record is `phase-4-2026-11-28.json`, the completion window. The site is an internal record; not outside-verified. | [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json); [GATE-G38](build/readouts/GATE-G38.md) and [GATE-G39](build/readouts/GATE-G39.md) readouts |
 | Dataset | `SteveVitali/harnessharness-archive` is public at revision `65d470e5…`. It was re-pinned from `a11591e9…`, through `9a3feaaa…`, when the sanitized phase-4 archive was uploaded. | `phase-4-2026-11-28.json` `dataset` and `supersession` |
@@ -56,21 +57,23 @@ page names both.
 
 ## Availability
 
-The [v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
+The [v0.2.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.2.0)
 provides archives for macOS (Apple silicon and Intel) and Linux (x86_64 and
 AArch64), each with `hh`, `hh-kernel` and `hh-helper`, plus `SHA256SUMS`.
-The 49 crates of the v0.1.0 publish set are on crates.io at version 0.1.0,
-verified through the crates.io API on 2026-10-28 (the
-[launch record](build/reports/2026-10-28-launch-record.md)); a read on
-2026-11-29 found `hharness-runner`, a workspace crate added since, not
-published ([CLI and release research note](research/53_cli-release-ground-truth.md)). A source build
-or a release archive is still the simplest way to get the matched CLI and
-kernel pair; see [installation](getting-started.md).
+The 50 crates of the v0.2.0 publish set, `hharness-runner` included, are on
+crates.io at version 0.2.0, verified through the crates.io API on 2026-12-09
+(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). The earlier
+[v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
+and its crates at version 0.1.0 stay available ([launch record](build/reports/2026-10-28-launch-record.md)).
+A release archive or a source build is the simplest way to get the matched
+CLI and kernel pair; see [installation](getting-started.md).
 
 The launch record earns the `public` evidence class for the published crate
 set, the tagged release, protected `main`, private vulnerability reporting
 and the `live-verify` environment. It does not award a production-readiness
-rating, and repository visibility upgrades no other claim.
+rating, and repository visibility upgrades no other claim. The v0.2.0
+release record adds the v0.2.0 tag, archives and crates to what is published;
+it upgrades no other claim either.
 
 ## What you can evaluate
 
