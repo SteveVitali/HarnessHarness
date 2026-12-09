@@ -3,3 +3,6 @@ contact_links:
   - name: Security vulnerability (private)
     url: https://github.com/SteveVitali/HarnessHarness/security/advisories/new
     about: Report vulnerabilities privately via GitHub Security Advisories — never a public issue.
+  - name: Question or discussion
+    url: https://github.com/SteveVitali/HarnessHarness/discussions/categories/q-a
+    about: Ask a question or share an idea in GitHub Discussions (Q&A) instead of opening an issue.
