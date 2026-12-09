@@ -24,7 +24,16 @@ CFG = json.loads((SITE / "config" / "harnesses.json").read_text())
 EXT_ABSENT = ("External reference not yet available (awaits "
               "hh-external-reference/1)")
 CALLOUT = "did not hold up on held-out tasks, as the design warned"
-FIGS = ("shrinkage",)  # the docs export set (REQ-LC-238 consumer R8.20)
+# the docs export set (REQ-LC-238): (file stem, figure id, title); R8.20
+# exported chart (d); R8.28 (DF-R8.20-1, ADR-0486) adds chart (a′) with
+# the external rows and the P4-C spend panel the dated write-up shows
+FIGS = (("shrinkage", "fig-sh-p4c",
+         "From exploration to held-out confirmation"),
+        ("rates-p2-external", "fig-ext-p2-10",
+         "Success rate on phase 2's ten held-out tasks"),
+        ("spend-p4c", "fig-ca-p4c-c",
+         "Model spend per attempt (log scale)"))
+EXPORT_INPUTS = ("phase4.json", "external.json")  # site-data bodies
 
 
 def _num(o):
@@ -622,13 +631,30 @@ def export_svg(svg, theme):
     return "%s\n" % out
 
 
-def export_figures(sd):
-    """{file name: SVG text} — the chart-(d) wide render as a light/dark
-    pair, from the committed site-data bodies ``sd`` (name → JSON text)."""
+def export_specs(sd):
+    """{file stem: row-chart spec} of the docs export set over the
+    committed site-data bodies ``sd`` (name → JSON text). A body that is
+    not live (its designed absence) refuses: the export never writes a
+    figure for an unpublished unit (ADR-0473 decision 2)."""
+    from . import extpages  # extpages imports this module
     p4 = json.loads(sd["phase4.json"])["body"]
-    chart, _rows = envelope.pair("fig-sh-p4c", "From exploration to "
-                                 "held-out confirmation", shrinkage(p4))
-    wide = re.search(r'<svg class="ck ck-wide".*?</svg>', chart, re.S)
-    return {"shrinkage-%s.svg" % t: export_svg(wide.group(0), t)
-            for t in ("light", "dark")}
+    x = json.loads(sd["external.json"])["body"]
+    if not p4.get("p4c_completion") or not extpages.live(x.get("rates")):
+        raise GuardError("export: phase-4 completion or external rates "
+                         "not live in the site-data")
+    return {"shrinkage": shrinkage(p4),
+            "rates-p2-external": extpages.rates_spec(x, "P2-10"),
+            "spend-p4c": cost_p4c(p4)[1][2]}
 
+
+def export_figures(sd):
+    """{file name: SVG text} — each FIGS chart's wide render as a
+    light/dark pair, from the committed site-data bodies ``sd``."""
+    specs = export_specs(sd)
+    out = {}
+    for stem, fid, title in FIGS:
+        chart, _rows = envelope.pair(fid, title, specs[stem])
+        wide = re.search(r'<svg class="ck ck-wide".*?</svg>', chart, re.S)
+        out.update(("%s-%s.svg" % (stem, t), export_svg(wide.group(0), t))
+                   for t in ("light", "dark"))
+    return out

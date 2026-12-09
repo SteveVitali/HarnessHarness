@@ -87,6 +87,7 @@ Claude Code: anyone who runs it supplies and credentials it themselves
 
 [Every result with its caveats][site] ·
 [How the experiments work](docs/how-experiments-work.md) ·
+[Reproduce our numbers](docs/reproduce-results.md) ·
 [Common questions](docs/faq.md)
 
 ## Try it
@@ -250,6 +251,7 @@ directly. A failure, refusal, or wrong output routes to
 | Run an offline experiment end to end | [Tutorial: your first experiment](docs/tutorial-first-experiment.md) |
 | Understand how results are produced and reported | [How experiments work](docs/how-experiments-work.md) |
 | Read the published results and their records | [Results index](docs/results/README.md) · [results site][site] |
+| Check a number we published | [Reproduce our results](docs/reproduce-results.md) |
 | Find answers to common questions | [FAQ](docs/faq.md) |
 | Find commands, configuration and integration entry points | [Reference](docs/reference.md) · [Architecture](docs/architecture.md) |
 | Check maturity, supported surfaces and known limitations | [Status](docs/status.md) |

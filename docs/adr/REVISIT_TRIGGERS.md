@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_269 ADRs: 217 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_270 ADRs: 218 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -253,6 +253,7 @@ _269 ADRs: 217 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0483 | Reopen when a CI step must keep a temp artifact across steps (it needs a declared exception here), when a new CI command cannot run under the helper, when the macOS runner's `mktemp` honours `TMPDIR` (the macOS note then lapses), or when a live-only script listed under Consequences joins CI. |
 | ADR-0484 | - The guard's act-id grammar changes (for example to admit lower-case ids), or a single confirmation is allowed to cover a family of sub-ids. - GitHub's secret-scanning resolution values, or the projected alert read, change. - The branch set grows past what batches of 50 handle within one session, or a leased push is refused at execution. |
 | ADR-0485 | - `publish-order.sh` learns the guard's `act-confirmation` grammar, or the guard learns the F20 entry. Decision 4 then collapses to one record. - A readout state other than `PASSED` or `SIGNED` comes to mean a pass, or GATE DECISIONS gains a kind that records a gate's passage differently. - The operator moves the tag-date commit (Decision 3), or a release is tagged on a branch other than `main`. |
+| ADR-0486 | Reopen when the write-up is dated (HUMAN-H25), when R8.29's kit links the draft in a form the recipe does not recognize, when the site gains a per-task chart that could be exported, or when the deploy record's schema or the site's source-commit receipt changes. |
 
 ## Fired-and-answered triggers (BL-48)
 
