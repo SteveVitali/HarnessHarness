@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.27
-lastCompleted:   GATE-G44
+nextTicket: R8.28
+lastCompleted:   R8.27
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T01:12:41Z
+updatedAt:       2026-12-09T07:01:51Z
 ```
 
 ## OPEN FINDINGS
@@ -1907,3 +1907,4 @@ updatedAt:       2026-12-09T01:12:41Z
 - 2026-12-09T01:08:06Z · R8.27 dispatch pre-authorized (operator 2026-12-09T01:07:55Z); one sub-agent, stops at each operator step and before R8.28.
 
 - 2026-12-09T01:12:41Z · R8.27 dispatch guard FAIL (coordinator pre-authorization row without expires and voided-by tokens) cleared on operator ruling 2026-12-09T01:12:19Z: corrected pre-authorization row plus baseline amendment ledger-preauth-tokens-r827-1; R8.27 had made no change.
+- 2026-12-09T07:01:51Z — R8.27 done — claude/harnessharness-r8.27 · PR #484 (carries the coordinator commits since 88fd73a2; parent #473 merged as 94b4c6ca) · base 0982a0e5 · 36 GATE-G44 acts executed frozen-equal with confirmations and after-state reads: VD-1 → REL-1 → REL-2 → assets → REL-4 (50 crates at 0.2.0) → REL-3 (v0.2.0 public, latest); GH-1…6, GH-8…11; BR-M-01…08 (356) and BR-U-1…6 after the bundle; GH-7 not run; tag-date PR #474 merged by the operator; release record and release docs · **Verify:** 50 of 50 crates.io versions[] ∋ 0.2.0, vcs sha1 = S, licence files; cargo install + hh doctor connectivity ok; README block on 4 targets; CI replay at 60ccec2f 38 of 41 run steps green (Test green on a short-TMPDIR re-run after SUN_LEN, 4,933 passed 0 failed 47 ignored; cargo-deny, Linux gitleaks install, dispatch-only spike not run); doc-surface checkers both modes · **Deferrals:** DF-R8.21-1 closed; none opened · **Deviations:** BR-M after-state 12 heads against a frozen 11 (post-snapshot tag-date branch, left in place, unconfirmed); GH-10 file reaches main on the operator merge · chainTip claude/harnessharness-r8.27 · next → R8.28 · ci: pass #484@60ccec2 (cargo-deny (licenses · advisories · bans · sources) 48237669706; build · test · fmt · drift (macos-latest) 48237669706; gitleaks (full history + PR diff) 48237669706; build · test · fmt · drift (ubuntu-latest) 48237669706) · layer: public · harness: claude-code/claude-opus-5-5/subagent
