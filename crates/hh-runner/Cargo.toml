@@ -20,25 +20,25 @@ name = "hh-runner"
 path = "src/main.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-lab = { path = "../hh-lab", version = "0.1.0" }
-hharness-eval = { path = "../hh-eval", version = "0.1.0" }
-hharness-bench = { path = "../hh-bench", version = "0.1.0" }
-hharness-env = { path = "../hh-env", version = "0.1.0" }
-hharness-helper = { path = "../hh-helper", version = "0.1.0" }
-hharness-secrets = { path = "../hh-secrets", version = "0.1.0" }
-hharness-experiment = { path = "../hh-experiment", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-lab = { path = "../hh-lab", version = "0.2.0" }
+hharness-eval = { path = "../hh-eval", version = "0.2.0" }
+hharness-bench = { path = "../hh-bench", version = "0.2.0" }
+hharness-env = { path = "../hh-env", version = "0.2.0" }
+hharness-helper = { path = "../hh-helper", version = "0.2.0" }
+hharness-secrets = { path = "../hh-secrets", version = "0.2.0" }
+hharness-experiment = { path = "../hh-experiment", version = "0.2.0" }
 # R6.26: the runner check consumes R6.12's canonicalizer + match
 # machinery (CC1 — never a second JSON scheme); no hh-embed/cli/hosting
 # edge (REQ-XB-103 — scripts/check-runner-edges.sh).
-hharness-gateway = { path = "../hh-gateway", version = "0.1.0" }
+hharness-gateway = { path = "../hh-gateway", version = "0.2.0" }
 # R6.28: the observation-replay executor doubles `hh-env`'s ToolExecutor
 # seam; the declaration vocabulary lives in hh-hir/hh-containment
 # (both already transitive — no new edge class, REQ-XB-103 clean).
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
-hharness-containment = { path = "../hh-containment", version = "0.1.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
+hharness-containment = { path = "../hh-containment", version = "0.2.0" }

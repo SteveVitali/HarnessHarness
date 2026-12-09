@@ -16,16 +16,16 @@ description = "The hh-hosting/1 Hosting ABI schema slice (spec ยง6.6, R-2.10.6โ
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-gateway = { path = "../hh-gateway", version = "0.1.0" }
-hharness-secrets = { path = "../hh-secrets", version = "0.1.0" }
-hharness-tls = { path = "../hh-tls", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-gateway = { path = "../hh-gateway", version = "0.2.0" }
+hharness-secrets = { path = "../hh-secrets", version = "0.2.0" }
+hharness-tls = { path = "../hh-tls", version = "0.2.0" }
 
 [[bin]]
 name = "hh-model-proxy"

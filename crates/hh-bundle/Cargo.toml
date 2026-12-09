@@ -16,19 +16,19 @@ description = "The C0/Stage-3 reproducible harness bundle — the content-addres
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-secrets = { path = "../hh-secrets", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-secrets = { path = "../hh-secrets", version = "0.2.0" }
 # ComparisonReport/BudgetMatch (the R3 reproduce report's `distributions`
 # member) are §6.4 records — the lab schema plane is the one schema
 # source (CC7); hharness-bundle carries the record, never redefines it.
-hharness-lab = { path = "../hh-lab", version = "0.1.0" }
+hharness-lab = { path = "../hh-lab", version = "0.2.0" }
 # `cost_view` is the one cost fold (CC1) — the interchange export reads the
 # projection's fields rather than re-folding `measurement.cost.attributed`.
-hharness-telemetry = { path = "../hh-telemetry", version = "0.1.0" }
+hharness-telemetry = { path = "../hh-telemetry", version = "0.2.0" }
 
 [dev-dependencies]
 # SpendRow/cost_attributed_payload — the cost-row fixture the interchange

@@ -4,7 +4,10 @@
 # committed build memory at a ref: exact header form; every bullet cites at
 # least one ticket id; every cited id is a manifest row that is not a
 # skeleton/superseded/dropped row and that landed at the ref (its
-# docs/build/runs/<id>.md or docs/build/readouts/<id>.md exists there).
+# docs/build/runs/<id>.md or docs/build/readouts/<id>.md exists there; a
+# GATE-… id must have passed: readout Status PASSED or SIGNED, or, when the
+# readout has no Status line or there is none, a GATE DECISIONS row naming
+# the gate that records PASSED and is not a pre-authorization — DF-R8.25-1).
 #
 #   check-changelog.sh [--root DIR] [--ref REF] [--changelog FILE] <version>
 #

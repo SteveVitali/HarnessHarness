@@ -16,18 +16,18 @@ description = "The C0/Stage-1 control plane (spec §5e.1/§5e.2, R-2.6.1/R-2.6.2
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-compiler = { path = "../hh-compiler", version = "0.1.0" }
-hharness-gateway = { path = "../hh-gateway", version = "0.1.0" }
-hharness-env = { path = "../hh-env", version = "0.1.0" }
-hharness-context = { path = "../hh-context", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-compiler = { path = "../hh-compiler", version = "0.2.0" }
+hharness-gateway = { path = "../hh-gateway", version = "0.2.0" }
+hharness-env = { path = "../hh-env", version = "0.2.0" }
+hharness-context = { path = "../hh-context", version = "0.2.0" }
 # `Claim`/claim-extraction substrate; the driver emits
 # `verification.claim.recorded` on every admitted `stop{completed}` (S1.21 —
 # R-2.7.2a; AC-R-2.7.2a-1).
-hharness-verification = { path = "../hh-verification", version = "0.1.0" }
+hharness-verification = { path = "../hh-verification", version = "0.2.0" }

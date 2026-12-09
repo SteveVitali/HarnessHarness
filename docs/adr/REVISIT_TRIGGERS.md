@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_268 ADRs: 216 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_269 ADRs: 217 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -252,6 +252,7 @@ _268 ADRs: 216 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0482 | Reopen when the home's findings cards change in number or kind (a fourth card, a card without a pick), or when R8.28's reproduce-results page or R8.29's launch kit needs the full export in a reader doc. |
 | ADR-0483 | Reopen when a CI step must keep a temp artifact across steps (it needs a declared exception here), when a new CI command cannot run under the helper, when the macOS runner's `mktemp` honours `TMPDIR` (the macOS note then lapses), or when a live-only script listed under Consequences joins CI. |
 | ADR-0484 | - The guard's act-id grammar changes (for example to admit lower-case ids), or a single confirmation is allowed to cover a family of sub-ids. - GitHub's secret-scanning resolution values, or the projected alert read, change. - The branch set grows past what batches of 50 handle within one session, or a leased push is refused at execution. |
+| ADR-0485 | - `publish-order.sh` learns the guard's `act-confirmation` grammar, or the guard learns the F20 entry. Decision 4 then collapses to one record. - A readout state other than `PASSED` or `SIGNED` comes to mean a pass, or GATE DECISIONS gains a kind that records a gate's passage differently. - The operator moves the tag-date commit (Decision 3), or a release is tagged on a branch other than `main`. |
 
 ## Fired-and-answered triggers (BL-48)
 

@@ -202,3 +202,79 @@ Nine labels (five area, four triage) and nine first-issue drafts are ready. The 
 5. The release acts REL-1 … REL-4, once R8.26 has appended them.
 6. ADR-0484 (act-id forms, frozen-line timing, the branch recipe): acknowledge, or redirect.
 7. Credentials: GitHub auth `provided: yes/no` for the execution session.
+
+
+## Release acts REL-1 … REL-4 (appended by R8.26)
+
+Appended by R8.26 (claude-code/claude-opus-5-5/subagent) at 2026-12-08T22:58:51Z. No act below has run, and R8.26 tagged, published, uploaded and released nothing. The rows follow note 54 F12, F13 and F20 and spec REQ-LD-127, REQ-LD-136…138 and REQ-LH-042. Each act runs only under a confirmation that names its id (REQ-LD-150). Frozen forms, the tag-date commit and REL-4's two confirmation records: [ADR-0485](../../adr/ADR-0485-release-acts-rel-1-4-frozen-forms-tag-date-and-cited-gates.md). Run ledger: `docs/build/runs/R8.26.md`.
+
+### Pre-release evidence at the bump (R8.26, REQ-LD-122, REQ-LD-128)
+
+Recorded at the bump commit `9a503db4` (`[workspace.package].version` 0.2.0, the last code change before the tag). The logs are in [`docs/build/reports/2026-12-08-r8.26-prerelease/`](../reports/2026-12-08-r8.26-prerelease/README.md).
+
+- `bash scripts/bump-version.sh 0.1.0 0.2.0` printed: `workspace.package + 423 path-dep reqs in 53 manifests (cross-checked against cargo metadata)`; `Cargo.lock: 55 workspace entries 0.1.0 -> 0.2.0; 0 registry entries changed` (REQ-LD-121's verify leg).
+- `bash scripts/check-publish-metadata.sh` → `OK — 50 publishable crates carry the full metadata set at v0.2.0/rust 1.94` (REQ-LD-020's hook).
+- `cargo fmt --all --check` clean. `cargo build --workspace --all-targets`, then `cargo test --workspace --no-fail-fast`: 578 test-result lines, **4,933 passed, 0 failed, 47 ignored**, 8 min 52 s (REQ-LD-021, REQ-LD-122). No hard-coded `0.1.0` identity failed; nothing was suppressed.
+- `cargo publish --workspace --dry-run` on the committed tree: exit 0, 50 crates packaged and verified, 4 min 12 s (2026-12-08T22:38:35Z–22:42:47Z) (REQ-LD-023, REQ-LD-128).
+- `bash scripts/publish-order.sh --check-only --expect-count 50` (real crates.io reads, read-only): 50 publishable crates, 5 `publish = false`; verdicts at v0.2.0: **49 `ours-update`, 1 `free`** (`hharness-runner`), 0 `already-published` (REQ-LD-022, REQ-LD-126 verify legs).
+- `bash scripts/check-docsrs.sh`: OK — 48 publishable crates with a library target document clean under their docs.rs settings (the two bin-only publishable crates have no library to document) (REQ-LD-128).
+
+### The release act table (`R` = `SteveVitali/HarnessHarness`; `S` = the merged-main SHA)
+
+Order (REQ-LH-042): VD-1 → the tag-date commit → REL-1 → REL-2 → asset verification → REL-4 → REL-3. Any failure stops the sequence (`blockedOn`), and the tag is never moved after a crate publishes.
+
+**The tag-date commit (not an act id; operator ruling 2026-12-08T21:56:46Z).** The `[0.2.0]` heading takes the tag date when the tag is made. R8.26 does not make the tag, so the change happens in R8.27, as its first commit after HUMAN-H22. It is a docs-only PR that changes only the heading line `## [0.2.0] — 2026-12-08` to `## [0.2.0] — <the planned tag date, UTC>`, and the operator merges it. `S` is the `main` SHA after that merge. VD-1, REL-1 and REL-2 then run on the same UTC day. If the date rolls over before REL-2, REL-2's precondition fails, and the date commit, REL-1 and REL-2 repeat.
+
+| act | what | precondition (read immediately before the act) | expected after-state · read | rollback |
+|---|---|---|---|---|
+| REL-1 | `release.yml` dispatch dry run on `main` (RV-25) | HUMAN-H22 done; the tag-date commit merged; VD-1 done. `git ls-remote origin refs/heads/main` = `S`. Required checks green on `S` (`gh api repos/R/commits/S/check-runs`). At `S`: `bash scripts/release-steps.sh version` → `0.2.0`; `bash scripts/check-changelog.sh 0.2.0` OK (a cited pending gate fails, DF-R8.25-1) | `gh run list -R R --workflow release.yml --event workflow_dispatch --limit 1 --json databaseId,headSha,status,conclusion`: `headSha` = `S`, `conclusion` success, all four `dist` legs green (`gh run view <id> -R R --json jobs`). `gh run download <id> -R R -D <scratch>`: each archive matches its `.sha256`; `tar -tzf` lists `hh`, `hh-kernel`, `hh-helper` and the five files `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md`; the glibc floor printed by the Linux legs ≤ 2.35; every member path tested with `claude_code_hit` from `scripts/dataset-scan.py` → 0 hits (DF-R8.21-1, the new release's leg) | none needed: a dispatch run uploads workflow artifacts only (`gh run cancel <id> -R R` while it runs) |
+| REL-2 | annotated tag `v0.2.0` on `S`, pushed (REQ-LD-136) | REL-1 green. `git fetch origin main`, then `git rev-parse origin/main` = `S` = REL-1's `headSha`. No tag `v0.2.0` locally or on the remote (`git ls-remote --tags origin v0.2.0` prints nothing). `CHANGELOG.md` at `S` reads `## [0.2.0] — <date -u +%F now>`. The command runs from a clone whose `origin` is `R`, with no fetch between this read and the act | `git ls-remote origin refs/tags/v0.2.0 'refs/tags/v0.2.0^{}'`: the peeled SHA = `S`; `gh api repos/R/git/refs/tags/v0.2.0`. The tag run of `release.yml` is green and creates a **draft** release: `gh release view v0.2.0 -R R --json isDraft,assets` → `isDraft` true, four archives and `SHA256SUMS`. Asset verification: `gh release download v0.2.0 -R R -D <scratch>`, `sha256sum -c SHA256SUMS`, `tar -tzf` listings, and the `claude_code_hit` member check → 0 hits (DF-R8.21-1) | only before the first crate publishes: `gh release delete v0.2.0 -R R --yes && git push origin :refs/tags/v0.2.0 && git tag -d v0.2.0`. After any crate publishes, the tag is never moved or deleted; roll forward with a patch release (ADR-0459 §7) |
+| REL-4 | crates publish by the agent under `--confirm` (Q-L66, REQ-LD-127) | REL-2 done and the assets verified. A clean checkout of the tag at `hh-v0.2.0`, a sibling of the records checkout (the ledger's `buildWorktree`), with `HEAD` = the tag's peeled commit (`git worktree add --detach ../hh-v0.2.0 v0.2.0`). This readout holds REL-4's confirmation in both forms (below). `bash scripts/publish-order.sh --check-only --expect-count 50` at the tag → 49 `ours-update` + 1 `free` (re-read now; any exit 3 stops). crates.io token: `provided: yes/no` only | the per-crate log names all 50 crates in topological order, each `published` or `skipped` (already at 0.2.0); `curl -s -A <UA> https://crates.io/api/v1/crates/<name>` → `versions[]` ∋ 0.2.0 for all 50 (the R8.27 release record, REQ-LD-129) | a published version is never replaced: `cargo yank --version 0.2.0 <crate>` is its own confirmed act, plus a patch release (ADR-0459 §7). A stopped run resumes by re-running the same frozen command (crates already at 0.2.0 are skipped) |
+| REL-3 | publish the draft release as latest (Q-L51, REQ-LD-138) | REL-4 done: 50 of 50 at 0.2.0. The draft's assets are verified against `SHA256SUMS` (REL-2's after-state) | `gh release view v0.2.0 -R R --json isDraft` → false; `gh api repos/R/releases/latest --jq .tag_name` → `v0.2.0` | `gh release edit v0.2.0 -R R --draft=true`, then `gh release edit v0.1.0 -R R --latest` |
+
+**REL-4's confirmation, in two forms.** The guard checks the execution against an `**act-confirmation**` line (ADR-0456 Decision 3). `publish-order.sh --publish` reads only an F20 entry in a `## Confirmations` section (note 54 F20; ADR-0459 §6). The coordinator records REL-4's confirmation both ways, with the same verbatim words and the same `verbatim_sha256`:
+- an `**act-confirmation**` line that enumerates `REL-4`;
+- under a `## Confirmations` heading appended to this readout, the entry `- act REL-4 · Operator: <name> · UTC: <date -u> · Channel: <channel> · Verbatim: "<the operator's words>" · verbatim_sha256: <sha256 of the words>`, with no `## ` heading after it before R8.27 runs REL-4.
+
+If the two disagree, REL-4 is not confirmed.
+
+**Credentials and spend.** GitHub auth for REL-1, REL-2 and REL-3, and the crates.io token for REL-4, are recorded as `provided: yes/no` only, per execution. Spend: none (public-repository Actions; crates.io publishing has no fee).
+
+### DEFERRALS rule at the release acts
+
+`bash scripts/deferrals-open.sh` at R8.26's dispatch listed 15 OPEN rows. Two are scoped to the release:
+- DF-R8.25-1 (a CHANGELOG citation of a pending gate passed the checker) is DONE in this row (commit `b19d7476`).
+- DF-R8.21-1 (release-asset members against the Claude Code package-path rule) is PARTIAL: the v0.1.0 leg is recorded by R8.26 (4 archives, 16 members, 0 hits). The v0.2.0 leg is in REL-1's and REL-2's after-state reads, which R8.27 runs.
+
+The other 13 rows cover site units, reader docs, the external reference, test flakes, the write-up and checker temp files. None is scoped to the release acts.
+
+### Act lines (frozen at this R8.26 commit; ADR-0456 Decision 3 grammar)
+
+- **act-frozen** act: REL-1 · command: `gh workflow run release.yml -R SteveVitali/HarnessHarness --ref main`
+- **act-frozen** act: REL-2 · command: `git tag -a v0.2.0 -m "HarnessHarness v0.2.0" origin/main && git push origin refs/tags/v0.2.0`
+- **act-frozen** act: REL-4 · command: `bash scripts/publish-order.sh --publish --from-tag v0.2.0 --confirm ../MetaHarness-harnessharness-r8/docs/build/readouts/GATE-G44.md --act REL-4 --expect-count 50`
+- **act-frozen** act: REL-3 · command: `gh release edit v0.2.0 -R SteveVitali/HarnessHarness --draft=false --latest`
+
+<!-- agent-drafted:begin sha256=9cec5ac4a5740fbb6a0de311898e87eddff5eb0a09e2213d94cc0e93ea02902f -->
+**Agent-drafted summary of the release acts (not a decision).** R8.26 bumped the workspace to 0.2.0 and drafted the four release acts. None has run: there is no tag, no release, no upload and no crates.io publish.
+
+At the bump commit:
+- the workspace tests pass at 0.2.0 (4,933 passed, 0 failed, 47 ignored);
+- `cargo publish --workspace --dry-run` packages and verifies all 50 crates;
+- crates.io reads say 49 of our crates take 0.2.0 as an update and `hharness-runner` is a new name;
+- the docs.rs and publish-metadata checks pass.
+
+The release runs in this order: the tag-date commit, then REL-1 (a dry run of the release workflow on `main`), REL-2 (the tag), asset checks, REL-4 (the crates publish) and REL-3 (making the draft release public).
+
+Two forms differ from the design note:
+- REL-2 tags `origin/main` rather than a typed SHA. The SHA changes when R8.27 merges the tag-date commit, so it cannot be known when you confirm. The precondition read pins it: `main` must equal the SHA REL-1 built.
+- REL-4's confirmation is written twice: once for the guard and once in the form the publish script reads. Both carry the same words and hash.
+
+The tag-date commit needs one merge from you after HUMAN-H22. REL-1 and REL-2 then run on the same UTC day.
+<!-- agent-drafted:end -->
+
+### Decisions requested (R8.26 addendum to item 5)
+
+5a. Each release act by id: REL-1, REL-2, REL-4, REL-3. Confirm or decline each. REL-4 is recorded in both confirmation forms (above).
+5b. The tag-date commit: R8.27 opens it as a docs-only PR after HUMAN-H22, you merge it, and REL-1 and REL-2 follow on the same UTC day. Acknowledge, or redirect.
+5c. ADR-0485 (frozen forms, REL-2 on `origin/main` bound by its precondition read, REL-4's two records, passed-gate citations): acknowledge, or redirect.

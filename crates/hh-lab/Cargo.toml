@@ -13,12 +13,12 @@ categories.workspace = true
 description = "The C0/Stage-1 Lab schema plane (spec section 6, R-2.9.4/2.10.3-5): benchmark/environment records, the hh-experiment/1 experiment dialect, analysis records, and debt views. Records-in/records-out; engines and samplers land at Stage 3."
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-hir = { path = "../hh-hir", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-registry = { path = "../hh-registry", version = "0.1.0" }
-hharness-assembly = { path = "../hh-assembly", version = "0.1.0" }
-hharness-compiler = { path = "../hh-compiler", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-hir = { path = "../hh-hir", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-registry = { path = "../hh-registry", version = "0.2.0" }
+hharness-assembly = { path = "../hh-assembly", version = "0.2.0" }
+hharness-compiler = { path = "../hh-compiler", version = "0.2.0" }

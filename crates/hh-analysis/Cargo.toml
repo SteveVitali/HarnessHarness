@@ -16,12 +16,12 @@ description = "The C0/Stage-3 §6.4 estimator kernel (R-2.10.4⁰ᵇ; ticket S3.
 path = "src/lib.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-ontology = { path = "../hh-ontology", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-eval = { path = "../hh-eval", version = "0.1.0" }
-hharness-lab = { path = "../hh-lab", version = "0.1.0" }
-hharness-results = { path = "../hh-results", version = "0.1.0" }
-hharness-experiment = { path = "../hh-experiment", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-ontology = { path = "../hh-ontology", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-eval = { path = "../hh-eval", version = "0.2.0" }
+hharness-lab = { path = "../hh-lab", version = "0.2.0" }
+hharness-results = { path = "../hh-results", version = "0.2.0" }
+hharness-experiment = { path = "../hh-experiment", version = "0.2.0" }

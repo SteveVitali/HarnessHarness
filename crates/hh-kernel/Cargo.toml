@@ -17,9 +17,9 @@ name = "hh-kernel"
 path = "src/main.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
-hharness-embed-schema = { path = "../hh-embed-schema", version = "0.1.0" }
-hharness-embed = { path = "../hh-embed", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
+hharness-embed-schema = { path = "../hh-embed-schema", version = "0.2.0" }
+hharness-embed = { path = "../hh-embed", version = "0.2.0" }
 
 [dev-dependencies]
 # The generated, drift-checked client — used to prove the end-to-end codegen round trip over

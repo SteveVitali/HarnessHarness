@@ -20,20 +20,20 @@ name = "hh-gateway-stub"
 path = "src/bin/hh-gateway-stub.rs"
 
 [dependencies]
-hharness-wire = { path = "../hh-wire", version = "0.1.0" }
+hharness-wire = { path = "../hh-wire", version = "0.2.0" }
 # The ADR-0365 TLS home — `ClientTls` beneath the one codec for `https:`
 # endpoints (the ticket's named consumer; only hharness-tls may name rustls).
-hharness-tls = { path = "../hh-tls", version = "0.1.0" }
-hharness-identity = { path = "../hh-identity", version = "0.1.0" }
-hharness-provenance = { path = "../hh-provenance", version = "0.1.0" }
-hharness-ledger = { path = "../hh-ledger", version = "0.1.0" }
-hharness-registry = { path = "../hh-registry", version = "0.1.0" }
-hharness-budget = { path = "../hh-budget", version = "0.1.0" }
-hharness-telemetry = { path = "../hh-telemetry", version = "0.1.0" }
-hharness-secrets = { path = "../hh-secrets", version = "0.1.0" }
-hharness-containment = { path = "../hh-containment", version = "0.1.0" }
+hharness-tls = { path = "../hh-tls", version = "0.2.0" }
+hharness-identity = { path = "../hh-identity", version = "0.2.0" }
+hharness-provenance = { path = "../hh-provenance", version = "0.2.0" }
+hharness-ledger = { path = "../hh-ledger", version = "0.2.0" }
+hharness-registry = { path = "../hh-registry", version = "0.2.0" }
+hharness-budget = { path = "../hh-budget", version = "0.2.0" }
+hharness-telemetry = { path = "../hh-telemetry", version = "0.2.0" }
+hharness-secrets = { path = "../hh-secrets", version = "0.2.0" }
+hharness-containment = { path = "../hh-containment", version = "0.2.0" }
 # The model-plane records this crate consumes are the profile owner's own types —
 # ModelProfile/1, the CF-049 debt shape, ModelRole, selector resolution (CC1 —
 # never a duplicate model). The dependency direction is gateway → compiler; the
 # compiler never names the gateway.
-hharness-compiler = { path = "../hh-compiler", version = "0.1.0" }
+hharness-compiler = { path = "../hh-compiler", version = "0.2.0" }
