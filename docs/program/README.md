@@ -8,22 +8,22 @@
 
 HarnessHarness was specified through a series of programs. The founding
 program left the three reports that produced the canonical specification.
-The evidence-and-adoption and experiments programs each left a founding
-brief, a research ledger, a ratified specification and a decomposition
-hand-off, and the build then ran from that hand-off. This directory keeps
-those records, grouped by program.
+The evidence-and-adoption, experiments and launch-readiness programs each
+left a founding brief, a research ledger, a ratified specification and a
+decomposition hand-off, and the build then ran from that hand-off. This
+directory keeps those records, grouped by program.
 
-The records moved here on 2026-12-01 under
-[ADR-0460](../adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md).
-Their bytes did not change. Each old path under `docs/` holds a generated
-redirect stub that points here and forwards deep links.
+The records moved here under
+[ADR-0460](../adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md):
+the founding, evidence-and-adoption and experiments records on 2026-12-01,
+the launch-readiness records on 2026-12-09. Their bytes did not change. Each
+old path under `docs/` holds a generated redirect stub that points here and
+forwards deep links.
 
 [Founding](#founding) · [Evidence and adoption](#evidence-and-adoption) ·
-[Experiments](#experiments) · [Reading a moved record](#reading-a-moved-record) ·
+[Experiments](#experiments) · [Launch readiness](#launch-readiness) ·
+[Reading a moved record](#reading-a-moved-record) ·
 [The relocation map](#the-relocation-map)
-
-The launch program's records (`docs/launch-*.md`) have not moved. Their move
-to `docs/program/launch/` is a later ticket (R8.30).
 
 ## Founding
 
@@ -97,12 +97,41 @@ Q-3–Q-7 checkpoints and are now historical records.
 The offline example families page that used to be `docs/experiments.md` is
 now [examples.md](../examples.md). It is a living guide, not a program record.
 
+## Launch readiness
+
+- **Dates:** ratified 2026-11-30 (operator decision Q-L74, canonical v1.0);
+  decomposed into build Round 8 the same day; moved here 2026-12-09 (R8.30).
+- **Gate:** Q-L74 ratification, then GATE-G40 for the Round-8 plan.
+- **Summary:** what the public launch needs: results truth and the gap
+  diagnostic, the results site, the documentation and its layout, the
+  product surface and release, the security and legal checks, and the
+  launch kit.
+- **Notes:** [`docs/research/`](../research/) and [`docs/design/`](../design/)
+  notes 43–58.
+- **Planning:** the [Round-8 partition](../build/planning/2026-11-30_round8-decomposition.md)
+  and the [REQ-L ownership register](../build/planning/2026-11-30_round8-coverage.md).
+- **Not the launch kit:** these are the program's frozen records. The
+  operator's launch kit (fact sheet, post drafts, checklists and the posts as
+  posted) is a separate, living directory, [`docs/launch/`](../launch/README.md).
+
+| Record | Mode | sha256 | Link-faithful view |
+|---|---|---|---|
+| [launch-brief.md](launch/launch-brief.md) | frozen | `4e9cca9baf07…` | [at d015888a](https://github.com/SteveVitali/HarnessHarness/blob/d015888a153095d9bdc7313cc5578571b1062588/docs/launch-brief.md) |
+| [launch-research-ledger.md](launch/launch-research-ledger.md) | frozen | `cd5910fac3e6…` | [at d015888a](https://github.com/SteveVitali/HarnessHarness/blob/d015888a153095d9bdc7313cc5578571b1062588/docs/launch-research-ledger.md) |
+| [launch-OUTLINE_TRACE.md](launch/launch-OUTLINE_TRACE.md) | frozen | `89be9f8d9094…` | [at d015888a](https://github.com/SteveVitali/HarnessHarness/blob/d015888a153095d9bdc7313cc5578571b1062588/docs/launch-OUTLINE_TRACE.md) |
+| [launch-spec.md](launch/launch-spec.md) | frozen | `326d89f3c24b…` | [at d015888a](https://github.com/SteveVitali/HarnessHarness/blob/d015888a153095d9bdc7313cc5578571b1062588/docs/launch-spec.md) |
+| [launch-decomposition-prompt.md](launch/launch-decomposition-prompt.md) | frozen | `98376fe79180…` | [at d015888a](https://github.com/SteveVitali/HarnessHarness/blob/d015888a153095d9bdc7313cc5578571b1062588/docs/launch-decomposition-prompt.md) |
+
+These records were first committed after `844f199d`, so their link-faithful
+view is the last commit before their move, `d015888a`.
+
 ## Reading a moved record
 
 - **Links inside a record** are written relative to its old location, so many
   of them do not resolve here. Use the link-faithful view in the tables above:
-  it shows the same bytes at commit `844f199d`, where every link works. In a
-  clone, `git show 844f199d:<old path>` prints the same bytes.
+  it shows the same bytes at the commit before the move (`844f199d`, or
+  `d015888a` for the launch-readiness records), where every link works. In a
+  clone, `git show <commit>:<old path>` prints the same bytes.
 - **Deep links to an old path** land on its redirect stub. The stub repeats
   every `<a id>` anchor and heading of the record, and each one links to the
   same anchor here.
@@ -123,7 +152,7 @@ path, sha256, byte count, mode, move date, ADR and permalink commit.
 the permalinks, living links, code literals and the mode map, in working-tree
 and `--head` modes.
 
-The map holds the fifteen records above and one living rename:
+The map holds the twenty records above and one living rename:
 
 | Old path | New path | Mode |
 |---|---|---|
