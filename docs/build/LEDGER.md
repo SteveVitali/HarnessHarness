@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.29
-lastCompleted:   R8.28
+nextTicket: R8.30
+lastCompleted:   R8.29
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T14:21:59Z
+updatedAt:       2026-12-09T17:02:18Z
 ```
 
 ## OPEN FINDINGS
@@ -1924,3 +1924,5 @@ updatedAt:       2026-12-09T14:21:59Z
 - 2026-12-09T07:38:20Z · **BR-U-7 executed (coordinator; operator 2026-12-09T07:13:36Z "Confirm a delete act (Recommended)").** Precondition read 07:37Z: refs/heads/claude/harnessharness-r8.27-tag-date at fd5a8387f1d7dbb421060feb0eadaf5e9fadf538, ancestor of main c9d5105e. Bundle first: $HOME/hh-retained/branch-archive-20261209T0737Z-bru7.bundle (verified, complete history, 1 head refs/hh-archive/claude/harnessharness-r8.27-tag-date at fd5a8387; sha256 4f479373a0b0b1d8e1b177b0ba89a61028f5d476e438b8df9efa3a3e93ddc965); backup ref refs/hh-archive/claude/harnessharness-r8.27-tag-date kept in the records checkout. Command: `git push origin --force-with-lease=refs/heads/claude/harnessharness-r8.27-tag-date:fd5a8387f1d7dbb421060feb0eadaf5e9fadf538 :refs/heads/claude/harnessharness-r8.27-tag-date` · exit 0 · after-state read 07:38:21Z: 5 remote heads (main, claude/experiments-spec, claude/harnessharness-r8.27, codex/harnessharness-r6.51, svitali/relocate-foreign-specs) = the GATE-G44 frozen expectation.
 
 - 2026-12-09T14:21:59Z · **R8.28 close confirmed (coordinator, §2.3).** PR #485 head 24508c48 (ci: pass #485@d0bee8b; records-head run in progress at the check); CURRENT STATE nextTicket R8.29, lastCompleted R8.28; BUILD_INDEX row 378; ADR-0486; deliverables on disk (docs/reproduce-results.md, docs/results/YYYY-MM-DD-first-results.md, scripts/launch/date-writeup.sh with its CI self-test, the clean-clone run record 2026-12-09-r8.28-reproduce-run.md: 20 of 21 commands exit 0, step 7 online refusal recorded); DF-R8.19-3, DF-R8.20-1, DF-R8.24-1 DONE; guard at close PASS route DISPATCH — R8.29 (worker run). Operator 2026-12-09T14:21:42Z: per-task grid stays linked; step 7 stays as documented; R8.29 pre-authorized (R8.29 only). chainTip → claude/harnessharness-r8.29.
+
+- 2026-12-09T17:02:18Z — R8.29 done — claude/harnessharness-r8.29 · PR #486 (carries coordinator commit 559e1781 since R8.28's head 24508c48; parent #485 merged as 530b17f0) · base 559e1781 · launch kit docs/launch/ (fact sheet K1–K13, nine-slot thread skeleton, courtesy note, answer notes A1–A13, triage runbook and correction fixture, as-posted/) with check-kit and its CI self-test; kit images: nine element captures of the deployment verified at 530b17f0 (96 files, 0 mismatches), recapture reproduced all nine; clean-clone timing 2026-12-09-clone-timing.json (macOS and Linux, release, full and code-only, 18 samples, 0 failed), README and getting-started ranges bound by NR-10 and NR-11; review run 2 against the deployment green (864 shots, 144 reflow, public tree equal to the deployed tree); ADR-0487 · **Verify:** CI replay at 95268eaf 37 of 38 run steps green on the first pass; Test failed on attempt 1 (hh-env r6_45k d8_concurrent_forwards_no_lost_rows, socket connects refused at load about 60) and passed on attempt 2 (4,933 passed 0 failed 47 ignored); cargo-deny, Linux gitleaks install, dispatch-only spike not run; doc-surface checkers both modes; claims trace 176 to 160 FAIL lines, none on the kit · **Deferrals:** none closed; none opened; DF-R8.12-1 dated note · ci: pass #486@95268ea (build · test · fmt · drift (macos-latest) 48334336198; cargo-deny (licenses · advisories · bans · sources) 48334336198; gitleaks (full history + PR diff) 48334336198; build · test · fmt · drift (ubuntu-latest) 48334336198)
