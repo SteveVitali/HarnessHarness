@@ -256,9 +256,9 @@ D7 executed. This addendum records the launch set's outbound-link census
   gained five appended `frozen` entries with `moved` 2026-12-09, `record`
   ADR-0460 and `permalink_commit` `d015888a153095d9bdc7313cc5578571b1062588`.
   That is the last commit before the move (D5): the launch set has no blob at
-  `844f199d`. Each old path holds a generated stub. The manifest carries the
-  pointer lines F-28…F-32. As for R8.7 (D2), the PR is merged with a merge
-  commit.
+  `844f199d`. Each old path holds a generated stub. R8.30 appends the
+  manifest pointer lines F-28…F-32. As for R8.7 (D2), its PR is to be merged
+  with a merge commit, never squashed.
 - **The guard.** No guard code changed (REQ-LH-038). On the same tree before
   and after the move, `supplement_guard.py --root . --no-checker --json` gives
   equal verdict, route, counts, diagnostics and `input_digests`. The launch
@@ -271,8 +271,11 @@ D7 executed. This addendum records the launch set's outbound-link census
   working tree. The machine-readable list is
   [`docs/build/reports/2026-12-09-r8.30-launch-link-census.json`](../build/reports/2026-12-09-r8.30-launch-link-census.json)
   (`hh-docs-relocation-census/1`; sha256 `0f16994c112c85b5…`). R8.31's
-  detector compares against its 88 `broken` rows (REQ-LH-030 (c)). At
-  `d015888a` every counted link of the five records resolves.
+  detector is to compare against its 88 `broken` rows (REQ-LH-030 (c)). At
+  `d015888a` every counted link of the five records resolves. The last
+  column groups the broken links by the old target's top-level directory, or
+  by `docs/<subdirectory>` under `docs/` (`docs` alone is a file directly in
+  `docs/`).
 
 | Old path | New path | Mode | sha256 | Bytes | Relative links | Still resolve | Broken | Wrong target | Broken links by old target |
 |---|---|---|---|---|---|---|---|---|---|

@@ -133,8 +133,9 @@ RELO="$ROOT/docs/build/tools/relocation.py"
 if python3 "$RELO" census "$F" --to-prefix docs/program/fix/ 2>/dev/null \
      | grep -qF 'relocation census [working-tree]: 1 files, 2 relative links' \
    && ! python3 "$RELO" census "$F" --to-prefix docs/program/other/ >/dev/null 2>&1 \
-   && ! python3 "$RELO" census "$F" --to-prefix x --spec-table docs/x.md >/dev/null 2>&1; then
-  ok "census --to-prefix selects one move set (a non-matching prefix has no pairs)"
+   && { python3 "$RELO" census "$F" --to-prefix x --spec-table docs/program/fix/record.md \
+          >/dev/null 2>&1; [ $? -eq 2 ]; }; then
+  ok "census --to-prefix selects one move set (a non-matching prefix has no pairs; with --spec-table it is a usage error)"
 else bad "census --to-prefix"; fi
 
 # mut <name> <leg> <commit:yes|no|amend> <python mutation over $1> — `amend` folds the
