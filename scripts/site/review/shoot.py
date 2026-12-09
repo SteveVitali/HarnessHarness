@@ -2,8 +2,8 @@
 """shoot.py — R8.18 (REQ-LB-246/247; note 48 F2, F19): the screenshot
 review tool for the results site.
 
-    python3 scripts/site/review/shoot.py shoot --work DIR [--profile P]… [--page REL]…
-    python3 scripts/site/review/shoot.py record --work DIR --rubric FILE [--png ID]… [--out REL]
+    python3 scripts/site/review/shoot.py shoot --work DIR [--profile P]… [--page REL]… [--at-deploy REL]
+    python3 scripts/site/review/shoot.py record --work DIR --rubric FILE [--png ID]… [--out REL] [--run N]
     python3 scripts/site/review/shoot.py self-test
 
 ``shoot`` builds each profile (``public``: every page; ``internal``: the
@@ -22,7 +22,17 @@ tree. A probe-only pass at 320 px records reflow (A1, A2). DNS resolves
 nothing but 127.0.0.1, so no other site is fetched. ``record`` folds the
 agent-read HF rubric (``--rubric``) and at most four chosen PNGs (Q-L40)
 into ``docs/build/reports/site-review/<date>-review.json``
-(``hh-site-review/1``; codec in ``hhsite/records.py``). Without Chrome
+(``hh-site-review/1``; codec in ``hhsite/records.py``).
+
+``--at-deploy`` (R8.29, S-8 run 2; ADR-0487) reviews a deployment: it
+reads a ``verified`` ``hh-site-deploy-verify/1`` record, builds every
+profile from a fresh local clone at that record's commit (its own
+build.py, overlay fixture and check-site budgets), and refuses unless the
+public tree is byte-equal to the deployed tree the record fetched
+(``remote_tree_sha256``); the record then names that commit and the
+deploy record, and ``record --run N`` (N >= 2 needs one) numbers the
+run. Pages are still served from 127.0.0.1: the bytes are the deployed
+bytes, proven by the tree digest, not fetched again. Without Chrome
 every command prints ``skipped(chrome_absent)`` and exits 3 — never a
 pass. Stdlib only; outside CI and the site build; not a repository
 dependency (RI-07). Exit 0 green, 1 red, 2 usage/refusal, 3 skipped.
@@ -268,12 +278,13 @@ def stage(root, trees):
         (root / name).symlink_to(Path(path).resolve())
 
 
-def build(profile, out):
-    cmd = [sys.executable, str(SITE / "build.py"), "--out", str(out)]
+def build(profile, out, root=ROOT):
+    cmd = [sys.executable, str(Path(root) / "scripts/site/build.py"),
+           "--out", str(out)]
     cmd += ["--profile", "public"] if profile == "public" else []
-    cmd += ["--inputs-overlay", str(ROOT / OVERLAY_REL)] \
+    cmd += ["--inputs-overlay", str(Path(root) / OVERLAY_REL)] \
         if profile == "overlay" else []
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
     if r.returncode:
         raise Refusal("build %s failed: %s" % (profile, r.stderr[-400:]))
 
@@ -282,13 +293,13 @@ def html_pages(tree):
     return sorted(str(p.relative_to(tree)) for p in Path(tree).rglob("*.html"))
 
 
-def budgets(profile, tree):
+def budgets(profile, tree, root=ROOT):
     """A9 from check-site's budgets leg on the reviewed tree: (verdict
     line, {page: [finding]}, [site-wide finding])."""
     r = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "check-site.sh"), "--profile",
-         "public" if profile == "public" else "internal", str(ROOT),
-         str(tree)], cwd=ROOT, capture_output=True, text=True)
+        ["bash", str(Path(root) / "scripts" / "check-site.sh"), "--profile",
+         "public" if profile == "public" else "internal", str(root),
+         str(tree)], cwd=root, capture_output=True, text=True)
     lines = (r.stdout + r.stderr).splitlines()
     return parse_budgets(lines)
 
@@ -475,7 +486,7 @@ def verdict(shots, reflow, rubric_ok):
     return "red{%s}" % ",".join(bad + ([] if rubric_ok else ["rubric"]))
 
 
-def make_record(run, scores, keep, commit, out_rel):
+def make_record(run, scores, keep, commit, out_rel, run_no=1):
     rows, rubric_ok = rubric_rows(scores)
     by_id = {s["id"]: s for s in run["shots"]}
     if len(keep) > MAX_PNGS or len(set(keep)) != len(keep) or \
@@ -487,8 +498,12 @@ def make_record(run, scores, keep, commit, out_rel):
              "sha256": by_id[k]["png_sha256"], "shot": k} for k in keep]
     shots = [{k: s[k] for k in ("id", "fail", "m", "png_sha256", "size",
                                 "page_h") if k in s} for s in run["shots"]]
-    return {
-        "schema": records.REVIEW_SCHEMA, "run": 1, "commit": commit,
+    if not isinstance(run_no, int) or run_no < 1 or (
+            run_no > 1 and not run.get("deploy_verify")):
+        raise Refusal("--run: run 1, or a later run of a deployment "
+                      "(shoot --at-deploy)")
+    rec = {
+        "schema": records.REVIEW_SCHEMA, "run": run_no, "commit": commit,
         "recorded_at": now(), "browser": run["browser"],
         "shot_window": [run["started_at"], run["finished_at"]],
         "producer": records.producer_ref(ROOT, PRODUCER_REL),
@@ -529,6 +544,14 @@ def make_record(run, scores, keep, commit, out_rel):
         "pngs": pngs,
         "verdict": verdict(shots, run["reflow"], rubric_ok),
     }
+    if run.get("deploy_verify"):
+        rec["deploy_verify"] = run["deploy_verify"]
+        rec["recipe"]["build"] = (
+            "a fresh local clone at the deploy record's commit; its "
+            "scripts/site/build.py --out <tmp>/<profile> [--profile public] "
+            "[--inputs-overlay %s]; the public tree byte-equal to the "
+            "deployed tree (deploy_verify.tree_sha256)" % OVERLAY_REL)
+    return rec
 
 
 def git(*a):
@@ -544,12 +567,23 @@ def cmd_record(args):
     if run.get("partial", True):
         raise Refusal("record: a run of part of the site (--page or "
                       "--profile) is a diagnostic, never the review")
-    if not run.get("site_clean") or commit != git("rev-parse", "HEAD") \
+    # a deployment run's shots are of the deploy commit's clone; the tool
+    # that writes the record is still the committed one (clean checkout)
+    dv = run.get("deploy_verify") or {}
+    of = dv.get("commit") or git("rev-parse", "HEAD")
+    if dv:  # the deploy record is committed, unchanged since the shots
+        p = ROOT / str(dv.get("path"))
+        if git("ls-files", "--error-unmatch", str(dv.get("path"))) != \
+                dv.get("path") or not p.is_file() or hashlib.sha256(
+                    p.read_bytes()).hexdigest() != dv.get("sha256"):
+            raise Refusal("record: the deploy record %s is not committed "
+                          "with the sha256 the shots used" % dv.get("path"))
+    if not run.get("site_clean") or commit != of \
             or git("status", "--porcelain"):
         raise Refusal("record: the shots must be of the current commit with "
                       "a clean checkout (commit the code, then shoot)")
     out = args.out or "%s/%s-review.json" % (OUT_DIR_REL, now()[:10])
-    rec = make_record(run, scores, args.png or [], commit, out)
+    rec = make_record(run, scores, args.png or [], commit, out, args.run)
     by_id = {x["id"]: x for x in run["shots"]}
     pngs = [(p["path"], (work / "png" / by_id[p["shot"]]["png"]).read_bytes())
             for p in rec["pngs"]]
@@ -565,22 +599,68 @@ def cmd_record(args):
     return 0 if rec["verdict"] == "green" else 1
 
 
+def read_deploy(rel):
+    """A verified deploy record → the reference a deployment run carries."""
+    p = ROOT / rel
+    try:
+        d = json.loads(p.read_text())
+    except (OSError, ValueError) as e:
+        raise Refusal("--at-deploy %s: %s" % (rel, e))
+    if d.get("schema") != "hh-site-deploy-verify/1" or d.get("mode") != \
+            "deploy" or d.get("verdict") != "verified":
+        raise Refusal("--at-deploy %s is not a verified deploy record" % rel)
+    return {"path": rel, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            "commit": d["commit"], "verdict": d["verdict"],
+            "fetched_at": d["fetched_at"],
+            "tree_sha256": d["remote_tree_sha256"]}
+
+
+def clone_at(commit, dest):
+    """A fresh local clone of this repository at ``commit``."""
+    if dest.exists():
+        shutil.rmtree(dest)
+    for cmd in (["git", "clone", "-q", "--no-checkout", str(ROOT), str(dest)],
+                ["git", "-C", str(dest), "checkout", "-q", commit]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            raise Refusal("clone at %s: %s" % (commit[:12], r.stderr[-300:]))
+
+
 def cmd_shoot(args, exe):
     work = Path(args.work)
     head, dirty = git("rev-parse", "HEAD"), git("status", "--porcelain")
+    dv, src = None, ROOT
+    if args.at_deploy:
+        dv, src = read_deploy(args.at_deploy), work / "src"
+        clone_at(dv["commit"], src)
     trees = {}
     for prof in [p for p in PROFILES if p in (args.profile or PROFILES)]:
         trees[prof] = work / "site" / prof
         if trees[prof].exists():
             shutil.rmtree(trees[prof])
-        build(prof, trees[prof])
-    run = run_shots(exe, trees, work, only=args.page or ())
+        build(prof, trees[prof], src)
+    if dv and "public" in trees and tree_sha(trees["public"]) != \
+            dv["tree_sha256"]:
+        raise Refusal("--at-deploy: the public build at %s is not the "
+                      "deployed tree %s…" % (dv["commit"][:12],
+                                             dv["tree_sha256"][:12]))
+    run = run_shots(exe, trees, work, only=args.page or (),
+                    weigh=(lambda p, t: budgets(p, t, src)) if dv else None)
     # the record names the commit the shots were taken on: the whole
     # checkout clean and at one HEAD from before the build to after the
     # last shot, or `record` refuses; so does a run of part of the site
     run["commit"] = head
     run["site_clean"] = not dirty and not git("status", "--porcelain") \
         and git("rev-parse", "HEAD") == head
+    if dv:  # the shots are of the clone, clean and still at the deploy
+        # commit, taken by the committed tool (this checkout clean throughout)
+        run["commit"], run["deploy_verify"] = dv["commit"], dv
+        run["tool_commit"] = head
+        run["site_clean"] = run["site_clean"] and not subprocess.run(
+            ["git", "-C", str(src), "status", "--porcelain"],
+            capture_output=True, text=True).stdout.strip() and subprocess.run(
+            ["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True,
+            text=True).stdout.strip() == dv["commit"]
     run["partial"] = bool(args.page) or list(trees) != list(PROFILES)
     (work / "run.json").write_text(json.dumps(run, indent=1, sort_keys=True))
     bad = [s for s in run["shots"] + run["reflow"] if s["fail"]]
@@ -596,11 +676,15 @@ def main(argv=None):
     s.add_argument("--work", required=True, help="scratch dir (PNGs, run.json)")
     s.add_argument("--profile", action="append", choices=PROFILES)
     s.add_argument("--page", action="append", help="only this page (REL)")
+    s.add_argument("--at-deploy", metavar="REL",
+                   help="review the deployment a verified deploy record names")
     r = sub.add_parser("record")
     r.add_argument("--work", required=True)
     r.add_argument("--rubric", required=True, help="agent-read rubric JSON")
     r.add_argument("--png", action="append", help="a shot id to commit (≤ 4)")
     r.add_argument("--out", help="repo-relative record path")
+    r.add_argument("--run", type=int, default=1,
+                   help="the review's run number (>= 2: a deployment run)")
     sub.add_parser("self-test")
     args = ap.parse_args(argv)
     exe = find_chrome()

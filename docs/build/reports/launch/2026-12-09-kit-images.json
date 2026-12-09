@@ -1,0 +1,175 @@
+{
+ "base": "https://stevevitali.github.io/HarnessHarness/",
+ "browser": "Chrome/158.0.8127.108",
+ "capture": {
+  "clip": "the element's bounding box, unedited; Page.captureScreenshot, captureBeyondViewport",
+  "css_width": 1200,
+  "device_scale": 2,
+  "hosts": "only stevevitali.github.io resolves",
+  "state": "collapsed (no #open=all)",
+  "theme": "light"
+ },
+ "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+ "deploy_verify": {
+  "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+  "fetched_at": "2026-12-09T14:35:33Z",
+  "path": "docs/build/reports/site/2026-12-09-deploy-verify-530b17f0.json",
+  "sha256": "f08e28c5e69c328ee51674f9139fc4ad8bc51d46ddeb3c8ba2aa6d504d53e9fc",
+  "tree_sha256": "1a653b9feceaaf66c77e745988d61e2b70290a6d8fd1b20976a3d84fb7fe37c1",
+  "verdict": "verified"
+ },
+ "images": [
+  {
+   "alt": "How a number reaches this site. eight stations; a square marker is an operator decision; the table names the committed record that instantiates each station per phase, or its typed absence",
+   "alt_chars": 188,
+   "alt_source": "heading + subtitle",
+   "chart": "(g) pipeline",
+   "selector": "#fig-pipeline",
+   "sha256": "d13e5bd4e581650d0c35042324725a26ec50db51adc426120fb1c0b69786b6fd",
+   "size": [
+    2304,
+    1420
+   ],
+   "slot": 1,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/method/#theme=light"
+  },
+  {
+   "alt": "Success rate by arm. MS mini-swe-agent: 58%, 47–65%; CC Claude Code: 60%, 49–65%; PI Pi: 62%, 50–67%.",
+   "alt_chars": 101,
+   "alt_source": "svg title + desc",
+   "chart": "(a) dot-and-whisker, HH arms",
+   "selector": "#fig-dw-p2",
+   "sha256": "9aec990fd66938ed76efea9287df430fa36da722fbce2d4e3616ce9d95680ad6",
+   "size": [
+    2304,
+    874
+   ],
+   "slot": 2,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-2/#theme=light"
+  },
+  {
+   "alt": "Reliability over repeated attempts. MS mini-swe-agent: 40% → 90%, 58%; CC Claude Code: 50% → 80%, 60%; PI Pi: 40% → 70%, 62%.",
+   "alt_chars": 125,
+   "alt_source": "svg title + desc",
+   "chart": "(c) reliability dumbbell",
+   "selector": "#fig-rel-p2",
+   "sha256": "c545ee67216906dbaaaa10ae0b4b730a5df85d36c3995c8ed7a989d60b1d87ff",
+   "size": [
+    2304,
+    820
+   ],
+   "slot": 3,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-2/fp/noise/#theme=light"
+  },
+  {
+   "alt": "Success rate on phase 2's ten held-out tasks. MS mini-swe-agent: 58.0%, 47% to 65%; CC Claude Code: 60.0%, 49% to 65%; PI Pi: 62.0%, 50% to 67%; MS mini-swe-agent high (external): 73.3%, 50% to 93%; CC Claude Code high (external): 73.3%, 50% to 93%; PI Pi high (external): 86.7%, 67% to 100%.",
+   "alt_chars": 292,
+   "alt_source": "svg title + desc",
+   "chart": "(a) with external markers",
+   "selector": "#fig-ext-p2-10",
+   "sha256": "150caed47f99a3c09c4eca4291a072c7c3ff34f33a2cb9a2f85936444df27d96",
+   "size": [
+    2304,
+    1372
+   ],
+   "slot": 4,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/external/#theme=light"
+  },
+  {
+   "alt": "Measured shares of the gap (descriptive; not causal). MS egress share: +8; PI egress share: +10; CC egress share: +10; PI crash share: +10; MS overfull-hbox contribution: +8.",
+   "alt_chars": 174,
+   "alt_source": "svg title + desc",
+   "chart": "(i) gap ledger, measured shares",
+   "selector": "#fig-gap-shares",
+   "sha256": "d0e4aabf27f7dcdd9f42f5806984f6503cbff0f5ea45e1adf1a877b52a17aef5",
+   "size": [
+    2304,
+    1090
+   ],
+   "slot": 5,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/external/#theme=light"
+  },
+  {
+   "alt": "From exploration to held-out confirmation. V1 V1 exploration, selected: +4.5, no interval in a pinned record; V1 V1 vs baseline, held out: −1, −7 to +6; V1 executed fold, all-planned: −1.1 to +0.5, all-planned bound, not an interval estimate.",
+   "alt_chars": 242,
+   "alt_source": "svg title + desc",
+   "chart": "(d) shrinkage",
+   "selector": "#fig-sh-p4c",
+   "sha256": "58f1fe2e502f84cec09c39c07ef8c7c9fa71f7213a9271b41bcd61fdfdc9a8f2",
+   "size": [
+    2304,
+    1336
+   ],
+   "slot": 6,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-4/#theme=light"
+  },
+  {
+   "alt": "Success and model spend, per arm. HB baseline: 47%, no interval of its own, $0.057; V1 V1: 46%, no interval of its own, $0.034.",
+   "alt_chars": 127,
+   "alt_source": "svg title + desc",
+   "chart": "(e) paired cost readout",
+   "selector": "#fig-ca-p4c",
+   "sha256": "2f85531e6e8be516f131fd3bb1763c252231f4a8833605413df50ed9ca9d3ae1",
+   "size": [
+    2304,
+    1242
+   ],
+   "slot": 7,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-4/#theme=light"
+  },
+  {
+   "alt": "The parity ladder. each station must hold before the next can say anything; the first is a precondition, not parity evidence",
+   "alt_chars": 124,
+   "alt_source": "heading + subtitle",
+   "chart": "(j) parity ladder",
+   "selector": "#fig-ladder-p3",
+   "sha256": "5a9cb1a8a7b42954283de72cfc7d5a97dcc8d5c16309da7ccffaf0635baa8844",
+   "size": [
+    2304,
+    900
+   ],
+   "slot": 8,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-3/#theme=light"
+  },
+  {
+   "alt": "Per-task grid. Tasks in byte-lexicographic order, never sorted by outcome; five attempts per cell in slot order (filled solved, hollow not solved, hatched an unscored slot); the cell tint repeats the count of filled pips.",
+   "alt_chars": 221,
+   "alt_source": "heading + prose",
+   "chart": "(b) per-task grid",
+   "selector": "table.grid:not(.ext-grid)",
+   "sha256": "9ca00c3a5d6d90cf48ec5464be9ae45b9dc94d4c08c1d7094e820a191dff9e12",
+   "size": [
+    2304,
+    826
+   ],
+   "slot": 9,
+   "source_commit": "530b17f0e13d",
+   "url": "https://stevevitali.github.io/HarnessHarness/phase-2/fp/tasks/#theme=light"
+  }
+ ],
+ "producer": "scripts/launch/kit-images.py",
+ "recapture": {
+  "at": "2026-12-09T15:03:53Z",
+  "reproduced": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "recorded_at": "2026-12-09T15:03:53Z",
+ "schema": "hh-launch-kit-images/1"
+}

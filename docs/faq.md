@@ -215,7 +215,8 @@ implementations replay the committed conformance corpus
 
 The code and the records are large because the project was built through
 many small, gated and recorded tickets, each with its contract, its tests
-and its evidence. Keeping that record is deliberate, so that readers can
+and its evidence. Coding agents carried out those tickets; the maintainer
+set each one's scope and passed or held it at its gate. Keeping that record is deliberate, so that readers can
 audit how each part was built; the
 [documentation map](README.md) explains how each part is maintained. We
 do not quote line counts here without a committed measurement.

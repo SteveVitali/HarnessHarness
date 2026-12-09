@@ -699,11 +699,33 @@ def validate_site_review(doc):
     errs = _keys(doc, "record", (
         "browser", "commit", "criteria", "pngs", "probe", "producer",
         "recipe", "recorded_at", "reflow", "rubric", "run", "schema",
-        "shot_window", "shots", "trees", "verdict"))
+        "shot_window", "shots", "trees", "verdict"), ("deploy_verify",))
     if errs:
         return errs
     if not (isinstance(doc["commit"], str) and _HEX40.match(doc["commit"])):
         errs.append("commit: not a 40-hex commit")
+    # R8.29 (S-8 run 2; ADR-0487): a later run reviews a deployment — the
+    # verified deploy record of the reviewed commit, whose deployed tree
+    # is byte-equal to the reviewed public tree
+    run, dv = doc["run"], doc.get("deploy_verify")
+    if not (isinstance(run, int) and not isinstance(run, bool) and run >= 1):
+        errs.append("run: not a positive integer")
+    elif run > 1 and dv is None:
+        errs.append("run: a run after the first reviews a deployment "
+                    "(deploy_verify)")
+    if dv is not None:
+        e = _keys(dv, "deploy_verify", ("commit", "fetched_at", "path",
+                                        "sha256", "tree_sha256", "verdict"))
+        pub = [t.get("tree_sha256") for t in doc["trees"] or []
+               if isinstance(t, dict) and t.get("profile") == "public"]
+        if not e and not (dv["commit"] == doc["commit"]
+                          and dv["verdict"] == "verified"
+                          and _HEX64.match(str(dv["sha256"]))
+                          and pub == [dv["tree_sha256"]]):
+            e.append("deploy_verify: not a verified deploy record of the "
+                     "reviewed commit whose deployed tree is the reviewed "
+                     "public tree")
+        errs.extend(e)
     stamps = list(doc["shot_window"] or [None])
     stamps.append(doc["recorded_at"])
     if not all(isinstance(t, str) and _UTC.match(t) for t in stamps):

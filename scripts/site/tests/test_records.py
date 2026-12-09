@@ -612,6 +612,17 @@ def leg_review():
     """R8.18: hh-site-review/1 (REQ-LB-247) — good fixture + mutations."""
     good_r = json.loads((FIX / "site-review-good.json").read_text())
     expect("review", records.validate(good_r) == [], "good review validates")
+    global DV
+    pub = [t["tree_sha256"] for t in good_r["trees"]
+           if t["profile"] == "public"]
+    DV = {"commit": good_r["commit"], "fetched_at": "2026-12-09T14:35:33Z",
+          "path": "docs/build/reports/site/x-deploy-verify.json",
+          "sha256": "d" * 64, "tree_sha256": (pub or ["c" * 64])[0],
+          "verdict": "verified"}
+    run2 = dict(copy.deepcopy(good_r), run=2, deploy_verify=DV)
+    expect("review", pub and records.validate(run2) == [],
+           "run 2 with the verified deploy record of its public tree "
+           "validates (R8.29)")
     fail = {"A5": ["p 3.10"]}
     cases = [
         ("a failing shot under a green verdict", [("/shots/0/fail", fail)],
@@ -637,6 +648,18 @@ def leg_review():
          [("/pngs/0/path", "docs/build/reports/site-review/../x.png")],
          "pngs"),
         ("a rubric that is not an object", [("/rubric", [])], "rubric"),
+        # R8.29 (S-8 run 2; ADR-0487): a later run reviews a deployment
+        ("run 2 without a deploy record", [("/run", 2)], "deploy_verify"),
+        ("run 0", [("/run", 0)], "run"),
+        ("a deploy record of another tree",
+         [("/run", 2), ("/deploy_verify", dict(DV, tree_sha256="e" * 64))],
+         "deploy_verify"),
+        ("a deploy record of another commit",
+         [("/run", 2), ("/deploy_verify", dict(DV, commit="b" * 40))],
+         "deploy_verify"),
+        ("a deploy record that is not verified",
+         [("/run", 2), ("/deploy_verify", dict(DV, verdict="mismatch"))],
+         "deploy_verify"),
     ]
     for name, edits, needle in cases:
         hit, errs = errs_contain(_mutate(copy.deepcopy(good_r), edits),

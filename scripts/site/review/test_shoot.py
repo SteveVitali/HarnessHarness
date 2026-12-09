@@ -206,6 +206,30 @@ def leg_record():
                                  str(Path(t) / "r.json")])
         expect("record", rc == 2 and why in err.getvalue(),
                "%s (exit 2)" % msg)
+    # R8.29 (S-8 run 2; ADR-0487): a deployment run is numbered, names its
+    # verified deploy record, and its public tree is the deployed tree
+    expect("record", refused(shoot.make_record, run_doc(), scores(), [],
+                             "a" * 40, out, 2),
+           "run 2 without a deploy record refuses")
+    run = run_doc()
+    run["deploy_verify"] = {"commit": "a" * 40, "verdict": "verified",
+                            "path": "docs/build/reports/site/x.json",
+                            "sha256": "d" * 64, "tree_sha256": "1" * 64,
+                            "fetched_at": "2026-01-01T00:00:00Z"}
+    rec = shoot.make_record(run, scores(), [], "a" * 40, out, 2)
+    expect("record", rec["run"] == 2 and rec["deploy_verify"] ==
+           run["deploy_verify"] and records.validate(rec) == [],
+           "a deployment run 2 validates through hh-site-review/1")
+    run["deploy_verify"]["tree_sha256"] = "2" * 64
+    rec = shoot.make_record(run, scores(), [], "a" * 40, out, 2)
+    expect("record", any("deploy_verify" in e for e in records.validate(rec)),
+           "a deploy record of another tree refuses")
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / "d.json").write_text(shoot.json.dumps(
+            {"schema": "hh-site-deploy-verify/1", "mode": "local",
+             "verdict": "verified"}))
+        expect("record", refused(shoot.read_deploy, str(Path(t) / "d.json")),
+               "--at-deploy refuses a record that is not a verified deploy")
 
 
 def self_test(exe):

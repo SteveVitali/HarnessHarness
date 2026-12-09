@@ -23,34 +23,48 @@ if you prefer prebuilt binaries.
 
 The [README quickstart](../README.md#try-an-offline-run) uses the full clone.
 A code-only clone is a much smaller download that still builds the CLI and
-kernel and runs the offline example; a recorded run on 2026-11-29 completed
-the quickstart from one
-([reader-docs design note](design/52_reader-docs-design.md)). Sizes were measured on 2026-11-29 at
-commit `844f199d` on one macOS host
-([security and legal preflight note](research/55_security-legal-preflight.md), repository weight):
+kernel and runs the offline example: in the
+[clean-clone timing record](build/reports/launch/2026-12-09-clone-timing.json)
+of 2026-12-09, every code-only sample completed the quickstart on macOS and
+in a Linux container. The sizes are the medians of that record's macOS
+samples at commit `530b17f0` (the Linux samples are within a few MiB):
 
 | Path | Commands | Measured size | What it leaves out |
 |---|---|---|---|
-| Full clone | `git clone https://github.com/SteveVitali/HarnessHarness.git` | 243 MB of `.git`, 795 MB on disk; about 20 s on a fast link | Nothing. The full check battery needs it. |
-| Code-only clone | `git clone --filter=blob:none --sparse https://github.com/SteveVitali/HarnessHarness.git`, then, inside the clone, `git sparse-checkout set --no-cone '/*' '!/docs/build/'` | 26 MB of `.git`, 96 MB on disk | `docs/build/`: the build records, reports and evidence packets. Tests and checks that read those records can fail. |
+| Full clone | `git clone https://github.com/SteveVitali/HarnessHarness.git` | 259 MiB of `.git`, 832 MiB on disk; a median clone of 18 s <!-- cl:NR-11 --> | Nothing. The full check battery needs it. |
+| Code-only clone | `git clone --filter=blob:none --sparse https://github.com/SteveVitali/HarnessHarness.git`, then, inside the clone, `git sparse-checkout set --no-cone '/*' '!/docs/build/'` | 26 MiB of `.git`, 104 MiB on disk; a median clone of 5 s <!-- cl:NR-11 --> | `docs/build/`: the build records, reports and evidence packets. Tests and checks that read those records can fail. |
 
 Do not use `--filter=blob:none` on its own as a speed-up: the current
 commit's build records dominate the download, so it saves nothing.
 
 ## How long the first build takes
 
-The first debug build of the CLI and kernel compiles about fifty crates. Its
-time depends mostly on machine load and on whether Cargo's registry is
-already cached, so allow several minutes. These interim samples come from a
-Mac on 2026-11-29; a clean-clone timing record on macOS and Linux will
-replace them.
+The first debug build of the CLI and kernel compiles about fifty crates, and
+its time depends mostly on how busy the machine is. The
+[clean-clone timing record](build/reports/launch/2026-12-09-clone-timing.json)
+of 2026-12-09 timed each way of getting the binaries three times from cold:
+a new clone, an empty Cargo registry and a new target directory every time,
+at commit `530b17f0` and release v0.2.0. A source time covers the clone, the
+build and the offline example of the README, and leaves out installing the
+Rust toolchain; a release time covers the download, the checksum, extracting
+the archive and `hh doctor`. The Mac was busy with other work throughout, and
+the Linux container ran on the same Mac and shared its processors, so read
+these as one loaded machine's figures, not a benchmark.
 
-| Date (UTC) | Conditions | What was timed | Wall time | Source |
+| Platform | Path | Median | Fastest to slowest sample | Host load average during the samples |
 |---|---|---|---|---|
-| 2026-11-29 21:08 | commit `844f199d`; Apple M3 Pro; load average about 14–25; warm registry; fresh target directory; code-only clone | `cargo build -p hharness-cli -p hharness-kernel` | 42 s | [reader-docs design note](design/52_reader-docs-design.md) |
-| 2026-11-29 (launch audit) | clean debug build; commit not recorded | the same build | 7 min 28 s | [launch brief](launch-brief.md) |
-| 2026-11-29 19:51 | commit `844f199d`; warm registry; fresh target directory; other checks running | the whole quickstart check: clone, build and run | about 8.5 min | [docs inventory note](research/50_docs-inventory.md) |
-| 2026-11-29 19:17 | commit `844f199d`; load average about 41–52 on 12 cores; fresh target directory | `cargo build -p hharness-cli -p hharness-kernel` | 10 min 37 s | [CLI and release research note](research/53_cli-release-ground-truth.md) |
+| macOS | release archive | 2 s | 1 to 2 s | 27 to 28 <!-- cl:NR-10 --> |
+| macOS | full clone | 138 s | 126 to 152 s | 28 to 38 <!-- cl:NR-10 --> |
+| macOS | code-only clone | 133 s | 106 to 138 s | 33 to 44 <!-- cl:NR-10 --> |
+| Linux container | release archive | 1 s | 1 s for all three | 27 to 33 <!-- cl:NR-10 --> |
+| Linux container | full clone | 67 s | 62 to 67 s | 20 to 29 <!-- cl:NR-10 --> |
+| Linux container | code-only clone | 66 s | 52 to 67 s | 29 to 45 <!-- cl:NR-10 --> |
+
+So expect from 1 to 3 minutes for a first source build on a similar
+machine with Rust installed, and under a minute for the release archives.
+<!-- cl:NR-10 --> For a native x86-64 Linux reference, the quickstart step of
+the project's CI on GitHub's ubuntu-latest runner took 48 s on the cited run,
+with a warm registry. <!-- cl:NR-10 -->
 
 ## 1. Build and complete the offline example
 
