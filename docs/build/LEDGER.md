@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.28
-lastCompleted:   R8.27
+nextTicket: R8.29
+lastCompleted:   R8.28
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T07:14:14Z
+updatedAt:       2026-12-09T10:01:24Z
 ```
 
 ## OPEN FINDINGS
@@ -1914,3 +1914,5 @@ updatedAt:       2026-12-09T07:14:14Z
 - 2026-12-09T07:13:04Z · **R8.27 close confirmed (coordinator, §2.3).** PR #484 head a0ed0fae (ci: pass #484@60ccec2; records-head run in progress at the check); coordinator reads: release v0.2.0 public and latest (draft false, 4 archives + SHA256SUMS); all 50 publishable workspace crates list 0.2.0 in the crates.io sparse index; 9 first issues #475–#483 open; Dependabot alerts on and automated security fixes true; secret-scanning alerts 0; 6 remote heads (the frozen 5 plus the post-snapshot claude/harnessharness-r8.27-tag-date, PR #474 merged, no act covers it); CURRENT STATE nextTicket R8.28, lastCompleted R8.27; BUILD_INDEX row 377; DF-R8.21-1 DONE; guard at close PASS route DISPATCH — R8.28 (worker run). GH-10's after-state on main waits for the #484 merge. R8.28 is not authorized; chainTip stays claude/harnessharness-r8.27.
 
 - 2026-12-09T07:14:14Z · Operator 2026-12-09T07:13:36Z: BR-U-7 confirmed for the post-snapshot branch claude/harnessharness-r8.27-tag-date (bundle first, leased delete after #484 merges); R8.28 pre-authorized (R8.28 only). chainTip → claude/harnessharness-r8.28; #484 sent to the merge poller at head a0ed0fae (merge on green at that exact head).
+
+- 2026-12-09T10:01:24Z — R8.28 done — claude/harnessharness-r8.28 · PR #485 (carries coordinator commits 0b1f199a and 2be3c47e on R8.27's head a0ed0fae; parent #484 merged 07:37:12Z) · base 2be3c47e · reproduce guide docs/reproduce-results.md executed from a clean full clone at bdd4ea0d (21 commands, 20 exit 0, step 7 online re-fetch exit 3 unavailable{pinned_bytes_not_served}, board at 0.1.16; record docs/build/reports/2026-12-09-r8.28-reproduce-run.md; deploy check at the site's source commit c9d5105e verified, 96 files, 0 mismatches); write-up draft docs/results/YYYY-MM-DD-first-results.md (0 untraced numerals); dating recipe scripts/launch/date-writeup.sh + CI self-test; G8 export rates-p2-external and spend-p4c; ADR-0486 · **Verify:** CI replay at bdd4ea0d 38 of 41 run steps green on the first pass (Test 4,933 passed 0 failed 47 ignored; cargo-deny, Linux gitleaks install, dispatch-only spike not run); doc-surface checkers both modes; claims trace 176 FAIL lines before and after, none on the new pages · **Deferrals:** DF-R8.19-3, DF-R8.20-1, DF-R8.24-1 DONE; none opened · ci: pass #485@d0bee8b (cargo-deny (licenses · advisories · bans · sources) 48271011121; gitleaks (full history + PR diff) 48271011121; build · test · fmt · drift (ubuntu-latest) 48271011121; build · test · fmt · drift (macos-latest) 48271011121)
