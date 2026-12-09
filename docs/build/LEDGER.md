@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T07:01:51Z
+updatedAt:       2026-12-09T07:13:04Z
 ```
 
 ## OPEN FINDINGS
@@ -1908,3 +1908,5 @@ updatedAt:       2026-12-09T07:01:51Z
 
 - 2026-12-09T01:12:41Z · R8.27 dispatch guard FAIL (coordinator pre-authorization row without expires and voided-by tokens) cleared on operator ruling 2026-12-09T01:12:19Z: corrected pre-authorization row plus baseline amendment ledger-preauth-tokens-r827-1; R8.27 had made no change.
 - 2026-12-09T07:01:51Z — R8.27 done — claude/harnessharness-r8.27 · PR #484 (carries the coordinator commits since 88fd73a2; parent #473 merged as 94b4c6ca) · base 0982a0e5 · 36 GATE-G44 acts executed frozen-equal with confirmations and after-state reads: VD-1 → REL-1 → REL-2 → assets → REL-4 (50 crates at 0.2.0) → REL-3 (v0.2.0 public, latest); GH-1…6, GH-8…11; BR-M-01…08 (356) and BR-U-1…6 after the bundle; GH-7 not run; tag-date PR #474 merged by the operator; release record and release docs · **Verify:** 50 of 50 crates.io versions[] ∋ 0.2.0, vcs sha1 = S, licence files; cargo install + hh doctor connectivity ok; README block on 4 targets; CI replay at 60ccec2f 38 of 41 run steps green (Test green on a short-TMPDIR re-run after SUN_LEN, 4,933 passed 0 failed 47 ignored; cargo-deny, Linux gitleaks install, dispatch-only spike not run); doc-surface checkers both modes · **Deferrals:** DF-R8.21-1 closed; none opened · **Deviations:** BR-M after-state 12 heads against a frozen 11 (post-snapshot tag-date branch, left in place, unconfirmed); GH-10 file reaches main on the operator merge · chainTip claude/harnessharness-r8.27 · next → R8.28 · ci: pass #484@60ccec2 (cargo-deny (licenses · advisories · bans · sources) 48237669706; build · test · fmt · drift (macos-latest) 48237669706; gitleaks (full history + PR diff) 48237669706; build · test · fmt · drift (ubuntu-latest) 48237669706) · layer: public · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-09T07:13:04Z · **R8.27 close confirmed (coordinator, §2.3).** PR #484 head a0ed0fae (ci: pass #484@60ccec2; records-head run in progress at the check); coordinator reads: release v0.2.0 public and latest (draft false, 4 archives + SHA256SUMS); all 50 publishable workspace crates list 0.2.0 in the crates.io sparse index; 9 first issues #475–#483 open; Dependabot alerts on and automated security fixes true; secret-scanning alerts 0; 6 remote heads (the frozen 5 plus the post-snapshot claude/harnessharness-r8.27-tag-date, PR #474 merged, no act covers it); CURRENT STATE nextTicket R8.28, lastCompleted R8.27; BUILD_INDEX row 377; DF-R8.21-1 DONE; guard at close PASS route DISPATCH — R8.28 (worker run). GH-10's after-state on main waits for the #484 merge. R8.28 is not authorized; chainTip stays claude/harnessharness-r8.27.
