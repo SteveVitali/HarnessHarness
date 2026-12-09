@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G44
-lastCompleted:   HUMAN-H22
+nextTicket: R8.27
+lastCompleted:   GATE-G44
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T01:01:55Z
+updatedAt:       2026-12-09T01:06:07Z
 ```
 
 ## OPEN FINDINGS
@@ -481,6 +481,7 @@ updatedAt:       2026-12-09T01:01:55Z
 | 2026-12-08T21:56:46Z | R8.25 follow-ups (CHANGELOG date, changelog checker gap, first-issue drafts, GH-6B act ids) | R8.25 closed (PR #472; ci: pass #472@2718360; GATE-G44 drafted Status PENDING with 24 act-frozen lines, nothing executed or signed): the [0.2.0] heading carries the drafting date; changelog-candidates.py counts a gate as landed when its readout file exists even while PENDING; 9 first-issue drafts (seeds 8, 11, 12 dropped); the spec act id GH-6b is lowercase, which the guard act grammar does not parse | decision | "Tag date at release (Recommended)"; "Deferral for R8.26 (Recommended)"; "Accept nine (Recommended)"; "GH-6B-<n> lines (Recommended)" — The [0.2.0] heading takes the tag date when the tag is made (R8.26 or R8.27, recorded); DF-R8.25-1 (owner R8.26) makes a cited gate need a PASSED readout or a GATE DECISIONS row; the nine drafts go to GATE-G44 for review; per-alert acts are GH-6B-<alert number> lines added after GH-6 and confirmed in a second batch, no guard change. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-08T21:56:46Z) | **decision** — DF-R8.25-1 opened, owner R8.26 | decision |
 | 2026-12-09T00:07:24Z | R8.26 follow-ups (v0.2.0 asset check owner, tag-date landing, REL-2 tag target, GATE-G5 readout status, WITHHELD human rows) | R8.26 closed (PR #473; ci: pass #473@7dfe256; workspace 0.2.0; GATE-G44 Status PENDING with REL-1 to REL-4 appended, nothing tagged or published); the DF-R8.21-1 v0.2.0 leg needs the release to exist; R8.26 does not make the tag; REL-2 tags origin/main after a check that main is what REL-1 built; GATE-G5 readout says PENDING though this table recorded it PASSED 2026-10-16; changelog-candidates.py counts HUMAN rows with a WITHHELD readout as landed | decision | "R8.27 in REL-1/REL-2 (Recommended)"; "Docs-only PR, then tag (Recommended)"; "Accept origin/main (Recommended)"; "Note G5; H22 follow-up (Recommended)" — DF-R8.21-1 v0.2.0 leg moves to R8.27 (REL-1 and REL-2 after-state reads); R8.27 opens a docs-only PR changing only the [0.2.0] heading date, merged before REL-1, with REL-1 and REL-2 on the same UTC day; REL-2 tags origin/main under one confirmation with the pre-tag equality check; the coordinator appends a dated correction to the GATE-G5 readout and syncs its Status line to the recorded PASSED; DF-R8.26-1 opened for a follow-up row after HUMAN-H22. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-09T00:07:24Z) | **decision** — DF-R8.21-1 owner R8.27; DF-R8.26-1 opened | decision |
 | 2026-12-09T01:01:41Z | HUMAN-H22 | Merge checkpoint 1 (REQ-LH-047, Q-L44): the stack through R8.26 merged with merge commits; main 94b4c6ca347a89ab9904832d21f76cc01ed791b1 (PR #473); R8.7 PR #441 merge commit 6fbd8fe5 with its 16-file pure-rename commit 5dae65d3 in main; green Pages run 48200644274 (workflow_dispatch, operator-approved; the push run 48197260399 failed and deployed nothing) | confirmation | "Confirm H22 done (Recommended)"; "Confirm 9378a58d56c7 (Recommended)" — HUMAN-H22 readout Status DONE; the agent-drafted block sha256 9378a58d56c7 confirmed. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-09T01:01:41Z) | **DONE** — next GATE-G44 | confirmation |
+| 2026-12-09T01:05:38Z | GATE-G44 | External acts, release and repository (Q-L8; REQ-LD-150): readout presented after HUMAN-H22 with the BR-M list regenerated at main 94b4c6ca (356 rows, sha256 f218e0daf3f6); per-act confirmations by enumerated id | decision | "Confirm all 19 (Recommended)" (GH-1, GH-2, GH-3, GH-4, GH-5, GH-6, GH-8, GH-9-01 to GH-9-09, GH-10, GH-11); "Confirm all 14 (Recommended)" (BR-M-01 to BR-M-08, BR-U-1 to BR-U-6); "All four; I'll add a token (Recommended)" (REL-1, REL-2, REL-4, REL-3; crates.io token provided: no at signing, the operator adds it before REL-4); "Acknowledge and confirm (Recommended)" (GH-6b classes, ADR-0484, ADR-0485, tag-date PR, GitHub auth provided: yes; agent-drafted blocks b0ed53d7036a, 9cec5ac4a574, d8e5e4f00971). GH-7 not_run. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-09T01:05:38Z) | **PASSED** — R8.27 executes the confirmed acts | decision |
 
 ## RETURN PASS
 
@@ -1897,3 +1898,5 @@ updatedAt:       2026-12-09T01:01:55Z
 - 2026-12-09T00:08:02Z · **R8.26 close confirmed (coordinator, §2.3).** PR #473 head 88fd73a2 (ci: pass #473@7dfe256; workspace 0.2.0; cargo test 4,933 passed; publish dry-run 50 crates); GATE-G44 Status PENDING, 29 act-frozen lines; guard --no-checker PASS route HOLD — human HUMAN-H22 pending — RETURN PASS; #472 merged 77bbf4b1. Operator 2026-12-09T00:07:24Z: DF-R8.21-1 v0.2.0 leg to R8.27; docs-only tag-date PR before REL-1; REL-2 tags origin/main; GATE-G5 readout corrected (Status synced to its recorded PASSED); DF-R8.26-1 opened. The pre-authorization of 2026-12-08T13:41:19Z is spent; the build holds at HUMAN-H22 (merge checkpoint 1). chainTip → claude/harnessharness-r8.27.
 
 - 2026-12-09T01:01:55Z · **HUMAN-H22 DONE** (merge checkpoint 1). Operator 2026-12-09T01:01:41Z: "Confirm H22 done (Recommended)"; agent-drafted block 9378a58d56c7 confirmed. main 94b4c6ca (#473 merge commit); every main merge #441…#473 is a two-parent merge commit; R8.7 rename commit 5dae65d3 in main; green Pages run 48200644274. Readout docs/build/readouts/HUMAN-H22.md Status DONE. Next: GATE-G44 (STOP, per-act confirmations).
+
+- 2026-12-09T01:06:07Z · **GATE-G44 PASSED** (operator 2026-12-09T01:05:38Z, per-act confirmations): GH-1…GH-6, GH-8, GH-9-01…09, GH-10, GH-11 (GH-7 not_run); BR-M-01…08 (TSV f218e0daf3f6, 356 rows) and BR-U-1…6; REL-1, REL-2, REL-4, REL-3 (crates.io token to be added by the operator before REL-4). Readout Status PASSED; act-confirmation lines and the REL-4 F20 Confirmations entry appended. R8.27 dispatch is not pre-authorized: the operator authorizes it separately.
