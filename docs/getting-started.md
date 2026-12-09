@@ -16,7 +16,7 @@ what is available, gated, or restricted — see
   dependencies are not cached. The offline run itself makes no model API calls.
 
 The release platforms are macOS and Linux on ARM64 and x86-64. Windows is
-outside the v0.1.0 release target set. See [release installation](#install-from-a-release)
+outside the v0.2.0 release target set. See [release installation](#install-from-a-release)
 if you prefer prebuilt binaries.
 
 ## Choose how to clone
@@ -211,36 +211,51 @@ other provider and integration claims.
 
 ## Install from a release
 
-The [v0.1.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.1.0)
-contains these archives, each with `hh`, `hh-kernel`, and `hh-helper`:
+The [v0.2.0 release](https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.2.0)
+contains these archives. Each holds `hh`, `hh-kernel` and `hh-helper`, plus
+`LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, `THIRD_PARTY_NOTICES.md` and
+`CHANGELOG.md`:
 
 | System | Archive |
 |---|---|
-| macOS, Apple silicon | `hharness-0.1.0-aarch64-apple-darwin.tar.gz` |
-| macOS, Intel | `hharness-0.1.0-x86_64-apple-darwin.tar.gz` |
-| Linux, x86-64 | `hharness-0.1.0-x86_64-unknown-linux-gnu.tar.gz` |
-| Linux, ARM64 | `hharness-0.1.0-aarch64-unknown-linux-gnu.tar.gz` |
+| macOS, Apple silicon | `hharness-0.2.0-aarch64-apple-darwin.tar.gz` |
+| macOS, Intel | `hharness-0.2.0-x86_64-apple-darwin.tar.gz` |
+| Linux, x86-64 | `hharness-0.2.0-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux, ARM64 | `hharness-0.2.0-aarch64-unknown-linux-gnu.tar.gz` |
 
-An `hh` built from the current source finds the `hh-kernel` in the same
-directory. The v0.1.0 `hh` does not: with those binaries, put them on your
-`PATH` or set `HH_KERNEL_CMD`.
-
-Download the archive for your system and its release's `SHA256SUMS` file.
-Compare the archive's SHA-256 digest with the matching line in that file,
-then extract it. Put the three executables in a directory on your `PATH` and
-run:
+Download the archive for your system and the release's `SHA256SUMS` file.
+Check the archive against that file (`shasum -a 256 -c SHA256SUMS
+--ignore-missing` on macOS, `sha256sum -c SHA256SUMS --ignore-missing` on
+Linux), then extract it. The `hh` in the archive finds the `hh-kernel` beside
+it, so from the extracted directory run:
 
 ```sh
-hh doctor
+./hh doctor
 ```
 
-The CLI looks for the kernel in this order: `--kernel-cmd`, then a non-empty
-`HH_KERNEL_CMD`, then `hh-kernel` beside `hh` (and beside the file a symlinked
-`hh` points to), then the first `hh-kernel` on `PATH`. A `--kernel-cmd` or
-`HH_KERNEL_CMD` value that does not start is reported; it is never replaced by
-a discovered kernel. `hh config explain --key kernel_cmd` shows the choice
-without starting anything. Keep the binaries from the same release together:
-the kernel refuses a client built from a different schema.
+To run the binaries from anywhere, put the three executables in one directory
+on your `PATH`. The CLI looks for the kernel in this order: `--kernel-cmd`,
+then a non-empty `HH_KERNEL_CMD`, then `hh-kernel` beside `hh` (and beside the
+file a symlinked `hh` points to), then the first `hh-kernel` on `PATH`. A
+`--kernel-cmd` or `HH_KERNEL_CMD` value that does not start is reported; it is
+never replaced by a discovered kernel. `hh config explain --key kernel_cmd`
+shows the choice without starting anything. Keep the binaries from the same
+release together: the kernel refuses a client built from a different schema
+with a `SchemaMismatch` error, so a v0.1.0 `hh` and a v0.2.0 `hh-kernel` (or
+the reverse) do not work together. The v0.1.0 `hh` does not look
+beside itself for the kernel; with those binaries, put them on your `PATH` or
+set `HH_KERNEL_CMD`.
+
+**Linux.** The Linux binaries are built on Ubuntu 22.04 and need glibc 2.34
+or newer, the highest `GLIBC_` symbol version that the release workflow reads
+from any of the three binaries.
+
+**macOS.** The binaries are not signed or notarized. An archive downloaded in
+a browser carries the quarantine attribute, and Gatekeeper then blocks the
+binaries. After checking the archive against `SHA256SUMS`, clear the attribute
+on the extracted directory with `xattr -dr com.apple.quarantine
+hharness-0.2.0-<target>`. A download with `curl` or `gh release download`
+carries no quarantine attribute.
 
 The tutorial's fixture is in the source repository, so clone the repository
 if you want to run those examples with released binaries. Replace
