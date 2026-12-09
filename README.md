@@ -5,6 +5,7 @@ model — as an experimental variable, and keeps a checkable receipt for
 every run.**
 
 [![CI][badge-ci]][ci]
+[![crates.io][badge-crates]][crates]
 [![License: MIT OR Apache-2.0][badge-license]][license]
 [![Results site][badge-site]][site]
 
@@ -92,10 +93,27 @@ Claude Code: anyone who runs it supplies and credentials it themselves
 
 The first example runs offline: no model server, API key or GPU.
 
-<!-- release:slot — the "Download a release" subsection lands here with the v0.2.0 release record (R8.27, REQ-LC-207); until then the two sentences after this comment describe the current release. -->
-Prebuilt binaries are available from [GitHub Releases](https://github.com/SteveVitali/HarnessHarness/releases)
-as archives containing `hh`, `hh-kernel`, and `hh-helper` for macOS and
-Linux. See the [platform and installation guide](docs/getting-started.md#install-from-a-release).
+### Download a release
+
+The [v0.2.0 release][release] has archives for macOS (Apple silicon and
+Intel) and Linux (x86-64 and ARM64), each holding `hh`, `hh-kernel` and
+`hh-helper`. Download the archive for your system and the release's
+`SHA256SUMS` file, check the archive against it, extract it, and run the two
+commands that need nothing else (replace `<target>` with the archive's
+target, for example `aarch64-apple-darwin`):
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing   # sha256sum on Linux
+tar -xzf hharness-0.2.0-<target>.tar.gz
+cd hharness-0.2.0-<target>
+./hh --help
+./hh doctor   # finds the hh-kernel beside hh: "connectivity":"ok"
+```
+
+The macOS binaries are not signed, and the Linux binaries need glibc 2.34 or
+newer: [installation](docs/getting-started.md#install-from-a-release) covers
+both. The offline example below uses a fixture from the repository, so clone
+it to run that example with released binaries.
 
 ### Try an offline run
 
@@ -268,11 +286,14 @@ option. Contributions use the same terms. See
 [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses.
 
 [site]: https://stevevitali.github.io/HarnessHarness/
+[release]: https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.2.0
 [external]: https://stevevitali.github.io/HarnessHarness/external/
 [about-cc]: https://stevevitali.github.io/HarnessHarness/about/#claude-code
 [hf]: https://huggingface.co/spaces/joelniklaus/harness-leaderboard
 [ci]: https://github.com/SteveVitali/HarnessHarness/actions/workflows/ci.yml
+[crates]: https://crates.io/crates/hharness
 [license]: #license
 [badge-ci]: https://github.com/SteveVitali/HarnessHarness/actions/workflows/ci.yml/badge.svg
+[badge-crates]: https://img.shields.io/crates/v/hharness.svg
 [badge-license]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg
 [badge-site]: https://img.shields.io/badge/results-site-1E4FC2.svg

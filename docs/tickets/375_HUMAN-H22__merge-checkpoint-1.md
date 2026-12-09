@@ -36,8 +36,8 @@ Requirement rows this row's readout discharges (verbatim from the spec body):
 
 ## Checklist
 
-- [ ] Merge the stack through R8.26 with merge commits; R8.7's PR is not squashed and its pure-rename first commit survives (Q-L44, REQ-LH-047). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] Record in the readout the merged `main` SHA and the green Pages run id. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Merge the stack through R8.26 with merge commits; R8.7's PR is not squashed and its pure-rename first commit survives (Q-L44, REQ-LH-047). — 2026-12-09 · [readout](../build/readouts/HUMAN-H22.md) <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Record in the readout the merged `main` SHA and the green Pages run id. — 2026-12-09 · [readout](../build/readouts/HUMAN-H22.md) <!-- tick with `date -u +%F` + readout pointer -->
 
 ## Exit criterion
 
