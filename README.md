@@ -121,10 +121,13 @@ it to run that example with released binaries.
 Building from source needs Git, a shell, a platform C compiler and linker,
 and [Rust with rustup](https://www.rust-lang.org/tools/install); the
 repository pins Rust 1.94. The first build may download the toolchain and
-dependencies; the example itself needs no model server or API key. Allow
-several minutes for the first build: on one Mac on 2026-11-29 it took from
-under a minute to more than ten minutes, depending on load and cache state
-([dated measurements](docs/getting-started.md#how-long-the-first-build-takes)).
+dependencies; the example itself needs no model server or API key. In a
+clean-clone timing on 2026-12-09, cloning, building and running the example
+took from 1 to 3 minutes with Rust installed, on a busy Mac and in a Linux
+container on it, and
+the release archives took under a minute from download to `hh doctor`
+<!-- cl:NR-10 --> ([timing record](docs/build/reports/launch/2026-12-09-clone-timing.json);
+[measurements by platform](docs/getting-started.md#how-long-the-first-build-takes)).
 
 The block below uses the full clone, which carries the build records under
 `docs/build/`. To clone only the code, replace its `git clone` and

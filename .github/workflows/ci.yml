@@ -148,6 +148,12 @@ jobs:
           # R8.28 (REQ-LC-230's alias hook; ADR-0486): the write-up dating
           # recipe over a fixture tree, then a dry run on the real tree
           bash scripts/ci/lib-temp-hygiene.sh run test-date-writeup bash scripts/ci/test-date-writeup.sh
+          # R8.29 (REQ-LE-101…110, 128, 129, 143, 145; ADR-0487): the launch
+          # kit's structure checker and kit-image record validator over the
+          # committed kit and fixture copies, and the clean-clone timing
+          # validator over a synthetic record and the committed records
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-kit bash scripts/ci/test-check-kit.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-clone-timing bash scripts/ci/test-clone-timing.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-branch-select bash scripts/ci/test-branch-select.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh

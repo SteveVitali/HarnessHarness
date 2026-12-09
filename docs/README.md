@@ -153,6 +153,10 @@ mechanical rules over the reader set.
 | [results/README.md](results/README.md) | living | Index of dated phase records |
 | [Reproducing the results](reproduce-results.md) | living | How to check the published results from a clean full clone; each command is executed, with its output, in the run record of the ticket that changes it |
 | [First-results write-up](results/YYYY-MM-DD-first-results.md) | living, then historical | The dated results write-up: living until the launch signature, when `scripts/launch/date-writeup.sh` sets its file name and dateline; historical after it, with dated addenda only |
+| [launch/README.md](launch/README.md) | living | The launch kit's index: what each file is, its mode and how the kit is checked (`scripts/launch/check-kit.sh`, the claims trace) |
+| [launch/hn-brief.md](launch/hn-brief.md) · [launch/x-thread.md](launch/x-thread.md) · [launch/courtesy-note.md](launch/courtesy-note.md) · [launch/answer-notes.md](launch/answer-notes.md) · [launch/triage.md](launch/triage.md) | living, then historical | The operator's launch kit (facts, constraints and checklists, no posts): living until the launch signature; historical after it, with dated addenda only |
+| [launch/github-description.txt](launch/github-description.txt) | living | The repository's one-line description; a claims-trace surface |
+| [launch/as-posted/](launch/as-posted/) | append-only | The launch posts as the operator posted them, with URL and UTC time; one file per post, never edited |
 | [results/phase1-execution-surface-replay.md](results/phase1-execution-surface-replay.md) | historical | The phase-1 execution-surface replay record — internal record; dated addenda only |
 | [results/site-data/](results/site-data/) | generated | `hh-site-data/1` — the results site's generated data layer; regenerate with `python3 scripts/site/build.py --emit`, drift-check with `--check`; never hand-edit |
 | [results/publication/README.md](results/publication/README.md) | living | `hh-site-publication/1` record schema and semantics; validate with `scripts/check-publication.sh` |

@@ -1,0 +1,1021 @@
+{
+ "cells": [
+  {
+   "path": "release",
+   "platform": "macos",
+   "release_target": "aarch64-apple-darwin",
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 27.59,
+      "before": 26.6
+     },
+     "phases_s": {
+      "download": 0.7,
+      "extract": 0.1,
+      "run": 0.5,
+      "verify": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13276
+     },
+     "started_at": "2026-12-09T14:37:49Z",
+     "total_s": 1.4
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 27.59,
+      "before": 27.59
+     },
+     "phases_s": {
+      "download": 0.9,
+      "extract": 0.1,
+      "run": 0.5,
+      "verify": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13276
+     },
+     "started_at": "2026-12-09T14:37:50Z",
+     "total_s": 1.6
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 27.59,
+      "before": 27.59
+     },
+     "phases_s": {
+      "download": 1.0,
+      "extract": 0.1,
+      "run": 0.5,
+      "verify": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13276
+     },
+     "started_at": "2026-12-09T14:37:52Z",
+     "total_s": 1.7
+    }
+   ],
+   "summary": {
+    "archive_mib": 13,
+    "load_max": 27.6,
+    "load_min": 26.6,
+    "max_s": 1.7,
+    "measure": "total_s",
+    "median_s": 1.6,
+    "min_s": 1.4
+   }
+  },
+  {
+   "path": "full",
+   "platform": "macos",
+   "release_target": null,
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:4a196455aa86afe66830b231"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:4f63c33f4756e4be009c"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":260}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 37.87,
+      "before": 27.59
+     },
+     "phases_s": {
+      "build": 132.5,
+      "clone": 18.0,
+      "run": 2.0,
+      "toolchain": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 852656,
+      "git_kb": 266184
+     },
+     "source_s": 152.5,
+     "started_at": "2026-12-09T14:37:54Z",
+     "total_s": 152.6
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:66e828bde4dd92c1a92c868f"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:ca8bbb6f4d615b6fcbb5"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":156}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 37.15,
+      "before": 37.87
+     },
+     "phases_s": {
+      "build": 108.6,
+      "clone": 15.3,
+      "run": 1.8,
+      "toolchain": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 851968,
+      "git_kb": 265496
+     },
+     "source_s": 125.7,
+     "started_at": "2026-12-09T14:40:31Z",
+     "total_s": 125.8
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:c51c2f78f15d4ec0e41bfed8"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:004599d57b72eb3b2790"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":168}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 36.3,
+      "before": 37.15
+     },
+     "phases_s": {
+      "build": 117.2,
+      "clone": 19.0,
+      "run": 1.9,
+      "toolchain": 0.2
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 851936,
+      "git_kb": 265464
+     },
+     "source_s": 138.1,
+     "started_at": "2026-12-09T14:42:41Z",
+     "total_s": 138.3
+    }
+   ],
+   "summary": {
+    "build_median_s": 117.2,
+    "checkout_mib": 832,
+    "git_mib": 259,
+    "load_max": 37.9,
+    "load_min": 27.6,
+    "max_s": 152.5,
+    "measure": "source_s",
+    "median_s": 138.1,
+    "min_s": 125.7,
+    "toolchain_median_s": 0.1
+   }
+  },
+  {
+   "path": "code-only",
+   "platform": "macos",
+   "release_target": null,
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:02f5adddca7e537a45d70f69"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:079e46fa42c785944c45"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":163}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 43.66,
+      "before": 36.3
+     },
+     "phases_s": {
+      "build": 131.1,
+      "clone": 5.2,
+      "run": 1.8,
+      "toolchain": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 106512,
+      "git_kb": 27096
+     },
+     "source_s": 138.1,
+     "started_at": "2026-12-09T14:45:03Z",
+     "total_s": 138.2
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:9271dab6d267f0531ab876f0"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:ac5cb55419bab9c17d78"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":202}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 34.58,
+      "before": 43.66
+     },
+     "phases_s": {
+      "build": 100.0,
+      "clone": 4.3,
+      "run": 1.8,
+      "toolchain": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 106512,
+      "git_kb": 27096
+     },
+     "source_s": 106.1,
+     "started_at": "2026-12-09T14:47:24Z",
+     "total_s": 106.2
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:a370fcf9d6c09277a09e5349"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:8ee3ab10c7b1f471f31c"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":267}},\"plane\":\"lifecycle\",\"prev_"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Darwin arm64"
+     },
+     "load_1m": {
+      "after": 33.25,
+      "before": 34.58
+     },
+     "phases_s": {
+      "build": 126.5,
+      "clone": 5.0,
+      "run": 1.9,
+      "toolchain": 0.1
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 106512,
+      "git_kb": 27096
+     },
+     "source_s": 133.4,
+     "started_at": "2026-12-09T14:49:12Z",
+     "total_s": 133.5
+    }
+   ],
+   "summary": {
+    "build_median_s": 126.5,
+    "checkout_mib": 104,
+    "git_mib": 26,
+    "load_max": 43.7,
+    "load_min": 33.2,
+    "max_s": 138.1,
+    "measure": "source_s",
+    "median_s": 133.4,
+    "min_s": 106.1,
+    "toolchain_median_s": 0.1
+   }
+  },
+  {
+   "path": "release",
+   "platform": "linux",
+   "release_target": "aarch64-unknown-linux-gnu",
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 28.13,
+      "before": 33.25
+     },
+     "phases_s": {
+      "download": 0.8,
+      "extract": 0.2,
+      "run": 0.0,
+      "verify": 0.0
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13888
+     },
+     "started_at": "2026-12-09T14:51:29Z",
+     "total_s": 1.0
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 28.13,
+      "before": 28.13
+     },
+     "phases_s": {
+      "download": 0.9,
+      "extract": 0.2,
+      "run": 0.0,
+      "verify": 0.0
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13888
+     },
+     "started_at": "2026-12-09T14:52:12Z",
+     "total_s": 1.1
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      }
+     ],
+     "info": {
+      "cpus": "12",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 26.67,
+      "before": 28.13
+     },
+     "phases_s": {
+      "download": 0.8,
+      "extract": 0.2,
+      "run": 0.0,
+      "verify": 0.0
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "archive_kb": 13888
+     },
+     "started_at": "2026-12-09T14:52:14Z",
+     "total_s": 1.0
+    }
+   ],
+   "summary": {
+    "archive_mib": 14,
+    "load_max": 33.2,
+    "load_min": 26.7,
+    "max_s": 1.1,
+    "measure": "total_s",
+    "median_s": 1.0,
+    "min_s": 1.0
+   }
+  },
+  {
+   "path": "full",
+   "platform": "linux",
+   "release_target": null,
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:3d836d70f2e87abb61e6ac46"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:996a3c2ce5d40b7c68c7"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":56}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 20.47,
+      "before": 26.67
+     },
+     "phases_s": {
+      "build": 44.4,
+      "clone": 21.8,
+      "run": 1.0,
+      "toolchain": 22.6
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 856660,
+      "git_kb": 257220
+     },
+     "source_s": 67.2,
+     "started_at": "2026-12-09T14:52:15Z",
+     "total_s": 89.8
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:e3c88fcb2cad7d40f0a72451"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:6859ba7b78e7ecb3e7bf"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":54}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 23.18,
+      "before": 20.47
+     },
+     "phases_s": {
+      "build": 48.6,
+      "clone": 12.0,
+      "run": 1.3,
+      "toolchain": 22.2
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 856664,
+      "git_kb": 257220
+     },
+     "source_s": 61.9,
+     "started_at": "2026-12-09T14:53:46Z",
+     "total_s": 84.1
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:32e610073d97ec2cedfbad8b"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:37328ce7bbe6466db5bc"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":43}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 29.1,
+      "before": 23.18
+     },
+     "phases_s": {
+      "build": 49.1,
+      "clone": 17.1,
+      "run": 0.8,
+      "toolchain": 8.7
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 856660,
+      "git_kb": 257220
+     },
+     "source_s": 67.0,
+     "started_at": "2026-12-09T14:55:12Z",
+     "total_s": 75.7
+    }
+   ],
+   "summary": {
+    "build_median_s": 48.6,
+    "checkout_mib": 837,
+    "git_mib": 251,
+    "load_max": 29.1,
+    "load_min": 20.5,
+    "max_s": 67.2,
+    "measure": "source_s",
+    "median_s": 67.0,
+    "min_s": 61.9,
+    "toolchain_median_s": 22.2
+   }
+  },
+  {
+   "path": "code-only",
+   "platform": "linux",
+   "release_target": null,
+   "samples": [
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:27728f91303cfb064183801f"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:1ee7d7b1fb7ac2a98068"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":82}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 30.0,
+      "before": 29.1
+     },
+     "phases_s": {
+      "build": 46.8,
+      "clone": 4.5,
+      "run": 0.4,
+      "toolchain": 9.3
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 107656,
+      "git_kb": 26780
+     },
+     "source_s": 51.7,
+     "started_at": "2026-12-09T14:56:29Z",
+     "total_s": 61.0
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:34464af6713be767fefa11d1"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:1e89f19947a5a7f30f34"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":63}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 39.43,
+      "before": 30.0
+     },
+     "phases_s": {
+      "build": 56.7,
+      "clone": 9.5,
+      "run": 0.4,
+      "toolchain": 23.7
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 107656,
+      "git_kb": 26780
+     },
+     "source_s": 66.6,
+     "started_at": "2026-12-09T14:57:31Z",
+     "total_s": 90.3
+    },
+    {
+     "asserted": [
+      {
+       "expect": "\"connectivity\":\"ok\"",
+       "found": true,
+       "matched": "{\"exit_class\":\"ok\",\"kind\":\"result\",\"payload\":{\"connectivity\":\"ok\",\"kernel\":{\"contract_major\":1,\"idp\":\"idp/1\",\"schema_hash\":\"sha256:c303b34288e812a1effd73ea895669a9a9a0fa248848890b"
+      },
+      {
+       "expect": "\"class\":\"lifecycle.run.finished\"",
+       "found": true,
+       "matched": "ma_version\":1,\"scope\":{},\"seq\":41,\"ts\":\"1970-01-01T00:00:00.000Z\"},{\"causes\":[],\"class\":\"lifecycle.run.finished\",\"durability\":\"ledger\",\"event_id\":\"e-32\",\"hash\":\"sha256:bea3ccae9b3271d41cd73b41"
+      },
+      {
+       "expect": "\"status\":\"succeeded\"",
+       "found": true,
+       "matched": "red\":{\"fail\":0,\"inconclusive\":0,\"not_run\":0,\"pass\":0},\"run_id\":\"hh-embed/agent\",\"status\":\"succeeded\",\"stratum\":null},\"plane\":\"verification\",\"prev_hash\":\"sha256:b70bc3bfa8fa829ca641"
+      },
+      {
+       "expect": "\"stop_reason\":{\"kind\":\"completed\"}",
+       "found": true,
+       "matched": "el\":[\"ledger\"],\"parent_event_id\":\"e-20\",\"participant_class\":\"native\",\"payload\":{\"stop_reason\":{\"kind\":\"completed\"},\"turn_e2e_ms\":{\"measured_at\":\"runtime\",\"value\":38}},\"plane\":\"lifecycle\",\"prev_h"
+      }
+     ],
+     "info": {
+      "commit": "530b17f0e13dc016975b3141e6d6989752140ff3",
+      "cpus": "12",
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "uname": "Linux aarch64"
+     },
+     "load_1m": {
+      "after": 44.83,
+      "before": 39.43
+     },
+     "phases_s": {
+      "build": 56.9,
+      "clone": 8.1,
+      "run": 0.5,
+      "toolchain": 27.7
+     },
+     "rc": 0,
+     "sizes_kb": {
+      "checkout_kb": 107656,
+      "git_kb": 26780
+     },
+     "source_s": 65.5,
+     "started_at": "2026-12-09T14:59:03Z",
+     "total_s": 93.2
+    }
+   ],
+   "summary": {
+    "build_median_s": 56.7,
+    "checkout_mib": 105,
+    "git_mib": 26,
+    "load_max": 44.8,
+    "load_min": 29.1,
+    "max_s": 66.6,
+    "measure": "source_s",
+    "median_s": 65.5,
+    "min_s": 51.7,
+    "toolchain_median_s": 23.7
+   }
+  }
+ ],
+ "ci": {
+  "commit": "c9d5105e55356dcd31abe885d334541865b68bc6",
+  "completed_at": "2026-12-09T08:15:11Z",
+  "conclusion": "success",
+  "conditions": "a local clone of the checked-out commit; registry warm from the job's build step; fresh target in the clone",
+  "duration_s": 48,
+  "event": "push",
+  "job": "build · test · fmt · drift (ubuntu-latest)",
+  "platform": "linux x86_64 (GitHub ubuntu-latest)",
+  "run_id": 48253536186,
+  "started_at": "2026-12-09T08:14:23Z",
+  "step": "Quickstart (clean clone, verbatim)",
+  "url": "https://github.com/SteveVitali/HarnessHarness/actions/runs/48253536186"
+ },
+ "hosts": {
+  "linux": {
+   "arch": "aarch64",
+   "cpus": 12,
+   "digest": "rust@sha256:652612f07bfbbdfa3af34761c1e435094c00dde4a98036132fca28c7bb2b165c",
+   "engine": "Docker 29.1.3",
+   "image": "rust:1.94",
+   "memory_bytes": 6212091904
+  },
+  "macos": {
+   "arch": "arm64",
+   "cpu": "Apple M3 Pro",
+   "cpus": 12,
+   "memory_bytes": 38654705664,
+   "os": "macOS 14.4",
+   "rustup": "rustup 1.29.1",
+   "toolchain": "preinstalled (rustup); the sample's toolchain phase resolves rust-toolchain.toml"
+  }
+ },
+ "producer": "scripts/launch/clone-timing.sh",
+ "protocol": {
+  "code_only": "git clone --filter=blob:none --sparse, then git sparse-checkout set --no-cone '/*' '!/docs/build/'",
+  "cold": "a new work directory per sample; macOS: a fresh CARGO_HOME (empty registry); Linux: a fresh container per sample; a fresh target directory",
+  "load": "host 1-minute load average before and after each sample (the container shares the host's CPUs)",
+  "needles": {
+   "code-only": [
+    "\"connectivity\":\"ok\"",
+    "\"class\":\"lifecycle.run.finished\"",
+    "\"status\":\"succeeded\"",
+    "\"stop_reason\":{\"kind\":\"completed\"}"
+   ],
+   "full": [
+    "\"connectivity\":\"ok\"",
+    "\"class\":\"lifecycle.run.finished\"",
+    "\"status\":\"succeeded\"",
+    "\"stop_reason\":{\"kind\":\"completed\"}"
+   ],
+   "release": [
+    "\"connectivity\":\"ok\""
+   ]
+  },
+  "release": "download archive + SHA256SUMS, checksum, extract, hh --help, hh doctor",
+  "samples_per_cell": 3,
+  "sequential": true,
+  "sizes": "du -sk after the clone, before the build: .git and the whole checkout (.git included); the release archive; *_mib = median kb / 1024",
+  "source": "clone, toolchain, cargo build -p hharness-cli -p hharness-kernel, then the README quickstart block's lines after its build line, verbatim",
+  "toolchain": "its own phase (rustup resolves rust-toolchain.toml); source_s excludes it"
+ },
+ "recorded_at": "2026-12-09T15:00:37Z",
+ "release_tag": "v0.2.0",
+ "repo": "https://github.com/SteveVitali/HarnessHarness.git",
+ "schema": "hh-clone-timing/1",
+ "summary": {
+  "docs": {
+   "release_max_min": 1,
+   "release_under_five_min": true,
+   "samples_per_cell": 3,
+   "source_high_min": 3,
+   "source_low_min": 1,
+   "table": [
+    {
+     "archive_mib": 13,
+     "load_max": 28,
+     "load_min": 27,
+     "max_s": 2,
+     "median_s": 2,
+     "min_s": 1,
+     "path": "release",
+     "platform": "macos"
+    },
+    {
+     "build_median_s": 117,
+     "checkout_mib": 832,
+     "clone_median_s": 18,
+     "git_mib": 259,
+     "load_max": 38,
+     "load_min": 28,
+     "max_s": 152,
+     "median_s": 138,
+     "min_s": 126,
+     "path": "full",
+     "platform": "macos"
+    },
+    {
+     "build_median_s": 126,
+     "checkout_mib": 104,
+     "clone_median_s": 5,
+     "git_mib": 26,
+     "load_max": 44,
+     "load_min": 33,
+     "max_s": 138,
+     "median_s": 133,
+     "min_s": 106,
+     "path": "code-only",
+     "platform": "macos"
+    },
+    {
+     "archive_mib": 14,
+     "load_max": 33,
+     "load_min": 27,
+     "max_s": 1,
+     "median_s": 1,
+     "min_s": 1,
+     "path": "release",
+     "platform": "linux"
+    },
+    {
+     "build_median_s": 49,
+     "checkout_mib": 837,
+     "clone_median_s": 17,
+     "git_mib": 251,
+     "load_max": 29,
+     "load_min": 20,
+     "max_s": 67,
+     "median_s": 67,
+     "min_s": 62,
+     "path": "full",
+     "platform": "linux"
+    },
+    {
+     "build_median_s": 57,
+     "checkout_mib": 105,
+     "clone_median_s": 8,
+     "git_mib": 26,
+     "load_max": 45,
+     "load_min": 29,
+     "max_s": 67,
+     "median_s": 66,
+     "min_s": 52,
+     "path": "code-only",
+     "platform": "linux"
+    }
+   ]
+  },
+  "failed_samples": 0,
+  "summarized": {
+   "at": "2026-12-09T15:00:51Z",
+   "by": "scripts/launch/clone-timing.sh summarize",
+   "note": "derived fields recomputed from the unchanged samples"
+  }
+ },
+ "window": [
+  "2026-12-09T14:37:49Z",
+  "2026-12-09T15:00:37Z"
+ ]
+}

@@ -200,6 +200,11 @@ M=$(seed quote); edit "$M/docs/launch/kit.md" 's.replace("this does not show tha
 expect_leg quote "paraphrased registered sentence (REQ-LB-130)" "$M"
 M=$(seed title); printf '%081d\n' 0 | tr 0 a > "$M/title.txt"
 expect_leg length "81-character HN title" "$M"
+# R8.29 (REQ-LE-103; ADR-0487): a Show HN title that calls the work a
+# replication of the HF board fails the kit lexicon (kit_banned 'replicat'
+# near HF), at a length the length leg accepts
+M=$(seed replicate); printf 'Show HN: HarnessHarness - we tried to replicate the HF harness leaderboard\n' > "$M/title.txt"
+expect_leg lexicon "'replicate' HN title near HF (REQ-LE-103)" "$M"
 M=$(seed body); python3 -c "print('word ' * 301)" > "$M/thread.txt"
 expect_leg length "301-word HN body" "$M" --surface "hn-body=$M/thread.txt"
 M=$(seed cmt); printf 'Runs are recorded. <!-- 99%% better -->\n' > "$M/thread.txt"
