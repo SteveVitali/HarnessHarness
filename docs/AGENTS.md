@@ -10,7 +10,7 @@
 | File | Lines (approx) | Purpose |
 |---|---|---|
 | `docs/README.md` | ~150 | Navigation and authoritative documentation mode map |
-| `docs/program/README.md` | ~130 | Index of the moved program records; `relocations.jsonl` beside it is the append-only relocation map |
+| `docs/program/README.md` | ~160 | Index of the moved program records; `relocations.jsonl` beside it is the append-only relocation map |
 | `scripts/bm-row.sh` | ~200 | Read a single register row or its status |
 | `scripts/spec-section.sh` | 71 | Read one named spec section |
 | `scripts/check-live-evidence.sh` | ~150 | Validate committed live-evidence records |

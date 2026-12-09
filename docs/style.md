@@ -76,7 +76,7 @@ review checklist at the end covers what a script cannot.
    `quote:end`. The results index shows the pattern. Write typed tokens
    verbatim in code spans with a glossary link. State a negative or
    inconclusive outcome in the first sentence about it. The
-   [do-not-claim list](launch-spec.md#appendix-b) applies to every page.
+   [do-not-claim list](program/launch/launch-spec.md#appendix-b) applies to every page.
    Name vendors and projects in plain text, with no logos and one
    non-affiliation sentence. The Hugging Face board is an external
    reference, never a target to re-run. Nothing a fixture shows is described
