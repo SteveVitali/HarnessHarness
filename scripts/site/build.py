@@ -39,8 +39,9 @@ shell and components (one renderer — CC1).
         block's drift
     python3 scripts/site/build.py --export-figures [DIR]
         write the data-bearing docs figures (R8.14: chart (d) as a
-        light/dark SVG pair, shrinkage-{light,dark}.svg) from the committed
-        site-data into DIR (default docs/assets/generated/) — the hook
+        light/dark SVG pair, shrinkage-{light,dark}.svg; R8.28 adds
+        rates-p2-external-* and spend-p4c-*, phasefigs.FIGS) from the
+        committed site-data into DIR (default docs/assets/generated/) — the hook
         R8.20 commits and drift-checks (REQ-LC-238): --check fails when
         a committed file there differs from a fresh export, is missing or
         is not an export
@@ -195,10 +196,11 @@ def figures_drift(dest=FIGURES_DIR, site_data=SITE_DATA_DIR):
     the directory holds nothing else — a hand-drawn or hand-edited file
     there is drift."""
     from hhsite import phasefigs
-    src = Path(site_data) / "phase4.json"
-    if not src.is_file():
-        return ["assets/generated: no %s to export from" % src]
-    want = phasefigs.export_figures({"phase4.json": src.read_text()})
+    srcs = [Path(site_data) / n for n in phasefigs.EXPORT_INPUTS]
+    missing = [str(s) for s in srcs if not s.is_file()]
+    if missing:
+        return ["assets/generated: no %s to export from" % ", ".join(missing)]
+    want = phasefigs.export_figures({s.name: s.read_text() for s in srcs})
     dest = Path(dest)
     drift = []
     for name in sorted(want):
@@ -329,7 +331,7 @@ def main(argv=None):
         if args.export_figures:
             from hhsite import phasefigs
             sd = {n: (Path(args.site_data) / n).read_text()
-                  for n in ("phase4.json",)}
+                  for n in phasefigs.EXPORT_INPUTS}
             out = Path(args.export_figures)
             out.mkdir(parents=True, exist_ok=True)
             for name, svg in sorted(phasefigs.export_figures(sd).items()):

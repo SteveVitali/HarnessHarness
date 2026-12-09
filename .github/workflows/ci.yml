@@ -145,6 +145,9 @@ jobs:
           # against a throwaway origin.
           bash scripts/ci/lib-temp-hygiene.sh run test-changelog-record bash scripts/ci/test-changelog-record.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-doc-counts bash scripts/ci/test-check-doc-counts.sh
+          # R8.28 (REQ-LC-230's alias hook; ADR-0486): the write-up dating
+          # recipe over a fixture tree, then a dry run on the real tree
+          bash scripts/ci/lib-temp-hygiene.sh run test-date-writeup bash scripts/ci/test-date-writeup.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-branch-select bash scripts/ci/test-branch-select.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh

@@ -88,9 +88,13 @@ def figures():
            "sh-full.html": F.fig_shrinkage(p4, RC, exploration=_explore()),
            "ca-p4c.html": F.fig_cost_p4c(p4, RC)}
     out = {k: v + "\n" for k, v in out.items()}
-    out.update(F.export_figures({"phase4.json": (SD / "phase4.json")
-                                 .read_text()}))
+    out.update(F.export_figures(_export_sd()))
     return out
+
+
+def _export_sd():
+    """The committed site-data bodies the docs export reads."""
+    return {n: (SD / n).read_text() for n in F.EXPORT_INPUTS}
 
 
 def leg_goldens(update):
@@ -456,10 +460,22 @@ def leg_words(texts):
 
 
 def leg_export():
-    ex = F.export_figures({"phase4.json": (SD / "phase4.json").read_text()})
+    ex = F.export_figures(_export_sd())
     tok = (SITE / "assets" / "tokens.css").read_text()
-    bad = [] if sorted(ex) == ["shrinkage-dark.svg",
-                               "shrinkage-light.svg"] else ["file set"]
+    # R8.28 (DF-R8.20-1, ADR-0486): one light/dark pair per FIGS entry
+    want = sorted("%s-%s.svg" % (s, t) for s, _f, _t in F.FIGS
+                  for t in ("dark", "light"))
+    bad = [] if sorted(ex) == want and len(want) == 6 else ["file set"]
+    if "(external)" not in ex.get("rates-p2-external-light.svg", ""):
+        bad.append("rates-p2-external: no external rows")
+    sd = _export_sd()
+    x = json.loads(sd["external.json"])
+    x["body"]["rates"] = {"state": "withheld", "reason": "unpublished"}
+    try:
+        F.export_figures(dict(sd, **{"external.json": json.dumps(x)}))
+        bad.append("an absent external unit was exported")
+    except F.GuardError:
+        pass
     for name, svg in sorted(ex.items()):
         theme = F._tokens("dark" if "dark" in name else "light")
         try:
@@ -478,11 +494,12 @@ def leg_export():
         if not cols or cols - set(theme.values()) or not cols <= set(
                 re.findall(r"#[0-9A-Fa-f]{6}\b", tok)):
             bad.append("%s: colours outside tokens.css for its theme" % name)
-    if ex != F.export_figures({"phase4.json": (SD / "phase4.json")
-                               .read_text()}):
+    if ex != F.export_figures(_export_sd()):
         bad.append("export is not deterministic")
-    report("export", bad, "the chart-(d) light/dark pair: XML, role/title/"
-           "desc, no script or reference, under 60 KB, theme token colours")
+    report("export", bad, "chart (d), chart (a′) with external rows and "
+           "the P4-C spend panel as light/dark pairs: XML, role/title/"
+           "desc, no script or reference, under 60 KB, theme token "
+           "colours; an absent external unit refuses")
 
 
 def leg_figdrift():
@@ -497,6 +514,13 @@ def leg_figdrift():
                     (d / "shrinkage-light.svg").read_text().replace(
                         "<title", "<title data-x=\"1\"", 1))),
                 ("missing", lambda d: (d / "shrinkage-dark.svg").unlink()),
+                # R8.28 (DF-R8.20-1): the write-up's two new pairs
+                ("edited-external", lambda d: (
+                    d / "rates-p2-external-dark.svg").write_text((
+                        d / "rates-p2-external-dark.svg").read_text()
+                        .replace("(external)", "(hh)", 1))),
+                ("missing-spend", lambda d: (
+                    d / "spend-p4c-light.svg").unlink()),
                 ("stray", lambda d: (d / "hand-drawn-light.svg").write_text(
                     "<svg/>"))):
             d = Path(tmp) / name

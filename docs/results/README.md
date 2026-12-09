@@ -22,7 +22,10 @@ tables below list every record, and nothing here is outside-verified.
 
 The numbers behind these lines are on the site pages and in
 [status](../status.md#current-state), quoted from the site's generated
-sentences. The comparison with the external Hugging Face board is on the
+sentences. The [first-results write-up](YYYY-MM-DD-first-results.md)
+tells the whole story in one place, and
+[reproducing the results](../reproduce-results.md) shows how to check
+each number yourself. The comparison with the external Hugging Face board is on the
 site's [external reference page](https://stevevitali.github.io/HarnessHarness/external/),
 published from the external-reference record and the
 [gap-analysis record](../build/reports/2026-12-02-gap-analysis.json); it is
