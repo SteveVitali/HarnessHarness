@@ -11,7 +11,7 @@ summary, updated per release.
 
 ## [Unreleased]
 
-## [0.2.0] — 2026-12-08
+## [0.2.0] — 2026-12-09
 
 The first release since 0.1.0. It covers build rounds 5–8: the experiment
 runner and its isolation machinery, the published results site, a CLI that
