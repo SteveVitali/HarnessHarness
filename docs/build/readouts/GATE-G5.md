@@ -1,6 +1,6 @@
 # GATE-G5 readout — Round-3 discharge review
 
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 *Append-only. Each operator reading is a new dated block; never edit an earlier one.*
 
@@ -451,3 +451,7 @@ remain the operator's to merge.
 
 Signed by: the operator. Recorded by Devin (SWE-2) on the operator's verbatim instruction,
 which does not sign.
+
+## Correction — 2026-12-09T00:08:02Z (coordinator, Claude Code orchestrator session)
+
+This readout's Status line still read PENDING, though the operator's reading 1 above and the LEDGER GATE DECISIONS row of 2026-10-16 record **PASSED** (operator verbatim "passed, proceed", Devin CLI session, received 2026-10-16T19:54Z). The Status line is synced to that recorded decision; no decision changes. Found by R8.26 (DF-R8.25-1's rule reads this line). Operator ruling to correct it: GATE DECISIONS 2026-12-09T00:07:24Z ("Note G5; H22 follow-up (Recommended)"). The agent does not sign.
