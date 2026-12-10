@@ -18,7 +18,7 @@
 projectStatus: IN_PROGRESS
 nextTicket: R8.32
 lastCompleted:   HUMAN-H23
-blockedOn:       (none)
+blockedOn:       R8.32 L-4 claims trace fail{untraced} at launch commit 078b5153: 159 untraced numerals (101 site, 58 reader docs; DF-R8.12-1 unbound); needs operator ruling (bind + new launch commit)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T06:23:07Z
+updatedAt:       2026-12-10T06:28:03Z
 ```
 
 ## OPEN FINDINGS
@@ -1948,3 +1948,4 @@ updatedAt:       2026-12-10T06:23:07Z
 - 2026-12-10T06:20:46Z · **R8.31 close confirmed (coordinator, §2.3).** PR #488 head 3b3dc309 (ci: pass #488@34687b6; records-head run in progress at the check); CURRENT STATE nextTicket HUMAN-H23, lastCompleted R8.31; BUILD_INDEX row 381; ADR-0488; CI replay at b05c426f 40 of 42 steps green (cargo-deny not installed, S2 spike dispatch-only), Test first attempt 4,933 passed 0 failed; validators 0 violations (history range e43b371c..HEAD clean); guard at close PASS route HOLD — human HUMAN-H23 pending (worker run); replay clone removed (17.5 GiB). Operator 2026-12-10T06:20:25Z: FAQ wording to DOC8.1; allow-file reading accepted; #488 to the poller as the HUMAN-H23 merge. The R8.30–R8.31 pre-authorization (2026-12-09T17:24:28Z) is spent.
 
 - 2026-12-10T06:23:07Z · **HUMAN-H23 DONE** (merge checkpoint 2, launch candidate). Operator 2026-12-10T06:22:43Z: "Confirm H23 done (Recommended)"; agent-drafted block c4e0720e55f4 confirmed. #488 merged by the poller as 078b5153 at head 3b3dc309 (2026-12-10T06:20:44Z); launch-commit candidate 078b515329cd06940238f43c238b42198d736cfb; main since H22 is merge commits only (#474, #484 to #488); Pages run 48486593738 (push) success. Readout docs/build/readouts/HUMAN-H23.md Status DONE. R8.32 pre-authorized (2026-12-10T06:22:43Z); chainTip → claude/harnessharness-r8.32.
+- 2026-12-10T06:28:03Z — R8.32 blocked — claude/harnessharness-r8.32 · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32 @ 4cde5a6e · launch commit 078b5153 · check-claims-trace.sh at 078b5153 (clean --shared clone): exit 1, verdict fail{untraced}, 384 numerals, 25 surfaces, 159 untraced (site 101: /phase-1/ and its 30 trial pages, /spend/, /phase-4/, /phase-2/fp/, /external/, /archive/; reader docs 58: results/README 18, tutorial 10, concepts 9, style 8, how-experiments-work 7, glossary 3, status 2, getting-started 1); record docs/build/reports/launch/2026-12-10-claims-trace-078b5153.json (sha256 8036c619…, --verify-record valid) · L-4 and AC-14 (REQ-LE-121 verify leg) are blocking and not waivable; binding needs public-surface changes outside this contract (2026-12-01 ruling: surface owners) and a new merged-main launch commit · stopped at the first blocking failure per the dispatch brief: battery, mirror gitleaks, cold readers, deploy, security and release re-reads and the GATE-G45 draft not run · **Deferrals:** none opened or closed (DF-R8.12-1 stays OPEN) · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
