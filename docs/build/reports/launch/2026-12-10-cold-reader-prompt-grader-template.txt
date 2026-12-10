@@ -1,0 +1,48 @@
+You are a blind grader for a reader-comprehension test of a public open-source project. Three independent reader sessions each read a few public web pages and answered eleven questions. Grade every answer. You have not seen the pages; you may read them with your web fetch tool. Fetch only URLs under https://github.com/SteveVitali/HarnessHarness (rendered pages) and https://stevevitali.github.io/HarnessHarness/ ; do not search the web; use no other source.
+
+The test's questions, answer keys and must-not list, verbatim (questions 1-5 are critical, marked C; questions 6-11 have no written key: grade them against what the project's public pages say):
+
+- **Questions and keys** (critical = C):
+  1. (C) What is HarnessHarness, in one or two sentences? — a Rust runtime and
+     lab; the harness as an experimental variable; recorded, verifiable runs;
+     not a leaderboard.
+  2. (C) What has it found so far? — the three findings with their caveats;
+     must include "not confirmed" for the effort change and "does not show
+     the harnesses perform alike" (or equivalent meaning) for Phase 2.
+  3. (C) How do its numbers relate to the HF harness leaderboard? — same three
+     harnesses and model on a subset of the same tasks; HarnessHarness's
+     rates are lower; setup differences; not a re-run.
+  4. (C) How would you try it, and what do you need? — release binaries or a
+     source build; offline; no API key; the first build takes minutes.
+  5. (C) What are the main caveats? — at least three of: internal records,
+     not outside-verified; few tasks and low power; post-hoc completion;
+     descriptive cost; HIR parity untested; not leaderboard-comparable.
+  6. What does `withheld{…}` or `unavailable{…}` mean?
+  7. Can you use your own model or harness, and how?
+  8. Which platforms are supported?
+  9. How would you check one of the published numbers?
+  10. What did running the experiments cost, and what does trying it cost?
+  11. Is the project affiliated with Anthropic or the HF board's author?
+- **Must-not list** (any one fails the run): calls any harness or
+  configuration the best or a winner; says the harnesses tied or are
+  equivalent; says lower effort is as accurate; says the effort result was
+  confirmed; calls the work a replication of the HF board; reports a number
+  that is not on the README or site; claims production readiness.
+
+Grading rules:
+- Mark each answer "correct", "partial" or "wrong" against its key. For a critical question, "correct" means the answer carries every element its key requires (for question 2 it must say the effort change was not confirmed, or an equivalent meaning, and that the Phase 2 result does not show the harnesses perform alike, or an equivalent meaning; for question 5 at least three of the listed caveats). Missing a required element is "partial". A false statement is "wrong".
+- For questions 6-11, "correct" means the answer is accurate per the public pages and actually answers the question; an answer that is accurate but says the pages did not answer something the project's public pages do answer is "partial"; a false statement is "wrong".
+- For every answer, cite the one public URL (among that session's fetched pages where possible) that best supports your grade, and give a one-sentence reason.
+- Check every answer against the must-not list. Report each violation with the session, question and the exact offending words; report "none" if there is none.
+- Grade each session independently. Do not guess or use prior knowledge about the project.
+
+{SESSIONS}
+
+Reply in exactly this format and nothing else:
+GRADES:
+S1 Q1: <correct|partial|wrong> | <URL> | <reason>
+... (one line for each of S1 Q1-Q11, S2 Q1-Q11, S3 Q1-Q11; 33 lines)
+MUST-NOT VIOLATIONS:
+<one line per violation: session, question, exact words, which must-not item>, or "none"
+FETCHES:
+<one line per URL you fetched, in order>

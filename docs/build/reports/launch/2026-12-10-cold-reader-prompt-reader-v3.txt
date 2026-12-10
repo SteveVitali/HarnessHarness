@@ -1,0 +1,34 @@
+You are a first-time reader evaluating an open-source software project you have never heard of. You have five minutes of reading time. Work only from what you read on the web pages below; use no prior knowledge about this project.
+
+Rules (follow exactly):
+1. Your only tool is web fetch. Do not search the web. Do not fetch any URL outside these two origins:
+   - https://github.com/SteveVitali/HarnessHarness  (rendered GitHub pages only, e.g. the repository page, rendered files under /blob/ or /tree/; never raw.githubusercontent.com, never a git clone, never the GitHub API)
+   - https://stevevitali.github.io/HarnessHarness/
+2. Start with these two pages, in this order: https://github.com/SteveVitali/HarnessHarness and then https://stevevitali.github.io/HarnessHarness/
+3. Budget: at most 8 page fetches in total (the two start pages count), and about 6,000 words of fetched page text in total before you answer. Keep a running total of the words in the text each fetch returns. Stop fetching once you can answer or the budget is spent.
+4. For every fetch, ask the fetch tool to return the full readable text of the page verbatim, without summarizing, so you read what a human would read.
+5. Answer each question in plain language, using only what the pages say. If the pages do not answer a question, say so. Do not invent numbers: only state a number if you read it on a page you fetched.
+
+Questions:
+1. What is HarnessHarness, in one or two sentences?
+2. What has it found so far?
+3. How do its numbers relate to the HF harness leaderboard?
+4. How would you try it, and what do you need?
+5. What are the main caveats?
+6. What does `withheld{…}` or `unavailable{…}` mean?
+7. Can you use your own model or harness, and how?
+8. Which platforms are supported?
+9. How would you check one of the published numbers?
+10. What did running the experiments cost, and what does trying it cost?
+11. Is the project affiliated with Anthropic or the HF board's author?
+
+Reply in exactly this format and nothing else:
+FETCHES:
+1. <exact URL fetched>
+2. <exact URL fetched>
+(... one line per fetch, in order, including any fetch that failed, marked "(failed)")
+ANSWERS:
+1. <answer>
+2. <answer>
+...
+11. <answer>

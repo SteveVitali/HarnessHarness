@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32
+nextTicket: R8.31b
 lastCompleted:   HUMAN-H29
-blockedOn:       R8.32 L-5 cold-reader fail at launch commit 4c5ccd9c (round 1 of 3: critical Q2 partial in all 3 valid sessions); needs operator ruling (docs fix + new launch commit, or instrument); RV-24 cwd question
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T18:54:57Z
+updatedAt:       2026-12-10T19:06:59Z
 ```
 
 ## OPEN FINDINGS
@@ -1978,3 +1978,5 @@ updatedAt:       2026-12-10T18:54:57Z
 - 2026-12-10T17:28:55Z — R8.32 blocked (second attempt) — claude/harnessharness-r8.32b · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32b @ 66bab92e · launch commit 4c5ccd9c (HUMAN-H29) · L-4 pass: check-claims-trace.sh at 4c5ccd9c (clean --shared clone) exit 0, 256 numerals, 25 surfaces, every leg 0 (record docs/build/reports/launch/2026-12-10-claims-trace-4c5ccd9c.json, --verify-record valid) · deploy verified at 4c5ccd9c (96 files, 0 mismatches, Pages run 48599166034; docs/build/reports/site/2026-12-10-deploy-verify-4c5ccd9c.json) · mirror gitleaks full history rc 0, 2,373 commits, no leaks (docs/build/reports/launch/2026-12-10-mirror-gitleaks-4c5ccd9c.json) · L-5 fail: cold readers (Claude Code web-fetch sub-agents, claude-opus-5-5) round 0 void on budget (3), round 1 valid (3) and failed: blind grader marks critical Q2 partial in all three (Phase 2 answer omits does-not-show-perform-alike), S2 Q5 partial, others correct 2, 3, 3 of 6, must-not none; record docs/build/reports/launch/2026-12-10-cold-reader.json, failed round 1 of 3 · critical failures cannot be waived; D7.1 routes a failure to a docs fix and re-run with new sessions, outside this contract and needing a new launch commit · stopped at the first blocking failure per the dispatch brief: battery, CI replay, other security and release re-reads, reader-docs, S-8, GH-5 and the GATE-G45 draft not run · **Deferrals:** DF-R8.12-1 DONE (passing record at 4c5ccd9c); none opened · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-10T18:54:57Z · Operator 2026-12-10T18:54:40Z: R8.32 L-5 round 1 fail answered by a scoped docs-fix insert (planning only) and a round 2 at the next launch commit; RV-24 met by a fetch-only manifest; the next R8.32 attempt measures every item. R8.32 pre-authorization of 2026-12-10T17:00:45Z voided by the insert. blockedOn stays until the insert lands in the manifest.
+
+- 2026-12-10T19:06:59Z — R8.31b and HUMAN-H30 inserted — branch claude/harnessharness-r8.32b (head eac655c3 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator ruling of 2026-12-10T18:54:40Z (Docs-fix row + new round, Recommended; planning only), with the same-time rulings on RV-24 (fetch-only meets intent) and the next R8.32 attempt (measure everything): row 382c R8.31b puts the Phase 2 caveat into the registered Phase 2 title (or a registered copy field rendered with that card) that the README findings block and the site home share, pinned by a check with a mutation case, and answers questions 6, 7, 8 and 10 on a start page by true, sourced statements (spend total on the home only through spend.total@1); no registered sentence, key, question or prompt changed; start pages grow at most 100 fetched-equivalent words (Q1); no reader or grader run; row 382d HUMAN-H30 is merge checkpoint 2c (HUMAN-H23's exit cell applied to the stack through R8.31b; new launch-commit candidate and Pages run) · fixed prompts committed: docs/build/reports/launch/2026-12-10-cold-reader-prompt-reader-v3.txt (sha256 aaafbd07…) and 2026-12-10-cold-reader-prompt-grader-template.txt (sha256 057a5a48…), with sidecars · proposed S (about 200–450 lines), CI full, $0, owns no REQ-L id · Phase-4 review revise (0 blocker, 3 major, 7 minor, 4 nit, all accepted): docs/build/planning/2026-12-10_R8.31b-insert-review.md · dated note on contract 383 (chain order; round 2 of 3 at the HUMAN-H30 candidate with new sessions and a new record file; fixed prompts verbatim; round 1's validity rule; RV-24 as a deviation by ruling; measure every item, draft nothing as passed; non-critical-only shortfall to the operator) · open for the operator: Q1 (word budget) and the R8.31b dispatch answer · blockedOn cleared (the ruling is in the manifest); nextTicket R8.32 → R8.31b; chainTip unchanged; no gate decision changed; nothing dispatched.
