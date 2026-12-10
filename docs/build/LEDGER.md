@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.31a
-lastCompleted:   HUMAN-H23
+nextTicket: HUMAN-H29
+lastCompleted:   R8.31a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T07:40:13Z
+updatedAt:       2026-12-10T09:44:46Z
 ```
 
 ## OPEN FINDINGS
@@ -1958,3 +1958,5 @@ updatedAt:       2026-12-10T07:40:13Z
 - 2026-12-10T07:28:43Z — R8.31a and HUMAN-H29 inserted — branch claude/harnessharness-r8.32 (head 72babc62 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator ruling of 2026-12-10T07:03:06Z (Insert a fix row, Recommended; planning only): row 382a R8.31a binds the 159 numerals untraced at launch candidate 078b5153 (101 site by a recomputed generated region or a registered label, 58 reader docs by claim markers or NR rows citing committed dated records), strict, no exemption, no L-4 change, check-claims-trace.sh --head reads pass at its final commit; row 382b HUMAN-H29 is merge checkpoint 2b (HUMAN-H23's exit cell applied to the stack through R8.31a; new launch-commit candidate and Pages run) · proposed M (about 700–1,200 lines), CI full, $0, owns no REQ-L id · Phase-4 review revise (1 blocker, 4 major, 7 minor, 3 nit, all accepted): docs/build/planning/2026-12-10_R8.31a-insert-review.md · dated notes on contract 383 and DF-R8.12-1 (row stays OPEN; exit with R8.32 at the HUMAN-H29 candidate) · Q1 (reader-doc rewording) and the R8.31a dispatch answer for the operator · blockedOn cleared (the ruling is in the manifest); nextTicket R8.32 → R8.31a; chainTip unchanged; no gate decision changed; nothing dispatched.
 
 - 2026-12-10T07:40:13Z · Operator 2026-12-10T07:39:55Z: R8.31a Q1 = A narrowed (reword out only; no tokenizer-dodging forms); R8.31a pre-authorized (R8.31a only). The R8.32 branch claude/harnessharness-r8.32 (pushed at 29ad7cec, no PR) holds the blocked R8.32 records, the ruling and the insert; chainTip → claude/harnessharness-r8.31a from here.
+
+- 2026-12-10T09:44:46Z — R8.31a done — claude/harnessharness-r8.31a · PR #489 (carries every commit since 3b3dc309: coordinator 46680111, d0a68a9c, 4cde5a6e, 72babc62, d3ceff8e; R8.32 blocked records acd6bb66, 29ad7cec; insert fe28ab46) · base d3ceff8e · code 56598b26 and 28c99274, trace record c8f3d76 · the 159 numerals untraced at 078b5153 bound: G 66 (phase-1, tasks, marker reasons, external level, archive gate rows, spend on the usd-log axis; site-data via build.py --emit), L 35 (T3_BOUND_LABEL, HH_ATTEMPT_1_LABEL, BILLING_BOUND_LABEL, BOUND_10_HEADING_LABEL), M 3, N 28 (NR-12 to NR-31; records 2026-12-10-crate-count.json and 2026-12-10-reader-limits.json by scripts/launch/claims-records.py), X 27 (concepts, glossary ppm, style, tutorial; Q1 narrowed); check-site leg 6 D-6 recompute added; NR-04 re-pinned, value unchanged; ADR-0489 · **Verify:** check-claims-trace --head at 28c99274 exit 0 pass, 11 legs 0, 256 rows, 25 surfaces, complete, clean, --verify-record valid (record docs/build/reports/launch/2026-12-10-claims-trace-28c99274.json); reconciliation 159 of 159 (G 66, L 35, M 3, N 28, X 27); test-check-site 150 existing + 61 R8.31a cases OK; test-check-claims-trace 42 R8.31a lines OK; test_claims r831a leg OK; checker-only replay at base 159 untraced; docs battery 25 of 25 both modes; AC-4 and AC-5 diffs empty; 710 source and test lines; CI replay at 28c99274 20 steps exit 0 (Build included), Test and later skipped(disk-headroom) at 7.5 GiB, cargo-deny and dispatch-only spike not run; PR CI Test ubuntu 4,939 passed, macos 4,933 passed, 0 failed · **Deferrals:** none opened or closed; DF-R8.12-1 dated OPEN note (stays OPEN) · **Deviations:** existing self-test case (r88-c) re-seated on the spend label builder (same leg and intent); ci-boundary exit 5 without a BUILD_INDEX row, re-run with --pr 489 · chainTip claude/harnessharness-r8.31a · next → HUMAN-H29 · ci: pass #489@c8f3d76 (gitleaks (full history + PR diff) 48509760463; build · test · fmt · drift (ubuntu-latest) 48509760463; build · test · fmt · drift (macos-latest) 48509760463; cargo-deny (licenses · advisories · bans · sources) 48509760463) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
