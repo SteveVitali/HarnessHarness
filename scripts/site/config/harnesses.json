@@ -39,6 +39,9 @@
     "6": {"monogram": "R6", "name": "Round 6"},
     "7": {"monogram": "R7", "name": "Round 7"},
     "program": {"monogram": "PT", "name": "program total"},
-    "envelope": {"monogram": "EN", "name": "authorized envelope"}
+    "envelope": {"monogram": "EN", "name": "authorized envelope"},
+    "parity-t3": {"monogram": "T3", "name": "parity tranche 3"},
+    "s4-repairs": {"monogram": "RE", "name": "s4-30slot-repairs"},
+    "study-r559": {"monogram": "SR", "name": "study report (R5.59 fold)"}
   }
 }

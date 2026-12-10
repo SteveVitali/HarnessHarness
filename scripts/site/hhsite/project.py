@@ -351,6 +351,11 @@ def phase1(inputs):
         "discordances": discordances,
         "dispositions": {
             "repairs_epoch": disposition_counts,
+            # R8.31a (ADR-0489): the repairs epoch's own counts, cited
+            "repairs_counts": {k: _v(repairs, "/counts/%s" % k, "count")
+                               for k in ("executed", "failed",
+                                         "inconclusive", "receipt_resolved",
+                                         "receipt_unresolved")},
             "study": {
                 "disposition": _t(study, "/disposition"),
                 "s1_unmet": _flag(study, "/s1_unmet"),
@@ -361,6 +366,9 @@ def phase1(inputs):
         },
         "estimator_outcomes": {
             "descriptive_bounds": ladders,
+            # R8.31a (ADR-0489): the floors the packet states, cited
+            "floors": _maybe(est, "/floors", lambda i_, p: [
+                _t(i_, "%s/%d" % (p, n)) for n in range(len(i_.resolve(p)))]),
             "kl_equivalence": kl,
             "parity_admission": admissions,
         },
@@ -1173,6 +1181,9 @@ def _tree(inp, ptr):
     raw, src = field(inp, ptr)
     if _is_marker(raw):
         out = _absent_of(raw)
+        if isinstance(raw.get("reason"), str):  # R8.31a (ADR-0489): the
+            # reason as a cited text span — its numerals are the packet's
+            out["reason_text"] = _t(inp, "%s/reason" % ptr)
         for k in sorted(raw):
             if k != "state" and k not in out:
                 out[k] = _tree(inp, "%s/%s" % (ptr, _esc(k)))

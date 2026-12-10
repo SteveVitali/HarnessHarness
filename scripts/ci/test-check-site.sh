@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) and R8.22b's (r822b-a)…(r822b-h) on its named leg; the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) and R8.22b's (r822b-a)…(r822b-h) on its named leg, R8.31a's provenance table (one case per generated binding); the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
@@ -239,15 +239,18 @@ PY
 expect_leg "links" "(r88-b) blob/unavailable{no .git}/ link" "$D"
 
 # (r88-c) R8.8 REQ-LB-011: reinserting the 844f199d spend label — markup
-# passed into _val_table's escaping key — fails the hygiene leg.
+# passed into the spend table's escaping row label — fails the hygiene
+# leg. (R8.31a, ADR-0489: the spend table moved from _val_table to the
+# chart kit's figure table, whose row labels _spend_names builds; the
+# case follows the label to its new escaping site.)
 D=$(seed mut-r88c)
 python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = 'rows.append(("%s — model" % e["name"], _span(e["usd"])))'
+old = 'return [("%s — %s" % (o, lab.split(" ", 1)[1]), c)'
 assert t.count(old) == 1
 open(p, "w").write(t.replace(
-    old, 'rows.append(("<b>%s</b> — model" % e["name"], _span(e["usd"])))'))
+    old, 'return [("<b>%s</b> — %s" % (o, lab.split(" ", 1)[1]), c)'))
 PY
 expect_leg "hygiene" "(r88-c) escaped <b> spend label" "$D"
 
@@ -1200,6 +1203,149 @@ expect_leg "meta" "(r822b-g, public) spend/ with a lastmod while spend is not li
 K=$(seed r822b-h units)
 pmut "$K/scripts/site/fixtures/specimen.json" '"point": {"v": 820000,' '"point": {"v": 840000,'
 expect_leg "hygiene" "(r822b-h, public) a retired-specimen value equal to a live external value" --profile public "$K"
+
+# R8.31a (ADR-0489; REQ-LA-001): each numeral the claims trace reads as
+# generated is recomputed — the built public site passes, and changing one
+# displayed value in a copy fails provenance (leg 6 or the chart audit)
+# naming that page; at most seven cases per run (the leg prints eight)
+R831A=$(python3 - "$ROOT" "$CHK" "$TMP/r831a" <<'PY'
+import re, shutil, subprocess, sys
+from pathlib import Path
+root, chk, base = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+subprocess.run([sys.executable, root + "/scripts/site/build.py", "--out",
+                str(base / "site"), "--profile", "public"], check=True,
+               capture_output=True)
+P1, TK, SP = "phase-1/index.html", "phase-1/tasks/index.html", "spend/index.html"
+P2, P2T, P4 = "phase-2/fp/index.html", "phase-2/fp/tasks/index.html", "phase-4/index.html"
+AR = "archive/phase-2-2026-%s/index.html"
+XC, ES = "p1-surface-xcheck.json#/bases/", "p1-estimators.json#/"
+T3, RP = "parity-tranche-3.json#/", "phase1-execution-surface-replay.md#/bounds/"
+FP2 = "p2-fp-frozen.json#/harnesses/%s/cost/per_trial/interval/reason"
+FP4 = "p4-fp-frozen.json#/harnesses/%s"
+TICKS = r"fig-spend.*axis ticks"
+# One case per numeral the run ledger's disposition table binds by G (its
+# row numbers): (rows, page, anchor, nth anchor, old, new). The first
+# `old` after the nth `anchor` (a data-src pointer, or a figure id)
+# changes. Where one cited span now carries several base numerals, the
+# rows share its case.
+CASES = [
+ ("59", AR % "11-19", "#/gate_row", 0, "ruling 3", "ruling 4"),
+ ("60", AR % "11-20", "#/gate_row", 0, "ruling 3", "ruling 4"),
+ ("61", AR % "11-20-flip", "#/gate_row", 0, "ruling 3", "ruling 4"),
+ ("62", "external/index.html", 'id="fig-gap-p2-10', 0, ">95%<", ">90%<"),
+ ("63", "external/index.html", 'id="fig-gap-p4-c-37', 0, ">95%<", ">90%<"),
+ ("64", P1, T3 + "endpoint", 0, "N=30", "N=31"),
+ ("66,68", P1, ES + "descriptive_bounds/0/bounds/0/plus", 0, "— 0–", "— 1–"),
+ ("67,69", P1, ES + "descriptive_bounds/0/bounds/0/plus", 0, "12%<", "13%<"),
+ ("70", P1, T3 + "counts/n_pairs", 0, ">30<", ">31<"),
+ ("71,72", P1, RP + "1", 0, "(R=1)", "(R=2)"),
+ ("73", P1, ES + "descriptive_bounds/0/bounds/0/eta_ppm", 0, ">2.5000%<", ">2.6000%<"),
+ ("74", P1, T3 + "counts/n_pairs", 1, ">30<", ">29<"),
+ ("75", P1, XC + "A/tasks", 0, ">16<", ">17<"),
+ ("76", P1, XC + "B/tasks", 0, ">30<", ">33<"),
+ ("77", P1, XC + "C/records", 0, ">300<", ">301<"),
+ ("78,79,80", P1, XC + "A/rule", 0, "attempt 1", "attempt 2"),
+ ("81", P1, ES + "floors/2", 0, "25000 ppm", "25001 ppm"),
+ ("82", P1, ES + "floors/2", 0, "12500 ppm", "12501 ppm"),
+ ("83", P1, ES + "floors/1", 0, "R = 1", "R = 2"),
+ ("84", P1, ES + "parity_admission/2/rung", 0, "T = 30", "T = 31"),
+ ("85", P1, ES + "descriptive_bounds/0/label", 0, "N=30", "N=32"),
+ ("86", P1, ES + "descriptive_bounds/0/bounds/0/eta_ppm", 1, ">2.5000%<", ">2.7000%<"),
+ ("87", P1, ES + "descriptive_bounds/0/bounds/1/eta_ppm", 0, ">1.2500%<", ">1.3500%<"),
+ ("88", P1, ES + "descriptive_bounds/1/label", 0, "4 build", "5 build"),
+ ("89", P1, ES + "descriptive_bounds/1/bounds/0/eta_ppm", 0, ">2.5000%<", ">2.8000%<"),
+ ("90", P1, ES + "descriptive_bounds/1/bounds/1/eta_ppm", 0, ">1.2500%<", ">1.4500%<"),
+ ("91", P1, ES + "descriptive_bounds/2/label", 0, "N=16", "N=15"),
+ ("92", P1, ES + "descriptive_bounds/2/bounds/0/eta_ppm", 0, ">2.5000%<", ">2.9000%<"),
+ ("93", P1, ES + "descriptive_bounds/2/bounds/1/eta_ppm", 0, ">1.2500%<", ">1.5500%<"),
+ ("94", P1, ES + "descriptive_bounds/3/label", 0, "the 26", "the 27"),
+ ("95", P1, ES + "descriptive_bounds/3/bounds/0/eta_ppm", 0, ">2.5000%<", ">3.0000%<"),
+ ("96", P1, ES + "descriptive_bounds/3/bounds/1/eta_ppm", 0, ">1.2500%<", ">1.6500%<"),
+ ("97", P1, RP + "6", 0, "is 0 by", "is 1 by"),
+ ("98", P1, "counts/receipt_resolved", 0, ">20<", ">21<"),
+ ("99", P1, "counts/receipt_unresolved", 0, ">10<", ">11<"),
+ ("100", P1, "counts/inconclusive", 0, ">0<", ">2<"),
+ ("101", P1, "counts/failed", 0, ">0<", ">3<"),
+ ("102", TK, XC + "A/tasks", 0, ">16<", ">18<"),
+ ("103", TK, T3 + "counts/n_pairs", 0, ">30<", ">34<"),
+ ("105", TK, T3 + "counts/n_pairs", 1, ">30<", ">32<"),
+ ("107", TK, T3 + "counts/n_pairs", 2, ">30<", ">35<"),
+ ("108", TK, RP + "1", 0, "(R=1)", "(R=3)"),
+ ("109", TK, XC + "A/tasks", 1, ">16<", ">19<"),
+ ("110", TK, XC + "B/tasks", 0, ">30<", ">36<"),
+ ("141", P2, FP2 % "claude-code", 0, "over 50", "over 51"),
+ ("142", P2, FP2 % "mini-swe-agent", 0, "over 50", "over 51"),
+ ("143", P2, FP2 % "pi", 0, "over 50", "over 51"),
+ ("144", P2T, FP2 % "claude-code", 0, "over 50", "over 51"),
+ ("145", P2T, FP2 % "mini-swe-agent", 0, "over 50", "over 51"),
+ ("146", P2T, FP2 % "pi", 0, "over 50", "over 51"),
+ ("147", P4, "", 0, "carries 5 unresolved", "carries 6 unresolved"),
+ ("148", P4, "", 1, "carries 5 unresolved", "carries 6 unresolved"),
+ ("149", P4, FP4 % "hh_native/cost/per_trial", 0, "over 50", "over 51"),
+ ("150", P4, "", 0, "carries 1 unresolved", "carries 2 unresolved"),
+ ("151", P4, "", 1, "carries 1 unresolved", "carries 2 unresolved"),
+ ("152", P4, "", 0, "u=1<", "u=2<"),
+ ("153", SP, T3 + "cost_usd", 0, ">$0.000<", ">$1.000<"),
+ ("156", SP, "s4-30slot-repairs.json#/costs/usd", 0, ">$0.000<", ">$2.000<"),
+ ("154", SP, "", 0, ">$0.010<", ">$0.020<"),
+ ("155", SP, "", 0, ">$1.00<", ">$2.00<"),
+ ("159", SP, "", 0, ">0.47<", ">0.48<"),
+]
+def run(site):
+    r = subprocess.run(["bash", chk, "--profile", "public", root, str(site)],
+                       capture_output=True, text=True)
+    return r.returncode, [l for l in r.stderr.splitlines() + r.stdout.splitlines()
+                          if l.startswith("check-site: FAIL [provenance]")]
+rc, _ = run(base / "site")
+print("%s r831a clean public build → rc %d" % ("ok " if rc == 0 else "BAD", rc))
+plan = []  # (case, position, the FAIL-line key)
+for c in CASES:
+    rows, page, anchor, nth, old, new = c
+    t = (base / "site" / page).read_text()
+    i, j = -1, 0
+    for _ in range(nth + 1):  # the nth anchor (or the nth `old` alone)
+        i = t.find(anchor or old, i + 1)
+    j = t.find(old, i) if i >= 0 else -1
+    if j < 0:
+        print("BAD r831a row %s: %r after anchor %r (%d) not in %s"
+              % (rows, old, anchor, nth, page)); continue
+    if "$0.0" in old and not anchor or "$1.00" in old:
+        key = TICKS
+    elif old == ">0.47<":
+        key = re.escape(page) + r": displayed '0\.48' is not D-6"
+    else:  # the leg names the cited source of the span holding `old`
+        k = t.rfind(' data-src="', 0, j)
+        key = re.escape(page) + r": .*\(%s\)" % re.escape(
+            t[k + 11:t.index('"', k + 11)])
+    plan.append((c, j, key))
+groups = []  # ≤ 7 per run (the leg prints eight), one case per key
+for c, j, key in plan:
+    g = next((g for g in groups if len(g) < 7
+              and all(k != key for _c, _j, k in g)), None)
+    if g is None:
+        g = []; groups.append(g)
+    g.append((c, j, key))
+for n, g in enumerate(groups):
+    site = base / ("m%d" % n)
+    shutil.copytree(base / "site", site)
+    for c, j, key in sorted(g, key=lambda x: -x[1]):  # last first
+        f = site / c[1]; t = f.read_text()
+        f.write_text(t[:j] + c[5] + t[j + len(c[4]):])
+    rc, lines = run(site)
+    for (rows, page, _a, _n, old, new), _j, key in g:
+        hit = [l for l in lines if re.search(key, l)]
+        print("%s r831a (disposition row %s) %s: %r → %r → provenance%s" % (
+            "ok " if rc and hit else "BAD", rows, page, old, new,
+            "" if hit else " line absent (rc %d): %r" % (rc, lines)))
+    shutil.rmtree(site)
+PY
+)
+while IFS= read -r line; do
+  case "$line" in
+    "ok "*) say "${line#ok }" ;;
+    *) bad "$line" ;;
+  esac
+done <<<"$R831A"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"

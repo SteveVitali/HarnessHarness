@@ -17,6 +17,16 @@ import re
 
 ESC = lambda s: html.escape(str(s), quote=True)
 
+
+class Markup(str):
+    """R8.31a (ADR-0489): generator-built HTML (cited spans) passed where a
+    figure envelope otherwise escapes plain text — never packet text."""
+
+
+def esc(s):
+    """ESC, except a Markup value, which is already HTML."""
+    return s if isinstance(s, Markup) else ESC(s)
+
 GLYPH_SPRITE = "assets/glyphs.svg"
 
 STATUS_TOKENS = frozenset(
@@ -88,7 +98,7 @@ def stamp_legend(kinds=None):
 
 # ── needle readout (interval-first; never a bar from zero) ─────────────
 def interval_svg(lo, point, hi, domain=(0, 100), separated=True,
-                 label="", width=220, height=20):
+                 label="", width=220, height=20, title=None):
     """Interval rule with 6px caps + a needle point tick. An unseparated
     interval is an outline (two hairlines) — 'no claim' visible without
     colour. Values are caller-supplied (packet or fixture); this draws,
@@ -121,7 +131,8 @@ def interval_svg(lo, point, hi, domain=(0, 100), separated=True,
     parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
                  'stroke="var(--needle)" stroke-width="2" class="glyph-needle"/>'
                  % (x(point), y - 6, x(point), y + 6))
-    parts.append('</g><title>%s</title></svg>' % ESC(label or "interval"))
+    parts.append('</g><title>%s</title></svg>'
+                 % ESC(title or label or "interval"))
     return "".join(parts)
 
 
@@ -284,7 +295,7 @@ def figure(fid, title, subtitle, chart, receipt, howto, table):
     method + level, population, exclusions, source) and an always-present
     data table — pre-rendered, readable without JavaScript."""
     rows = "".join('<div><dt>%s</dt><dd>%s</dd></div>'
-                   % (ESC(k), ESC(v)) for k, v in howto)
+                   % (ESC(k), esc(v)) for k, v in howto)
     return ('<figure class="fig" id="%s"><h3>%s</h3>'
             '<p class="subtitle">%s</p>'
             '<div class="figure-row"><div class="figure-body">%s'
@@ -292,7 +303,7 @@ def figure(fid, title, subtitle, chart, receipt, howto, table):
             '<dl>%s</dl></details>'
             '<div class="table-wrap">%s</div>'
             '</div>%s</div></figure>'
-            % (ESC(fid), ESC(title), ESC(subtitle), chart, rows, table,
+            % (ESC(fid), esc(title), esc(subtitle), chart, rows, table,
                receipt_rail(receipt)))
 
 

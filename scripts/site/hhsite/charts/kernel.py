@@ -196,6 +196,15 @@ def _row(row, axis, r, top, track):
     for (t, c, a), wi in zip(vals, ws):
         out.append(_text(c, vx, vy, t, a))
         vx = vx + wi + gap
+    if row.get("below_floor"):  # R8.31a (ADR-0489): a recorded value
+        # under a log axis's floor is stated beside its note, never drawn
+        a = axes.AXES[axis]
+        if a["scale"] != "log" or row["point"]["v"] >= a["lo"]:
+            raise GuardError("below_floor on a value the %s axis draws"
+                             % axis)
+        out.append(_text("ck-note", x0, y_trk + 40,
+                         row.get("note_text", NO_INTERVAL)))
+        return "".join(sel(grew) + out), grew
     p = row["point"]
     exs = row.get("extra", ())
     for e in [e for e in exs if e[0] in ("floor", "range")]:  # under all

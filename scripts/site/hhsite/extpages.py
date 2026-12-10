@@ -17,7 +17,7 @@ import json
 
 from . import meta, phasefigs, reader, sitekeys
 from .charts import envelope
-from .components import ESC, prov_attrs
+from .components import ESC, Markup, prov_attrs
 
 EXT_ROW = "(external)"
 SETS = (("P2-10", "phase 2's ten held-out tasks"),
@@ -304,6 +304,15 @@ GAP_KEYS = [("needle", "gap, external minus HH — descriptive; not "
             ("int-open", "two-stage bootstrap interval of the gap")]
 
 
+def _level(x, set_id):
+    """R8.31a (ADR-0489): the interval level the record states for the
+    set's first pair, a cited pct@0 numeral."""
+    g = [g for g in x["gap"]["pairs"] if _txt(g["set"]) == set_id][0]
+    return '<span class="num"%s data-fmt="pct@0">%s</span>' % (
+        prov_attrs(g["level"]["src"]),
+        ESC(sitekeys.PRESENTATIONS["pct@0"](g["level"])))
+
+
 def fig_gap(x, receipt, prefix):
     label = _txt(x["gap"]["label"])
     figs = [envelope.figure(
@@ -315,7 +324,9 @@ def fig_gap(x, receipt, prefix):
         gap_spec(x, set_id),
         (("estimand", "equal-task mean difference per pair, the external "
           "reference minus HH"),
-         ("interval", "two-stage bootstrap (tasks, then attempts), 95 %"),
+         ("interval", Markup(
+             "two-stage bootstrap (tasks, then attempts), %s"
+             % _level(x, set_id))),
          ("reading", label)),
         receipt, GAP_KEYS, ("pair", "gap", "interval"), "",
         after='<p class="ck-cap">%s</p>' % native(x["reference"])

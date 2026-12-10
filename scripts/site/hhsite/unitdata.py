@@ -224,7 +224,9 @@ def external(inputs):
     gaps = [dict(_keys(gap, "/gap/%d" % n, ("pair", "set", "gap_ppm")),
                  low=leaf(gap, "/gap/%d/interval/lo_ppm" % n),
                  high=leaf(gap, "/gap/%d/interval/hi_ppm" % n),
-                 kind=leaf(gap, "/gap/%d/interval/kind" % n))
+                 kind=leaf(gap, "/gap/%d/interval/kind" % n),
+                 # R8.31a (ADR-0489): the interval level the figure states
+                 level=leaf(gap, "/gap/%d/interval/level_ppm" % n))
             for n in range(len(gd["gap"]))]
     causes = []
     for n, c in enumerate(gd["causes"]):

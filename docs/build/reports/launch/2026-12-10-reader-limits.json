@@ -1,0 +1,17 @@
+{
+  "mermaid_ceiling": 25,
+  "producer": "scripts/launch/claims-records.py reader-limits",
+  "recorded_at": "2026-12-10T08:09:25Z",
+  "schema": "hh-reader-doc-limits/1",
+  "sources": {
+    "code": {
+      "names": [
+        "SVG_MAX",
+        "MERMAID_CEILING"
+      ],
+      "path": "scripts/readerdocs.py"
+    }
+  },
+  "svg_max_bytes": 61440,
+  "svg_max_kb": 60
+}

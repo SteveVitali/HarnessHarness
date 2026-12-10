@@ -9,6 +9,7 @@ phrase; REQ-LE-113) · site (decision 7, conditions) · census (REQ-LE-111)
 import ast
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -275,10 +276,76 @@ def leg_histpin():
     done("histpin", "one pin table; regions exempt only while intact")
 
 
+# R8.31a (ADR-0489): each new label, with another digit and bare, and
+# the records the new NR rows cite against their live sources
+R831A_LABELS = {"T3_BOUND_LABEL": ("bound 1", "bound 2"),
+                "HH_ATTEMPT_1_LABEL": ("attempt 1", "attempt 2"),
+                "BILLING_BOUND_LABEL": ("bound 10", "bound 11"),
+                "BOUND_10_HEADING_LABEL": ("Bound 10", "Bound 11")}
+NR04_TITLE = "Execution-surface replay record — phase 1 (TB-core 0.1.1, $0 oracle)"
+
+
+def _manifests():
+    """(name, published) per workspace member, read from the manifests
+    with the stdlib only (CI's first python3 may predate tomllib)."""
+    ws = (ROOT / "Cargo.toml").read_text()
+    block = re.search(r"^members\s*=\s*\[(.*?)\]", ws, re.S | re.M).group(1)
+    out = []
+    for m in re.findall(r'"([^"]+)"', re.sub(r"#.*", "", block)):
+        pkg = re.search(r"^\[package\]\s*$(.*?)(?=^\[|\Z)", (
+            ROOT / m / "Cargo.toml").read_text(), re.S | re.M).group(1)
+        out.append((re.search(r'^name\s*=\s*"([^"]+)"', pkg, re.M).group(1),
+                    not re.search(r"^publish\s*=\s*false", pkg, re.M)))
+    return out
+
+
+def leg_r831a():
+    from hhsite import sitepages as SP
+    lex = json.loads((ROOT / "scripts/claims-lexicon.json").read_text())
+    labels = [v for k, v in vars(SP).items() if k.endswith("_LABEL")
+              and isinstance(v, str)] + [e.get("label", "") for e in lex.get(
+                  "site_required", {}).get("entries", [])]
+
+    def untraced(html):
+        au = T.Audit.__new__(T.Audit)
+        au.findings, au.rows = [], []
+        au.html_surface("s", html, labels)
+        return [r["token"] for r in au.rows]
+    for name, (part, other) in R831A_LABELS.items():
+        lab = getattr(SP, name)
+        num = part.split()[-1]
+        check("r831a", untraced("<p>%s</p>" % lab) == [] and untraced(
+            "<p>%s</p>" % lab.replace(part, other)) == [other.split()[-1]]
+            and untraced("<p>%s</p>" % num) == [num], "%s %r: masked as "
+            "itself; another digit and the bare numeral stay untraced"
+            % (name, lab))
+    reg = {r["id"]: r for r in json.loads((ROOT / RG.REL).read_text())["nr"]}
+    au = T.Audit.__new__(T.Audit)
+    au.root, au.by_path = ROOT, {}
+    check("r831a", au._resolve(reg["NR-04"]["record"], reg["NR-04"]["values"][
+        0]["pointer"]) == [NR04_TITLE], "NR-04 re-pinned with its value "
+        "unchanged")
+    import readerdocs as RD
+    lim = json.loads((ROOT / reg["NR-16"]["record"]).read_text())
+    check("r831a", reg["NR-16"]["record"] == reg["NR-17"]["record"] and (
+        lim["svg_max_kb"], lim["svg_max_bytes"], lim["mermaid_ceiling"]) == (
+        RD.SVG_MAX // 1024, RD.SVG_MAX, RD.MERMAID_CEILING),
+        "the reader-limits record equals readerdocs' live constants")
+    cc = json.loads((ROOT / reg["NR-12"]["record"]).read_text())
+    pkgs = _manifests()
+    check("r831a", (cc["workspace"]["members"], cc["publish_set"]["names"],
+                    cc["workspace"]["not_published"]) == (
+        len(pkgs), sorted(n for n, pub in pkgs if pub),
+        sorted(n for n, pub in pkgs if not pub)),
+        "the crate-count record equals the workspace manifests")
+    done("r831a", "%d labels mask only themselves; NR-04 value unchanged; "
+         "minted records equal their live sources" % len(R831A_LABELS))
+
+
 def main():
     for leg in (leg_tokenizer, leg_weight, leg_register, leg_imports,
                 leg_kit_lexicon, leg_site_and_conditions, leg_census,
-                leg_histpin):
+                leg_histpin, leg_r831a):
         leg()
     print("test_claims: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0

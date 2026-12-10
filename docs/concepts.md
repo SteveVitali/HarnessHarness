@@ -159,13 +159,13 @@ cannot append any more: its write is refused rather than interleaved.
   <img src="assets/ledger-chain-light.svg" alt="Three ledger events, each with seq, prev_hash, hash and lease_generation. Each prev_hash equals the hash of the event before it. The third event is written under a newer lease generation, and a stale writer's attempt to append a fourth event under the old generation is refused.">
 </picture>
 
-The figure shows three events, numbered from 0 as the ledger numbers
-them. Events 0 and 1 were written under lease generation 1. The first
-event's `prev_hash` is the genesis value, and each later `prev_hash`
-equals the previous event's `hash`. Event 2 was written under generation
-2, after a new writer took over the run. A stale writer that still holds
-generation 1 then tries to append event 3, and the ledger refuses the
-append because generation 1 is older than the current one.
+The figure shows three events. The earlier events were written under the
+run's original lease generation. The first event's `prev_hash` is the
+genesis value, and each later `prev_hash` equals the previous event's
+`hash`. The last event was written under a newer generation, after a new
+writer took over the run. A stale writer that still holds the original
+generation then tries to append another event, and the ledger refuses the
+append because its generation is older than the current one.
 
 Writes are also durable before they are visible: a batch of events is
 written and synchronized to storage before any reader can see it. Run

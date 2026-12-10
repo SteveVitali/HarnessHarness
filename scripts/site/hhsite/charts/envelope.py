@@ -4,7 +4,7 @@ aria-labelledby → <title> + <desc data-desc="table">, the legend
 (aria-hidden keys), the figure envelope v2 (REQ-XF-109) and the heatmap
 scroll region (note 48 F7 rules 2, 9, 10; REQ-LB-211/219/220).
 """
-from ..components import ESC, GuardError, receipt_rail
+from ..components import ESC, GuardError, esc, receipt_rail
 from . import geom, kernel, marks
 
 
@@ -95,7 +95,7 @@ def figure(fid, title, subtitle, spec, howto, receipt, legend_names=(),
     chart, rows = panels(fid, title, spec) if isinstance(spec, list) \
         else pair(fid, title, spec, cells)
     chart = "".join((chart, after))
-    dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), ESC(v))
+    dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), esc(v))
                  for k, v in howto)
     return ('<figure class="fig ck-fig" id="%s"><h3>%s</h3>'
             '<p class="subtitle">%s</p><div class="figure-row">'
@@ -115,7 +115,7 @@ def mini(fid, title, spec, howto, legend_names=(), head=("arm", "value",
     width), its legend, and "How to read this" holding the data table.
     The card's own h3 is the title; the receipt sits in the card foot."""
     chart, rows = pair(fid, title, spec)
-    dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), ESC(v))
+    dl = "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (ESC(k), esc(v))
                  for k, v in howto)
     return ('<figure class="fig ck-fig ck-mini" id="%s">%s%s%s'
             '<details class="howto"><summary>How to read this</summary>'
