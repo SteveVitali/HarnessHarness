@@ -1,0 +1,1451 @@
+{
+ "allow": 2,
+ "counts": {
+  "a": 43,
+  "allow": 2,
+  "b": 148,
+  "c": 45
+ },
+ "detector": {
+  "criticalCount": 238,
+  "docsScanned": 1391,
+  "scope": ".",
+  "staleSuspectCount": 50
+ },
+ "hits": [
+  {
+   "class": "allow",
+   "mode": "append-only",
+   "path": "docs/adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md",
+   "reference": "target"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/23_parity-method-review.md",
+   "reference": "1\u2212p"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "adr/ADR-NNNN-\u2026.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "evidence.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "examples.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "inspect-a-run.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "program/README.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "program/experiments/experiments-spec.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "program/experiments/experiments-spec.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "program/experiments/experiments-spec.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "program/relocations.jsonl"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "results/README.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "status.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/51_docs-ia-moves.md",
+   "reference": "target"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "../clients/ts/fixture-definition.json"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "AGENTS.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "CONTRIBUTING.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/README.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/architecture.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/concepts.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/evidence.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/faq.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/faq.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/getting-started.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/getting-started.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/getting-started.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/getting-started.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/glossary.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/how-experiments-work.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/reference.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/reproduce-results.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/results/phase1-execution-surface-replay.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/status.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "docs/tutorial-first-experiment.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/design/52_reader-docs-design.md",
+   "reference": "evidence.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/06_demo-and-study-portfolio.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/07_execution-seams.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/08_feasibility-and-scope.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/09_measurement-standard.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/10_compaction-protocol.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/11_operational-proof-protocols.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/12_feasibility-findings.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/13_receipt-contract.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/14_integration-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/15_examples-and-maintenance.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/16_replication-and-artifacts.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/17_reader-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/18_contribution-path.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/19_distribution-and-adoption.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/20_build-handoff-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/21_synthesis-readiness.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "design/23_parity-method-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "research/01_capability-inventory.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "research/02_evidence-audit.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "research/03_newcomer-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "research/04_audiences-and-jobs.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/OUTLINE_TRACE.md",
+   "reference": "research/05_ecosystem-and-benchmarks.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/brief.md",
+   "reference": "research/CONVENTIONS.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/decomposition-prompt.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/decomposition-prompt.md",
+   "reference": "design/20_build-handoff-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/decomposition-prompt.md",
+   "reference": "design/21_synthesis-readiness.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/decomposition-prompt.md",
+   "reference": "design/22_independent-spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../CONTRIBUTING.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../GOVERNANCE.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/CANONICAL_SPEC.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/sections/05a-runtime-durability.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/sections/05h-measurement-evolution.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/sections/06-laboratory.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/sections/08-cross-cutting-contracts.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "../spec/sections/10-evaluation-reproducibility-plan.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/06_demo-and-study-portfolio.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/07_execution-seams.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/08_feasibility-and-scope.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/09_measurement-standard.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/10_compaction-protocol.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/11_operational-proof-protocols.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/12_feasibility-findings.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/13_receipt-contract.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/14_integration-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/15_examples-and-maintenance.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/16_replication-and-artifacts.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/17_reader-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/18_contribution-path.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/19_distribution-and-adoption.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/20_build-handoff-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/21_synthesis-readiness.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/22_independent-spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/22_independent-spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "design/23_parity-method-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "research/01_capability-inventory.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "research/02_evidence-audit.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "research/03_newcomer-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "research/04_audiences-and-jobs.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/evidence-and-adoption-spec.md",
+   "reference": "research/05_ecosystem-and-benchmarks.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/06_demo-and-study-portfolio.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/10_compaction-protocol.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/11_operational-proof-protocols.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/13_receipt-contract.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/14_integration-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/15_examples-and-maintenance.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/16_replication-and-artifacts.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/18_contribution-path.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/19_distribution-and-adoption.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/protocol-resource-review.md",
+   "reference": "design/20_build-handoff-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "../crates/AGENTS.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "../spec/CANONICAL_SPEC.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "architecture.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "build/LEDGER.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "build/README.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/06_demo-and-study-portfolio.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/07_execution-seams.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/08_feasibility-and-scope.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/09_measurement-standard.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/10_compaction-protocol.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/11_operational-proof-protocols.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/12_feasibility-findings.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/13_receipt-contract.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/14_integration-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/15_examples-and-maintenance.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/16_replication-and-artifacts.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/17_reader-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/18_contribution-path.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/19_distribution-and-adoption.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/20_build-handoff-design.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/21_synthesis-readiness.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/22_independent-spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "design/23_parity-method-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "reference.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/01_capability-inventory.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/02_evidence-audit.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/03_newcomer-journey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/04_audiences-and-jobs.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/05_ecosystem-and-benchmarks.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "research/CONVENTIONS.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/evidence-adoption/research-ledger.md",
+   "reference": "status.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/spec-ratification-review.md",
+   "reference": "design/21_synthesis-readiness.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/spec-ratification-review.md",
+   "reference": "design/22_independent-spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "historical",
+   "path": "docs/program/evidence-adoption/spec-ratification-review.md",
+   "reference": "design/23_parity-method-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "build/LEDGER.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/30_methodology-record.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/31_experiment-runner.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/32_compute-backend.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/33_model-mediation.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/34_harness-hosting.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/35_comparative-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/36_hir-parity-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/37_sweep-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/38_hir-native-gaps.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/39_results-site.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/40_program-plan.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "design/41_spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research-ledger.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/24_executed-record-audit.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/25_tb21-harbor.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/26_ollama-glm.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/27_harness-survey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/28_reference-harness-anatomy.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/29_reference-sites.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-research-ledger.md",
+   "reference": "research/CONVENTIONS.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "../spec/CANONICAL_SPEC.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/30_methodology-record.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/31_experiment-runner.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/32_compute-backend.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/33_model-mediation.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/34_harness-hosting.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/35_comparative-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/36_hir-parity-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/37_sweep-method.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/38_hir-native-gaps.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/39_results-site.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/40_program-plan.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/41_spec-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "design/42_spec-delta-review.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "evidence-and-adoption-spec.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/24_executed-record-audit.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/25_tb21-harbor.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/26_ollama-glm.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/27_harness-survey.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/28_reference-harness-anatomy.md"
+  },
+  {
+   "class": "b",
+   "mode": "frozen",
+   "path": "docs/program/experiments/experiments-spec.md",
+   "reference": "research/29_reference-sites.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "build/LEDGER.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/45_gap-diagnosis-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/47_plain-language-layer.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/48_site-visual-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/49_site-data-publication.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/51_docs-ia-moves.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/52_reader-docs-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/54_cli-release-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/56_launch-kit-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/57_launch-program-plan.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "design/58_launch-spec-review.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "experiments-research-ledger.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research-ledger.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/43_results-inventory.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/44_hf-board-reference.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/46_site-anatomy.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/50_docs-inventory.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/53_cli-release-ground-truth.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/55_security-legal-preflight.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-research-ledger.md",
+   "reference": "research/CONVENTIONS.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "../MAINTAINING.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "../crates/hh-env/src/egress_allowlist.rs"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "../crates/hh-runner/src/schedule.rs"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "../spec/CANONICAL_SPEC.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "adr/_TEMPLATE.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "build/readouts/_TEMPLATE.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/45_gap-diagnosis-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/47_plain-language-layer.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/48_site-visual-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/49_site-data-publication.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/51_docs-ia-moves.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/52_reader-docs-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/54_cli-release-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/56_launch-kit-design.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/57_launch-program-plan.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "design/58_launch-spec-review.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "evidence-and-adoption-spec.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "experiments-spec.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/43_results-inventory.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/44_hf-board-reference.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/46_site-anatomy.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/50_docs-inventory.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/53_cli-release-ground-truth.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/55_security-legal-preflight.md"
+  },
+  {
+   "class": "c",
+   "mode": "frozen",
+   "path": "docs/program/launch/launch-spec.md",
+   "reference": "research/CONVENTIONS.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "CONTRIBUTING.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "docs/getting-started.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "docs/results/phase1-execution-surface-replay.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "research/04_audiences-and-jobs.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "results/README.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "results/README.md"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/50_docs-inventory.md",
+   "reference": "\u2026"
+  },
+  {
+   "class": "a",
+   "mode": "frozen",
+   "path": "docs/research/53_cli-release-ground-truth.md",
+   "reference": "\u2026HarnessHarness/pull/429"
+  },
+  {
+   "class": "allow",
+   "mode": "test-input",
+   "path": "scripts/ci/fixtures/claims-trace/kit.md",
+   "reference": "/about/"
+  }
+ ],
+ "schema": "hh-frozen-refs/1",
+ "sets": {
+  "a": 36,
+  "b": 147,
+  "c": 45
+ }
+}
