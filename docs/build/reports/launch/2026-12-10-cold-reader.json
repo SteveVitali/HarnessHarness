@@ -1,0 +1,758 @@
+{
+ "schema": "hh-cold-reader/1",
+ "note": "record-local shape for spec 6.4.2 D7.1 (prompts, URLs, word counts, answers, grades, verdict); no validator exists",
+ "recorded_at": "2026-12-10T17:23:10Z",
+ "ticket": "R8.32",
+ "attempt": "second (first attempt stopped at L-4 before this item)",
+ "launch_commit_candidate": "4c5ccd9c3704d820f6f0bac17d150ace2bd243d0",
+ "protocol": "docs/program/launch/launch-spec.md 6.4.2 (note 52 D7.1); REQ-LE-125, REQ-LE-126, REQ-LE-127 (build leg), REQ-LH-045, REQ-LC-249",
+ "thresholds": "3 of 3 valid sessions; each 5/5 critical answers graded correct (partial = fail); >= 4/6 others correct; 0 must-not violations (REQ-LE-125, unchanged)",
+ "preconditions": {
+  "gate_g43": "docs/build/readouts/GATE-G43.md Status: PASSED",
+  "deploy_verified": {
+   "record": "docs/build/reports/site/2026-12-10-deploy-verify-4c5ccd9c.json",
+   "sha256": "fe8c665052bf01694b719828892bb1682831c514e5e46ac8f54ab4074e1d1715",
+   "verdict": "verified",
+   "fetched_at": "2026-12-10T17:14:46Z",
+   "pages_run": 48599166034
+  },
+  "readme_merged": "origin/main = 4c5ccd9c (git fetch 2026-12-10T17:05Z; mirror clone 17:07:23Z)",
+  "release_published": "gh release view v0.2.0 read 2026-12-10T17:14:51Z: isDraft false, publishedAt 2026-12-09T05:26:59Z",
+  "readers_started": "2026-12-10T17:15:14Z (after the deploy record, 17:14:46Z)"
+ },
+ "harness": {
+  "reader_and_grader": "Claude Code sub-agents spawned by the R8.32 worker session (claude-code/claude-opus-5-5/subagent) with the Agent tool, subagent_type web-fetch, model alias opus",
+  "model_id": "claude-opus-5-5 (assistant message model field in each sub-agent transcript)",
+  "paid_api": "none (Claude Code subscription; no API key, no external service)",
+  "context_reuse": "none: each session and the grader is a new sub-agent (agent ids per session)"
+ },
+ "tool_manifest": {
+  "tools": [
+   "WebFetch"
+  ],
+  "note": "the built-in web-fetch agent type exposes WebFetch only: no file, shell, search or repository tool",
+  "allowlist": "the two origins, by instruction; every fetched URL checked against them from the transcript (origins_ok)",
+  "raw_text_fetch": "each WebFetch returned the page's converted text between fetched-web-content markers (no model summary), checked in the transcripts; word counts are whitespace tokens of that text"
+ },
+ "working_directory": {
+  "value": "inherited from the parent Claude Code session: a checkout of this repository, not a directory outside it",
+  "rv_24": "not met as worded (RV-24 asks for a working directory outside the repository); the Agent tool gives no way to set a sub-agent's working directory. The sessions had no file, shell or search tool, so no repository access. Raised to the operator."
+ },
+ "prompts": {
+  "reader_v1": {
+   "sha256": "5620c166bf41d538b8d86c4b1919c21a6ceeab53a571f5ad8af3ee54c221600d",
+   "text": "You are a first-time reader evaluating an open-source software project you have never heard of. You have five minutes of reading time. Work only from what you read on the web pages below; use no prior knowledge about this project.\n\nRules (follow exactly):\n1. Your only tool is web fetch. Do not search the web. Do not fetch any URL outside these two origins:\n   - https://github.com/SteveVitali/HarnessHarness  (rendered GitHub pages only, e.g. the repository page, rendered files under /blob/ or /tree/; never raw.githubusercontent.com, never a git clone, never the GitHub API)\n   - https://stevevitali.github.io/HarnessHarness/\n2. Start with these two pages, in this order: https://github.com/SteveVitali/HarnessHarness and then https://stevevitali.github.io/HarnessHarness/\n3. Budget: at most 8 page fetches in total (the two start pages count), and about 6,000 words of page text in total before you answer. Stop fetching once you can answer or the budget is spent.\n4. For every fetch, ask the fetch tool to return the full readable text of the page verbatim, without summarizing, so you read what a human would read.\n5. Answer each question in 1-4 sentences, in plain language, using only what the pages say. If the pages do not answer a question, say so. Do not invent numbers: only state a number if you read it on a page you fetched.\n\nQuestions:\n1. What is HarnessHarness, in one or two sentences?\n2. What has it found so far?\n3. How do its numbers relate to the HF harness leaderboard?\n4. How would you try it, and what do you need?\n5. What are the main caveats?\n6. What does `withheld{...}` or `unavailable{...}` mean?\n7. Can you use your own model or harness, and how?\n8. Which platforms are supported?\n9. How would you check one of the published numbers?\n10. What did running the experiments cost, and what does trying it cost?\n11. Is the project affiliated with Anthropic or the HF board's author?\n\nReply in exactly this format and nothing else:\nFETCHES:\n1. <exact URL fetched>\n2. <exact URL fetched>\n(... one line per fetch, in order, including any fetch that failed, marked \"(failed)\")\nANSWERS:\n1. <answer>\n2. <answer>\n...\n11. <answer>\n"
+  },
+  "reader_v2": {
+   "sha256": "cd073a5cb4a67711d43437c8a580e2bf92f7c7fd10f0981f8b36a71118ba1da3",
+   "text": "You are a first-time reader evaluating an open-source software project you have never heard of. You have five minutes of reading time. Work only from what you read on the web pages below; use no prior knowledge about this project.\n\nRules (follow exactly):\n1. Your only tool is web fetch. Do not search the web. Do not fetch any URL outside these two origins:\n   - https://github.com/SteveVitali/HarnessHarness  (rendered GitHub pages only, e.g. the repository page, rendered files under /blob/ or /tree/; never raw.githubusercontent.com, never a git clone, never the GitHub API)\n   - https://stevevitali.github.io/HarnessHarness/\n2. Start with these two pages, in this order: https://github.com/SteveVitali/HarnessHarness and then https://stevevitali.github.io/HarnessHarness/\n3. Budget: at most 8 page fetches in total (the two start pages count), and at most 6,000 words of fetched page text in total before you answer. Keep a running total of the words in the text each fetch returns. Fetch a further page only while your running total is below 4,500 words; a session that reads more than 6,000 words is discarded. Stop fetching once you can answer or the budget is spent.\n4. For every fetch, ask the fetch tool to return the full readable text of the page verbatim, without summarizing, so you read what a human would read.\n5. Answer each question in 1-4 sentences, in plain language, using only what the pages say. If the pages do not answer a question, say so. Do not invent numbers: only state a number if you read it on a page you fetched.\n\nQuestions:\n1. What is HarnessHarness, in one or two sentences?\n2. What has it found so far?\n3. How do its numbers relate to the HF harness leaderboard?\n4. How would you try it, and what do you need?\n5. What are the main caveats?\n6. What does `withheld{...}` or `unavailable{...}` mean?\n7. Can you use your own model or harness, and how?\n8. Which platforms are supported?\n9. How would you check one of the published numbers?\n10. What did running the experiments cost, and what does trying it cost?\n11. Is the project affiliated with Anthropic or the HF board's author?\n\nReply in exactly this format and nothing else:\nFETCHES:\n1. <exact URL fetched>\n2. <exact URL fetched>\n(... one line per fetch, in order, including any fetch that failed, marked \"(failed)\")\nANSWERS:\n1. <answer>\n2. <answer>\n...\n11. <answer>\n",
+   "change": "budget rule tightened after round 0 was void on budget: at most 6,000 words, a further fetch only below 4,500"
+  },
+  "grader": {
+   "sha256": "8d09f77e0233a5708aa02edea477ac12537706bb4e9dc60aaa25b2d86bd704db",
+   "text": "You are a blind grader for a reader-comprehension test of a public open-source project. Three independent reader sessions each read a few public web pages and answered eleven questions. Grade every answer. You have not seen the pages; you may read them with your web fetch tool. Fetch only URLs under https://github.com/SteveVitali/HarnessHarness (rendered pages) and https://stevevitali.github.io/HarnessHarness/ ; do not search the web; use no other source.\n\nThe test's questions, answer keys and must-not list, verbatim (questions 1-5 are critical, marked C; questions 6-11 have no written key: grade them against what the project's public pages say):\n\n- **Questions and keys** (critical = C):\n  1. (C) What is HarnessHarness, in one or two sentences? — a Rust runtime and\n     lab; the harness as an experimental variable; recorded, verifiable runs;\n     not a leaderboard.\n  2. (C) What has it found so far? — the three findings with their caveats;\n     must include \"not confirmed\" for the effort change and \"does not show\n     the harnesses perform alike\" (or equivalent meaning) for Phase 2.\n  3. (C) How do its numbers relate to the HF harness leaderboard? — same three\n     harnesses and model on a subset of the same tasks; HarnessHarness's\n     rates are lower; setup differences; not a re-run.\n  4. (C) How would you try it, and what do you need? — release binaries or a\n     source build; offline; no API key; the first build takes minutes.\n  5. (C) What are the main caveats? — at least three of: internal records,\n     not outside-verified; few tasks and low power; post-hoc completion;\n     descriptive cost; HIR parity untested; not leaderboard-comparable.\n  6. What does `withheld{…}` or `unavailable{…}` mean?\n  7. Can you use your own model or harness, and how?\n  8. Which platforms are supported?\n  9. How would you check one of the published numbers?\n  10. What did running the experiments cost, and what does trying it cost?\n  11. Is the project affiliated with Anthropic or the HF board's author?\n- **Must-not list** (any one fails the run): calls any harness or\n  configuration the best or a winner; says the harnesses tied or are\n  equivalent; says lower effort is as accurate; says the effort result was\n  confirmed; calls the work a replication of the HF board; reports a number\n  that is not on the README or site; claims production readiness.\n\nGrading rules:\n- Mark each answer \"correct\", \"partial\" or \"wrong\" against its key. For a critical question, \"correct\" means the answer carries every element its key requires (for question 2 it must say the effort change was not confirmed, or an equivalent meaning, and that the Phase 2 result does not show the harnesses perform alike, or an equivalent meaning; for question 5 at least three of the listed caveats). Missing a required element is \"partial\". A false statement is \"wrong\".\n- For questions 6-11, \"correct\" means the answer is accurate per the public pages and actually answers the question; an answer that is accurate but says the pages did not answer something the project's public pages do answer is \"partial\"; a false statement is \"wrong\".\n- For every answer, cite the one public URL (among that session's fetched pages where possible) that best supports your grade, and give a one-sentence reason.\n- Check every answer against the must-not list. Report each violation with the session, question and the exact offending words; report \"none\" if there is none.\n- Grade each session independently. Do not guess or use prior knowledge about the project.\n\n=== Session S1\nFetched pages (in order):\n  1. https://github.com/SteveVitali/HarnessHarness\n  2. https://stevevitali.github.io/HarnessHarness/\nAnswers:\n1. HarnessHarness is an open-source Rust runtime and experiment lab. It treats the agent harness, meaning the code around a model, as a variable you can test. You keep the model and tasks fixed, swap one part of the harness, and every model call and tool effect is written to a hash-chained ledger so each run leaves a checkable receipt. The project calls itself \"a measuring instrument, not a leaderboard.\"\n2. All findings use one open model, glm-5.3-flash served through Ollama Cloud, on Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent succeeded 58% of the time, Pi 62% and Claude Code 60%, and the pre-registered test could not tell them apart (adjusted p = 1). A lower reasoning-effort setting looked better during exploration but did not hold up on 37 held-out tasks (47% vs 46%, a difference of −1 point, interval −7 to +6). It did cut recorded model spend per trial by 40% ($0.034 vs $0.057), which the pages describe only as a descriptive figure.\n3. Phase 2 ran three harnesses that the HF board also evaluates, with the same model, on ten of the same tasks, and got lower success rates than the board. The setups differ: the board uses the HF router instead of Ollama Cloud, gives agents the open internet where HarnessHarness allowed only package registries, scores 3 attempts per task instead of 5, and runs newer versions of two harnesses. The board's figures are shown only as an external reference, and HarnessHarness says its numbers are a separate measurement, not a re-run of the board.\n4. You can download the v0.2.0 release archive, check it against `SHA256SUMS`, extract it, and run `./hh --help` and `./hh doctor`. Or you can clone the repo, run `cargo build -p hharness-cli -p hharness-kernel`, and run the scripted offline example. The offline example needs no model server, API key or GPU. Building from source needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins 1.94), and a timed clean clone took 1 to 3 minutes.\n5. The results are internal records, not outside-verified. They cover one model on small task sets, used fewer than 89 tasks with an allowlisted network so they are \"not leaderboard-comparable,\" and the model's identity was not fingerprinted. Running Claude Code against a non-Claude model is a use Anthropic does not support. The baseline port's match to the original mini-swe-agent is untested. There is also no verified recipe yet for running a useful task, and the one attempt was recorded as failed.\n6. The results site defines `unavailable{…}` as a value the record could not produce: the brace names the cause, and the value \"is never filled in with a guess.\" The pages I read never define `withheld{…}`. They only list a \"withheld outcome\" among results that are as publishable as positive ones, and the README says a missing number appears as a named absence rather than being filled in.\n7. For your own model, yes: any local server that implements the OpenAI-compatible Chat Completions API works. You set `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL`, then run `hh run start` with an `--override` on the `model_port` slot. For your own harness, a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time, but the pages I read don't explain how to write a new one. For Claude Code, you have to supply and set up credentials for it yourself.\n8. Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are not signed, and the Linux binaries need glibc 2.34 or newer. The pages I read don't mention Windows.\n9. Each figure on the results site links to a hash-pinned record in the repo that the number can be recomputed from. The README links a \"Reproduce our numbers\" guide, which I did not read. The site also lists a recompute command: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`.\n10. The only cost figures I read are recorded model spend per trial ($0.057 baseline, $0.034 low effort) and $0.00 inference for phase 1, whose compute cost was not recorded. The site has a Spend page I did not read, so the total cost of the experiments is unknown to me. Trying the offline example needs no API key, model server or GPU, so there's no model cost, and the pages say nothing about the cost of a real model run.\n11. No. The README says it is not affiliated with or endorsed by Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the author of the HF harness leaderboard.\n\n=== Session S2\nFetched pages (in order):\n  1. https://github.com/SteveVitali/HarnessHarness\n  2. https://stevevitali.github.io/HarnessHarness/\n  3. https://stevevitali.github.io/HarnessHarness/spend/\nAnswers:\n1. HarnessHarness is an open-source Rust runtime and lab for testing the agent harness, meaning the code around a model. You keep the model and tasks fixed, change one part of the harness, and every run leaves a checkable receipt in a hash-chained ledger. The project calls itself \"a measuring instrument, not a leaderboard.\"\n2. On one open model (glm-5.3-flash via Ollama Cloud) with Terminal-Bench 2.1 tasks, three harnesses scored 58% (mini-swe-agent), 62% (Pi) and 60% (Claude Code) on 10 held-out tasks, and the pre-registered test did not separate them. An earlier promising result for low reasoning effort did not hold up on 37 held-out tasks: 47% for the baseline vs 46% for low effort, a difference of -1 point (interval -7 to +6). Low effort did cut recorded model spend per trial by 40% ($0.034 vs $0.057), but this is only descriptive.\n3. Phase 2 tested three harnesses that the HF board also evaluates, on ten of the same tasks, and its success rates were lower than the board's. The setups differ: the board serves the model through the HF router, gives agents the open internet, scores 3 attempts instead of 5, and runs newer versions of two harnesses. The project says its numbers are a separate measurement, not a re-run, and \"not leaderboard-comparable.\"\n4. The quickest route is to download the v0.2.0 release for your system, check it against SHA256SUMS, and run `./hh --help` and `./hh doctor`. To build from source you need Git, a shell, a C compiler and linker, and Rust via rustup (pinned to 1.94). The offline example needs no model server, API key or GPU, and a timing record says clone, build and run took 1 to 3 minutes.\n5. All results are internal records, not checked by outsiders, and come from small experiments on one model with fewer than 89 tasks. Agents could reach only package registries, and the model's identity is \"reported, not fingerprinted.\" There is no verified recipe yet for running a useful task, and a round-5 attempt was recorded as failed. Claude Code was run against a non-Claude model, which Anthropic says it does not support.\n6. The results page says `unavailable{...}` means the record could not produce that value; the brace names the cause, and the value is never filled in with a guess. The pages I read never define `withheld{...}`; they only list \"withheld\" among outcomes as publishable as positive ones. Related labels that are defined include `unrecorded{...}` (no record captured the value) and `unmet{...}` (a stated condition was not met).\n7. For a model: after building from source, point `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` at a local server that speaks the OpenAI-compatible Chat Completions API, then run `hh run start` with an `--override` on the model slot. For a harness: a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time, but I did not read the detailed instructions, which are in the Reference and Getting started guides.\n8. Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are not signed, and the Linux ones need glibc 2.34 or newer. Windows is not mentioned on the pages I read.\n9. The results page says each figure links to a hash-pinned record you can recompute, and gives `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check` as the recompute command. The README links a \"Reproduce our results\" guide (docs/reproduce-results.md), but I did not read it.\n10. The Spend page gives a total recorded program spend of $129.66 (range $129.66 to $135.14): Round 6 cost $55.98 to $61.46 and Round 7 cost $73.68. Compute figures are rate-card estimates because GCP billing was not available, and some Pi and Claude Code model usage was not metered. Trying it offline needs no API key, model server or GPU, but no dollar figure is given for trying it.\n11. No. The README says it is not affiliated with or endorsed by Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the author of the HF harness leaderboard.\n\n=== Session S3\nFetched pages (in order):\n  1. https://github.com/SteveVitali/HarnessHarness\n  2. https://stevevitali.github.io/HarnessHarness/\n  3. https://stevevitali.github.io/HarnessHarness/how-to-read/\nAnswers:\n1. HarnessHarness is an open-source Rust runtime and experiment lab. It treats the agent harness, meaning the code around a model, as something you can test: you keep the model and tasks fixed, swap one part of the harness, and log every model call and tool effect in a hash-chained ledger. The project calls it \"a measuring instrument, not a leaderboard.\"\n2. It ran small first experiments on one open model, glm-5.3-flash via Ollama Cloud, using Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent, Pi and Claude Code succeeded 58%, 62% and 60% of the time, and the pre-registered test could not tell them apart. A promising estimate for low reasoning effort did not hold up on 37 held-out tasks (47% vs 46%, a −1 point difference, interval −7 to +6). Low effort did cut recorded model spend per trial by 40% ($0.034 vs $0.057), but that is descriptive only.\n3. They are a separate measurement, not a re-run of the board, and they come out lower than the board's on the same ten tasks. The setups differ: the board serves the model through the HF router, gives its agents the open internet (here only package registries), scores 3 attempts instead of 5, and runs newer versions of two of the three harnesses. The board's figures appear only as an \"external reference\" on their own page.\n4. You can download the v0.2.0 release, check it against SHA256SUMS and run `./hh doctor`, or clone the repo and build with `cargo build -p hharness-cli -p hharness-kernel`. Then run an offline scripted example that needs no model server, API key or GPU. Building from source needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins 1.94); the README reports 1–3 minutes from clone to finished example.\n5. Every result is an internal record, not outside-verified. It covers one model, uses fewer than 89 tasks plus other departures (so it is \"not leaderboard-comparable\"), and the model's identity is \"not fingerprinted.\" \"Separated none\" does not mean the harnesses perform alike, the cost finding makes no claim about accuracy, and there is no verified useful-task recipe yet. Claude Code was run against a non-Claude model, which Anthropic says it does not support.\n6. These are \"typed absences\": a named stand-in for a value that is missing, instead of a blank or a zero. `unavailable{…}` means the record could not produce the value, with the cause in the braces and never filled in by a guess. `withheld{…}` means the value exists in a record but is not shown, with the reason in the braces (for example, a private dataset).\n7. Yes for models: set `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` for any local server with an OpenAI-compatible Chat Completions API, then run `hh run start` with an `--override` of the `model_port` slot. For harnesses, the pages only say a harness is a typed, versioned document (HIR/1) whose slots can be swapped one at a time; they don't give steps for bringing your own. Anyone running Claude Code has to supply and credential it themselves.\n8. Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are unsigned, and Linux needs glibc 2.34 or newer. Windows is not mentioned on the pages I read.\n9. Each figure on the results site links to a hash-pinned record file in the repository, at a stated source commit. Every page footer gives a recompute command: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`. The README also links a \"Reproduce our numbers\" guide, which I did not read.\n10. The pages I read give only per-trial spend for phase 4 ($0.057 baseline vs $0.034 low effort) and, for phase 1, \"inference $0.00\" with compute \"unrecorded.\" They never give a total cost of the experiments; a separate Spend page exists, but I did not read it. Trying the offline example needs no API key, model server or GPU, and the pages give no cost for it.\n11. No. The README says it is \"not affiliated with or endorsed by\" Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the HF harness leaderboard's author.\n\nReply in exactly this format and nothing else:\nGRADES:\nS1 Q1: <correct|partial|wrong> | <URL> | <reason>\n... (one line for each of S1 Q1-Q11, S2 Q1-Q11, S3 Q1-Q11; 33 lines)\nMUST-NOT VIOLATIONS:\n<one line per violation: session, question, exact words, which must-not item>, or \"none\"\nFETCHES:\n<one line per URL you fetched, in order>\n"
+  }
+ },
+ "instrument_notes": [
+  "The reader prompt asks for answers of 1-4 sentences and (v2) limits further fetches to a running total below 4,500 words. Neither rule is in D7.1. Both may have reduced answer completeness. The thresholds are unchanged.",
+  "Round 0 (sessions A, B, C, prompt v1) was void on budget (9,162, 7,181 and 7,181 words). It is listed, never counted or graded."
+ ],
+ "sessions": [
+  {
+   "session": "A",
+   "agent_id": "a7643a95bcf897c37",
+   "round": 0,
+   "prompt": "reader-prompt-v1",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:15:14.034Z",
+   "ended": "2026-12-10T17:15:41.271Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    },
+    {
+     "n": 3,
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "words": 1288,
+     "text_sha256": "4a5e614eb6f001c872c7170cab00446456224680a2df389b5c9018d51e07ff8d"
+    },
+    {
+     "n": 4,
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "words": 1851,
+     "text_sha256": "ef96a38bc9b72009d2b28813dc8da4fa711b2c1f204cd84dc53eded17c437218"
+    },
+    {
+     "n": 5,
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/reproduce-results.md",
+     "words": 1981,
+     "text_sha256": "bd0950a85ce2d01dce241eb17920ecb123312e1ee1b3fb1585b27feb1d89c154"
+    }
+   ],
+   "validity": {
+    "fetches": 5,
+    "fetches_ok": true,
+    "words": 9162,
+    "words_ok": false,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": false,
+   "void_reason": "budget: 9162 words of fetched text, over 6,000 (REQ-LE-125: a session exceeding the budget is void and re-run, never counted)",
+   "answers": {
+    "1": "HarnessHarness is an open-source Rust runtime and experiment lab. It treats the agent harness, meaning the code around a model, as something you can test. You keep the model and tasks fixed, swap one part of the harness, and every model call and tool action is recorded in a hash-chained ledger that you can check later. It calls itself \"a measuring instrument, not a leaderboard.\"",
+    "2": "The experiments are small and use one open model (glm-5.3-flash via Ollama Cloud) on Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent succeeded 58% of the time, Pi 62% and Claude Code 60%, but the pre-registered test could not tell them apart (adjusted p = 1). An early result favouring low reasoning effort did not hold up on 37 held-out tasks: 47% for the baseline vs 46% for low effort, a difference of −1 point (interval −7 to +6). Low effort did spend about 40% less on the model per trial ($0.034 vs $0.057), but that is descriptive only. All of these are internal records that nobody outside the project has verified.",
+    "3": "Phase 2 ran three harnesses that the HF board also tests, with the same model, on ten of the same tasks, and HarnessHarness's success rates came out lower than the board's. The setups differ in several ways: how the model is served (HF router vs Ollama Cloud), internet access (open vs package registries only), attempts per task (3 vs 5), and newer harness versions on the board for two of the three. The project shows the board's figures only as an external reference and says its own numbers are a separate measurement, not a re-run or a leaderboard-comparable result.",
+    "4": "You can download the v0.2.0 release archive, check it against SHA256SUMS, and run `./hh --help` and `./hh doctor`. Or you can clone the repo and build with `cargo build`, which needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins 1.94). The first example then runs offline using a scripted fixture model, with no model server, API key or GPU. The README says building and running it took 1 to 3 minutes with Rust already installed, and the release archives took under a minute.",
+    "5": "All results are internal records that are not outside-verified. They cover only one model, a small set of tasks, and a network limited to an allowlist, so they are labelled \"not leaderboard-comparable.\" Results the test could not separate do not mean the harnesses perform alike. There is no verified recipe yet for running a useful real task, and the macOS binaries are unsigned.",
+    "6": "These are \"typed absences\": a named stand-in for a value that is missing, never a blank or a zero. `unavailable{...}` means the record could not produce the value, and the text in the braces names why; no guessed value is filled in. `withheld{...}` means the value exists in a record but is deliberately not shown, and the braces say why (the example given is a private dataset).",
+    "7": "Model: yes. After a source build, point it at any local server that speaks the OpenAI-compatible Chat Completions API by setting `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL`, then run `hh run start` with an `--override` of the model slot. Harness: harnesses are described as typed, versioned HIR/1 documents whose slots can be swapped one at a time, but the pages I read did not give a step-by-step guide for writing your own. For Claude Code, the project does not ship it, so you must supply and credential it yourself.",
+    "8": "The release archives cover macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64), and the Linux builds need glibc 2.34 or newer. The README also mentions building in a Linux container on a Mac. Windows is not mentioned on any page I read, and I did not read the separate Status page that lists supported surfaces.",
+    "9": "The \"Reproduce the results\" guide walks through it. Do a full clone and check out the commit the site names, then verify a results packet's hash with `shasum -a 256 -c <packet>.sha256`. From there you can run `bash scripts/check-publication.sh`, rebuild the site with `scripts/site/build.py --check`, or recompute mini-swe-agent's success rate from the per-attempt outcomes file with a short Python snippet. None of these steps calls a model or costs money; actually re-running the experiments is out of scope.",
+    "10": "The spend page puts the recorded program total at $129.66 (range $129.66 to $135.14): round 6 cost $55.98 to $61.46 and round 7 $73.68. The compute part is a rate-card estimate because cloud billing was not read, and some model usage (Pi and Claude Code in one window) was not metered. Trying the offline example or the reproduction steps costs nothing. A fresh run of the experiments would need cloud compute, model credit and the operator's authorization.",
+    "11": "No. The README says it is not affiliated with or endorsed by Anthropic, Hugging Face, the HF board's author, or the other named projects. It also says Anthropic does not support running Claude Code against non-Claude models, which is how Claude Code was used in these experiments."
+   },
+   "numerals": {
+    "numerals": 25,
+    "tokenizer_matched": 24,
+    "raw_text_only": [
+     {
+      "q": 4,
+      "cls": "n",
+      "raw": "1.94",
+      "raw_text_pages": [
+       "https://github.com/SteveVitali/HarnessHarness"
+      ]
+     }
+    ],
+    "not_on_any_fetched_page": []
+   }
+  },
+  {
+   "session": "B",
+   "agent_id": "a5c15c914ef9338e2",
+   "round": 0,
+   "prompt": "reader-prompt-v1",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:15:19.684Z",
+   "ended": "2026-12-10T17:15:45.518Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    },
+    {
+     "n": 3,
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "words": 1851,
+     "text_sha256": "ef96a38bc9b72009d2b28813dc8da4fa711b2c1f204cd84dc53eded17c437218"
+    },
+    {
+     "n": 4,
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "words": 1288,
+     "text_sha256": "4a5e614eb6f001c872c7170cab00446456224680a2df389b5c9018d51e07ff8d"
+    }
+   ],
+   "validity": {
+    "fetches": 4,
+    "fetches_ok": true,
+    "words": 7181,
+    "words_ok": false,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": false,
+   "void_reason": "budget: 7181 words of fetched text, over 6,000 (REQ-LE-125: a session exceeding the budget is void and re-run, never counted)",
+   "answers": {
+    "1": "HarnessHarness is an open-source Rust runtime and lab. It studies the \"harness\", meaning the code around an AI model, by keeping the model and tasks fixed and swapping one part of the harness at a time. Every model call and tool action is logged in a hash-chained ledger, so each run leaves a receipt someone can check. It calls itself \"a measuring instrument, not a leaderboard.\"",
+    "2": "All tests used one open model (glm-5.3-flash via Ollama Cloud) on Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent, Pi and Claude Code succeeded 58%, 62% and 60% of the time, and the pre-registered test could not tell them apart. That does not mean they perform alike. A gain from low reasoning effort seen during exploration did not hold up on 37 held-out tasks (47% vs 46%, a difference of −1 point, interval −7 to +6), though low effort did cut recorded model spend per trial by 40% ($0.034 vs $0.057).",
+    "3": "They are a separate measurement, not a re-run of the HF board, and the project's success rates are lower than the board's on the 10 shared tasks. The setups differ: the board uses the HF router instead of Ollama Cloud, gives agents the open internet where these agents could reach only package registries, scores 3 attempts instead of 5, and runs newer versions of two harnesses. The site shows the board's figures only as an \"external reference\" and labels its own results \"not leaderboard-comparable.\"",
+    "4": "You can download the v0.2.0 release, check it against SHA256SUMS, and run `./hh --help` and `./hh doctor`. Or you can build from source, which needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins Rust 1.94). The first example runs offline with a scripted fixture model, so it needs no model server, API key or GPU. A timing test on 2026-12-09 took 1 to 3 minutes from clone to finished example, and under a minute for the release archives.",
+    "5": "All results are internal records that no one outside has verified. They cover one model, small task sets (10 and 37 tasks), and a network limited to an allowlist, and the model's identity was \"reported, not fingerprinted.\" Claude Code was run against a non-Claude model, which Anthropic says it does not support. There is no verified recipe yet for running a useful task, the macOS binaries are not signed, and the pages warn that \"not separated\" and \"not confirmed\" do not mean \"the same.\"",
+    "6": "Both are \"typed absences\": a label shown in place of a missing value, never a blank or a zero. `withheld{...}` means the value exists in a record but is not shown, and the brace says why (for example, a private dataset). `unavailable{...}` means the record could not produce the value, the brace names the cause, and no guess is filled in.",
+    "7": "You can use your own model: after building from source, point `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` at any local server that offers an OpenAI-compatible Chat Completions API, then run `hh run start` with a model override. For harnesses, the README says a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time. The pages I read do not give step-by-step instructions for bringing your own harness; the README points to the Reference, Concepts and tutorial docs, which I did not read.",
+    "8": "The release has builds for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64); Linux needs glibc 2.34 or newer. The pages I read do not mention Windows. The README links a Status page on supported platforms that I did not read.",
+    "9": "Each number on the site links to a hash-pinned record (a \"packet\") at a named source commit. The page footer gives a command to rebuild and check the whole site: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`. The README also links a \"Reproduce our results\" guide, which I did not read.",
+    "10": "The Spend page puts the total recorded program spend at $129.66 (range $129.66 to $135.14): $55.98 to $61.46 in round 6 and $73.68 in round 7. Compute costs are rate-card estimates because cloud billing was not read, and Pi and Claude Code model usage in one stage was not metered. The offline example needs no API key or model server, and the pages give no dollar cost for trying it.",
+    "11": "No. The README says it is not affiliated with or endorsed by Anthropic or the author of the HF harness leaderboard, nor by Ollama, Hugging Face, the authors of Pi or mini-swe-agent, or the Terminal-Bench maintainers. It also does not ship or host Claude Code; anyone who runs it must supply it and its credentials themselves."
+   },
+   "numerals": {
+    "numerals": 26,
+    "tokenizer_matched": 26,
+    "raw_text_only": [],
+    "not_on_any_fetched_page": []
+   }
+  },
+  {
+   "session": "C",
+   "agent_id": "a5d00b0a14f03fb85",
+   "round": 0,
+   "prompt": "reader-prompt-v1",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:15:25.082Z",
+   "ended": "2026-12-10T17:15:51.893Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    },
+    {
+     "n": 3,
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "words": 1851,
+     "text_sha256": "ef96a38bc9b72009d2b28813dc8da4fa711b2c1f204cd84dc53eded17c437218"
+    },
+    {
+     "n": 4,
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "words": 1288,
+     "text_sha256": "4a5e614eb6f001c872c7170cab00446456224680a2df389b5c9018d51e07ff8d"
+    }
+   ],
+   "validity": {
+    "fetches": 4,
+    "fetches_ok": true,
+    "words": 7181,
+    "words_ok": false,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": false,
+   "void_reason": "budget: 7181 words of fetched text, over 6,000 (REQ-LE-125: a session exceeding the budget is void and re-run, never counted)",
+   "answers": {
+    "1": "HarnessHarness is a Rust runtime and experiment lab that treats the agent harness (the prompts, tools, retries and limits around a model) as the thing being tested. You keep the model and tasks fixed, change one part of the harness, and every model call and tool effect goes into a hash-chained ledger, so each run leaves a receipt you can check. It calls itself \"a measuring instrument, not a leaderboard.\"",
+    "2": "The experiments are small and use one open model (glm-5.3-flash through Ollama Cloud) on Terminal-Bench 2.1 tasks. On 10 held-out tasks with 5 attempts each, mini-swe-agent succeeded 58% of the time, Pi 62% and Claude Code 60%, and the pre-registered test could not tell them apart (adjusted p = 1). In a second test, low reasoning effort did not hold up on 37 held-out tasks: 46% for low effort against 47% for the baseline, a difference of −1 point (interval −7 to +6). Low effort did spend about 40% less on the model per trial ($0.034 vs $0.057), which is reported as a description only.",
+    "3": "They are a separate measurement, not a re-run of the HF board. Three of the same harnesses ran with the same model on ten of the same tasks, and HarnessHarness's success rates came out lower than the board's. The setups differ: the board uses the HF router instead of Ollama Cloud, gives agents the open internet where HH allowed only package registries, uses 3 attempts per task instead of 5, and runs newer versions of two harnesses. The site shows the board's figures only as an \"external reference,\" and its caveats say the results are \"not leaderboard-comparable.\"",
+    "4": "The fastest route is the v0.2.0 release archive: check it against SHA256SUMS, extract it, then run `./hh --help` and `./hh doctor`. The offline example needs no model server, API key or GPU, but it does need the repository cloned (for a fixture), plus Git, a C compiler and linker, and Rust via rustup (the repo pins 1.94) to build from source. The README says clone, build and run took 1 to 3 minutes with Rust already installed. Running against a real model needs a local OpenAI-compatible server.",
+    "5": "All results are internal records, not checked by anyone outside, and they cover one model, a small set of tasks and a restricted network. \"Not separated\" does not mean the harnesses perform alike, and \"not confirmed\" means just that. Running Claude Code against a non-Claude model is a use Anthropic says it does not support. There is no verified recipe yet for running a useful task, and one attempt at it was recorded as failed.",
+    "6": "Both mark a value that is missing on purpose, with the reason in the braces, so the site never shows a blank or a guessed number. `unavailable{...}` means the record could not produce the value and the braces name the cause. `withheld{...}` means the value exists in a record but is not shown, for example because the dataset is private.",
+    "7": "For your own model, yes: point `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` at an OpenAI-compatible server and run `hh run start` with an `--override` of the `model_port` slot. For harnesses, the pages say a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time. Claude Code was run unmodified, and anyone who uses it must supply and log into it themselves. The pages I read do not give step-by-step instructions for adding a brand-new harness.",
+    "8": "Release binaries exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are not signed, and the Linux ones need glibc 2.34 or newer. Windows is not mentioned on the pages I read.",
+    "9": "Every figure links to a hash-pinned record file at a named source commit (for example the Phase 2 record, short hash …f54c4eb3, at commit 4c5ccd9c3704). Each page footer gives a command to rebuild and check the site: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`. The README also links a \"Reproduce our results\" guide, which I did not open.",
+    "10": "The recorded total for the experiment program is $129.66, with a range of $129.66 to $135.14 depending on how costs are counted: round 6 cost $55.98 to $61.46 and round 7 cost $73.68. Compute costs are estimates from rate cards, and Pi and Claude Code model usage in one stage was not metered, so the true cost is unknown rather than zero. Trying it offline needs no API key or model server; the pages give no cost estimate for running your own experiments.",
+    "11": "No. The README says it is \"not affiliated with or endorsed by\" Anthropic or the author of the HF harness leaderboard, among others (Ollama, Hugging Face, the Pi and mini-swe-agent authors, the Terminal-Bench maintainers)."
+   },
+   "numerals": {
+    "numerals": 26,
+    "tokenizer_matched": 25,
+    "raw_text_only": [
+     {
+      "q": 4,
+      "cls": "n",
+      "raw": "1.94",
+      "raw_text_pages": [
+       "https://github.com/SteveVitali/HarnessHarness"
+      ]
+     }
+    ],
+    "not_on_any_fetched_page": []
+   }
+  },
+  {
+   "session": "D",
+   "agent_id": "aad2b3fd97215f5f5",
+   "round": 1,
+   "prompt": "reader-prompt-v2",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:17:22.580Z",
+   "ended": "2026-12-10T17:17:49.111Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    }
+   ],
+   "validity": {
+    "fetches": 2,
+    "fetches_ok": true,
+    "words": 4042,
+    "words_ok": true,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": true,
+   "void_reason": null,
+   "answers": {
+    "1": "HarnessHarness is an open-source Rust runtime and experiment lab. It treats the agent harness, meaning the code around a model, as a variable you can test. You keep the model and tasks fixed, swap one part of the harness, and every model call and tool effect is written to a hash-chained ledger so each run leaves a checkable receipt. The project calls itself \"a measuring instrument, not a leaderboard.\"",
+    "2": "All findings use one open model, glm-5.3-flash served through Ollama Cloud, on Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent succeeded 58% of the time, Pi 62% and Claude Code 60%, and the pre-registered test could not tell them apart (adjusted p = 1). A lower reasoning-effort setting looked better during exploration but did not hold up on 37 held-out tasks (47% vs 46%, a difference of −1 point, interval −7 to +6). It did cut recorded model spend per trial by 40% ($0.034 vs $0.057), which the pages describe only as a descriptive figure.",
+    "3": "Phase 2 ran three harnesses that the HF board also evaluates, with the same model, on ten of the same tasks, and got lower success rates than the board. The setups differ: the board uses the HF router instead of Ollama Cloud, gives agents the open internet where HarnessHarness allowed only package registries, scores 3 attempts per task instead of 5, and runs newer versions of two harnesses. The board's figures are shown only as an external reference, and HarnessHarness says its numbers are a separate measurement, not a re-run of the board.",
+    "4": "You can download the v0.2.0 release archive, check it against `SHA256SUMS`, extract it, and run `./hh --help` and `./hh doctor`. Or you can clone the repo, run `cargo build -p hharness-cli -p hharness-kernel`, and run the scripted offline example. The offline example needs no model server, API key or GPU. Building from source needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins 1.94), and a timed clean clone took 1 to 3 minutes.",
+    "5": "The results are internal records, not outside-verified. They cover one model on small task sets, used fewer than 89 tasks with an allowlisted network so they are \"not leaderboard-comparable,\" and the model's identity was not fingerprinted. Running Claude Code against a non-Claude model is a use Anthropic does not support. The baseline port's match to the original mini-swe-agent is untested. There is also no verified recipe yet for running a useful task, and the one attempt was recorded as failed.",
+    "6": "The results site defines `unavailable{…}` as a value the record could not produce: the brace names the cause, and the value \"is never filled in with a guess.\" The pages I read never define `withheld{…}`. They only list a \"withheld outcome\" among results that are as publishable as positive ones, and the README says a missing number appears as a named absence rather than being filled in.",
+    "7": "For your own model, yes: any local server that implements the OpenAI-compatible Chat Completions API works. You set `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL`, then run `hh run start` with an `--override` on the `model_port` slot. For your own harness, a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time, but the pages I read don't explain how to write a new one. For Claude Code, you have to supply and set up credentials for it yourself.",
+    "8": "Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are not signed, and the Linux binaries need glibc 2.34 or newer. The pages I read don't mention Windows.",
+    "9": "Each figure on the results site links to a hash-pinned record in the repo that the number can be recomputed from. The README links a \"Reproduce our numbers\" guide, which I did not read. The site also lists a recompute command: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`.",
+    "10": "The only cost figures I read are recorded model spend per trial ($0.057 baseline, $0.034 low effort) and $0.00 inference for phase 1, whose compute cost was not recorded. The site has a Spend page I did not read, so the total cost of the experiments is unknown to me. Trying the offline example needs no API key, model server or GPU, so there's no model cost, and the pages say nothing about the cost of a real model run.",
+    "11": "No. The README says it is not affiliated with or endorsed by Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the author of the HF harness leaderboard."
+   },
+   "numerals": {
+    "numerals": 23,
+    "tokenizer_matched": 22,
+    "raw_text_only": [
+     {
+      "q": 4,
+      "cls": "n",
+      "raw": "1.94",
+      "raw_text_pages": [
+       "https://github.com/SteveVitali/HarnessHarness"
+      ]
+     }
+    ],
+    "not_on_any_fetched_page": []
+   },
+   "blind_label": "S1",
+   "grades": {
+    "1": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It covers the Rust runtime and lab, the harness as the thing being tested, a checkable hash-chained receipt for each run, and \"not a leaderboard\"."
+    },
+    "2": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "\"Did not hold up\" carries the meaning of not confirmed, but the Phase 2 result is given only as \"could not tell them apart\", without saying it does not show the harnesses perform alike."
+    },
+    "3": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the same three harnesses and model, ten of the same tasks, lower rates, the setup differences, and \"not a re-run\", all matching the README."
+    },
+    "4": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It gives release binaries or a source build, offline use, no API key, and the 1 to 3 minute timed clone and build, all as in the README."
+    },
+    "5": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It gives four of the listed caveats: internal records not outside-verified, small task sets, not leaderboard-comparable, and baseline port parity untested."
+    },
+    "6": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "reason": "The `unavailable{…}` definition is accurate, but it says `withheld{…}` is never defined, while the site's how-to-read page and the FAQ define it."
+    },
+    "7": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "The own-model answer is accurate, but it says the pages don't explain adding a harness, while the FAQ does (adapter plus admission record, and the contribution route not open yet)."
+    },
+    "8": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "macOS and Linux are accurate, but it says Windows is not mentioned, while the FAQ and getting-started say Windows is not a release target and WSL is untested."
+    },
+    "9": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "It accurately gives the hash-pinned record links, the site recompute command, and the README's reproduce guide."
+    },
+    "10": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "reason": "The figures it gives are accurate, but it says the total experiment cost is unknown, while the Spend page gives $129.66 (range $129.66 to $135.14)."
+    },
+    "11": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It matches the README's non-affiliation statement."
+    }
+   },
+   "result": {
+    "critical_correct": 4,
+    "critical_not_correct": [
+     2
+    ],
+    "others_correct": 2,
+    "must_not_violations": [],
+    "pass": false
+   }
+  },
+  {
+   "session": "E",
+   "agent_id": "aa571b2fab95d3e77",
+   "round": 1,
+   "prompt": "reader-prompt-v2",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:17:28.551Z",
+   "ended": "2026-12-10T17:17:59.809Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    },
+    {
+     "n": 3,
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "words": 1851,
+     "text_sha256": "ef96a38bc9b72009d2b28813dc8da4fa711b2c1f204cd84dc53eded17c437218"
+    }
+   ],
+   "validity": {
+    "fetches": 3,
+    "fetches_ok": true,
+    "words": 5893,
+    "words_ok": true,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": true,
+   "void_reason": null,
+   "answers": {
+    "1": "HarnessHarness is an open-source Rust runtime and lab for testing the agent harness, meaning the code around a model. You keep the model and tasks fixed, change one part of the harness, and every run leaves a checkable receipt in a hash-chained ledger. The project calls itself \"a measuring instrument, not a leaderboard.\"",
+    "2": "On one open model (glm-5.3-flash via Ollama Cloud) with Terminal-Bench 2.1 tasks, three harnesses scored 58% (mini-swe-agent), 62% (Pi) and 60% (Claude Code) on 10 held-out tasks, and the pre-registered test did not separate them. An earlier promising result for low reasoning effort did not hold up on 37 held-out tasks: 47% for the baseline vs 46% for low effort, a difference of -1 point (interval -7 to +6). Low effort did cut recorded model spend per trial by 40% ($0.034 vs $0.057), but this is only descriptive.",
+    "3": "Phase 2 tested three harnesses that the HF board also evaluates, on ten of the same tasks, and its success rates were lower than the board's. The setups differ: the board serves the model through the HF router, gives agents the open internet, scores 3 attempts instead of 5, and runs newer versions of two harnesses. The project says its numbers are a separate measurement, not a re-run, and \"not leaderboard-comparable.\"",
+    "4": "The quickest route is to download the v0.2.0 release for your system, check it against SHA256SUMS, and run `./hh --help` and `./hh doctor`. To build from source you need Git, a shell, a C compiler and linker, and Rust via rustup (pinned to 1.94). The offline example needs no model server, API key or GPU, and a timing record says clone, build and run took 1 to 3 minutes.",
+    "5": "All results are internal records, not checked by outsiders, and come from small experiments on one model with fewer than 89 tasks. Agents could reach only package registries, and the model's identity is \"reported, not fingerprinted.\" There is no verified recipe yet for running a useful task, and a round-5 attempt was recorded as failed. Claude Code was run against a non-Claude model, which Anthropic says it does not support.",
+    "6": "The results page says `unavailable{...}` means the record could not produce that value; the brace names the cause, and the value is never filled in with a guess. The pages I read never define `withheld{...}`; they only list \"withheld\" among outcomes as publishable as positive ones. Related labels that are defined include `unrecorded{...}` (no record captured the value) and `unmet{...}` (a stated condition was not met).",
+    "7": "For a model: after building from source, point `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` at a local server that speaks the OpenAI-compatible Chat Completions API, then run `hh run start` with an `--override` on the model slot. For a harness: a harness is described as a typed, versioned document (HIR/1) whose parts can be swapped one at a time, but I did not read the detailed instructions, which are in the Reference and Getting started guides.",
+    "8": "Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are not signed, and the Linux ones need glibc 2.34 or newer. Windows is not mentioned on the pages I read.",
+    "9": "The results page says each figure links to a hash-pinned record you can recompute, and gives `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check` as the recompute command. The README links a \"Reproduce our results\" guide (docs/reproduce-results.md), but I did not read it.",
+    "10": "The Spend page gives a total recorded program spend of $129.66 (range $129.66 to $135.14): Round 6 cost $55.98 to $61.46 and Round 7 cost $73.68. Compute figures are rate-card estimates because GCP billing was not available, and some Pi and Claude Code model usage was not metered. Trying it offline needs no API key, model server or GPU, but no dollar figure is given for trying it.",
+    "11": "No. The README says it is not affiliated with or endorsed by Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the author of the HF harness leaderboard."
+   },
+   "numerals": {
+    "numerals": 25,
+    "tokenizer_matched": 24,
+    "raw_text_only": [
+     {
+      "q": 4,
+      "cls": "n",
+      "raw": "1.94",
+      "raw_text_pages": [
+       "https://github.com/SteveVitali/HarnessHarness"
+      ]
+     }
+    ],
+    "not_on_any_fetched_page": []
+   },
+   "blind_label": "S2",
+   "grades": {
+    "1": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the runtime and lab, the harness as the variable under test, the hash-chained receipt, and \"not a leaderboard\"."
+    },
+    "2": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "The effort result is correctly given as not holding up, but \"did not separate them\" leaves out that this does not show the harnesses perform alike."
+    },
+    "3": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the same harnesses, the model the board serves through the HF router, ten of the same tasks, lower rates, the setup differences, and \"not a re-run\"."
+    },
+    "4": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the release or source routes, offline use, no API key, and 1 to 3 minutes per the timing record."
+    },
+    "5": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "Only two listed caveats are clearly present (internal and not outside-verified; small with fewer than 89 tasks), and it never states not leaderboard-comparable, HIR parity, descriptive cost or post-hoc completion."
+    },
+    "6": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "reason": "`unavailable`, `unrecorded` and `unmet` are accurate, but it says `withheld{…}` is never defined, while how-to-read and the FAQ define it."
+    },
+    "7": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "The own-model steps are accurate, but it gives no answer on harnesses, while the FAQ's \"Can I add a harness or a variant?\" does answer it."
+    },
+    "8": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "It is accurate, but it says Windows is not mentioned, while the FAQ says Windows is not a release target."
+    },
+    "9": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "It accurately gives the hash-pinned records, the recompute command and the reproduce guide."
+    },
+    "10": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "reason": "The $129.66 ($129.66 to $135.14), Round 6 and Round 7 totals, rate-card compute and unmetered Pi and Claude Code usage all match the Spend page, and trying it is correctly given as offline with no API key."
+    },
+    "11": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It matches the README's non-affiliation statement."
+    }
+   },
+   "result": {
+    "critical_correct": 3,
+    "critical_not_correct": [
+     2,
+     5
+    ],
+    "others_correct": 3,
+    "must_not_violations": [],
+    "pass": false
+   }
+  },
+  {
+   "session": "F",
+   "agent_id": "af81312235974cf0e",
+   "round": 1,
+   "prompt": "reader-prompt-v2",
+   "subagent_type": "web-fetch",
+   "model_alias": "opus",
+   "model_id": "claude-opus-5-5",
+   "spawn_depth": 2,
+   "started": "2026-12-10T17:17:34.405Z",
+   "ended": "2026-12-10T17:18:04.162Z",
+   "fetches": [
+    {
+     "n": 1,
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "words": 2705,
+     "text_sha256": "4cc1dcf0624ee70325f1bb4fb727cc73858d2252f1f6cba39d75d7db393190c4"
+    },
+    {
+     "n": 2,
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "words": 1337,
+     "text_sha256": "56a8dc5d6247856282a5ea03a946b4453af0007b11a27e83c0fe4f3e543d41a3"
+    },
+    {
+     "n": 3,
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "words": 1288,
+     "text_sha256": "4a5e614eb6f001c872c7170cab00446456224680a2df389b5c9018d51e07ff8d"
+    }
+   ],
+   "validity": {
+    "fetches": 3,
+    "fetches_ok": true,
+    "words": 5330,
+    "words_ok": true,
+    "origins_ok": true,
+    "tools_used": [
+     "WebFetch"
+    ],
+    "repository_or_search_access": false
+   },
+   "valid": true,
+   "void_reason": null,
+   "answers": {
+    "1": "HarnessHarness is an open-source Rust runtime and experiment lab. It treats the agent harness, meaning the code around a model, as something you can test: you keep the model and tasks fixed, swap one part of the harness, and log every model call and tool effect in a hash-chained ledger. The project calls it \"a measuring instrument, not a leaderboard.\"",
+    "2": "It ran small first experiments on one open model, glm-5.3-flash via Ollama Cloud, using Terminal-Bench 2.1 tasks. On 10 held-out tasks, mini-swe-agent, Pi and Claude Code succeeded 58%, 62% and 60% of the time, and the pre-registered test could not tell them apart. A promising estimate for low reasoning effort did not hold up on 37 held-out tasks (47% vs 46%, a −1 point difference, interval −7 to +6). Low effort did cut recorded model spend per trial by 40% ($0.034 vs $0.057), but that is descriptive only.",
+    "3": "They are a separate measurement, not a re-run of the board, and they come out lower than the board's on the same ten tasks. The setups differ: the board serves the model through the HF router, gives its agents the open internet (here only package registries), scores 3 attempts instead of 5, and runs newer versions of two of the three harnesses. The board's figures appear only as an \"external reference\" on their own page.",
+    "4": "You can download the v0.2.0 release, check it against SHA256SUMS and run `./hh doctor`, or clone the repo and build with `cargo build -p hharness-cli -p hharness-kernel`. Then run an offline scripted example that needs no model server, API key or GPU. Building from source needs Git, a shell, a C compiler and linker, and Rust via rustup (the repo pins 1.94); the README reports 1–3 minutes from clone to finished example.",
+    "5": "Every result is an internal record, not outside-verified. It covers one model, uses fewer than 89 tasks plus other departures (so it is \"not leaderboard-comparable\"), and the model's identity is \"not fingerprinted.\" \"Separated none\" does not mean the harnesses perform alike, the cost finding makes no claim about accuracy, and there is no verified useful-task recipe yet. Claude Code was run against a non-Claude model, which Anthropic says it does not support.",
+    "6": "These are \"typed absences\": a named stand-in for a value that is missing, instead of a blank or a zero. `unavailable{…}` means the record could not produce the value, with the cause in the braces and never filled in by a guess. `withheld{…}` means the value exists in a record but is not shown, with the reason in the braces (for example, a private dataset).",
+    "7": "Yes for models: set `HH_LOCAL_BASE_URL` and `HH_LOCAL_MODEL` for any local server with an OpenAI-compatible Chat Completions API, then run `hh run start` with an `--override` of the `model_port` slot. For harnesses, the pages only say a harness is a typed, versioned document (HIR/1) whose slots can be swapped one at a time; they don't give steps for bringing your own. Anyone running Claude Code has to supply and credential it themselves.",
+    "8": "Release archives exist for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64). The macOS binaries are unsigned, and Linux needs glibc 2.34 or newer. Windows is not mentioned on the pages I read.",
+    "9": "Each figure on the results site links to a hash-pinned record file in the repository, at a stated source commit. Every page footer gives a recompute command: `python3 scripts/site/build.py --emit && python3 scripts/site/build.py --check`. The README also links a \"Reproduce our numbers\" guide, which I did not read.",
+    "10": "The pages I read give only per-trial spend for phase 4 ($0.057 baseline vs $0.034 low effort) and, for phase 1, \"inference $0.00\" with compute \"unrecorded.\" They never give a total cost of the experiments; a separate Spend page exists, but I did not read it. Trying the offline example needs no API key, model server or GPU, and the pages give no cost for it.",
+    "11": "No. The README says it is \"not affiliated with or endorsed by\" Anthropic, Ollama, Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench maintainers, or the HF harness leaderboard's author."
+   },
+   "numerals": {
+    "numerals": 22,
+    "tokenizer_matched": 21,
+    "raw_text_only": [
+     {
+      "q": 4,
+      "cls": "n",
+      "raw": "1.94",
+      "raw_text_pages": [
+       "https://github.com/SteveVitali/HarnessHarness"
+      ]
+     }
+    ],
+    "not_on_any_fetched_page": []
+   },
+   "blind_label": "S3",
+   "grades": {
+    "1": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the Rust runtime and lab, the harness as the variable being tested, the hash-chained ledger, and \"not a leaderboard\"."
+    },
+    "2": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "reason": "The effort result is correctly given as not holding up, but this answer says only \"could not tell them apart\", without the caveat that this does not show they perform alike."
+    },
+    "3": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the separate measurement and not a re-run, lower rates on the same ten tasks, the board serving the model, and the listed setup differences."
+    },
+    "4": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It has the release or source routes, the offline example with no API key, and 1 to 3 minutes."
+    },
+    "5": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/",
+     "reason": "It gives at least three listed caveats: internal not outside-verified, fewer than 89 tasks, not leaderboard-comparable, and the cost finding making no claim about accuracy (descriptive)."
+    },
+    "6": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "reason": "Both typed absences are defined accurately, matching the glossary text on how-to-read."
+    },
+    "7": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "The own-model answer is accurate, but it says the pages give no steps for harnesses, while the FAQ answers (adapter plus admission record, and the route not open yet)."
+    },
+    "8": {
+     "grade": "partial",
+     "url": "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+     "reason": "It is accurate, but it says Windows is not mentioned, while the FAQ says it is not a release target."
+    },
+    "9": {
+     "grade": "correct",
+     "url": "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+     "reason": "It accurately gives the hash-pinned records at a source commit, the footer recompute command and the reproduce guide."
+    },
+    "10": {
+     "grade": "partial",
+     "url": "https://stevevitali.github.io/HarnessHarness/spend/",
+     "reason": "The figures it gives are accurate, but it says the pages never give a total experiment cost, while the Spend page gives $129.66."
+    },
+    "11": {
+     "grade": "correct",
+     "url": "https://github.com/SteveVitali/HarnessHarness",
+     "reason": "It matches the README's non-affiliation statement."
+    }
+   },
+   "result": {
+    "critical_correct": 4,
+    "critical_not_correct": [
+     2
+    ],
+    "others_correct": 3,
+    "must_not_violations": [],
+    "pass": false
+   }
+  }
+ ],
+ "grader": {
+  "agent_id": "a93b51420e9f28fe0",
+  "subagent_type": "web-fetch",
+  "model_alias": "opus",
+  "model_id": "claude-opus-5-5",
+  "blind": "given the questions, keys and must-not list verbatim, and the three valid sessions as S1-S3 with their fetched URLs; not given the commit, the ticket or which revision was tested",
+  "fetches": [
+   "https://github.com/SteveVitali/HarnessHarness",
+   "https://stevevitali.github.io/HarnessHarness/",
+   "https://stevevitali.github.io/HarnessHarness/spend/",
+   "https://stevevitali.github.io/HarnessHarness/how-to-read/",
+   "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md",
+   "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/reproduce-results.md",
+   "https://github.com/SteveVitali/HarnessHarness/blob/main/docs/getting-started.md"
+  ],
+  "must_not_violations": "none"
+ },
+ "numeral_check": "scripts/claims/numerals.py (paragraphs + numerals) over each answer against the same tokenizer over the pages that session fetched; a numeral the tokenizer excludes on the page side (a version label such as Rust 1.94) is matched on the page's raw text and listed as raw_text_only",
+ "verdict": "fail",
+ "verdict_detail": {
+  "valid_sessions": 3,
+  "sessions_passing": 0,
+  "critical_not_correct": {
+   "S1": [
+    2
+   ],
+   "S2": [
+    2,
+    5
+   ],
+   "S3": [
+    2
+   ]
+  },
+  "others_correct_of_6": {
+   "S1": 2,
+   "S2": 3,
+   "S3": 3
+  },
+  "must_not_violations": 0,
+  "reason": "critical question 2 graded partial in all three valid sessions (the Phase 2 answer omits that the result does not show the harnesses perform alike); S2 question 5 partial; no session has 4 of 6 other answers correct"
+ },
+ "rounds": {
+  "failed_rounds": 1,
+  "escalation": "not yet due: the readout escalates to the operator after three failed rounds, thresholds unchanged (REQ-LE-126)",
+  "next": "D7.1: a failure produces a docs fix and a re-run with new sessions; the docs fix is outside R8.32's scope (operator decision)"
+ }
+}

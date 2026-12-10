@@ -18,7 +18,7 @@
 projectStatus: IN_PROGRESS
 nextTicket: R8.32
 lastCompleted:   HUMAN-H29
-blockedOn:       (none)
+blockedOn:       R8.32 L-5 cold-reader fail at launch commit 4c5ccd9c (round 1 of 3: critical Q2 partial in all 3 valid sessions); needs operator ruling (docs fix + new launch commit, or instrument); RV-24 cwd question
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T17:01:08Z
+updatedAt:       2026-12-10T17:28:55Z
 ```
 
 ## OPEN FINDINGS
@@ -1971,3 +1971,5 @@ updatedAt:       2026-12-10T17:01:08Z
 - 2026-12-10T13:18:04Z · R8.31a close confirmed by the coordinator (PR #489 head 5f4d410b, CI green, claims trace pass at 28c99274). Operator 2026-12-10T13:17:17Z: r88-c move accepted; replay skipped(disk-headroom) steps evidenced by PR CI; #489 merge requested of the poller at exact head 5f4d410b (HUMAN-H29). Factory disk CRITICAL at the time (free 1.5 GiB): the coordinator deleted the r8 worktree target/ (0.84 GB, logged); no build or replay runs until free space recovers.
 
 - 2026-12-10T17:01:08Z · **HUMAN-H29 DONE** (merge checkpoint 2b). Operator 2026-12-10T17:00:45Z: "Confirm H29 done (Recommended)"; agent-drafted block 32f84bafa956 confirmed. #489 merged by the poller as 4c5ccd9c at head 5f4d410b (2026-12-10T13:18:11Z); launch-commit candidate 4c5ccd9c3704d820f6f0bac17d150ace2bd243d0; Pages push run 48554766408 failed at deploy (not counted); workflow_dispatch run 48599166034 success (operator 2026-12-10T16:57:06Z). Readout docs/build/readouts/HUMAN-H29.md Status DONE. R8.32 pre-authorized (2026-12-10T17:00:45Z), dispatch gated on disk recovery (poller reported recovered, 33 GB free). chainTip → claude/harnessharness-r8.32b (claude/harnessharness-r8.32 already holds the blocked first attempt at 29ad7cec).
+
+- 2026-12-10T17:28:55Z — R8.32 blocked (second attempt) — claude/harnessharness-r8.32b · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32b @ 66bab92e · launch commit 4c5ccd9c (HUMAN-H29) · L-4 pass: check-claims-trace.sh at 4c5ccd9c (clean --shared clone) exit 0, 256 numerals, 25 surfaces, every leg 0 (record docs/build/reports/launch/2026-12-10-claims-trace-4c5ccd9c.json, --verify-record valid) · deploy verified at 4c5ccd9c (96 files, 0 mismatches, Pages run 48599166034; docs/build/reports/site/2026-12-10-deploy-verify-4c5ccd9c.json) · mirror gitleaks full history rc 0, 2,373 commits, no leaks (docs/build/reports/launch/2026-12-10-mirror-gitleaks-4c5ccd9c.json) · L-5 fail: cold readers (Claude Code web-fetch sub-agents, claude-opus-5-5) round 0 void on budget (3), round 1 valid (3) and failed: blind grader marks critical Q2 partial in all three (Phase 2 answer omits does-not-show-perform-alike), S2 Q5 partial, others correct 2, 3, 3 of 6, must-not none; record docs/build/reports/launch/2026-12-10-cold-reader.json, failed round 1 of 3 · critical failures cannot be waived; D7.1 routes a failure to a docs fix and re-run with new sessions, outside this contract and needing a new launch commit · stopped at the first blocking failure per the dispatch brief: battery, CI replay, other security and release re-reads, reader-docs, S-8, GH-5 and the GATE-G45 draft not run · **Deferrals:** DF-R8.12-1 DONE (passing record at 4c5ccd9c); none opened · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
