@@ -336,7 +336,7 @@ No verdict was recorded, so the trial is not scored.
 ### Units
 
 <a id="g-ppm"></a>
-**ppm** — Parts per million: 1,000,000 ppm is the whole, so 10,000 ppm is one part in a hundred. Records store rates this way to keep integers exact.
+**ppm** — Parts per million: a rate stored as a whole number of these parts, never a fraction. Records store rates this way to keep integers exact.
 
 Rates and probabilities are stored as integer parts per million; the site converts them to percent at display time.
 
@@ -382,7 +382,7 @@ Comparisons in one family are corrected together.
 <a id="g-alpha"></a>
 **α** — α is a family's error budget: the highest accepted chance of calling any comparison separated by luck.
 
-The pre-registered α, here .05, bounds the family-wise error rate.
+The pre-registered α, here .05, bounds the family-wise error rate. <!-- cl:NR-15 -->
 
 <a id="g-pass-hat-k"></a>
 **pass^k** — pass^k: the share of tasks solved on all k attempts.

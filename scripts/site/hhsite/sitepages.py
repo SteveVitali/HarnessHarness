@@ -26,8 +26,8 @@ from pathlib import Path
 from . import (components, derive, extpages, glossary, meta, origins,
                pages, phasefigs, publication, raster, reader, records,
                scope, sentences, sitekeys, tokparse)
-from .charts import envelope
-from .components import (ESC, absent_block, cost_axis_svg, figure,
+from .charts import axes as chart_axes, envelope
+from .components import (ESC, Markup, absent_block, esc, figure,
                          interval_svg, prov_attrs, receipt_rail,
                          stamp)
 from .values import (GENERATOR, GENERATOR_VERSION, Refusal, absent,
@@ -160,7 +160,7 @@ def _absent_span(o):
 def _val_table(rows, col=("quantity", "value")):
     """The always-present data table beside a figure (REQ-XF-109)."""
     body = "".join('<tr><td class="name">%s</td>'
-                   '<td class="num">%s</td></tr>' % (ESC(k), s)
+                   '<td class="num">%s</td></tr>' % (esc(k), s)
                    for k, s in rows)
     return ('<table class="data"><thead><tr><th>%s</th>'
             '<th class="num">%s</th></tr></thead><tbody>%s</tbody></table>'
@@ -621,6 +621,16 @@ def home_page(sd, pkts, commit, published=None, live=None, heads=None,
                                     commit))
 
 
+# R8.31a (ADR-0489; REQ-LA-001): registered labels — the generator's own
+# fixed copy, whose numerals name a position in the record's numbered
+# honest bounds or the cross-check basis the column reads; the claims
+# trace blanks them (``trace.site``). Never a packet or record value.
+T3_BOUND_LABEL = "— bound 1:"
+HH_ATTEMPT_1_LABEL = "HH cells — attempt 1"
+BILLING_BOUND_LABEL = "billing was never read (bound 10)"
+BOUND_10_HEADING_LABEL = "Bound 10 — verbatim from the record"
+
+
 def phase1_page(sd, pkts, commit):
     claims = json.loads(sd["claims.json"])["body"]
     p1 = json.loads(sd["phase1.json"])["body"]
@@ -646,11 +656,13 @@ def phase1_page(sd, pkts, commit):
     if bound:
         hi_pct = derive.DERIVATIONS["D-1"]["ppm_to_percent"](
             bound["plus"]["hi"])
-        chart = interval_svg(
-            0, 0, hi_pct, label="discordance bound — [0, %s]"
-            % derive.DERIVATIONS["D-2"]["fmt_interval"](
-                bound["plus"]["hi"], bound["plus"]["lo"],
-                bound["plus"]["hi"], "ppm"))
+        # R8.31a (ADR-0489): the bound is a cited rng@0 span over the
+        # drawing; its accessible name carries no numeral
+        chart = '<span class="num"%s data-fmt="rng@0">%s</span>' % (
+            prov_attrs(bound["plus"]["src"]), interval_svg(
+                0, 0, hi_pct, label="discordance bound",
+                title="discordance bound — %s" % sitekeys.PRESENTATIONS[
+                    "rng@0"](bound["plus"])))
     else:
         chart = _absent_span({"state": "not_computed",
                               "reason": "estimator absent from packet"})
@@ -669,17 +681,23 @@ def phase1_page(sd, pkts, commit):
         "fig-t3", "Tranche 3 — task-pair agreement",
         # R8.8 (REQ-LB-011; note 46 F16): plain text — figure() escapes
         # its subtitle, so a stamp() here rendered as escaped markup
-        "%s · %s · %s — bound 1: %s"
-        % (t3["endpoint"]["text"], t3["verdict"]["label"],
-           t3["verdict"]["text"], p1["bounds"][0]["text"]["text"]),
+        # R8.31a (ADR-0489): the record's texts as cited spans
+        Markup("%s · %s · %s %s %s"
+               % (_span(t3["endpoint"]), ESC(t3["verdict"]["label"]),
+                  ESC(t3["verdict"]["text"]), ESC(T3_BOUND_LABEL),
+                  _span(p1["bounds"][0]["text"]))),
         chart, rec_t3,
         [("estimand", "per-task resolved/unresolved directional agreement"),
-         ("N × k", "30 × 1 (R=1)"),
-         ("interval method + level",
+         ("N × k", Markup("%s task pairs · %s" % (
+             _span(t3["counts"]["n_pairs"]), _span(p1["bounds"][1]["text"])))),
+         ("interval method + level", Markup(
           "descriptive concentration endpoint "
-          "(kl_directional_bound, eta = 25000 ppm) — no margin registered"),
-         ("population", "TB-core 0.1.1, 30-task matched pairs, "
-                        "first attempts"),
+          "(kl_directional_bound, eta = %s) — no margin registered"
+          % _span(est["descriptive_bounds"][0]["bounds"][0]["eta"])
+          if bound else "not computed")),
+         ("population", Markup("TB-core 0.1.1, %s-task matched pairs, "
+                               "first attempts"
+                               % _span(t3["counts"]["n_pairs"]))),
          ("exclusions", "none"),
          ("source", pkts["parity-t3"]["path"])],
         t3_table)
@@ -706,11 +724,12 @@ def phase1_page(sd, pkts, commit):
                          _span(b["discordant_tasks"])))
         return rows
 
-    xc_rows = _basis_rows(xc["basis_A"], "A (attempt 1, primary)")
-    xc_rows.extend(_basis_rows(xc["basis_B"],
-                               "B (final four-epoch fold)"))
-    xc_rows.extend(_basis_rows(xc["basis_C"],
-                               "C (descriptive records)"))
+    # R8.31a (ADR-0489): each basis is defined by its packet rule, cited
+    xc_rows = []
+    for b in ("A", "B", "C"):
+        xc_rows.append(("basis %s — rule" % b,
+                        _span(xc["basis_%s" % b]["rule"])))
+        xc_rows.extend(_basis_rows(xc["basis_%s" % b], b))
     for c in p1["confounds"]:
         xc_rows.append(("confound — %s" % c["task_id"]["text"],
                         _span(c["disposition"])))
@@ -731,7 +750,10 @@ def phase1_page(sd, pkts, commit):
         rec_x,
         [("estimand", "records-in agreement, HH-cell verdicts vs tb "
                       "verdicts on the same tasks"),
-         ("N × k", "basis A 16 · basis B 30 · basis C 300 records"),
+         ("N × k", Markup("basis A %s · basis B %s · basis C %s records"
+                          % (_span(xc["basis_A"]["tasks"]),
+                             _span(xc["basis_B"]["tasks"]),
+                             _span(xc["basis_C"]["records"])))),
          ("interval method + level", "none — agreement counts verbatim"),
          ("population", "phase-1 confirmation cohort (four epochs)"),
          ("exclusions",
@@ -745,7 +767,7 @@ def phase1_page(sd, pkts, commit):
     if isinstance(est["parity_admission"], list):
         for a in est["parity_admission"]:
             est_rows.append(
-                ("parity_admission — %s" % a["rung"]["text"],
+                (Markup("parity_admission — %s" % _span(a["rung"])),
                  '<span%s>%s</span> '
                  '<span class="micro">%s</span>'
                  % (prov_attrs(a["display"]["src"]),
@@ -770,7 +792,7 @@ def phase1_page(sd, pkts, commit):
     if isinstance(est["descriptive_bounds"], list):
         for lad in est["descriptive_bounds"]:
             est_rows.append(
-                ("descriptive bound — %s" % lad["label"]["text"],
+                (Markup("descriptive bound — %s" % _span(lad["label"])),
                  # R8.8 (REQ-LB-019): each displayed member cites itself
                  # — the label text sits in the row name
                  "n=%s · %s · %s" % (_span(lad["n"]),
@@ -778,8 +800,8 @@ def phase1_page(sd, pkts, commit):
                                      _span(lad["inference"]))))
             for brow in lad["bounds"]:
                 est_rows.append(
-                    ("  eta %s — delta / minus / plus (ppm)"
-                     % _fmt_value(brow["eta"]),
+                    (Markup("  eta %s — delta / minus / plus (ppm)"
+                            % _span(brow["eta"])),
                      '<span%s>[%s, %s] / [%s, %s] / [%s, %s]</span>'
                      % (prov_attrs(brow["delta"]["src"]),
                         brow["delta"]["lo"], brow["delta"]["hi"],
@@ -797,9 +819,12 @@ def phase1_page(sd, pkts, commit):
         [("estimand", "parity admission + directional-KL bound, "
                       "records-in"),
          ("N × k", "per packet labels"),
-         ("interval method + level",
-          "eta 25000 / 12500 ppm descriptive endpoints — floors stated "
-          "in the packet, unmet by construction at R=1"),
+         # the packet's eta floors (/floors/2) and its R statement
+         # (/floors/1), each cited
+         ("interval method + level", Markup(
+             "descriptive endpoints — %s · %s" % (
+                 _span(est["floors"][2]), _span(est["floors"][1])))
+          if isinstance(est.get("floors"), list) else "not computed"),
          ("population", "tranche 3 + cross-check bases"),
          ("exclusions", "no verdict member exists anywhere in the packet"),
          ("source", pkts["estimators"]["path"])],
@@ -823,20 +848,24 @@ def phase1_page(sd, pkts, commit):
 
     # dispositions + costs
     study = p1["dispositions"]["study"]
+    rc = p1["dispositions"]["repairs_counts"]
     body.extend(['<h2>Dispositions</h2><div class="cols">',
              _tile("Study report — round 5",
                    '<span%s>%s</span>'
                    % (prov_attrs(study["disposition"]["src"]),
                       ESC(study["disposition"]["text"])),
-                   ESC("s1 unmet · s3/s4 met · efficacy 0 by construction"),
+                   # R8.31a (ADR-0489): the efficacy bound, cited
+                   "%s %s" % (ESC("s1 unmet · s3/s4 met ·"),
+                              _span(p1["bounds"][6]["text"])),
                    stamp("failed", study["study"]["text"]),
                    _receipt(pkts["study-r559"], commit)),
              _tile("Repairs epoch — disposition counts",
-                   '<span%s>30 executed</span>'
-                   % prov_attrs(pkts["s4-repairs"] and
-                                p1["costs"]["repairs_usd"]["src"]),
-                   ESC("20 resolved / 10 unresolved on the supplement; "
-                       "0 inconclusive, 0 failed"),
+                   "%s executed" % _span(rc["executed"]),
+                   "%s resolved / %s unresolved on the supplement; "
+                   "%s inconclusive, %s failed"
+                   % tuple(_span(rc[k]) for k in (
+                       "receipt_resolved", "receipt_unresolved",
+                       "inconclusive", "failed")),
                    stamp("verified", "executed{300_300}"),
                    rec_r),
              '</div>'])
@@ -946,36 +975,55 @@ def method_page(sd, pkts, commit, live=None, public=False, heads=None):
                                     commit))
 
 
+# R8.31a: the spend packets' registered monograms, by entry name — one
+# home, config/harnesses.json's spend marks (CC1)
+SPEND_MONOS = {h["name"]: h["monogram"]
+               for h in phasefigs.CFG["spend"].values()}
+SPEND_FLOOR_NOTE = "under the log axis floor; stated, not drawn"
+
+
+def _spend_names(entries, tab):
+    """The spend table names each row's packet in full (the chart shows it
+    as a group header): "<packet> — model|exposure"; two rows per entry."""
+    owners = [e["name"] for e in entries for _row in ("model", "exposure")]
+    return [("%s — %s" % (o, lab.split(" ", 1)[1]), c)
+            for o, (lab, c) in zip(owners, tab)]
+
+
 def spend_page(sd, pkts, commit, rollup_live=False, p2_live=False):
     claims = json.loads(sd["claims.json"])["body"]
     sp = json.loads(sd["spend.json"])["body"]
+    # R8.31a (ADR-0489): the chart kit's log axis (data-axis, ticks the
+    # chart audit recomputes); each recorded value is a cited numeral, and
+    # a value under the axis floor is stated, never drawn
+    lo = chart_axes.AXES["usd-log"]["lo"]
     rows = []
     for e in sp["entries"]:
-        # R8.8 (REQ-LB-011): _val_table escapes its keys — plain text
-        rows.append(("%s — model" % e["name"], _span(e["usd"])))
-        rows.append(("%s — exposure" % e["name"],
-                     _span(e["exposure_micros"])
-                     if not _is_absent(e["exposure_micros"])
-                     else _absent_span(e["exposure_micros"])))
-    table = _val_table(rows)
-    chart = "%s%s" % (
-        cost_axis_svg(
-            [], label="authorized vs recorded spend — log scale "
-                      "(recorded values are $0.00, below the log floor)"),
-        '<p class="micro">%s — no complete entries</p>'
-        % ESC(components.PARETO_CAPTION))
-    fig = figure(
+        for what, o in (("model", e["usd"]),
+                        ("exposure", e["exposure_micros"])):
+            row = dict(mono=SPEND_MONOS[e["name"]], name=what, point=o,
+                       fmt="usd")
+            if what == "model":  # a numberless header names the packet
+                row["group"] = e["name"]
+            if not _is_absent(o) and o["v"] < lo:
+                row.update(below_floor=True, note_text=SPEND_FLOOR_NOTE)
+            rows.append(row)
+    fig = envelope.figure(
         "fig-spend", "Spend — inference vs compute",
         "model spend is structured in every packet; compute for round 5 "
         "is unrecorded{pre_schema}",
-        chart, _receipt(pkts["parity-t3"], commit),
+        {"axis": "usd-log", "rows": rows},
         [("estimand", "recorded spend per packet, model vs compute"),
          ("N × k", "n/a — cost fields, not samples"),
          ("interval method + level", "none — integer micro-USD verbatim"),
          ("population", "phase-1 packets"),
-         ("exclusions", "billing was never read (bound 10)"),
+         ("exclusions", BILLING_BOUND_LABEL),
          ("source", pkts["parity-t3"]["path"])],
-        table)
+        _receipt(pkts["parity-t3"], commit), ["needle", "absent"],
+        ("packet", "recorded spend", "note"),
+        cells=lambda _s, tab: _spend_names(sp["entries"], tab),
+        after='<p class="micro">%s — no complete entries</p>'
+        % ESC(components.PARETO_CAPTION))
     body = ['<h1 class="display-2">Spend ledger</h1>',
             '<h2>Inference vs compute</h2>', fig,
             '<h2>Compute — round 5</h2>',
@@ -991,11 +1039,16 @@ def spend_page(sd, pkts, commit, rollup_live=False, p2_live=False):
                 'later spend shown, and it is not a round total.</p>',
                 phasefigs.fig_cost_p2(json.loads(sd["tfp.json"])["body"],
                                       _receipt(pkts["p2-fp"], commit)))),
-            '<h2>Bound 10 — verbatim from the record</h2>',
+            '<h2>%s</h2>' % ESC(BOUND_10_HEADING_LABEL),
             '<p class="prose">%s</p>' % _span(sp["bound_10"]),
+            # R8.31a (ADR-0489): the D-6 ratio names its two inputs;
+            # check-site's provenance leg recomputes it from the packet
             '<p class="prose">Re-attempt share (descriptive, no '
-            'interval): %s — %s</p>'
-            % (ESC(sp["reattempt_share"]["ratio"]),
+            'interval): <span class="num" data-inputs="%s" '
+            'data-derive="D-6">%s</span> — %s</p>'
+            % (ESC(" ".join("%s#%s" % (i["path"], i["ptr"]) for i in
+                            sp["reattempt_share"]["inputs"])),
+               ESC(sp["reattempt_share"]["ratio"]),
                ESC(sp["reattempt_share"]["label"]))]
     return pages.shell("Spend", "spend/", "".join(body),
                        _labels(claims, results=True), "spend",
@@ -1073,7 +1126,12 @@ def archive_page(version, rel, doc, status, claims, calib):
             '<ul>%s</ul></div>'
             % (ESC(version), ESC(doc["phase"]), ESC(status),
                ESC(version), ESC(doc["recorded_at"]),
-               ESC(doc["gate_row"]), ESC(rel), inputs))
+               # R8.31a (ADR-0489): the record's member, verbatim (an
+               # in-memory test record has no file to cite; the claims
+               # trace reads any numeral it leaves as untraced)
+               reader.cite(rel, "/gate_row", doc["gate_row"])
+               if (reader.ROOT / rel).is_file() else ESC(doc["gate_row"]),
+               ESC(rel), inputs))
     return pages.shell("Archive — %s" % version,
                        "archive/%s/" % version, body, _labels(claims),
                        "changelog", calib=calib)
@@ -1329,12 +1387,13 @@ def _pkt_absent(d):
     if d["absent_state"] == "undefined" \
             and d.get("reason") == "0 solves":
         return '<span class="absent-token">undefined (0 solves)</span>'
-    bits = [d["absent_state"]]
-    if d.get("reason"):
-        bits.append(d["reason"])
+    bits = [ESC(d["absent_state"])]
+    if d.get("reason"):  # R8.31a (ADR-0489): the packet's reason, cited
+        bits.append(_span(d["reason_text"]) if isinstance(
+            d.get("reason_text"), dict) else ESC(d["reason"]))
     if d.get("variant"):
-        bits.append(d["variant"])
-    return '<span class="absent-token">%s</span>' % ESC(" — ".join(bits))
+        bits.append(ESC(d["variant"]))
+    return '<span class="absent-token">%s</span>' % " — ".join(bits)
 
 
 def _iv_text(q, sign=False):
@@ -2031,20 +2090,27 @@ def p1_tasks_page(sd, pkts, commit):
     table = ('<table class="data grid"><thead><tr><th>task</th>'
              '<th class="num">tb O — t3</th>'
              '<th class="num">reference runner H — t3 (not HH)</th>'
-             '<th class="num">HH cells — attempt 1</th>'
+             '<th class="num">%s</th>'
              '<th class="num">HH cells — final fold</th>'
              '<th class="num">marks</th></tr></thead>'
-             '<tbody>%s</tbody></table>' % "".join(rows))
+             '<tbody>%s</tbody></table>' % (ESC(HH_ATTEMPT_1_LABEL),
+                                            "".join(rows)))
     labels = _labels(claims, results=True)
+    # R8.31a (ADR-0489): the counts are the packets' own, cited
+    n_pairs = _span(p1["tranche3"]["counts"]["n_pairs"])
+    xc = p1["crosscheck"]
     fig = figure(
-        "fig-p1-tasks", "Phase-1 task grid — 30 tasks",
+        "fig-p1-tasks", Markup("Phase-1 task grid — %s tasks" % n_pairs),
         "one pip per column · the reference-runner column is *not HH* · "
         "arm prefixes o-/h- name the O (tb oracle) and H (reference "
         "runner) arms, never HH-cell harnesses",
         table, _receipt(pkts["parity-t3"], commit),
         [("estimand", "per-task directional agreement — the committed "
                       "packets' own verdicts"),
-         ("N × k", "30 tasks · R = 1 (tranche 3); HH bases 16/30 tasks"),
+         ("N × k", Markup("%s tasks · %s (tranche 3); HH bases %s/%s tasks"
+                          % (n_pairs, _span(p1["bounds"][1]["text"]),
+                             _span(xc["basis_A"]["tasks"]),
+                             _span(xc["basis_B"]["tasks"])))),
          ("interval method + level",
           "none — packet verdicts verbatim"),
          ("population", "TB-core 0.1.1 matched pairs + HH-cell records"),
@@ -2060,10 +2126,12 @@ def p1_tasks_page(sd, pkts, commit):
             '<p class="prose">The reference-runner column is '
             '<b>not HH</b>; the <code>o-</code>/<code>h-</code> arm '
             'prefixes name the O (tb oracle) and H (reference runner) '
-            'arms — never an HH-cell harness. Attempt-1 coverage: 16 of '
-            '30 tasks; the packet carries no per-task roster, so '
-            'unflagged attempt-1 cells show the unrostered pip. Every '
-            'task links to its static trial page.</p>',
+            'arms — never an HH-cell harness. Attempt-1 coverage: %s of '
+            '%s tasks; the packet carries no per-task roster, so '
+            'unflagged cells of the %s column show the unrostered pip. '
+            'Every task links to its static trial page.</p>'
+            % (_span(xc["basis_A"]["tasks"]), n_pairs,
+               ESC(HH_ATTEMPT_1_LABEL)),
             _canary_note(), '<h2>Grid</h2>', fig]
     return pages.shell("Phase 1 — task grid", "phase-1/tasks/",
                        "".join(body), labels, "phase-1",
@@ -2155,7 +2223,7 @@ def p1_trial_page(c, claims, pkts, commit):
         ("H first slot", _span(c["trial"]["h_slot"])
          if "text" in c["trial"]["h_slot"]
          else _absent_span(c["trial"]["h_slot"])),
-        ("HH cells — attempt 1 (basis A)",
+        ("%s (basis A)" % HH_ATTEMPT_1_LABEL,
          '%s <span class="micro">%s</span>'
          % (ESC(c["hh_a"]["mark"]["value"]), ESC(c["hh_a"]["note"]))),
         ("HH cells — final fold (basis B)", ESC(c["hh_b"]["mark"]["value"])),
@@ -2316,7 +2384,8 @@ CATALOG_WINDOW_LABEL = ("catalog window: the hosted participant's "
                         "catalog-reported context — catalog identity "
                         "reported, not fingerprinted")
 
-_MARKER_EXTRA_SKIP = ("absent_state", "reason", "variant", "awaits")
+_MARKER_EXTRA_SKIP = ("absent_state", "reason", "variant", "awaits",
+                      "reason_text")
 
 
 def _tree_cell(o):

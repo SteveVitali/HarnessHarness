@@ -1,0 +1,81 @@
+{
+  "producer": "scripts/launch/claims-records.py crate-count",
+  "publish_set": {
+    "count": 50,
+    "names": [
+      "hharness",
+      "hharness-acp",
+      "hharness-analysis",
+      "hharness-assembly",
+      "hharness-bench",
+      "hharness-budget",
+      "hharness-bundle",
+      "hharness-cli",
+      "hharness-codegen",
+      "hharness-compiler",
+      "hharness-containment",
+      "hharness-context",
+      "hharness-control",
+      "hharness-debt",
+      "hharness-embed",
+      "hharness-embed-client-generated",
+      "hharness-embed-schema",
+      "hharness-env",
+      "hharness-eval",
+      "hharness-evolution",
+      "hharness-experiment",
+      "hharness-fleet",
+      "hharness-fleet-adapter",
+      "hharness-gateway",
+      "hharness-helper",
+      "hharness-hir",
+      "hharness-hosting",
+      "hharness-identity",
+      "hharness-kernel",
+      "hharness-lab",
+      "hharness-ledger",
+      "hharness-mcp",
+      "hharness-mcp-lab",
+      "hharness-monitor",
+      "hharness-ontology",
+      "hharness-orchestrator",
+      "hharness-plugin",
+      "hharness-provenance",
+      "hharness-registry",
+      "hharness-results",
+      "hharness-runner",
+      "hharness-secrets",
+      "hharness-subagent",
+      "hharness-telemetry",
+      "hharness-tls",
+      "hharness-varhost",
+      "hharness-verification",
+      "hharness-web",
+      "hharness-wire",
+      "hharness-xcheck"
+    ]
+  },
+  "recorded_at": "2026-12-10T08:09:25Z",
+  "schema": "hh-crate-count/1",
+  "sources": {
+    "cargo_metadata": "cargo metadata --no-deps --offline --format-version 1",
+    "release_record": {
+      "path": "docs/build/reports/2026-12-09-v0.2.0-release-record.md",
+      "sha256": "eb05bc544fc8d0a50fa95ca16d1d08f0f70305474c35e66c72a09a801073b017"
+    },
+    "verification": {
+      "path": "docs/build/reports/2026-12-09-r8.27-release/post-publish-verify.tsv",
+      "sha256": "d09c600d1d8a7e3e97047a7accbe4a05a5e475ac25db23917fb6b7fd894c5518"
+    }
+  },
+  "workspace": {
+    "members": 55,
+    "not_published": [
+      "hharness-compact-evict-oldest",
+      "hharness-github-issues",
+      "hharness-memory-store",
+      "hharness-plugin-fixture",
+      "hharness-tracker-fixture"
+    ]
+  }
+}

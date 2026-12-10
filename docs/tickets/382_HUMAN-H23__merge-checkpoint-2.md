@@ -32,8 +32,8 @@ Spec [§7.3.2](../launch-spec.md#s7-3) HUMAN row (verbatim):
 
 ## Checklist
 
-- [ ] Merge the stack through R8.31. <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] Record the launch-commit candidate SHA and the Pages run. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Merge the stack through R8.31. — 2026-12-10 · [readout](../build/readouts/HUMAN-H23.md) <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Record the launch-commit candidate SHA and the Pages run. — 2026-12-10 · [readout](../build/readouts/HUMAN-H23.md) <!-- tick with `date -u +%F` + readout pointer -->
 
 ## Exit criterion
 

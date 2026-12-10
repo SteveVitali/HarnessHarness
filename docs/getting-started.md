@@ -280,7 +280,7 @@ needs a source checkout and the Rust toolchain.
 
 The 50 crates of the v0.2.0 publish set, `hharness-runner` included, are on
 crates.io at version 0.2.0, verified through the crates.io API on 2026-12-09
-(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). To install the CLI and
+(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). <!-- cl:NR-12 --> To install the CLI and
 kernel from there, run `cargo install --locked hharness-cli hharness-kernel`:
 it builds `hh` and `hh-kernel` into Cargo's `bin` directory, side by side,
 and does not install `hh-helper`. A release archive or a source build is

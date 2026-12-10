@@ -6,8 +6,8 @@ spend. You will run a small two-task lesson, read the files that define
 it, read the analysis it produces and watch it refuse an edited input. It
 takes a few minutes, most of them spent on the first build.
 
-Last executed: 2026-12-03, steps 1, 4 and 5, on the change that adds this
-page (Rust 1.94, macOS).
+Last executed: 2026-12-03 (running the lesson, reading the analysis and
+watching it refuse), on the change that adds this page (Rust 1.94, macOS).
 
 ## What you will do
 
@@ -40,7 +40,7 @@ You need:
 - a source checkout of the repository; the code-only clone described in
   [getting started](getting-started.md) is enough;
 - the Rust toolchain that `rust-toolchain.toml` pins (Rust 1.94);
-- Python 3, for reading the report in step 4;
+- Python 3, for reading the report when you read the analysis;
 - time for the first test build. Allow several minutes; the dated table in
   [getting started](getting-started.md#how-long-the-first-build-takes)
   shows measured times.
@@ -70,8 +70,8 @@ The name filter `ex02` selects every test in the file whose name contains
 it. One of them runs the lesson itself
 (`ex02_card_runs_the_informative_lesson`). Four are negative controls that
 feed the lesson deliberately broken inputs and expect it to fail or
-refuse. The last checks the optional report output you will use in
-step 4.
+refuse. The last checks the optional report output you will use when you
+read the analysis.
 
 ## 2. Read the card and the fixture
 
@@ -82,15 +82,16 @@ members, in the order a reader needs them:
 
 - `fixture_label` says what kind of evidence this is, in its own words.
 - `pins` names the fixture file and the SHA-256 hash of its exact bytes.
-  The lesson refuses to run if the file no longer has that hash (step 5).
+  The lesson refuses to run if the file no longer has that hash, as you
+  will see when you watch it refuse.
 - `checks` lists the checks the lesson must pass, by name.
 - `negative_controls` lists the broken inputs the other tests try, and
   what each must produce.
 - `costs` and `limitations` say what running it takes and what it cannot
   show. Read the limitations before you draw any conclusion from the
   numbers.
-- `run` is the command you ran in step 1. A checker keeps the block in
-  step 1 identical to it.
+- `run` is the command you ran to run the lesson. A checker keeps that
+  command block identical to it.
 
 The fixture, `scripts/examples/ex-02-fixture.json`, holds the
 experiment's inputs:
@@ -125,7 +126,7 @@ For each experiment the recipe moves through eight stages:
 7. **settle** the slot with its recorded outcome;
 8. **close** the experiment once every slot is settled.
 
-Steps 4 to 7 repeat for each slot. Every run writes its own
+The next, claim, launch and settle steps repeat for each slot. Every run writes its own
 [ledger](glossary.md#g-ledger), and every outcome is recorded before the
 analysis reads it. The grades are pinned, so the lesson can check the
 recorded counts against the fixture exactly: the `cells_pinned` check

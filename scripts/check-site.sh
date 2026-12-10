@@ -177,6 +177,7 @@ class ProvParse(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.items = []
         self.slots = []
+        self.derived = []  # R8.31a: (data-inputs, data-derive, text)
         self._stack = []
 
     def handle_starttag(self, tag, attrs):
@@ -203,6 +204,9 @@ class ProvParse(HTMLParser):
                                "num" in (a.get("class") or "").split(),
                                a.get("data-fmt"), a.get("aria-label"),
                                a.get("data-xform")))
+        elif a.get("data-derive") is not None:
+            self.derived.append((a.get("data-inputs", ""), a["data-derive"],
+                                 "".join(txt).strip()))
         if self._stack:
             self._stack[-1][2].extend(txt)
 
@@ -872,6 +876,22 @@ for rel, h in htmls.items():
         elif sha != actual:
             bad.append("%s: slot data-sha %s… != packet %s… (%s)"
                        % (rel, sha[:12], actual[:12], src))
+    # R8.31a (ADR-0489): a derivation span (data-derive) displays the
+    # registered derivation recomputed from its data-inputs' packet values
+    for ins, der, text in pp.derived:
+        refs = [r.partition("#") for r in ins.split()]
+        try:
+            if der != "D-6" or len(refs) != 2:
+                raise values.Refusal("unregistered data-derive %r over %d "
+                                     "input(s)" % (der, len(refs)))
+            want = sp.derive.DERIVATIONS["D-6"]["ratio"](*[
+                _inputs[p].resolve(ptr) for p, _h, ptr in refs])
+        except (KeyError, values.Refusal) as e:
+            bad.append("%s: derived span %r: %s" % (rel, ins[:60], e))
+            continue
+        if text != want:
+            bad.append("%s: displayed %r is not %s over %s (%r)"
+                       % (rel, text[:40], der, ins[:80], want))
     for src, sha, text, is_num, fmt, aria, xform in pp.items:
         p, _, ptr = src.partition("#")
         inp = _inputs.get(p)

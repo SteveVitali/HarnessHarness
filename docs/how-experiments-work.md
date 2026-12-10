@@ -204,7 +204,7 @@ quoted here exactly. The confirmation did not confirm the candidate:
 > "Not confirmed on 37 held-out tasks: no selected member was
 > confirmed different from the baseline at Holm α = .05 (family
 > P4-C1). V1 — not confirmed; interval includes 0"
-<!-- quote:end -->
+<!-- quote:end --> <!-- cl:NR-13 -->
 
 <!-- quote:docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json#/claims/statement_exploratory:begin -->
 > "In exploration on 11 development tasks, the level(s) with the
@@ -213,7 +213,7 @@ quoted here exactly. The confirmation did not confirm the candidate:
 > estimates are descriptive, selected from the same data, and
 > expected to be optimistic (expected optimism ≈ +.03 to +.10 by
 > design simulation)."
-<!-- quote:end -->
+<!-- quote:end --> <!-- cl:NR-14 -->
 
 The wording of both statements is fixed by
 [the specification's claims-language rules](program/experiments/experiments-spec.md#88-claims-language-for-which-configurations-perform-best),

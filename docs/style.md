@@ -15,7 +15,8 @@ write-up. The list lives once, in the claims register
 kinds of its `surfaces` member); change it there,
 never here. CONTRIBUTING, [evidence and readiness](evidence.md) and
 [inspect a run](inspect-a-run.md) keep their own checkers. Frozen and
-historical files are never edited to fit this guide (rule 11).
+historical files are never edited to fit this guide (see coexistence with
+the frozen corpus, below).
 
 `bash scripts/check-reader-docs.sh` checks the mechanical rules over the
 reader set; run it before you commit and again with `--head` after. The
@@ -28,8 +29,8 @@ review checklist at the end covers what a script cannot.
    plural in the FAQ and the write-up ("we measured"), the present tense
    and the active voice. No marketing adjectives and no exclamation marks.
 
-2. **Sentences and paragraphs.** Aim for 25 words or fewer per sentence on
-   average and never more than 40 in a hand-written sentence. Keep one idea
+2. **Sentences and paragraphs.** Aim for short sentences on average, and
+   split a long hand-written sentence rather than chaining it. Keep one idea
    per paragraph and at most five lines per paragraph on the README's first
    screen. Generated sentences are exempt: they are registered text.
 
@@ -112,9 +113,9 @@ review checklist at the end covers what a script cannot.
     that describes it. An SVG parses as XML, has `role="img"`, a title and a
     description, holds no script, foreign object, event attribute or
     external reference, uses only the `tokens.css` colours of its theme,
-    stays within 60 KB and ships as a light and dark pair. Screenshot each
-    new or changed diagram's GitHub render in both themes in the ticket's
-    run record.
+    stays within 60 KB and ships as a light and dark pair. <!-- cl:NR-16 -->
+    Screenshot each new or changed diagram's GitHub render in both themes
+    in the ticket's run record.
 
 11. **Coexistence with the frozen corpus.** Reader docs explain and link.
     They never edit frozen or historical files, never restate a frozen
@@ -143,11 +144,11 @@ mutation in `scripts/ci/test-check-reader-docs.sh`.
 |---|---|---|
 | `scope` | the reader set comes from the claims register and excludes CONTRIBUTING and frozen or historical trees | a page listed but not yet written is reported, not failed |
 | `lexicon` | the three lists over each page, outside history regions | a word list cannot judge a paraphrase; review does |
-| `jargon` | rule 3 on the README's first screen and each first paragraph | it does not judge whether an id elsewhere has its plain meaning beside it |
-| `numbers` | rule 4 with the shared claims tokenizer | it bans percent, point and dollar numerals only; a dated citation for other numbers is a review item |
+| `jargon` | the jargon budget on the README's first screen and each first paragraph | it does not judge whether an id elsewhere has its plain meaning beside it |
+| `numbers` | the numbers rule with the shared claims tokenizer | it bans percent, point and dollar numerals only; a dated citation for other numbers is a review item |
 | `commands` | every `hh` command in code resolves in the CLI dispatch, every `scripts/` path exists, every `cargo test -p … --test …` names a test target | commands in prose outside code are not parsed |
 | `anchors` | every link of the reader set resolves, fragments included; fragment links from other living pages; the pinned inbound anchors; each bold-defined term of concepts is a glossary entry the page links; the map keeps its "How documentation changes" heading under "For maintainers" | slugs follow GitHub's rules as approximated in Python |
-| `diagrams` | rule 10; every event class a sequence diagram names exists in the ledger's class table | node counts come from identifiers after labels are stripped, so unusual Mermaid syntax can miscount; the budget is a `%% budget: N` comment or the ceiling of 25; it checks that a paragraph follows, not what it says; named SVG colours and `currentColor` are not compared; nothing is rendered, so the GitHub screenshots stay a manual step |
+| `diagrams` | the diagrams rule; every event class a sequence diagram names exists in the ledger's class table | node counts come from identifiers after labels are stripped, so unusual Mermaid syntax can miscount; the budget is a `%% budget: N` comment or the ceiling of 25 <!-- cl:NR-17 -->; it checks that a paragraph follows, not what it says; named SVG colours and `currentColor` are not compared; nothing is rendered, so the GitHub screenshots stay a manual step |
 | `history` | status has exactly one history region, under `## History`, and it equals the dated paragraphs of its source commit, byte for byte and in order | other history regions are protected by review and the record protocols; the claims trace reads them and requires `cl:` markers on their numerals |
 | `quotes` | each quote block equals its packet field after joining wrapped lines; a pre-registered outcome statement outside a quote block fails | it knows the statements of the site's input packets only |
 | `results` | each generated block equals the export, and the README findings block the site home's cards; each publication record has one row in the results index; no table is split by a blank line | — |

@@ -277,7 +277,10 @@ def docs_block(gl):
             lines.append('<a id="g-%s"></a>' % e["id"])
             lines.append("**%s** — %s" % (e["term"], e["short"]))
             lines.append("")
-            lines.append(e["long"])
+            # R8.31a (ADR-0489): a long that states a record's value
+            # carries its claims marker here, in docs/glossary.md only
+            lines.append("%s <!-- cl:%s -->" % (e["long"], ",".join(
+                e["claims"])) if e.get("claims") else e["long"])
             lines.append("")
     lines.append(END)
     return "\n".join(lines)

@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_272 ADRs: 220 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_273 ADRs: 221 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -256,6 +256,7 @@ _272 ADRs: 220 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0486 | Reopen when the write-up is dated (HUMAN-H25), when R8.29's kit links the draft in a form the recipe does not recognize, when the site gains a per-task chart that could be exported, or when the deploy record's schema or the site's source-commit receipt changes. |
 | ADR-0487 | Reopen when the site is redeployed before the posts (new deploy and image records), when a native Linux host is available for the timing protocol, when the operator changes a first-week target, when the first correction is needed (its producer), or when R8.32 runs the launch review against the launch commit's deployment. |
 | ADR-0488 | Reopen when the operator rules that REQ-LH-030's fail rule covers every detector hit (decision 4), when a third classified census is committed, when the detector reports line numbers (so (a) can be keyed by line), or when `docs/README.md` gains a mode or a mode-cell form outside decision 2. |
+| ADR-0489 | Reopen this ADR in any of these cases: - R8.32's launch-commit trace at the HUMAN-H29 candidate reads anything but `pass`. - A site numeral is bound by a label whose phrase states a packet value. - The `/glossary/` `dd` skip in check-site leg 6 is closed. - The operator overrules the Q1 narrowing. |
 
 ## Fired-and-answered triggers (BL-48)
 
