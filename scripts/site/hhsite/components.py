@@ -131,8 +131,9 @@ def interval_svg(lo, point, hi, domain=(0, 100), separated=True,
     parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
                  'stroke="var(--needle)" stroke-width="2" class="glyph-needle"/>'
                  % (x(point), y - 6, x(point), y + 6))
-    parts.append('</g><title>%s</title></svg>'
-                 % ESC(title or label or "interval"))
+    label = title or label  # R8.31a: the <title> may carry what the
+    # aria-label above leaves out (a cited span wraps the drawing)
+    parts.append('</g><title>%s</title></svg>' % ESC(label or "interval"))
     return "".join(parts)
 
 
