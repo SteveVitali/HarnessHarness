@@ -154,7 +154,7 @@ cargo build -p hharness-cli -p hharness-kernel
 
 # Check their connection
 HH_KERNEL_CMD=./target/debug/hh-kernel ./target/debug/hh doctor
-# → {"kind":"result","payload":{"connectivity":"ok", …}}
+# → {"exit_class":"ok","kind":"result","payload":{"connectivity":"ok", …}}
 
 # Complete a scripted run and read its events
 DOC=$(tr -d '\n' < clients/ts/fixture-definition.json)

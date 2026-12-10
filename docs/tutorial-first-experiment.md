@@ -213,11 +213,12 @@ cargo test -p hharness --test r5_29 ex02
   fixed, so nothing here measures a harness.
 - **No claim.** The analysis is exploratory, and twenty runs on two tasks
   cannot separate two arms with any confidence.
-- **Not the full command-line drive.** The `hh` command line can register,
-  expand and open an experiment (`hh experiment register`,
-  `hh experiment expand`, `hh experiment open`), but it does not yet
-  drive the next, claim, launch, settle and close stages. The lesson
-  drives them from a test.
+- **Not the full command-line drive.** The `hh` command line has a
+  command for each stage (`hh experiment register`, `expand`, `open`,
+  `next`, `claim`, `launch`, `settle` and `close`), but it cannot adopt
+  and drive the scripted run inside a launched slot or record that run's
+  grade. Those steps run in process, so the lesson drives the whole
+  recipe from a test.
 
 ## Next
 

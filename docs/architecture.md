@@ -125,7 +125,7 @@ created them.
 |---|---|---|
 | In process, called **(a)** in the specification | `EmbedService::handle` | Embed the kernel in a Rust application or test |
 | Standard input/output, **(b)** | `hh-kernel serve` | The `hh` CLI and child-process clients |
-| Loopback HTTP, **(c)** | `hh-kernel serve --http` | Local clients, including the generated TypeScript client |
+| Loopback HTTP, **(c)** | `hh-kernel serve --http <addr>` | Local clients, including the generated TypeScript client |
 
 Both transport implementations call the same service dispatcher. The CLI maps
 commands to protocol operations and renders results; authorization, budgets,
@@ -196,7 +196,8 @@ For example, `crates/hh-ledger` contains package `hharness-ledger`.
 | Runtime decisions | [control](../crates/hh-control/src/lib.rs), [budget](../crates/hh-budget/src/lib.rs), [context](../crates/hh-context/src/lib.rs) |
 | Models and actions | [gateway](../crates/hh-gateway/src/lib.rs), [monitor](../crates/hh-monitor/src/lib.rs), [environment](../crates/hh-env/src/lib.rs), [helper](../crates/hh-helper/src/lib.rs) |
 | Kernel boundary and CLI | [embed](../crates/hh-embed/src/lib.rs), [kernel](../crates/hh-kernel/src/main.rs), [CLI](../crates/hh-cli/src/lib.rs) |
-| Experiments and evidence | [Lab schemas](../crates/hh-lab/src/lib.rs), [experiment engine](../crates/hh-experiment/src/lib.rs), [results](../crates/hh-results/src/lib.rs), [hosting](../crates/hh-hosting/src/lib.rs) |
+| Experiments and evidence | [Lab schemas](../crates/hh-lab/src/lib.rs), [experiment engine](../crates/hh-experiment/src/lib.rs), [results](../crates/hh-results/src/lib.rs), [hosting](../crates/hh-hosting/src/lib.rs), [window runner](../crates/hh-runner/src/lib.rs) |
+| Web, ACP and MCP surfaces | [web](../crates/hh-web/src/lib.rs), [ACP](../crates/hh-acp/src/lib.rs), [MCP](../crates/hh-mcp/src/lib.rs), [Lab MCP](../crates/hh-mcp-lab/src/lib.rs) |
 | Extensions and cross-implementation checks | [plugin manifests](../plugins/), [variant host](../crates/hh-varhost/src/lib.rs), [replay checker](../crates/hh-xcheck/CHECKER.md) |
 
 The workspace keeps a deliberately narrow external dependency set. Cryptography

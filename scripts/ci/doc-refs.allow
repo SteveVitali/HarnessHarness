@@ -1,0 +1,7 @@
+# doc-refs.allow — scripts/check-frozen-refs.sh dispositions (R8.31; REQ-LH-030,
+# REQ-LC-252; ADR-0488). One line per refresh-repo-docs detector hit that is
+# outside the launch spec Appendix H and the R8.6 and R8.30 censuses and sits in
+# an append-only, historical or generated file or a test input (never a living
+# or frozen file): path<TAB>reference<TAB># reason. A stale line fails.
+docs/adr/ADR-0460-relocate-the-frozen-program-corpus-behind-redirect-stubs.md	target	# misparsed non-link: the code span `](target)` at line 184 names the link extractor's placeholder (Appendix H class c, as row 13); a landed ADR body is append-only
+scripts/ci/fixtures/claims-trace/kit.md	/about/	# a results-site path (/about/#claude-code) in the claims-trace kit fixture, not a repository path; test input

@@ -129,7 +129,9 @@ the v0.2.0 release commit is
 [2026-12-09-deploy-verify-963dde57.json](build/reports/site/2026-12-09-deploy-verify-963dde57.json),
 and its `remote_tree_sha256` equals the tree digest your check writes
 for that commit. If the site was deployed from a later commit, your
-check reads that commit's build instead.
+check reads that commit's build instead; later deploys add their records
+under [build/reports/site/](build/reports/site/), and the newest one is
+the one to compare with.
 
 ## 5. Recompute a headline number
 

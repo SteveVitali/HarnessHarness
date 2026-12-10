@@ -18,7 +18,7 @@ cargo run -p hharness-xcheck -- verify crates/hh-xcheck/fixtures/cross-impl /tmp
 
 The comparator's final line should be `verify: 57 passed, 0 failed`, with exit
 code 0. A missing or different answer is a failure. The output path above is
-scratch space; [answers.json](answers.json) is the committed R4.16a evidence.
+scratch space; [answers.json](answers.json) is the committed R4.16a evidence, regenerated at R5.10 over the updated corpus.
 No Python packages need installing: [foreign.py](foreign.py) imports only
 `copy`, `functools`, `hashlib`, `json`, `pathlib`, `sys`, and `time`.
 

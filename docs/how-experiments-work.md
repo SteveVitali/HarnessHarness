@@ -171,8 +171,9 @@ and the record it supersedes. The public site renders only phases that
 have one, and only the inputs it pins. A phase without a publication
 record is simply absent from the public site.
 
-Example: [the current phase-4 publication record](results/publication/phase-4-2026-11-28.json).
-Its `inputs` pin three packets by hash, its `pages` member names the
+Example: [the current phase-4 publication record](results/publication/phase-4-2026-12-07.json).
+Its `inputs` pin ten records by hash (the three result packets and the
+records behind them), its `pages` member names the
 `/phase-4/` page, its `readout` links the operator's publication decision,
 and its `supersedes` member names the record it replaced. The
 [results index](results/README.md) lists every publication record.

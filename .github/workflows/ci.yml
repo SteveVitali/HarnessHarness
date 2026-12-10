@@ -121,6 +121,10 @@ jobs:
           # R8.19 (REQ-LC-237/240–243, ADR-0472): the reader-docs checker's
           # mutation battery over seeded fixture repos
           bash scripts/ci/lib-temp-hygiene.sh run test-check-reader-docs bash scripts/ci/test-check-reader-docs.sh
+          # R8.31 (REQ-LC-232, REQ-LH-030; ADR-0488): the mode-map checker's
+          # and the frozen-refs comparator's batteries over seeded fixtures
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-mode-map bash scripts/ci/test-check-mode-map.sh
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-frozen-refs bash scripts/ci/test-check-frozen-refs.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-trace bash scripts/ci/test-check-trace.sh
           bash scripts/ci/lib-temp-hygiene.sh run test-check-site bash scripts/ci/test-check-site.sh
           # R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication
@@ -234,6 +238,14 @@ jobs:
         run: |
           bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs bash scripts/check-reader-docs.sh
           bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs-head bash scripts/check-reader-docs.sh --head
+
+      # ci-mode: both — reads committed docs/README.md (the mode map) and the
+      # tracked Markdown tree; a docs-only head that adds a page without a
+      # mode-map row must fail (R8.31, REQ-LC-232; ADR-0488).
+      - name: Documentation mode map static check
+        run: |
+          bash scripts/ci/lib-temp-hygiene.sh run check-mode-map bash scripts/check-mode-map.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-mode-map-head bash scripts/check-mode-map.sh --head
 
       # ci-mode: both — reads committed trace/examples docs plus the
       # pinned executed packets and card run members; a docs-only head that

@@ -2,9 +2,9 @@
 
 This page defines the terms, labels and identifiers used across the
 HarnessHarness documentation and the results site. Use it when a word on
-another page is unfamiliar: every page links a term of art here the first
-time it uses it, and each entry below has the same anchor as its entry on
-the site's glossary page.
+another page is unfamiliar: the concepts page links each term it defines
+here, other pages link a term where it first needs explaining, and each
+entry below has the same anchor as its entry on the site's glossary page.
 
 ## How to read this page
 
@@ -21,7 +21,7 @@ The build records use short identifiers with a prefix and a number. The
 prefix says what kind of record it is, and the identifier prefixes section
 below lists each one. On reader pages an identifier appears only with its
 plain meaning beside it, for example "the operator's publication gate
-(GATE-G39)". You never need to know an identifier to use the project;
+(GATE-G43)". You never need to know an identifier to use the project;
 follow it only when you want the record behind a statement.
 
 ## Typed tokens
@@ -114,7 +114,7 @@ Each event carries its sequence number, the previous event's hash, its own hash 
 <a id="g-receipt"></a>
 **receipt** — Receipt: an exported, checkable copy of a run's record. Verifying it shows the record is intact, not that the run did the right thing.
 
-The quickstart exports and verifies one.
+The first offline example card (EX-01) exports and verifies one.
 
 <a id="g-replay"></a>
 **replay** — Replay: re-driving a run's recorded behaviour under the replay contract, without calling the model again.

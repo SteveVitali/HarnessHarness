@@ -40,7 +40,7 @@ bash scripts/xcheck-e3.sh --answers /tmp/answers-e3.json
 The script uses `target/debug/hh-xcheck`, or the binary named by `HH_XCHECK_BIN`.
 Its Node check only checks the major version; use the toolchain versions above
 so direct `.ts` execution works. [answers.json](answers.json) is the committed
-R4.4b result; the commands write fresh results to scratch space.
+R4.4b result, regenerated at R5.10 over the updated corpus; the commands write fresh results to scratch space.
 
 ## Coverage and limits
 

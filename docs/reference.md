@@ -14,7 +14,7 @@ explains definitions, runs, and sessions.
 | `hh-helper` | `hharness-helper` | Execute sandboxed work in a separate process |
 | `hh-web` | `hharness-web` | Inspect runs through the read-only web surface |
 | `hh-mcp-serve` | `hharness-mcp` | Serve compiled MCP tool catalogs; ordinary tool calls return `stage_pending` |
-| `hh lab serve` | `hharness-cli` with `hharness-mcp-lab` | Expose Lab operations through MCP |
+| `hh lab serve` | `hharness-cli` | Return a bundle's MCP or ACP launch binding: the program (`hh-mcp-serve` or `hh acp`) and its arguments |
 | `hh-compile` | `hharness-compiler` | Compile definitions through the process boundary |
 | `hh-codegen` | `hharness-codegen` | Generate schemas and clients |
 | `hh-xcheck` | `hharness-xcheck` | Export and verify the cross-implementation replay corpus |
