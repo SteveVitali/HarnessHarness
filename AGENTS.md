@@ -32,7 +32,7 @@
 |---|---|---|
 | `Cargo.toml` | ~550 | Workspace members, package metadata, dependency admissions |
 | `rust-toolchain.toml` | 6 | Rust 1.94 and `rustfmt` pin |
-| `.github/workflows/ci.yml` | ~520 | Linux/macOS build, test, provenance, and supply-chain checks |
+| `.github/workflows/ci.yml` | ~535 | Linux/macOS build, test, provenance, and supply-chain checks |
 | `scripts/check-drift.sh` | ~25 | Regenerate schema/client artifacts and compare the listed outputs |
 | `crates/hh-codegen/src/main.rs` | ~150 | Authoritative list of schema/client outputs |
 | `docs/README.md` | ~225 | Documentation navigation and edit modes |

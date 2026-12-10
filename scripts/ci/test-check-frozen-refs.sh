@@ -125,13 +125,34 @@ mut() {
     bad "mutation $name refused, but not with [$leg]: $(grep FAIL <<< "$out" | head -2)"
   fi
 }
-mut allow-on-living-file allow 'printf "docs/guide.md\tx.md\t# no\n" >> "$d/scripts/ci/doc-refs.allow"'
-mut allow-on-frozen-file allow 'printf "docs/design/n1.md\tx.md\t# no\n" >> "$d/scripts/ci/doc-refs.allow"'
 mut allow-malformed allow 'printf "docs/adr/ADR-0001-x.md target no-reason\n" >> "$d/scripts/ci/doc-refs.allow"'
+
+# allow_rule <name> <file> — an allow line on a living or frozen file whose hit
+# the report does carry (so the line is not stale): only the disposable-mode
+# rule can refuse it, and its message is what is matched
+allow_rule() {
+  local name="$1" rel="$2" d="$SCRATCH/a-$1" out
+  cp -R "$F" "$d"
+  printf '%s\tx.md\t# no\n' "$rel" >> "$d/scripts/ci/doc-refs.allow"
+  report "$SCRATCH/$name.json" "${GREEN[@]}" "./$rel:x.md"
+  if out=$(bash "$CHECK" --detector "$SCRATCH/$name.json" "$d" 2>&1); then
+    bad "allow rule $name passed the checker"
+  elif grep -qF "FAIL [allow]" <<< "$out" && grep -qF "files can be dispositioned" <<< "$out"; then
+    ok "allow rule $name refused with [allow] (disposable modes only)"
+  else
+    bad "allow rule $name refused, but not by the disposable-mode rule: $(grep FAIL <<< "$out" | head -2)"
+  fi
+}
+allow_rule allow-on-living-file docs/guide.md
+allow_rule allow-on-frozen-file docs/design/n1.md
 mut allow-removed classified 'rm "$d/scripts/ci/doc-refs.allow"'
 mut census-wrong-schema input 'sed -i.bak "s/hh-docs-relocation-census\/1/other\/1/" "$d/docs/build/reports/2026-12-09-r8.30-launch-link-census.json"'
 mut appendix-h-missing input 'printf "# Spec\n" > "$d/docs/launch-spec.md"'
 
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["docsScanned"]=0; json.dump(d,open(sys.argv[2],"w"))' "$SCRATCH/green.json" "$SCRATCH/empty.json"
+if out=$(bash "$CHECK" --detector "$SCRATCH/empty.json" "$F" 2>&1); then bad "a report that scanned no documents passed"
+elif grep -qF 'FAIL [input]' <<< "$out"; then ok "a report that scanned no documents refused with [input]"
+else bad "a report that scanned no documents refused without [input]"; fi
 printf '{"flagged": 3}' > "$SCRATCH/bad.json"
 rc=0; bash "$CHECK" --detector "$SCRATCH/bad.json" "$F" >/dev/null 2>&1 || rc=$?
 if [ "$rc" -eq 2 ]; then ok "malformed detector report is a usage error (exit 2)"

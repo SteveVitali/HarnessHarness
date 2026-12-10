@@ -34,7 +34,8 @@ CLI:
       scripts/ci/doc-refs.allow dispositions it, and that list may only name
       append-only, historical or generated files and test inputs; a stale
       allow line fails.
-Exit: 0 green · 1 a leg failed · 2 usage or unreadable input.
+Exit: 0 green · 1 a leg failed (an unreadable classification set or mode
+map included) · 2 usage, an unreadable detector report or no detector.
 """
 import fnmatch
 import importlib.util
@@ -292,6 +293,9 @@ def check_frozen_refs(root, detector, json_out=None):
         print(f"check-frozen-refs: detector report {detector} unreadable ({e})",
               file=sys.stderr)
         return 2
+    if not isinstance(det.get("docsScanned"), int) or det["docsScanned"] < 1:
+        rep.fail("input", "the detector report scanned no documents "
+                          f"(docsScanned {det.get('docsScanned')!r})")
     try:
         sets = {"a": appendix_h(root)}
         sets["b"], sets["c"] = (census_broken(root, c) for c in CENSUSES)
