@@ -9,7 +9,10 @@
 
 | File | Lines (approx) | Purpose |
 |---|---|---|
-| `docs/README.md` | ~150 | Navigation and authoritative documentation mode map |
+| `docs/README.md` | ~225 | Navigation and authoritative documentation mode map |
+| `docs/style.md` | ~165 | The reader-docs style guide; `scripts/check-reader-docs.sh` checks its mechanical rules |
+| `scripts/glossary.json` | ~105 | The one glossary source; `docs/glossary.md`'s generated block and the site's glossary come from it |
+| `docs/assets/README.md` | ~65 | Diagram and figure rules, the diagram inventory, and how `docs/assets/generated/` is produced |
 | `docs/program/README.md` | ~160 | Index of the moved program records; `relocations.jsonl` beside it is the append-only relocation map |
 | `scripts/bm-row.sh` | ~200 | Read a single register row or its status |
 | `scripts/spec-section.sh` | 71 | Read one named spec section |
@@ -23,6 +26,7 @@
 bash scripts/check-living-docs.sh
 bash scripts/check-position.sh
 bash scripts/check-reader-docs.sh
+bash scripts/check-mode-map.sh
 bash scripts/check-examples.sh
 bash scripts/check-trace.sh
 bash scripts/check-contributing.sh
@@ -36,8 +40,9 @@ bash scripts/gen-revisit-triggers.sh --check
 
 - The four doc-surface checkers pin the reader spine (`check-position.sh`: evidence-card states, unmet and honesty legs), the example cards (`check-examples.sh`: card contract, recomputed pins, displayed-block equivalence), the annotated trace and four families (`check-trace.sh`), and the contribution lanes (`check-contributing.sh`: routes, gated lanes, `no_ritual`). Each also takes `--head` to validate committed HEAD in a clean clone — run that mode after committing a docs change that touches its surface. `scripts/check-quickstart.sh` exercises README's marked quickstart block on committed HEAD; `scripts/run-examples.sh` executes the committed offline cards on scratch stores.
 - `scripts/check-reader-docs.sh` (plus `--head`) checks the reader set — the claims register's `readme`, `reader` and `write_up` surfaces — against the [documentation style guide](style.md): the lexicon (including `docs_banned`), the jargon budget, results numerals only in generated `result:` blocks (`python3 scripts/site/build.py --result-blocks` rewrites them), cited commands, anchors, diagrams, the byte-identical status History and §8.8 quote blocks. Follow the style guide when you write a reader page; its review checklist covers what the script cannot.
+- `scripts/check-mode-map.sh` (plus `--head`) checks that the [documentation map](README.md) is complete: every mode is one of the six or a `living, then historical`-style transition, every linked path exists, every tracked human-facing Markdown file (test inputs aside) has a row or a directory row, and each reader page has its own row. Add a row when you add a page. `scripts/check-frozen-refs.sh` compares the `refresh-repo-docs` detector's broken references with the frozen-note classification (launch spec Appendix H and the R8.6 and R8.30 censuses); it needs `--detector REPORT` or `AGENT_SKILLS_ROOT`, and `scripts/ci/doc-refs.allow` dispositions a hit only in an append-only, historical or generated file or a test input.
 - `scripts/check-relocations.sh` (plus `--head`) checks the program-record move: the `hh-docs-relocation/1` map `docs/program/relocations.jsonl`, the moved bytes, the generated `redirect` stubs at the old paths, the permalinks, that no living page links a stub, that scripts name old paths only on `scripts/ci/relocation-literals.allow` lines, and the mode map. Regenerate stubs with `python3 scripts/gen-redirect-stubs.py`; `--check` reports drift. Link a moved record at its `docs/program/` path, never its stub. The supplemental guard (1.3.0) and the coverage checkers resolve historical register paths through the map, so registers keep their logical paths.
-- `scripts/check-site.sh --profile internal|public` (plus `--head`) renders the results site and validates its claims, per-member provenance, availability states, publication-record gating, and dataset-link rules against the committed `hh-site-data/1` layer and `hh-site-publication/1` records. Run it when `docs/results/` or `scripts/site/` changes; regenerate `site-data/` with `python3 scripts/site/build.py --emit`, never by hand. `scripts/check-publication.sh` validates publication records.
+- `scripts/check-site.sh --profile internal|public` (plus `--head`) renders the results site and validates its claims, per-member provenance, availability states, publication-record gating, and dataset-link rules against the committed `hh-site-data/1` layer and `hh-site-publication/1` records. Run it when `docs/results/` or `scripts/site/` changes; regenerate `docs/results/site-data/` with `python3 scripts/site/build.py --emit`, never by hand. `scripts/check-publication.sh` validates publication records.
 
 - For build-ticket records, run the external build-memory and backlog checks described in [MAINTAINING.md](../MAINTAINING.md#build-memory-tools). Repo-local row-tool checks are not substitutes.
 - Check relative links and anchors in every changed living document. Execute documented offline examples before claiming they work; record prerequisites and actual results. Live examples follow ADR-0363's evidence workflow.
@@ -65,6 +70,7 @@ bash scripts/gen-revisit-triggers.sh --check
 4. `docs/build/logs/` is ignored. Force-add only the specific evidence record intentionally being committed.
 5. For README examples, `scripts/check-quickstart.sh` extracts the marked block from committed HEAD in a fresh clone. Running it before committing an edited README checks the old version.
 6. Closed card states, marked example blocks, `unmet` clauses and gated-lane phrases are pinned by the checkers above, and their self-tests under `scripts/ci/test-check-*.sh` mutate those exact phrases. Preserve the mutation points: never weaken an `unmet` clause, promote a closed card state, or drop a marked `<!-- -->` block to make an edit fit.
+7. Generated blocks inside living pages are not edited by hand: the `glossary:begin/end` block of `glossary.md` (source `scripts/glossary.json`; `python3 scripts/site/build.py --glossary-md`), the README `findings:begin/end` block and the `result:<id>:begin/end` blocks (`build.py --result-blocks`, from the committed site data), and `assets/generated/` (`build.py --export-figures`). Change the source, regenerate, and run `python3 scripts/site/build.py --check`, which reports their drift.
 
 ## Terminology
 

@@ -130,6 +130,12 @@ mechanical rules over the reader set.
 | living | Current guidance | Edit in place |
 | redirect | A generated stub at a moved path | Regenerate from the relocation map; never hand-edit; never reuse the path |
 
+An entry whose mode reads `living, then historical` changes mode at a
+named event: it is living until then and historical after it. The six
+modes above and such a transition between two of them are the only mode
+values. `bash scripts/check-mode-map.sh` (and `--head`) checks that every
+human-facing Markdown file has a row of its own or a directory row here.
+
 ### This directory
 
 | Entry | Mode | Purpose / how to change it |
@@ -142,7 +148,7 @@ mechanical rules over the reader set.
 | [faq.md](faq.md) | living | Short answers to common questions, each linking its committed source; any number in it comes only from a generated block |
 | [glossary.md](glossary.md) | living | Terms, labels and identifiers; the prose head is living, the `glossary:begin/end` block is **generated** from `scripts/glossary.json` by `python3 scripts/site/build.py --glossary-md` |
 | [reference.md](reference.md) | living | Commands, configuration, and integration entry points |
-| [status.md](status.md) | living | A dated current-state table, availability, evidence, and limitations; its `## History` keeps the dated updates byte-identical (append-only within the page) |
+| [status.md](status.md) | living | A dated current-state table, availability, evidence, and limitations; its `## History` keeps the twelve dated updates of commit `844f199d` byte-identical, a closed set that `scripts/check-reader-docs.sh` pins |
 | [style.md](style.md) | living | The documentation style guide for reader docs; checked by `scripts/check-reader-docs.sh` |
 | [assets/README.md](assets/README.md) | living | Diagram and figure assets: the SVG rules, the diagram inventory, sources and how generated figures are produced |
 | [assets/](assets/) `*-light.svg` / `*-dark.svg` | living | Hand-drawn figure pairs; each SVG is its own source |
@@ -160,8 +166,9 @@ mechanical rules over the reader set.
 | [results/phase1-execution-surface-replay.md](results/phase1-execution-surface-replay.md) | historical | The phase-1 execution-surface replay record — internal record; dated addenda only |
 | [results/site-data/](results/site-data/) | generated | `hh-site-data/1` — the results site's generated data layer; regenerate with `python3 scripts/site/build.py --emit`, drift-check with `--check`; never hand-edit |
 | [results/publication/README.md](results/publication/README.md) | living | `hh-site-publication/1` record schema and semantics; validate with `scripts/check-publication.sh` |
-| [results/publication/CHECKLIST.md](results/publication/CHECKLIST.md) | living | Operator publication-gate checklist (GATE-G22/GATE-G31, HUMAN-H12/H17) |
+| [results/publication/CHECKLIST.md](results/publication/CHECKLIST.md) | living | Operator publication-gate checklist (GATE-G22, GATE-G31, GATE-G38, GATE-G43 and GATE-G47; HUMAN-H12/H17) |
 | [results/publication/](results/publication/) | append-only | Committed `hh-site-publication/1` records — supersede only by a new record's `supersedes` field |
+| [results/dataset/](results/dataset/) | historical | The Hugging Face dataset cards as uploaded, one dated file per card; a later card is a new dated file. The claims trace checks them |
 | [program/README.md](program/README.md) | living | The program-record index: each program's dates, gate, summary, records, permalinks and notes |
 | [program/founding/](program/founding/) · [program/evidence-adoption/](program/evidence-adoption/) · [program/experiments/](program/experiments/) | frozen | The founding, evidence-and-adoption and experiments program records, moved byte-for-byte under ADR-0460; amended only by each program's dated-note and manifest protocol |
 | [program/evidence-adoption/spec-ratification-review.md](program/evidence-adoption/spec-ratification-review.md) · [program/evidence-adoption/protocol-resource-review.md](program/evidence-adoption/protocol-resource-review.md) | historical | The two checkpoint summaries of the evidence and adoption program (Q-3–Q-7) |
@@ -201,7 +208,7 @@ current user-facing account.
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | generated | Dependency notices; regenerate with `scripts/gen-third-party-notices.sh` |
 | [../AGENTS.md](../AGENTS.md) · [../crates/AGENTS.md](../crates/AGENTS.md) · [../clients/AGENTS.md](../clients/AGENTS.md) · [../foreign/AGENTS.md](../foreign/AGENTS.md) · [../CLAUDE.md](../CLAUDE.md) | living | Root and scoped agent instructions; `CLAUDE.md` is the `@AGENTS.md` bridge. Refresh with `agent-docs`, separately from human guides. |
 | [../foreign/](../foreign/) | living | Python and TypeScript replay candidates and their usage guides |
-| [../foreign/e2-python/answers.json](../foreign/e2-python/answers.json) · [../foreign/e3-typescript/answers.json](../foreign/e3-typescript/answers.json) | append-only | The committed foreign answer corpora (evidence) |
+| [../foreign/e2-python/answers.json](../foreign/e2-python/answers.json) · [../foreign/e3-typescript/answers.json](../foreign/e3-typescript/answers.json) | generated | The committed foreign answer corpora (evidence), written by each candidate's replay script; a ticket regenerates them over a changed corpus (R5.10 did), never by hand |
 | [../clients/ts/hh-embed.ts](../clients/ts/hh-embed.ts) | generated | TypeScript `hh-embed/1` client; regenerate through the schema pipeline |
 | [../clients/](../clients/) | living | Client fixtures and the smoke test around the generated client |
 | [../scripts/examples/README.md](../scripts/examples/README.md) | living | The offline example cards and how `scripts/run-examples.sh` executes them |

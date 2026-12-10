@@ -271,14 +271,19 @@ on the extracted directory with `xattr -dr com.apple.quarantine
 hharness-0.2.0-<target>`. A download with `curl` or `gh release download`
 carries no quarantine attribute.
 
-The tutorial's fixture is in the source repository, so clone the repository
-if you want to run those examples with released binaries. Replace
-`./target/debug/hh` and `./target/debug/hh-kernel` with your installed
-executable paths.
+The offline example's fixture (`clients/ts/fixture-definition.json`) is in
+the source repository, so clone the repository if you want to run that
+example with released binaries. Replace `./target/debug/hh` and
+`./target/debug/hh-kernel` with your installed executable paths. The
+[first-experiment tutorial](tutorial-first-experiment.md) runs a test, so it
+needs a source checkout and the Rust toolchain.
 
 The 50 crates of the v0.2.0 publish set, `hharness-runner` included, are on
 crates.io at version 0.2.0, verified through the crates.io API on 2026-12-09
-(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). A release archive or a source build is
+(the [v0.2.0 release record](build/reports/2026-12-09-v0.2.0-release-record.md)). To install the CLI and
+kernel from there, run `cargo install --locked hharness-cli hharness-kernel`:
+it builds `hh` and `hh-kernel` into Cargo's `bin` directory, side by side,
+and does not install `hh-helper`. A release archive or a source build is
 still the simplest way to get the matched CLI and kernel pair. The [status page](status.md#current-state) tracks
 distribution availability.
 

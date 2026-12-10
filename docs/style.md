@@ -11,7 +11,8 @@ status, the results index, getting started, architecture, this guide, the
 reader pages (concepts, the first-experiment tutorial, how experiments work,
 reproducing the results, the glossary and the FAQ) and the dated results
 write-up. The list lives once, in the claims register
-(`scripts/claims/register.json`, its `surfaces` member); change it there,
+(`scripts/claims/register.json`, the `readme`, `reader` and `write_up`
+kinds of its `surfaces` member); change it there,
 never here. CONTRIBUTING, [evidence and readiness](evidence.md) and
 [inspect a run](inspect-a-run.md) keep their own checkers. Frozen and
 historical files are never edited to fit this guide (rule 11).
@@ -145,11 +146,11 @@ mutation in `scripts/ci/test-check-reader-docs.sh`.
 | `jargon` | rule 3 on the README's first screen and each first paragraph | it does not judge whether an id elsewhere has its plain meaning beside it |
 | `numbers` | rule 4 with the shared claims tokenizer | it bans percent, point and dollar numerals only; a dated citation for other numbers is a review item |
 | `commands` | every `hh` command in code resolves in the CLI dispatch, every `scripts/` path exists, every `cargo test -p … --test …` names a test target | commands in prose outside code are not parsed |
-| `anchors` | every link of the reader set resolves, fragments included; fragment links from other living pages; the pinned inbound anchors | slugs follow GitHub's rules as approximated in Python |
-| `diagrams` | rule 10 | node counts come from identifiers after labels are stripped, so unusual Mermaid syntax can miscount; the budget is a `%% budget: N` comment or the ceiling of 25; it checks that a paragraph follows, not what it says; named SVG colours and `currentColor` are not compared; nothing is rendered, so the GitHub screenshots stay a manual step |
+| `anchors` | every link of the reader set resolves, fragments included; fragment links from other living pages; the pinned inbound anchors; each bold-defined term of concepts is a glossary entry the page links; the map keeps its "How documentation changes" heading under "For maintainers" | slugs follow GitHub's rules as approximated in Python |
+| `diagrams` | rule 10; every event class a sequence diagram names exists in the ledger's class table | node counts come from identifiers after labels are stripped, so unusual Mermaid syntax can miscount; the budget is a `%% budget: N` comment or the ceiling of 25; it checks that a paragraph follows, not what it says; named SVG colours and `currentColor` are not compared; nothing is rendered, so the GitHub screenshots stay a manual step |
 | `history` | status has exactly one history region, under `## History`, and it equals the dated paragraphs of its source commit, byte for byte and in order | other history regions are protected by review and the record protocols; the claims trace reads them and requires `cl:` markers on their numerals |
 | `quotes` | each quote block equals its packet field after joining wrapped lines; a pre-registered outcome statement outside a quote block fails | it knows the statements of the site's input packets only |
-| `results` | each generated block equals the export; each publication record has one row in the results index; no table is split by a blank line | — |
+| `results` | each generated block equals the export, and the README findings block the site home's cards; each publication record has one row in the results index; no table is split by a blank line | — |
 
 ## Review checklist
 

@@ -19,6 +19,7 @@
 | Experiment, evaluation, and orchestration services | See the full package map in [crates/AGENTS.md](crates/AGENTS.md) |
 | Experiment windows, cells, and hosted-harness machinery | `crates/hh-runner/` (window coordinator, slot workers, and the `fp_*` first-pass emitters); `hh-model-proxy` in `crates/hh-hosting/`; `allowlist_mediated` egress + `hh-cell-relay` in `crates/hh-env/` and `crates/hh-helper/` |
 | Results site | `scripts/site/` generator (`hh-site-data/1` in `docs/results/site-data/`); publication records in `docs/results/publication/`; `scripts/check-site.sh` |
+| Reader documentation | `docs/concepts.md`, `docs/tutorial-first-experiment.md`, `docs/how-experiments-work.md`, `docs/reproduce-results.md`, `docs/glossary.md` and `docs/faq.md`, written to `docs/style.md`; `scripts/glossary.json` is the one glossary source. The launch kit is `docs/launch/`; the launch program's frozen records are in `docs/program/launch/` |
 | Packaged variants | Manifests in `plugins/`; host in `crates/hh-varhost/`; shared plugin runtime in `crates/hh-plugin-fixture/` |
 
 - `hh` is a client and renderer over `hh-embed/1`; keep kernel semantics out of the CLI (K-2).
@@ -31,10 +32,10 @@
 |---|---|---|
 | `Cargo.toml` | ~550 | Workspace members, package metadata, dependency admissions |
 | `rust-toolchain.toml` | 6 | Rust 1.94 and `rustfmt` pin |
-| `.github/workflows/ci.yml` | ~350 | Linux/macOS build, test, provenance, and supply-chain checks |
+| `.github/workflows/ci.yml` | ~535 | Linux/macOS build, test, provenance, and supply-chain checks |
 | `scripts/check-drift.sh` | ~25 | Regenerate schema/client artifacts and compare the listed outputs |
 | `crates/hh-codegen/src/main.rs` | ~150 | Authoritative list of schema/client outputs |
-| `docs/README.md` | ~100 | Documentation navigation and edit modes |
+| `docs/README.md` | ~225 | Documentation navigation and edit modes |
 
 ## Build & Test
 
@@ -59,7 +60,7 @@ cargo clippy -p hharness-embed -- -D warnings
 
 - Run `cargo fmt --all --check` and the scoped package tests (or the workspace suite) before claiming code verification. Report executed commands and passed/failed/skipped counts; an unavailable prerequisite is not a pass.
 - New behavior needs a regression test that fails without it. Acceptance batteries live under each crate's `tests/`, commonly named for their ticket. Ignored tests cite a `DF-*` row or the live-evidence ADR, for example `#[ignore = "live — ADR-0363: scripts/live-verify.sh <leg>"]`.
-- Documentation checks: `bash scripts/check-living-docs.sh`; the doc-surface checkers `check-position.sh`, `check-examples.sh`, `check-trace.sh`, and `check-contributing.sh` each run a working-tree pass and a `--head` pass over committed HEAD; `bash scripts/run-examples.sh` executes the committed offline example cards on scratch stores. The clean-clone quickstart check, `bash scripts/check-quickstart.sh`, reads **committed HEAD**, not uncommitted README edits. `docs/AGENTS.md` scopes which of these a docs edit must run.
+- Documentation checks: `bash scripts/check-living-docs.sh`; `bash scripts/check-reader-docs.sh` and `bash scripts/check-mode-map.sh`, each also with `--head`; the doc-surface checkers `check-position.sh`, `check-examples.sh`, `check-trace.sh`, and `check-contributing.sh` each run a working-tree pass and a `--head` pass over committed HEAD; `bash scripts/run-examples.sh` executes the committed offline example cards on scratch stores. The clean-clone quickstart check, `bash scripts/check-quickstart.sh`, reads **committed HEAD**, not uncommitted README edits. `docs/AGENTS.md` scopes which of these a docs edit must run.
 - A full CI dispatch is a maintainer/gate action under ADR-0362, not a per-ticket requirement. Follow [MAINTAINING.md](MAINTAINING.md) for CI evidence and release operations.
 
 - Local connectivity smoke:
@@ -90,7 +91,7 @@ HH_KERNEL_CMD=./target/debug/hh-kernel ./target/debug/hh doctor
 ## Critical gotchas
 
 1. **Read deferrals first, every run:** `bash scripts/deferrals-open.sh` indexes owed rows in `docs/tickets/DEFERRALS.md`. Empty output is a valid zero-open-rows result. Read relevant rows with `bash scripts/bm-row.sh DF-S0.3-3` or `bash scripts/bm-row.sh --status DF-S0.3-3`; options precede IDs. Closing a row unblocked by your change is part of the work. Never delete rows or invent an unrecorded deferral.
-2. **Generated files are not editing targets:** `schema/*.json`, `crates/hh-embed-client-generated/src/generated.rs`, `clients/ts/hh-embed.ts`, `THIRD_PARTY_NOTICES.md`, `docs/adr/README.md`, `docs/adr/REVISIT_TRIGGERS.md`, and the redirect stubs at relocated `docs/` paths (`scripts/gen-redirect-stubs.py`). Use their generators; see [docs/AGENTS.md](docs/AGENTS.md) and [clients/AGENTS.md](clients/AGENTS.md).
+2. **Generated files are not editing targets:** `schema/*.json`, `crates/hh-embed-client-generated/src/generated.rs`, `clients/ts/hh-embed.ts`, `THIRD_PARTY_NOTICES.md`, `docs/adr/README.md`, `docs/adr/REVISIT_TRIGGERS.md`, the redirect stubs at relocated `docs/` paths (`scripts/gen-redirect-stubs.py`), the `glossary:begin/end` block in `docs/glossary.md`, the README `findings:begin/end` and reader-doc `result:<id>:begin/end` blocks, and `docs/assets/generated/` (`python3 scripts/site/build.py --glossary-md`, `--result-blocks`, `--export-figures`). Use their generators; see [docs/AGENTS.md](docs/AGENTS.md) and [clients/AGENTS.md](clients/AGENTS.md).
 3. **Doctor checks negotiated identity:** `KernelDescriptor.version` is the semantic version label returned by `kernel_version_label`, not the full `hh-kernel/<version>` ID (ADR-0332). Do not suppress a real mismatch to make the smoke pass.
 4. **Verify writes:** the recorded editor overlay anomaly requires shell/Python writes and `git diff` verification before committing. After a commit, `git show --stat` must include every file claimed as changed (BL-41 standing policy).
 5. **Evidence labels require evidence:** `live-executed` needs a cited `hh-live-evidence/1` record produced by `scripts/live-verify.sh` under `docs/build/reports/live/` (ADR-0363). Preserve `skipped(<reason>)` and `environment-pending` outcomes. `foreign-run-verified` is a distinct class, not an in-tree or live result. Repository visibility and a release tag do not, by themselves, earn `staging-verified` or `public` capability claims; follow the recorded R4.18 acceptance requirements.
