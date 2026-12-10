@@ -226,7 +226,8 @@ def leg_site_and_conditions():
     check("site", au.holds({"unit": "spend"}) and not au.holds(
         {"unit": "external"}) and au.holds({"gate": "GATE-G39"}) and not
         au.holds({"gate": "GATE-G0"}) and not au.holds(
-        {"pinned": "docs/launch-spec.md"}), "gate / unit / pinned")
+        {"pinned": "docs/program/launch/launch-spec.md"}),
+        "gate / unit / pinned")
     done("site", "generated regions, scripts and registered labels "
          "skipped; conditions read readouts, unit heads and pins")
 

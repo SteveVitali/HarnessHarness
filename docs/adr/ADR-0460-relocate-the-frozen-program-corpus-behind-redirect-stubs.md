@@ -245,3 +245,50 @@ Reopen when any of these happens:
 - The external `refresh-repo-docs` rejects the `redirect` mode.
 - A relocation chain (moving an already-moved record) becomes necessary; the resolver
   allows one hop only.
+
+## Dated addendum — 2026-12-09 (R8.30 / DOC8.c: the launch set's move and census)
+
+D7 executed. This addendum records the launch set's outbound-link census
+(REQ-LC-119; REQ-LH-030 (c)); the decisions above are unchanged.
+
+- **The move.** R8.30's first commit holds only the five pure renames
+  `docs/launch-*.md` → `docs/program/launch/` (similarity 100 %). The map
+  gained five appended `frozen` entries with `moved` 2026-12-09, `record`
+  ADR-0460 and `permalink_commit` `d015888a153095d9bdc7313cc5578571b1062588`.
+  That is the last commit before the move (D5): the launch set has no blob at
+  `844f199d`. Each old path holds a generated stub. R8.30 appends the
+  manifest pointer lines F-28…F-32. As for R8.7 (D2), its PR is to be merged
+  with a merge commit, never squashed.
+- **The guard.** No guard code changed (REQ-LH-038). On the same tree before
+  and after the move, `supplement_guard.py --root . --no-checker --json` gives
+  equal verdict, route, counts, diagnostics and `input_digests`. The launch
+  spec is still keyed `docs/launch-spec.md`, with the same sha256
+  `326d89f3…`. Only the JSON `relocations` member gains the launch-spec pair,
+  as D4 specifies.
+- **The census.** It uses the method above:
+  `python3 docs/build/tools/relocation.py census . --to-prefix docs/program/launch/ --rev d015888a`.
+  The same command without `--rev` gives an equal result on the moved
+  working tree. The machine-readable list is
+  [`docs/build/reports/2026-12-09-r8.30-launch-link-census.json`](../build/reports/2026-12-09-r8.30-launch-link-census.json)
+  (`hh-docs-relocation-census/1`; sha256 `0f16994c112c85b5…`). R8.31's
+  detector is to compare against its 88 `broken` rows (REQ-LH-030 (c)). At
+  `d015888a` every counted link of the five records resolves. The last
+  column groups the broken links by the old target's top-level directory, or
+  by `docs/<subdirectory>` under `docs/` (`docs` alone is a file directly in
+  `docs/`).
+
+| Old path | New path | Mode | sha256 | Bytes | Relative links | Still resolve | Broken | Wrong target | Broken links by old target |
+|---|---|---|---|---|---|---|---|---|---|
+| `docs/launch-brief.md` | `docs/program/launch/launch-brief.md` | frozen | `4e9cca9b` | 60,788 | 1 | 1 | 0 | 0 | — |
+| `docs/launch-research-ledger.md` | `docs/program/launch/launch-research-ledger.md` | frozen | `cd5910fa` | 49,382 | 29 | 9 | 20 | 0 | `docs/design` 10, `docs/research` 7, `docs` 2, `docs/build` 1 |
+| `docs/launch-OUTLINE_TRACE.md` | `docs/program/launch/launch-OUTLINE_TRACE.md` | frozen | `89be9f8d` | 4,995 | 1 | 1 | 0 | 0 | — |
+| `docs/launch-spec.md` | `docs/program/launch/launch-spec.md` | frozen | `326d89f3` | 593,034 | 79 | 11 | 68 | 0 | `docs/design` 36, `docs/research` 20, `docs` 4, `MAINTAINING.md` 2, `crates` 2, `spec` 2, `docs/adr` 1, `docs/build` 1 |
+| `docs/launch-decomposition-prompt.md` | `docs/program/launch/launch-decomposition-prompt.md` | frozen | `98376fe7` | 6,637 | 4 | 4 | 0 | 0 | — |
+| **Total (5 files)** | | | | | **114** | **26** | **88** | **0** | 28 distinct missing targets |
+
+- **Anchors (REQ-LH-039).** The five stubs forward all 166 anchors of the
+  moved records: every `<a id>` and heading slug, 134 of them in the spec.
+  All 979 deep links into the five old paths from tracked Markdown,
+  including the ticket contracts' `../launch-spec.md#…` citations, land on a
+  forwarded anchor. The slugs follow D3's offline approximation of GitHub's
+  rule; R8.30 did not render these stubs on github.com.

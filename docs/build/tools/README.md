@@ -38,8 +38,16 @@ never hand-edited), so the guard hashes the moved record, never the stub.
 `scripts/check-relocations.sh` (plus `--head`; CI unshallows the checkout
 first) checks the map, bytes, stubs and permalinks, and refuses a script line
 that names an old path unless `scripts/ci/relocation-literals.allow` lists it.
-This tool's `SPEC6`, `spec_rel` and the round-6 checker's inputs are listed
-there as logical identities.
+This tool's `SPEC6`, `SPEC8`, `spec_rel` and the round-6 checker's inputs are
+listed there as logical identities.
+
+Since R8.30 (2026-12-09) the five launch-program records live under
+`docs/program/launch/` too; their map entries carry permalink `d015888a`, the
+last commit before the move. The guard reads the launch spec (`SPEC8`, still
+logical) through `Guard.path()`, so its output, route and `input_digests`
+equal the pre-move run's; only the JSON `relocations` member gains the pair.
+`relocation.py census . --to-prefix docs/program/launch/` recomputes that set's
+outbound-link census (ADR-0460's 2026-12-09 addendum).
 
 ## Properties
 

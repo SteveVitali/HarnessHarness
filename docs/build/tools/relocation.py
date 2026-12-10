@@ -25,8 +25,13 @@ CLI (stdlib only):
   relocation.py copy-moved SRC DEST        copy the map and every moved file
                                            (`to`) from SRC into DEST (fixtures)
   relocation.py census ROOT [--spec-table SPEC] [--rev COMMIT] [--json OUT]
-                                           per-file before/after relative-link
-                                           census of the frozen/historical moves
+                    [--to-prefix PREFIX]   per-file before/after relative-link
+                                           census of the frozen/historical moves;
+                                           --to-prefix keeps the map entries whose
+                                           `to` starts with PREFIX, a directory
+                                           ending in `/` (one move set, e.g.
+                                           R8.30's docs/program/launch/); not
+                                           with --spec-table
 Exit: 0 ok · 1 malformed map / failed census input · 2 usage.
 """
 import json
@@ -283,7 +288,9 @@ def main(argv):
             copy_moved(root, argv[3])
         elif cmd == "census":
             opts = dict(zip(argv[3::2], argv[4::2]))
-            if set(opts) - {"--spec-table", "--rev", "--json"} or len(argv) % 2 == 0:
+            if set(opts) - {"--spec-table", "--rev", "--json", "--to-prefix"} \
+                    or len(argv) % 2 == 0 or {"--spec-table", "--to-prefix"} <= set(opts) \
+                    or not opts.get("--to-prefix", "/").endswith("/"):
                 return main(argv[:2])
             rev = opts.get("--rev")
             if "--spec-table" in opts:
@@ -291,7 +298,8 @@ def main(argv):
                 pairs = spec_pairs(_read(root, None, spec).decode("utf-8"))
             else:
                 pairs = [(e["from"], e["to"], e["mode"]) for e in load(root)
-                         if e["mode"] in BYTE_MODES]
+                         if e["mode"] in BYTE_MODES
+                         and e["to"].startswith(opts.get("--to-prefix", ""))]
             if not pairs:
                 print("relocation census: no frozen/historical move pairs", file=sys.stderr)
                 return 1

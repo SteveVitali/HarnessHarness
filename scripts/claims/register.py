@@ -21,7 +21,9 @@ from pathlib import Path
 
 SCHEMA = "hh-claims-register/1"
 REL = "scripts/claims/register.json"
-SPEC_REL = "docs/launch-spec.md"
+# the launch spec at its program path since R8.30 (ADR-0460 D7; the old
+# path is a redirect stub); bytes unchanged
+SPEC_REL = "docs/program/launch/launch-spec.md"
 MANIFEST_REL = "docs/tickets/00_MANIFEST.md"
 _AMEND = re.compile(r"^- \d{4}-\d{2}-\d{2} · Appendix B\.1 \*\*(CL-\d\d(?:, "
                     r"CL-\d\d)*)\*\* \(amendment-line CL rows; `docs/"

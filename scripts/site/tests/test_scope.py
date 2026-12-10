@@ -86,7 +86,8 @@ def leg_entries(inputs, claims):
         bad.append("a label source was dropped")
     if texts.count(SFX[0]) != 1 or sum(SFX[0] in t for t in texts) != 1:
         bad.append("the first-pass suffix is not shown exactly once")
-    row = next(x for x in (ROOT / "docs/launch-spec.md").read_text()
+    row = next(x for x in (ROOT / "docs/program/launch/launch-spec.md")
+               .read_text()
                .splitlines() if x.startswith("| REQ-LA-016 |"))
     if '"%s"' % sitepages.MODEL_IDENTITY_LABEL not in row or not any(
             sitepages.MODEL_IDENTITY_LABEL in t for t in texts):

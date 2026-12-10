@@ -1,0 +1,877 @@
+{
+ "census": [
+  {
+   "broken": 0,
+   "bytes": 60788,
+   "from": "docs/launch-brief.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 1,
+   "resolve": 1,
+   "sha256": "4e9cca9baf07298c88a064355f174e9fe74eccd8fecd9866dbc7cdb4851619b4",
+   "to": "docs/program/launch/launch-brief.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 20,
+   "bytes": 49382,
+   "from": "docs/launch-research-ledger.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 10,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 10,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 11,
+     "new": "docs/program/launch/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/launch/research-ledger.md",
+     "old": "docs/research-ledger.md",
+     "target": "research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 14,
+     "new": "docs/program/launch/experiments-research-ledger.md",
+     "old": "docs/experiments-research-ledger.md",
+     "target": "experiments-research-ledger.md"
+    },
+    {
+     "class": "broken",
+     "line": 15,
+     "new": "docs/program/launch/build/LEDGER.md",
+     "old": "docs/build/LEDGER.md",
+     "target": "build/LEDGER.md"
+    },
+    {
+     "class": "ok",
+     "line": 34,
+     "new": "docs/program/launch/launch-decomposition-prompt.md",
+     "old": "docs/launch-decomposition-prompt.md",
+     "target": "launch-decomposition-prompt.md"
+    },
+    {
+     "class": "ok",
+     "line": 88,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 94,
+     "new": "docs/program/launch/research/43_results-inventory.md",
+     "old": "docs/research/43_results-inventory.md",
+     "target": "research/43_results-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 95,
+     "new": "docs/program/launch/research/44_hf-board-reference.md",
+     "old": "docs/research/44_hf-board-reference.md",
+     "target": "research/44_hf-board-reference.md"
+    },
+    {
+     "class": "broken",
+     "line": 96,
+     "new": "docs/program/launch/design/45_gap-diagnosis-design.md",
+     "old": "docs/design/45_gap-diagnosis-design.md",
+     "target": "design/45_gap-diagnosis-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 102,
+     "new": "docs/program/launch/research/46_site-anatomy.md",
+     "old": "docs/research/46_site-anatomy.md",
+     "target": "research/46_site-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 103,
+     "new": "docs/program/launch/design/47_plain-language-layer.md",
+     "old": "docs/design/47_plain-language-layer.md",
+     "target": "design/47_plain-language-layer.md"
+    },
+    {
+     "class": "broken",
+     "line": 104,
+     "new": "docs/program/launch/design/48_site-visual-design.md",
+     "old": "docs/design/48_site-visual-design.md",
+     "target": "design/48_site-visual-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 105,
+     "new": "docs/program/launch/design/49_site-data-publication.md",
+     "old": "docs/design/49_site-data-publication.md",
+     "target": "design/49_site-data-publication.md"
+    },
+    {
+     "class": "broken",
+     "line": 111,
+     "new": "docs/program/launch/research/50_docs-inventory.md",
+     "old": "docs/research/50_docs-inventory.md",
+     "target": "research/50_docs-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 112,
+     "new": "docs/program/launch/design/51_docs-ia-moves.md",
+     "old": "docs/design/51_docs-ia-moves.md",
+     "target": "design/51_docs-ia-moves.md"
+    },
+    {
+     "class": "broken",
+     "line": 113,
+     "new": "docs/program/launch/design/52_reader-docs-design.md",
+     "old": "docs/design/52_reader-docs-design.md",
+     "target": "design/52_reader-docs-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 119,
+     "new": "docs/program/launch/research/53_cli-release-ground-truth.md",
+     "old": "docs/research/53_cli-release-ground-truth.md",
+     "target": "research/53_cli-release-ground-truth.md"
+    },
+    {
+     "class": "broken",
+     "line": 120,
+     "new": "docs/program/launch/design/54_cli-release-design.md",
+     "old": "docs/design/54_cli-release-design.md",
+     "target": "design/54_cli-release-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 126,
+     "new": "docs/program/launch/research/55_security-legal-preflight.md",
+     "old": "docs/research/55_security-legal-preflight.md",
+     "target": "research/55_security-legal-preflight.md"
+    },
+    {
+     "class": "broken",
+     "line": 127,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 133,
+     "new": "docs/program/launch/design/57_launch-program-plan.md",
+     "old": "docs/design/57_launch-program-plan.md",
+     "target": "design/57_launch-program-plan.md"
+    },
+    {
+     "class": "ok",
+     "line": 139,
+     "new": "docs/program/launch/launch-spec.md",
+     "old": "docs/launch-spec.md",
+     "target": "launch-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 140,
+     "new": "docs/program/launch/design/58_launch-spec-review.md",
+     "old": "docs/design/58_launch-spec-review.md",
+     "target": "design/58_launch-spec-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 140,
+     "new": "docs/program/launch/launch-spec.md",
+     "old": "docs/launch-spec.md",
+     "target": "launch-spec.md#appendix-e"
+    },
+    {
+     "class": "ok",
+     "line": 141,
+     "new": "docs/program/launch/launch-decomposition-prompt.md",
+     "old": "docs/launch-decomposition-prompt.md",
+     "target": "launch-decomposition-prompt.md"
+    },
+    {
+     "class": "ok",
+     "line": 152,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md#22-operator-decisions-recorded-at-planning"
+    },
+    {
+     "class": "ok",
+     "line": 255,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 29,
+   "resolve": 9,
+   "sha256": "cd5910fac3e660c0ac115f4a2b9a205d1806f81efb9df0216ccba134c6baee16",
+   "to": "docs/program/launch/launch-research-ledger.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 4995,
+   "from": "docs/launch-OUTLINE_TRACE.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 3,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 1,
+   "resolve": 1,
+   "sha256": "89be9f8d90944d171c13073314640920ac7738d181074a8a147335cbcbf912d4",
+   "to": "docs/program/launch/launch-OUTLINE_TRACE.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 68,
+   "bytes": 593034,
+   "from": "docs/launch-spec.md",
+   "links": [
+    {
+     "class": "broken",
+     "line": 5,
+     "new": "docs/program/launch/design/58_launch-spec-review.md",
+     "old": "docs/design/58_launch-spec-review.md",
+     "target": "design/58_launch-spec-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 8,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 8,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 8,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/43_results-inventory.md",
+     "old": "docs/research/43_results-inventory.md",
+     "target": "research/43_results-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/44_hf-board-reference.md",
+     "old": "docs/research/44_hf-board-reference.md",
+     "target": "research/44_hf-board-reference.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/45_gap-diagnosis-design.md",
+     "old": "docs/design/45_gap-diagnosis-design.md",
+     "target": "design/45_gap-diagnosis-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/46_site-anatomy.md",
+     "old": "docs/research/46_site-anatomy.md",
+     "target": "research/46_site-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/47_plain-language-layer.md",
+     "old": "docs/design/47_plain-language-layer.md",
+     "target": "design/47_plain-language-layer.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/48_site-visual-design.md",
+     "old": "docs/design/48_site-visual-design.md",
+     "target": "design/48_site-visual-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/49_site-data-publication.md",
+     "old": "docs/design/49_site-data-publication.md",
+     "target": "design/49_site-data-publication.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/50_docs-inventory.md",
+     "old": "docs/research/50_docs-inventory.md",
+     "target": "research/50_docs-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/51_docs-ia-moves.md",
+     "old": "docs/design/51_docs-ia-moves.md",
+     "target": "design/51_docs-ia-moves.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/52_reader-docs-design.md",
+     "old": "docs/design/52_reader-docs-design.md",
+     "target": "design/52_reader-docs-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/53_cli-release-ground-truth.md",
+     "old": "docs/research/53_cli-release-ground-truth.md",
+     "target": "research/53_cli-release-ground-truth.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/54_cli-release-design.md",
+     "old": "docs/design/54_cli-release-design.md",
+     "target": "design/54_cli-release-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/research/55_security-legal-preflight.md",
+     "old": "docs/research/55_security-legal-preflight.md",
+     "target": "research/55_security-legal-preflight.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/57_launch-program-plan.md",
+     "old": "docs/design/57_launch-program-plan.md",
+     "target": "design/57_launch-program-plan.md"
+    },
+    {
+     "class": "broken",
+     "line": 8,
+     "new": "docs/program/launch/design/58_launch-spec-review.md",
+     "old": "docs/design/58_launch-spec-review.md",
+     "target": "design/58_launch-spec-review.md"
+    },
+    {
+     "class": "broken",
+     "line": 9,
+     "new": "docs/program/spec/CANONICAL_SPEC.md",
+     "old": "spec/CANONICAL_SPEC.md",
+     "target": "../spec/CANONICAL_SPEC.md"
+    },
+    {
+     "class": "broken",
+     "line": 9,
+     "new": "docs/program/launch/experiments-spec.md",
+     "old": "docs/experiments-spec.md",
+     "target": "experiments-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 9,
+     "new": "docs/program/launch/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/spec/CANONICAL_SPEC.md",
+     "old": "spec/CANONICAL_SPEC.md",
+     "target": "../spec/CANONICAL_SPEC.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/launch/experiments-spec.md",
+     "old": "docs/experiments-spec.md",
+     "target": "experiments-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/launch/evidence-and-adoption-spec.md",
+     "old": "docs/evidence-and-adoption-spec.md",
+     "target": "evidence-and-adoption-spec.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/launch/build/readouts/_TEMPLATE.md",
+     "old": "docs/build/readouts/_TEMPLATE.md",
+     "target": "build/readouts/_TEMPLATE.md"
+    },
+    {
+     "class": "broken",
+     "line": 21,
+     "new": "docs/program/launch/adr/_TEMPLATE.md",
+     "old": "docs/adr/_TEMPLATE.md",
+     "target": "adr/_TEMPLATE.md"
+    },
+    {
+     "class": "broken",
+     "line": 62,
+     "new": "docs/program/MAINTAINING.md",
+     "old": "MAINTAINING.md",
+     "target": "../MAINTAINING.md"
+    },
+    {
+     "class": "ok",
+     "line": 86,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md#q-operator-decisions-register"
+    },
+    {
+     "class": "ok",
+     "line": 86,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md#22-operator-decisions-recorded-at-planning"
+    },
+    {
+     "class": "ok",
+     "line": 208,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md#q-operator-decisions-register"
+    },
+    {
+     "class": "ok",
+     "line": 220,
+     "new": "docs/program/launch/launch-decomposition-prompt.md",
+     "old": "docs/launch-decomposition-prompt.md",
+     "target": "launch-decomposition-prompt.md"
+    },
+    {
+     "class": "broken",
+     "line": 257,
+     "new": "docs/program/launch/research/43_results-inventory.md",
+     "old": "docs/research/43_results-inventory.md",
+     "target": "research/43_results-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 327,
+     "new": "docs/program/launch/research/44_hf-board-reference.md",
+     "old": "docs/research/44_hf-board-reference.md",
+     "target": "research/44_hf-board-reference.md"
+    },
+    {
+     "class": "broken",
+     "line": 374,
+     "new": "docs/program/launch/design/45_gap-diagnosis-design.md",
+     "old": "docs/design/45_gap-diagnosis-design.md",
+     "target": "design/45_gap-diagnosis-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 430,
+     "new": "docs/program/launch/design/45_gap-diagnosis-design.md",
+     "old": "docs/design/45_gap-diagnosis-design.md",
+     "target": "design/45_gap-diagnosis-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 445,
+     "new": "docs/program/crates/hh-env/src/egress_allowlist.rs",
+     "old": "crates/hh-env/src/egress_allowlist.rs",
+     "target": "../crates/hh-env/src/egress_allowlist.rs"
+    },
+    {
+     "class": "broken",
+     "line": 447,
+     "new": "docs/program/crates/hh-runner/src/schedule.rs",
+     "old": "crates/hh-runner/src/schedule.rs",
+     "target": "../crates/hh-runner/src/schedule.rs"
+    },
+    {
+     "class": "broken",
+     "line": 516,
+     "new": "docs/program/launch/research/46_site-anatomy.md",
+     "old": "docs/research/46_site-anatomy.md",
+     "target": "research/46_site-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 598,
+     "new": "docs/program/launch/design/47_plain-language-layer.md",
+     "old": "docs/design/47_plain-language-layer.md",
+     "target": "design/47_plain-language-layer.md"
+    },
+    {
+     "class": "broken",
+     "line": 682,
+     "new": "docs/program/launch/design/48_site-visual-design.md",
+     "old": "docs/design/48_site-visual-design.md",
+     "target": "design/48_site-visual-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 790,
+     "new": "docs/program/launch/design/49_site-data-publication.md",
+     "old": "docs/design/49_site-data-publication.md",
+     "target": "design/49_site-data-publication.md"
+    },
+    {
+     "class": "broken",
+     "line": 894,
+     "new": "docs/program/launch/research/50_docs-inventory.md",
+     "old": "docs/research/50_docs-inventory.md",
+     "target": "research/50_docs-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 958,
+     "new": "docs/program/launch/design/51_docs-ia-moves.md",
+     "old": "docs/design/51_docs-ia-moves.md",
+     "target": "design/51_docs-ia-moves.md"
+    },
+    {
+     "class": "broken",
+     "line": 1034,
+     "new": "docs/program/launch/design/52_reader-docs-design.md",
+     "old": "docs/design/52_reader-docs-design.md",
+     "target": "design/52_reader-docs-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1163,
+     "new": "docs/program/launch/research/53_cli-release-ground-truth.md",
+     "old": "docs/research/53_cli-release-ground-truth.md",
+     "target": "research/53_cli-release-ground-truth.md"
+    },
+    {
+     "class": "broken",
+     "line": 1226,
+     "new": "docs/program/launch/design/54_cli-release-design.md",
+     "old": "docs/design/54_cli-release-design.md",
+     "target": "design/54_cli-release-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1327,
+     "new": "docs/program/launch/research/55_security-legal-preflight.md",
+     "old": "docs/research/55_security-legal-preflight.md",
+     "target": "research/55_security-legal-preflight.md"
+    },
+    {
+     "class": "broken",
+     "line": 1375,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1426,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1446,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1446,
+     "new": "docs/program/launch/design/52_reader-docs-design.md",
+     "old": "docs/design/52_reader-docs-design.md",
+     "target": "design/52_reader-docs-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1573,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 1603,
+     "new": "docs/program/launch/design/57_launch-program-plan.md",
+     "old": "docs/design/57_launch-program-plan.md",
+     "target": "design/57_launch-program-plan.md"
+    },
+    {
+     "class": "ok",
+     "line": 2707,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 2708,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 2709,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 2710,
+     "new": "docs/program/launch/research/CONVENTIONS.md",
+     "old": "docs/research/CONVENTIONS.md",
+     "target": "research/CONVENTIONS.md"
+    },
+    {
+     "class": "broken",
+     "line": 2714,
+     "new": "docs/program/launch/research/43_results-inventory.md",
+     "old": "docs/research/43_results-inventory.md",
+     "target": "research/43_results-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 2715,
+     "new": "docs/program/launch/research/44_hf-board-reference.md",
+     "old": "docs/research/44_hf-board-reference.md",
+     "target": "research/44_hf-board-reference.md"
+    },
+    {
+     "class": "broken",
+     "line": 2716,
+     "new": "docs/program/launch/design/45_gap-diagnosis-design.md",
+     "old": "docs/design/45_gap-diagnosis-design.md",
+     "target": "design/45_gap-diagnosis-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 2717,
+     "new": "docs/program/launch/research/46_site-anatomy.md",
+     "old": "docs/research/46_site-anatomy.md",
+     "target": "research/46_site-anatomy.md"
+    },
+    {
+     "class": "broken",
+     "line": 2718,
+     "new": "docs/program/launch/design/47_plain-language-layer.md",
+     "old": "docs/design/47_plain-language-layer.md",
+     "target": "design/47_plain-language-layer.md"
+    },
+    {
+     "class": "broken",
+     "line": 2719,
+     "new": "docs/program/launch/design/48_site-visual-design.md",
+     "old": "docs/design/48_site-visual-design.md",
+     "target": "design/48_site-visual-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 2720,
+     "new": "docs/program/launch/design/49_site-data-publication.md",
+     "old": "docs/design/49_site-data-publication.md",
+     "target": "design/49_site-data-publication.md"
+    },
+    {
+     "class": "broken",
+     "line": 2721,
+     "new": "docs/program/launch/research/50_docs-inventory.md",
+     "old": "docs/research/50_docs-inventory.md",
+     "target": "research/50_docs-inventory.md"
+    },
+    {
+     "class": "broken",
+     "line": 2722,
+     "new": "docs/program/launch/design/51_docs-ia-moves.md",
+     "old": "docs/design/51_docs-ia-moves.md",
+     "target": "design/51_docs-ia-moves.md"
+    },
+    {
+     "class": "broken",
+     "line": 2723,
+     "new": "docs/program/launch/design/52_reader-docs-design.md",
+     "old": "docs/design/52_reader-docs-design.md",
+     "target": "design/52_reader-docs-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 2724,
+     "new": "docs/program/launch/research/53_cli-release-ground-truth.md",
+     "old": "docs/research/53_cli-release-ground-truth.md",
+     "target": "research/53_cli-release-ground-truth.md"
+    },
+    {
+     "class": "broken",
+     "line": 2725,
+     "new": "docs/program/launch/design/54_cli-release-design.md",
+     "old": "docs/design/54_cli-release-design.md",
+     "target": "design/54_cli-release-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 2726,
+     "new": "docs/program/launch/research/55_security-legal-preflight.md",
+     "old": "docs/research/55_security-legal-preflight.md",
+     "target": "research/55_security-legal-preflight.md"
+    },
+    {
+     "class": "broken",
+     "line": 2727,
+     "new": "docs/program/launch/design/56_launch-kit-design.md",
+     "old": "docs/design/56_launch-kit-design.md",
+     "target": "design/56_launch-kit-design.md"
+    },
+    {
+     "class": "broken",
+     "line": 2728,
+     "new": "docs/program/launch/design/57_launch-program-plan.md",
+     "old": "docs/design/57_launch-program-plan.md",
+     "target": "design/57_launch-program-plan.md"
+    },
+    {
+     "class": "broken",
+     "line": 2729,
+     "new": "docs/program/launch/design/58_launch-spec-review.md",
+     "old": "docs/design/58_launch-spec-review.md",
+     "target": "design/58_launch-spec-review.md"
+    },
+    {
+     "class": "ok",
+     "line": 2735,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    },
+    {
+     "class": "broken",
+     "line": 2768,
+     "new": "docs/program/launch/design/58_launch-spec-review.md",
+     "old": "docs/design/58_launch-spec-review.md",
+     "target": "design/58_launch-spec-review.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 79,
+   "resolve": 11,
+   "sha256": "326d89f3c24b6323a3a7bfe273768d9dc4320532aa6b5efc87e653b89bf10565",
+   "to": "docs/program/launch/launch-spec.md",
+   "wrong_target": 0
+  },
+  {
+   "broken": 0,
+   "bytes": 6637,
+   "from": "docs/launch-decomposition-prompt.md",
+   "links": [
+    {
+     "class": "ok",
+     "line": 4,
+     "new": "docs/program/launch/launch-spec.md",
+     "old": "docs/launch-spec.md",
+     "target": "launch-spec.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/launch/launch-research-ledger.md",
+     "old": "docs/launch-research-ledger.md",
+     "target": "launch-research-ledger.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/launch/launch-brief.md",
+     "old": "docs/launch-brief.md",
+     "target": "launch-brief.md"
+    },
+    {
+     "class": "ok",
+     "line": 5,
+     "new": "docs/program/launch/launch-OUTLINE_TRACE.md",
+     "old": "docs/launch-OUTLINE_TRACE.md",
+     "target": "launch-OUTLINE_TRACE.md"
+    }
+   ],
+   "mode": "frozen",
+   "relative_links": 4,
+   "resolve": 4,
+   "sha256": "98376fe79180e4f502167fbd0836b01aa29744f1f06304e0ed2a34c938bedf01",
+   "to": "docs/program/launch/launch-decomposition-prompt.md",
+   "wrong_target": 0
+  }
+ ],
+ "files": 5,
+ "schema": "hh-docs-relocation-census/1",
+ "totals": {
+  "broken": 88,
+  "distinct_missing_targets": 28,
+  "relative_links": 114,
+  "resolve": 26,
+  "wrong_target": 0
+ },
+ "tree": "d015888a"
+}
