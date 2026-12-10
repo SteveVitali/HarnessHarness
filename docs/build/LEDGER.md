@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32
+nextTicket: R8.31a
 lastCompleted:   HUMAN-H23
-blockedOn:       R8.32 L-4 claims trace fail{untraced} at launch commit 078b5153: 159 untraced numerals (101 site, 58 reader docs; DF-R8.12-1 unbound); needs operator ruling (bind + new launch commit)
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T07:03:26Z
+updatedAt:       2026-12-10T07:28:43Z
 ```
 
 ## OPEN FINDINGS
@@ -1952,3 +1952,5 @@ updatedAt:       2026-12-10T07:03:26Z
 - 2026-12-10T06:28:03Z — R8.32 blocked — claude/harnessharness-r8.32 · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32 @ 4cde5a6e · launch commit 078b5153 · check-claims-trace.sh at 078b5153 (clean --shared clone): exit 1, verdict fail{untraced}, 384 numerals, 25 surfaces, 159 untraced (site 101: /phase-1/ and its 30 trial pages, /spend/, /phase-4/, /phase-2/fp/, /external/, /archive/; reader docs 58: results/README 18, tutorial 10, concepts 9, style 8, how-experiments-work 7, glossary 3, status 2, getting-started 1); record docs/build/reports/launch/2026-12-10-claims-trace-078b5153.json (sha256 8036c619…, --verify-record valid) · L-4 and AC-14 (REQ-LE-121 verify leg) are blocking and not waivable; binding needs public-surface changes outside this contract (2026-12-01 ruling: surface owners) and a new merged-main launch commit · stopped at the first blocking failure per the dispatch brief: battery, mirror gitleaks, cold readers, deploy, security and release re-reads and the GATE-G45 draft not run · **Deferrals:** none opened or closed (DF-R8.12-1 stays OPEN) · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-10T07:03:26Z · Operator 2026-12-10T07:03:06Z: R8.32's L-4 block is fixed by a scoped insert before R8.32 (planning only; dispatch needs a separate answer); the R8.32 pre-authorization of 2026-12-10T06:22:43Z is voided by the insert. blockedOn stays until the insert lands in the manifest.
+
+- 2026-12-10T07:28:43Z — R8.31a and HUMAN-H29 inserted — branch claude/harnessharness-r8.32 (head 72babc62 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator ruling of 2026-12-10T07:03:06Z (Insert a fix row, Recommended; planning only): row 382a R8.31a binds the 159 numerals untraced at launch candidate 078b5153 (101 site by a recomputed generated region or a registered label, 58 reader docs by claim markers or NR rows citing committed dated records), strict, no exemption, no L-4 change, check-claims-trace.sh --head reads pass at its final commit; row 382b HUMAN-H29 is merge checkpoint 2b (HUMAN-H23's exit cell applied to the stack through R8.31a; new launch-commit candidate and Pages run) · proposed M (about 700–1,200 lines), CI full, $0, owns no REQ-L id · Phase-4 review revise (1 blocker, 4 major, 7 minor, 3 nit, all accepted): docs/build/planning/2026-12-10_R8.31a-insert-review.md · dated notes on contract 383 and DF-R8.12-1 (row stays OPEN; exit with R8.32 at the HUMAN-H29 candidate) · Q1 (reader-doc rewording) and the R8.31a dispatch answer for the operator · blockedOn cleared (the ruling is in the manifest); nextTicket R8.32 → R8.31a; chainTip unchanged; no gate decision changed; nothing dispatched.
