@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H29
-lastCompleted:   R8.31a
+nextTicket: R8.32
+lastCompleted:   HUMAN-H29
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.31a
+chainTip:        claude/harnessharness-r8.32b
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T13:18:04Z
+updatedAt:       2026-12-10T17:01:08Z
 ```
 
 ## OPEN FINDINGS
@@ -504,6 +504,9 @@ updatedAt:       2026-12-10T13:18:04Z
 | 2026-12-10T13:17:17Z | R8.31a self-test case r88-c | R8.31a moved the existing check-site self-test case r88-c from the removed spend-table code to the new spend-label builder; same leg (hygiene), same check; recorded in docs/build/runs/R8.31a.md | decision | "Accept the move (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T13:17:17Z) | **decision** — accepted, no follow-up | decision |
 | 2026-12-10T13:17:17Z | R8.31a local CI replay | The replay ran gitleaks through Build green; at Test the 10 GiB free-space guard fired at 7.5 GiB, so Test and later steps are skipped(disk-headroom), not passed; PR CI ran every step green on ubuntu and macOS | decision | "Accept PR CI (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T13:17:17Z) | **decision** — the skipped steps stay recorded as skipped; PR CI #489 is their evidence; no local re-run | decision |
 | 2026-12-10T13:17:17Z | HUMAN-H29 | Merge checkpoint 2b: only #489 (R8.31a, head 5f4d410b) remains unmerged | decision | "Merge #489 via poller (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T13:17:17Z) | **decision** — #489 merged by the merge poller with a merge commit at exact head 5f4d410b only while all four checks are green; the coordinator then records the new main SHA and its push Pages run in the HUMAN-H29 readout for operator confirmation | decision |
+| 2026-12-10T16:57:06Z | HUMAN-H29 Pages run | #489 merged as 4c5ccd9c; its push-triggered Pages run 48554766408 failed at Deploy to GitHub Pages (No artifacts named github-pages were found; upload succeeded; nothing deployed), the same failure as HUMAN-H22's push run 48197260399 | decision | "Dispatch Pages on main (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T16:57:06Z) | **decision** — the coordinator dispatched one workflow_dispatch of the pages workflow on main at 4c5ccd9c (run 48599166034, success 2026-12-10T16:57:58Z); the push run is recorded failed and not counted | decision |
+| 2026-12-10T17:00:45Z | HUMAN-H29 | Merge checkpoint 2b (launch candidate after the claims binding): the stack through R8.31a merged with merge commits; launch-commit candidate 4c5ccd9c3704d820f6f0bac17d150ace2bd243d0 (PR #489 merge at 5f4d410b); first-parent 078b5153..4c5ccd9c is one two-parent merge; Pages run 48599166034 (workflow_dispatch on 4c5ccd9c) success, site HTTP 200 | confirmation | "Confirm H29 done (Recommended)"; "Confirm 32f84bafa956 (Recommended)" — HUMAN-H29 readout Status DONE; the agent-drafted block sha256 32f84bafa956 confirmed. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T17:00:45Z) | **DONE** — next R8.32 | confirmation |
+| 2026-12-10T17:00:45Z | R8.32 | sub-agent dispatch of R8.32 (E2-T4 launch acceptance run at launch-commit candidate 4c5ccd9c and the GATE-G45 readout drafted PENDING; offline, reads the public URLs, subagent cold readers, $0, no production mutations, size M) after HUMAN-H29 DONE, once the merge poller reports disk recovered | pre-authorization | "Dispatch when disk clears (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-10T17:00:45Z) | scoped authorization — item id: R8.32 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; dispatch only after the factory poller reports disk recovered; no external write except its own branch push and PR; drafts GATE-G45 PENDING and never signs or presents it as passed; returns at any failure, guard FAIL or red CI and stops before HUMAN-H24 and GATE-G45; own PR, never merged by an agent (mergePolicy OPERATOR); full guard PASS route DISPATCH — R8.32 before dispatch; expires: R8.32 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 
 ## RETURN PASS
 
@@ -1966,3 +1969,5 @@ updatedAt:       2026-12-10T13:18:04Z
 - 2026-12-10T09:44:46Z — R8.31a done — claude/harnessharness-r8.31a · PR #489 (carries every commit since 3b3dc309: coordinator 46680111, d0a68a9c, 4cde5a6e, 72babc62, d3ceff8e; R8.32 blocked records acd6bb66, 29ad7cec; insert fe28ab46) · base d3ceff8e · code 56598b26 and 28c99274, trace record c8f3d76 · the 159 numerals untraced at 078b5153 bound: G 66 (phase-1, tasks, marker reasons, external level, archive gate rows, spend on the usd-log axis; site-data via build.py --emit), L 35 (T3_BOUND_LABEL, HH_ATTEMPT_1_LABEL, BILLING_BOUND_LABEL, BOUND_10_HEADING_LABEL), M 3, N 28 (NR-12 to NR-31; records 2026-12-10-crate-count.json and 2026-12-10-reader-limits.json by scripts/launch/claims-records.py), X 27 (concepts, glossary ppm, style, tutorial; Q1 narrowed); check-site leg 6 D-6 recompute added; NR-04 re-pinned, value unchanged; ADR-0489 · **Verify:** check-claims-trace --head at 28c99274 exit 0 pass, 11 legs 0, 256 rows, 25 surfaces, complete, clean, --verify-record valid (record docs/build/reports/launch/2026-12-10-claims-trace-28c99274.json); reconciliation 159 of 159 (G 66, L 35, M 3, N 28, X 27); test-check-site 150 existing + 61 R8.31a cases OK; test-check-claims-trace 42 R8.31a lines OK; test_claims r831a leg OK; checker-only replay at base 159 untraced; docs battery 25 of 25 both modes; AC-4 and AC-5 diffs empty; 710 source and test lines; CI replay at 28c99274 20 steps exit 0 (Build included), Test and later skipped(disk-headroom) at 7.5 GiB, cargo-deny and dispatch-only spike not run; PR CI Test ubuntu 4,939 passed, macos 4,933 passed, 0 failed · **Deferrals:** none opened or closed; DF-R8.12-1 dated OPEN note (stays OPEN) · **Deviations:** existing self-test case (r88-c) re-seated on the spend label builder (same leg and intent); ci-boundary exit 5 without a BUILD_INDEX row, re-run with --pr 489 · chainTip claude/harnessharness-r8.31a · next → HUMAN-H29 · ci: pass #489@c8f3d76 (gitleaks (full history + PR diff) 48509760463; build · test · fmt · drift (ubuntu-latest) 48509760463; build · test · fmt · drift (macos-latest) 48509760463; cargo-deny (licenses · advisories · bans · sources) 48509760463) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-10T13:18:04Z · R8.31a close confirmed by the coordinator (PR #489 head 5f4d410b, CI green, claims trace pass at 28c99274). Operator 2026-12-10T13:17:17Z: r88-c move accepted; replay skipped(disk-headroom) steps evidenced by PR CI; #489 merge requested of the poller at exact head 5f4d410b (HUMAN-H29). Factory disk CRITICAL at the time (free 1.5 GiB): the coordinator deleted the r8 worktree target/ (0.84 GB, logged); no build or replay runs until free space recovers.
+
+- 2026-12-10T17:01:08Z · **HUMAN-H29 DONE** (merge checkpoint 2b). Operator 2026-12-10T17:00:45Z: "Confirm H29 done (Recommended)"; agent-drafted block 32f84bafa956 confirmed. #489 merged by the poller as 4c5ccd9c at head 5f4d410b (2026-12-10T13:18:11Z); launch-commit candidate 4c5ccd9c3704d820f6f0bac17d150ace2bd243d0; Pages push run 48554766408 failed at deploy (not counted); workflow_dispatch run 48599166034 success (operator 2026-12-10T16:57:06Z). Readout docs/build/readouts/HUMAN-H29.md Status DONE. R8.32 pre-authorized (2026-12-10T17:00:45Z), dispatch gated on disk recovery (poller reported recovered, 33 GB free). chainTip → claude/harnessharness-r8.32b (claude/harnessharness-r8.32 already holds the blocked first attempt at 29ad7cec).
