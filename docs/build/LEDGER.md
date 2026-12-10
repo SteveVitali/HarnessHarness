@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.30
-lastCompleted:   R8.29
+nextTicket: R8.31
+lastCompleted:   R8.30
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-09T22:53:09Z
+updatedAt:       2026-12-10T02:17:37Z
 ```
 
 ## OPEN FINDINGS
@@ -1933,3 +1933,5 @@ updatedAt:       2026-12-09T22:53:09Z
 - 2026-12-09T17:24:52Z · **R8.29 close confirmed (coordinator, §2.3).** PR #486 head 1ea731f9 (ci: pass #486@95268ea; records-head run in progress at the check); CURRENT STATE nextTicket R8.30, lastCompleted R8.29; BUILD_INDEX row 379; ADR-0487; deliverables on disk (docs/launch/ kit, clone-timing record 2026-12-09-clone-timing.json, review run 2 record); guard at close PASS route DISPATCH — R8.30 (worker run). Disk: at the coordinator's request the worker removed its scratch clones (22.5 GiB) by exact path; the coordinator removed its own 2026-12-07 shoot-final scratch (0.59 GB). Operator 2026-12-09T17:24:28Z: DF-R8.29-1 (load-sensitive hh-env test) and DF-R8.29-2 (review overlay placeholder) opened; R8.30 then R8.31 pre-authorized, stop before HUMAN-H23. chainTip → claude/harnessharness-r8.30.
 
 - 2026-12-09T22:53:09Z · Operator 2026-12-09T22:52:53Z: R8.30 resumes after the operator pause; the ADR-0460 dated census addendum stays and its 42 history-mode BM-ADR-01 flags are accepted (GATE DECISIONS row 2026-12-09T22:52:53Z).
+
+- 2026-12-10T02:17:37Z — R8.30 done — claude/harnessharness-r8.30 · PR #487 (carries coordinator commit d015888a on R8.29's head 1ea731f9; parent #486 merged as 3fef6cfb) · base d015888a · five launch-program records moved by pure rename into docs/program/launch/ (77ed17f2); five hh-docs-relocation/1 map entries (permalink d015888a), five generated stubs, program-index Launch readiness section; register.py, test_scope.py, l-frozen-source fixture and allow-list read the moved spec; census --to-prefix; living pages and both indexes tell docs/launch/ (kit) from docs/program/launch/ (records); ADR-0460 dated census addendum (114 links, 88 broken) with census JSON; manifest F-28…F-32 · **Verify:** guard JSON equal before and after the move but relocations and the manifest digest; anchor probe 166/166, 979 deep links; guard fixtures 110 and 23 green; CI replay at cea6e1d5 38 of 41 steps green, Test failed on attempts 1 (hh-env r6_45k d8_second_connect, os error 61) and 2 (hh-hosting r6_11 crash_recovery, lease expired), passed on attempt 3 (4,933 passed 0 failed 47 ignored); cargo-deny, Linux gitleaks install, dispatch-only spike not run · **Deferrals:** none opened or closed · **Deviations:** 42 history-mode BM-ADR-01 flags on the ADR-0460 addendum accepted (GATE DECISIONS 2026-12-09T22:52:53Z); usage-limit interruption, close finished by a fresh sub-agent · chainTip claude/harnessharness-r8.30 · next → R8.31 · ci: pass #487@328d726 (gitleaks (full history + PR diff) 48424965108; build · test · fmt · drift (macos-latest) 48424965108; cargo-deny (licenses · advisories · bans · sources) 48424965108; build · test · fmt · drift (ubuntu-latest) 48424965108) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
