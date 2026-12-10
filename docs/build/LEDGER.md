@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.31b
-lastCompleted:   HUMAN-H29
+nextTicket: HUMAN-H30
+lastCompleted:   R8.31b
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-10T21:17:10Z
+updatedAt:       2026-12-10T23:42:39Z
 ```
 
 ## OPEN FINDINGS
@@ -1985,3 +1985,5 @@ updatedAt:       2026-12-10T21:17:10Z
 - 2026-12-10T19:06:59Z — R8.31b and HUMAN-H30 inserted — branch claude/harnessharness-r8.32b (head eac655c3 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator ruling of 2026-12-10T18:54:40Z (Docs-fix row + new round, Recommended; planning only), with the same-time rulings on RV-24 (fetch-only meets intent) and the next R8.32 attempt (measure everything): row 382c R8.31b puts the Phase 2 caveat into the registered Phase 2 title (or a registered copy field rendered with that card) that the README findings block and the site home share, pinned by a check with a mutation case, and answers questions 6, 7, 8 and 10 on a start page by true, sourced statements (spend total on the home only through spend.total@1); no registered sentence, key, question or prompt changed; start pages grow at most 100 fetched-equivalent words (Q1); no reader or grader run; row 382d HUMAN-H30 is merge checkpoint 2c (HUMAN-H23's exit cell applied to the stack through R8.31b; new launch-commit candidate and Pages run) · fixed prompts committed: docs/build/reports/launch/2026-12-10-cold-reader-prompt-reader-v3.txt (sha256 aaafbd07…) and 2026-12-10-cold-reader-prompt-grader-template.txt (sha256 057a5a48…), with sidecars · proposed S (about 200–450 lines), CI full, $0, owns no REQ-L id · Phase-4 review revise (0 blocker, 3 major, 7 minor, 4 nit, all accepted): docs/build/planning/2026-12-10_R8.31b-insert-review.md · dated note on contract 383 (chain order; round 2 of 3 at the HUMAN-H30 candidate with new sessions and a new record file; fixed prompts verbatim; round 1's validity rule; RV-24 as a deviation by ruling; measure every item, draft nothing as passed; non-critical-only shortfall to the operator) · open for the operator: Q1 (word budget) and the R8.31b dispatch answer · blockedOn cleared (the ruling is in the manifest); nextTicket R8.32 → R8.31b; chainTip unchanged; no gate decision changed; nothing dispatched.
 
 - 2026-12-10T21:17:10Z · Operator 2026-12-10T21:16:54Z: R8.31b word budget at most 100 words net growth with trims; round-2 reader prompt kept as committed (aaafbd07); R8.31b pre-authorized (R8.31b only). chainTip → claude/harnessharness-r8.31b (carries R8.32's second-attempt records 0362d2df and 14c2f1cd, the rulings and the insert 9422c671).
+
+- 2026-12-10T23:42:39Z — R8.31b done — claude/harnessharness-r8.31b · PR #490 (carries every commit since 5f4d410b: coordinator d56322e3, e7554e04, 66bab92e, eac655c3, 729310bd; R8.32 blocked records 0362d2df, 14c2f1cd; insert 9422c671) · base 729310bd · code b8ab3293, trace record 18cbac25 · Phase 2 card title carries the registered caveat clause (hhsite.meta.caveat_errors; check-site legs 1 and 16; README and write-up findings blocks regenerated); home term list adds withheld and refused from the glossary; home spend fragment renders spend.total@1 with CL-17 caveat and /spend/ link (leg 16 recompute; unit-gated); README: cost of trying it in words with spend link, Windows not a release target and WSL untested, own-harness route (FAQ, CONTRIBUTING); trims; about +56 net fetched-equivalent words (cap 100, operator Q1); prompts and sidecars unchanged; no reader session; ADR-0490 · **Verify:** check-claims-trace --head at b8ab3293 pass (256 numerals, 25 surfaces, 11 legs 0, verify-record valid); check-site public and internal, reader-docs and the doc-surface checkers in both modes, build.py --check, register.py --check, living docs green; check-quickstart attempt 1 hung at hh doctor under the long scratch TMPDIR (killed, exit 143), attempt 2 with a short TMPDIR OK; self-tests OK (test-check-site 158 incl. r831b-a to f, test-check-reader-docs 54, test-check-claims-trace 103, test-check-position 43, 24 site batteries, test_claims); CI replay not run (optional) · ci: pass #490@18cbac2 (build · test · fmt · drift (macos-latest) 48666063270; cargo-deny (licenses · advisories · bans · sources) 48666063270; gitleaks (full history + PR diff) 48666063270; build · test · fmt · drift (ubuntu-latest) 48666063270) · deferrals: none opened, none closed · next HUMAN-H30 (operator merge checkpoint 2c)
