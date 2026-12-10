@@ -17,7 +17,7 @@ findings below are the ones the results site leads with; their titles,
 sentences and caption are generated, not written for this page.
 
 <!-- findings:begin -->
-**Three harnesses on one model: the test separated none**
+**Three harnesses on one model: the test separated none, which does not show that they perform alike**
 - On 10 held-out tasks with 5 attempts each, success rates were 58% for mini-swe-agent, 62% for Pi and 60% for Claude Code; the pre-registered Holm test separated neither Pi nor Claude Code from mini-swe-agent (adjusted p = 1 for both); this does not show that they perform alike.  <!-- p2-fp · cmp.headline.none_separated@1 -->
 
 **An exploration estimate that did not hold up on held-out tasks**

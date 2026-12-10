@@ -54,6 +54,39 @@ _HF_LABEL = re.compile(r"(?i)[\s\S]{0,200}?(?:external prior|"
                        r"different serving setup)")
 _ROOT = Path(__file__).resolve().parents[3]
 _CACHE = {}
+# R8.31b (ADR-0490): the Phase 2 caveat sits where a reader meets the
+# result. The findings card over this block and headline carries, in its
+# title, the registered sentence's own trailing clause ("…; this does not
+# show that they perform alike."); the README findings block and the
+# write-up take the title from here through their generators.
+SENTENCES_REL = "scripts/site/config/sentences.json"
+CAVEAT_CARD = ("p2-fp", "headline")
+CAVEAT_TPL = "cmp.headline.none_separated@1"
+_CAVEAT_RE = re.compile(r";\s*this\s+(does not show [^.;]+)\.\s*$")
+
+
+def caveat_clause(registry):
+    """The trailing caveat of ``CAVEAT_TPL`` in a sentences.json document
+    ("does not show that they perform alike"), or None."""
+    t = next((x for x in registry.get("templates", [])
+              if x.get("id") == CAVEAT_TPL), None)
+    m = _CAVEAT_RE.search(t.get("string", "")) if t else None
+    return m.group(1) if m else None
+
+
+def caveat_errors(doc, registry):
+    """The pin: errors when the Phase 2 card's title lacks the clause."""
+    clause = caveat_clause(registry)
+    if clause is None:
+        return ["copy: %s carries no trailing 'this does not show' caveat"
+                % CAVEAT_TPL]
+    cards = [(i, c) for i, c in enumerate(doc["findings"]["cards"])
+             if (c.get("block"), c.get("pick")) == CAVEAT_CARD]
+    if not cards:
+        return ["copy: no findings card over %s/%s" % CAVEAT_CARD]
+    return ["copy/findings/cards/%d/title: the Phase 2 caveat %r is "
+            "missing (R8.31b)" % (i, clause)
+            for i, c in cards if clause not in c.get("title", "")]
 
 
 def _numerals(text):
@@ -119,8 +152,10 @@ def strings(doc):
     return out
 
 
-def lint(doc, lexicon):
-    """Errors of an hh-site-copy/1 table ([] when clean)."""
+def lint(doc, lexicon, registry=None):
+    """Errors of an hh-site-copy/1 table ([] when clean); ``registry`` is
+    the sentences.json document the caveat pin reads (default: this
+    checkout's)."""
     from .sentences import _word_hits  # the plain lexicon's matcher
     errs = []
     if doc.get("schema") != SCHEMA:
@@ -159,6 +194,9 @@ def lint(doc, lexicon):
     for c in doc["hero"]["ctas"]:
         if hf_unlabelled(c["text"]) and not c.get("external_label"):
             errs.append("copy: CTA %r needs the external label" % c["text"])
+    if registry is None:
+        registry = json.loads((_ROOT / SENTENCES_REL).read_text())
+    errs.extend(caveat_errors(doc, registry))
     pages = doc["meta"]["pages"]
     table = [*pages.items(), *doc["meta"]["families"].items()]
     for path, (title, desc) in table:
@@ -184,7 +222,7 @@ def load(root=None):
     if key not in _CACHE:
         doc = json.loads((root / COPY_REL).read_text())
         lex = json.loads((root / LEXICON_REL).read_text())
-        errs = lint(doc, lex)
+        errs = lint(doc, lex, json.loads((root / SENTENCES_REL).read_text()))
         if errs:
             raise Refusal("copy table: %s" % "; ".join(errs[:3]))
         _CACHE[key] = doc

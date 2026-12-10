@@ -331,6 +331,10 @@ expect_leg results "a findings card title edited" "$D"
 out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --check passed a drifted findings block" \
   || { printf '%s\n' "$out" | grep -q 'README.md' && say "ok  build.py --check reports the drifted findings block" \
        || bad "build.py --check failed without naming README.md: $(printf '%s\n' "$out" | tail -2)"; }
+# R8.31b (ADR-0490): the Phase 2 caveat removed from the README's title line
+D=$(seed findings-caveat)
+region "$D/README.md" '<!--\s*findings:begin\s*-->' 'separated none, which does not show that they perform alike**' 'separated none**'
+expect_msg results "drifted" "the Phase 2 caveat removed from the README findings title" "$D"
 D=$(seed findings-pick)
 sub "$D/scripts/site/config/copy.json" '"pick": "p4c.cost@1"' '"pick": "p4c.nonesuch@1"'
 expect_msg results "picks 0 export line" "a findings card whose pick matches no export line" "$D"

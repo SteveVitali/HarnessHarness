@@ -1347,6 +1347,46 @@ while IFS= read -r line; do
   esac
 done <<<"$R831A"
 
+# (r831b-*) R8.31b (ADR-0490): the Phase 2 caveat pin and the home's
+# spend total — each mutation of a caller-built home fails its named leg
+D=$(seed r831b)
+S=$(plain_site "$D" r831b-clean)
+expect ok "(r831b) seeded tree, caller-built site" "$D" "$S"
+CAV="the test separated none, which does not show that they perform alike"
+S=$(plain_site "$D" r831b-a)
+pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
+expect_leg "sentences" "(r831b-a) the home's Phase 2 card title without the caveat" "$D" "$S"
+S=$(plain_site "$D" r831b-b)
+pmut "$S/index.html" 'data-pfmt="usd">$129.66</span>' 'data-pfmt="usd">$119.66</span>'
+expect_leg "sentences" "(r831b-b) the home's spend total edited" "$D" "$S"
+S=$(plain_site "$D" r831b-c)
+pmut "$S/index.html" 'Compute is a rate-card estimate, and ' 'Compute is estimated, and '
+expect_leg "sentences" "(r831b-c) the home's spend total without CL-17's caveat" "$D" "$S"
+S=$(plain_site "$D" r831b-d)
+FRAG=$(python3 - "$S/index.html" <<'PY'
+import re, sys
+m = re.findall(r'<section class="card span-12 unit-fragment" data-unit="spend">'
+               r'<p class="prose spend-total".*?</p></section>', open(sys.argv[1]).read())
+assert len(m) == 1, m
+print(m[0])
+PY
+)
+pmut "$S/spend/index.html" '</main>' "$FRAG</main>"
+expect_leg "sentences" "(r831b-d) a spend total off the home" "$D" "$S"
+S=$(plain_site "$D" r831b-e)
+pmut "$D/scripts/site/config/copy.json" "$CAV" "the test separated none"
+expect_leg "lexicon" "(r831b-e) the copy table's Phase 2 title without the caveat" "$D" "$S"
+# (r831b-f) copy table and home both without the clause: leg 16's own
+# caveat check names it although the two titles agree
+D=$(seed r831b-f)
+S=$(plain_site "$D" r831b-f)
+pmut "$D/scripts/site/config/copy.json" "$CAV" "the test separated none"
+pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
+out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
+  || { grep "FAIL \[sentences\]" <<<"$out" | grep -q "lacks the caveat" \
+       && say "ok  (r831b-f) copy table and home agree without the caveat → sentences (caveat)" \
+       || bad "(r831b-f) leg sentences did not name the caveat: $(grep FAIL <<<"$out" | head -3)"; }
+
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
 

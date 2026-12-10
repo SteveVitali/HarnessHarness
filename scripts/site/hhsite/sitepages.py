@@ -553,6 +553,42 @@ def _finding_card(card, sd, pkts, commit, live, publications, public,
                ESC(card["block"]), ESC(card["link"]), receipt))
 
 
+# R8.31b (ADR-0490; CL-17, K13): the experiments' total recorded spend on
+# the home — only the registered sentence over the spend unit's input,
+# with CL-17's caveat and the /spend/ link in the same paragraph, inside
+# the experiments section as a `spend` fragment (leg 5 judges its state;
+# leg 16 recomputes the sentence). Not live → nothing is stated.
+SPEND_TPL = "spend.total@1"
+SPEND_INPUT = "spend-summary"
+SPEND_CAVEAT = "rate-card estimate"  # CL-17's register caveat
+SPEND_RE = re.compile(r'<p class="prose spend-total" data-tpl-ref="([^"]*)">'
+                      r'<span class="plain" data-role="([^"]*)" data-tpl='
+                      r'"([^"]*)" data-tpl-sha="([^"]*)">(.*?)</span>'
+                      r'([^<]*)<a href="spend/">([^<]*)</a></p>', re.S)
+
+
+def spend_sentence(reg, inputs):
+    """``spend.total@1`` over the declared spend-summary input."""
+    i = {x.id: x for x in inputs}[SPEND_INPUT]
+    return sentences.render_template(reg, SPEND_TPL, {"main": {
+        "doc": i.doc, "path": i.path, "sha256": i.sha256,
+        "fixture": i.fixture, "schema": i.schema}})
+
+
+def spend_total(pkts, live, ex):
+    if not live:  # CL-17 "until unit spend": no total and no typed
+        return ""   # absence before the unit (ADR-0490)
+    # a Refusal from the registered template (its `when` unmet, a fixture
+    # input) propagates: the build refuses rather than print a guess
+    s = spend_sentence(_plain_registry(), pkts["inputs"])
+    return _FRAGMENT % ("spend", '<p class="prose spend-total" data-tpl-ref='
+                        '"%s"><span class="plain" data-role="%s" data-tpl='
+                        '"%s" data-tpl-sha="%s">%s</span> %s <a href="spend/'
+                        '">%s</a></p>' % (ESC(SPEND_TPL), s.role, ESC(s.tpl),
+                                          s.sha, s.html, ESC(ex["spend"]),
+                                          ESC(ex["spend_link"])))
+
+
 def home_page(sd, pkts, commit, published=None, live=None, heads=None,
               publications=(), ulive=None):
     """R8.15 (REQ-LB-129/207/208/209; note 48 F6): the hero, three
@@ -601,8 +637,9 @@ def home_page(sd, pkts, commit, published=None, live=None, heads=None,
                         '</ul>' % "".join('<li>%s</li>' % r for r in
                                           reads[ph]) if reads[ph] else "",
                         href, ESC(ex["open"])))
-    body.append('<h2 id="experiments">%s</h2><div class="cols">%s</div>'
-                % (ESC(ex["heading"]), "".join(cards)))
+    body.append('<h2 id="experiments">%s</h2><div class="cols">%s</div>%s'
+                % (ESC(ex["heading"]), "".join(cards), spend_total(
+                    pkts, (ulive or {}).get("spend"), ex)))
     tz = cp["teaser"]
     body.append(unit_fragment(
         "external", (ulive or {}).get("external"), public,
@@ -2691,6 +2728,11 @@ def _plain(pkts, block_id, publications=(), verbatim="", record=""):
 
 
 _FINISH = {}
+# R8.31b (ADR-0490): the home's term list also defines the typed
+# absences the results pages render, from the one glossary source like
+# every other term (leg 18), so a first-time reader meets them on a start
+# page; the glossary entries' own short definitions, never copy
+HOME_TERMS = ("unavailable", "withheld", "refused")
 
 
 def _finish_ctx():
@@ -2716,6 +2758,8 @@ def finish(page_html, path, inputs, claims):
                       claims, globals(), glossary.TERMS_SLOT)
     live = glossary.TERMS_SLOT in out  # a results page with its term list
     out, used = glossary.link(gl, out, pages._prefix(path), describe=live)
+    if path == "" and live:
+        used.extend([t for t in HOME_TERMS if t not in used])
     return out.replace(glossary.TERMS_SLOT, glossary.terms_html(gl, used))
 
 
