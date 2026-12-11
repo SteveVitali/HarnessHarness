@@ -155,6 +155,32 @@ def leg_home(t, tp):
     pub = tp["index.html"]
     expect("home", pub.count('<article class="card finding"') == 3,
            "public: the three cards render (live or typed absent)")
+    # R8.31b (ADR-0490): the spend total inside the experiments section
+    # (before the external teaser), only through spend.total@1, with
+    # CL-17's register caveat and the /spend/ link in its paragraph
+    reg_rows = json.loads((ROOT / "scripts/claims/register.json")
+                          .read_text())["claims"]
+    cl17 = next(r for r in reg_rows if r["id"] == "CL-17")
+    for which, page in (("internal", h), ("public", pub)):
+        sm = sitepages.SPEND_RE.findall(page)
+        at = page.find('data-unit="spend"')
+        expect("home", len(sm) == 1 and page.find('id="experiments"') < at
+               < page.find('data-unit="external"') and
+               sm[0][2] == sitepages.SPEND_TPL == cl17["templates"][0] and
+               all(c in sm[0][5] for c in cl17["caveat"]) and
+               sitepages.SPEND_CAVEAT in cl17["caveat"],
+               "%s: the spend total in the experiments section, through "
+               "%s, with CL-17's caveat and the /spend/ link"
+               % (which, sitepages.SPEND_TPL))
+    gl = json.loads((ROOT / "scripts/glossary.json").read_text())["entries"]
+    terms = re.search(r'<dl class="terms">(.*?)</dl>', pub, re.S)
+    expect("home", terms is not None and all(
+        '<dd id="gl-%s">%s</dd>' % (e["id"], html.escape(e["short"]))
+        in terms.group(1) for e in gl if e["id"] in sitepages.HOME_TERMS)
+        and {"withheld", "unavailable", "refused"} <= set(sitepages.HOME_TERMS)
+        and '<dt>withheld{…}</dt><dd id="gl-withheld">' in terms.group(1),
+        "the home's term list defines withheld{…}, unavailable{…} and "
+        "refused{…} from the glossary source")
     # R8.24 (REQ-LC-208; ADR-0482): the README findings block is the public
     # home's cards — each title and sentence equal, in card order
     readme = (ROOT / "README.md").read_text()
@@ -201,6 +227,27 @@ def leg_copy():
     bad["meta"]["pages"]["phase-1/"][1] = bad["meta"]["pages"]["data/"][1]
     expect("copy", meta.lint(bad, lex) != [], "mutation refuses: a shared "
            "description")
+    # R8.31b (ADR-0490): the Phase 2 caveat pin — the card over
+    # p2-fp/headline carries the registered sentence's own clause
+    reg = json.loads((ROOT / meta.SENTENCES_REL).read_text())
+    clause = meta.caveat_clause(reg)
+    expect("copy", clause == "does not show that they perform alike",
+           "the pin reads the registered sentence's trailing clause")
+    bad = json.loads(json.dumps(doc))
+    card = next(c for c in bad["findings"]["cards"]
+                if (c["block"], c["pick"]) == meta.CAVEAT_CARD)
+    card["title"] = card["title"].replace(", which " + clause, "")
+    errs = meta.lint(bad, lex, reg)
+    expect("copy", len(errs) == 1 and "Phase 2 caveat" in errs[0],
+           "mutation refuses: the Phase 2 title without the caveat (%s)"
+           % errs)
+    reg2 = json.loads(json.dumps(reg))
+    for x in reg2["templates"]:
+        if x["id"] == meta.CAVEAT_TPL:
+            x["string"] = x["string"].split("; this does not show")[0] + "."
+    expect("copy", meta.caveat_clause(reg2) is None and
+           meta.lint(doc, lex, reg2) != [], "mutation refuses: a registry "
+           "whose sentence lost its caveat clause")
 
 
 def _specimen(h):

@@ -34,8 +34,8 @@ The spec defines one launch-candidate checkpoint. HUMAN-H23 met it at `078b5153`
 
 ## Checklist
 
-- [ ] Merge the stack through R8.31a into `main` with merge commits (`mergePolicy: OPERATOR`; the merge poller may carry it on the operator's words).
-- [ ] Record the launch-commit candidate SHA (the new `main` head) and the push-triggered Pages run for that SHA, with its conclusion.
+- [x] Merge the stack through R8.31a into `main` with merge commits (`mergePolicy: OPERATOR`; the merge poller may carry it on the operator's words). — 2026-12-10 · [readout](../build/readouts/HUMAN-H29.md)
+- [x] Record the launch-commit candidate SHA (the new `main` head) and the push-triggered Pages run for that SHA, with its conclusion. — 2026-12-10 · [readout](../build/readouts/HUMAN-H29.md)
 
 ## Exit criterion
 

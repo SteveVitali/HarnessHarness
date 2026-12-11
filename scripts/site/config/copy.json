@@ -1,6 +1,6 @@
 {
   "schema": "hh-site-copy/1",
-  "note": "R8.15 (REQ-LB-207/208/243; note 48 F6, F18; ADR-0468): the one generator-copy table. The home hero, CTAs, findings-card kickers and titles (and the findings caption, which the README findings block carries under them — R8.24, ADR-0482), the how-we-work strip, the experiments list and the external teaser live here, with every page's <title> and description. hhsite.meta lints it at load (banned, record_banned, site_banned and plain_banned phrases; REQ-LB-208's 'every call receipted' and any replicat* form; the HF-board proximity rule; no numerals; title and description caps) and check-site's lexicon and labels legs scan it. Numbers never live here: a finding card's sentence comes from the plain-sentence registry and its mini-chart from site-data.",
+  "note": "R8.15 (REQ-LB-207/208/243; note 48 F6, F18; ADR-0468): the one generator-copy table. The home hero, CTAs, findings-card kickers and titles (and the findings caption, which the README findings block carries under them — R8.24, ADR-0482), the how-we-work strip, the experiments list and the external teaser live here, with every page's <title> and description. hhsite.meta lints it at load (banned, record_banned, site_banned and plain_banned phrases; REQ-LB-208's 'every call receipted' and any replicat* form; the HF-board proximity rule; no numerals; title and description caps) and check-site's lexicon and labels legs scan it. Numbers never live here: a finding card's sentence comes from the plain-sentence registry and its mini-chart from site-data. R8.31b (ADR-0490): the Phase 2 card's title carries the registered sentence's own caveat clause (hhsite.meta.caveat_errors pins it), and experiments.spend and spend_link close the home's spend.total@1 paragraph.",
   "hero": {
     "eyebrow": "Open-source Rust runtime and experiment lab · not a leaderboard",
     "title": "Swap the harness. Keep the model. Keep the receipts.",
@@ -14,7 +14,7 @@
   "findings": {
     "heading": "What we found so far",
     "cards": [
-      {"id": "p2", "kicker": "Finding · Phase 2", "title": "Three harnesses on one model: the test separated none", "block": "p2-fp", "pick": "headline", "mini": "rates-p2", "link": "See Phase 2 →", "href": "phase-2/"},
+      {"id": "p2", "kicker": "Finding · Phase 2", "title": "Three harnesses on one model: the test separated none, which does not show that they perform alike", "block": "p2-fp", "pick": "headline", "mini": "rates-p2", "link": "See Phase 2 →", "href": "phase-2/"},
       {"id": "p4c", "kicker": "Finding · Phase 4", "title": "An exploration estimate that did not hold up on held-out tasks", "block": "p4c-confirm-completion", "pick": "headline", "mini": "shrinkage", "link": "See Phase 4 →", "href": "phase-4/"},
       {"id": "cost", "kicker": "Finding · Phase 4 · descriptive", "title": "Low effort: less recorded model spend per trial", "block": "p4c-confirm-completion", "pick": "p4c.cost@1", "mini": "cost-p4c", "link": "See the cost →", "href": "phase-4/"}
     ],
@@ -33,6 +33,8 @@
   "experiments": {
     "heading": "Experiments",
     "open": "open →",
+    "spend": "Compute is a rate-card estimate, and Pi's and Claude Code's model spend was not metered.",
+    "spend_link": "Spend →",
     "questions": {
       "phase-1": "Does the runner reproduce a reference runner's task outcomes?",
       "phase-2": "Three harnesses on one model and the same held-out tasks.",
@@ -42,7 +44,7 @@
   },
   "teaser": {
     "heading": "External reference",
-    "text": "The HF Harness Leaderboard's published trials on the same tasks, shown as an external reference from a different serving setup, never as an HH measurement.",
+    "text": "The HF Harness Leaderboard's published trials on the same tasks, from a different serving setup.",
     "link": "External reference →"
   },
   "dont_claim": {"heading": "What we don't claim", "link": "limits"},

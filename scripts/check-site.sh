@@ -409,7 +409,10 @@ for where, t in hay.items():
 from hhsite import meta as sitemeta  # noqa: E402
 try:
     COPY = json.loads(read_rel(sitemeta.COPY_REL))
-    hits.extend(sitemeta.lint(COPY, lex))
+    # R8.31b (ADR-0490): with the Phase 2 caveat pin over this root's
+    # registered sentence
+    hits.extend(sitemeta.lint(COPY, lex, json.loads(read_rel(
+        sitemeta.SENTENCES_REL))))
 except (OSError, ValueError, KeyError) as e:
     COPY = None
     hits.append("copy table unreadable: %s" % e)
@@ -1815,9 +1818,15 @@ if preg is not None:
                 want_cache[bid] = e
         return want_cache[bid]
 
-    COPY_CARDS = {(c["block"], c["pick"]) for c in
+    SPEND_LIVE = sp.UNIT_INPUT_SETS["spend"] <= _have and (
+        profile == "internal" or any(d["phase"] == "spend"
+                                     for _r, d in records))
+    COPY_CARDS = {(c["block"], c["pick"]): c["title"] for c in
                   json.loads(read_rel("scripts/site/config/copy.json"))
                   ["findings"]["cards"]}
+    # R8.31b (ADR-0490): the Phase 2 card's rendered title, before its
+    # sentence, carries the registered sentence's caveat clause
+    CAVEAT = sitemeta.caveat_clause(preg.doc)
     for rel, h in sorted(htmls.items()):
         for m in FIND_RE.finditer(h):
             bid, pick, inner = m.groups()
@@ -1825,6 +1834,17 @@ if preg is not None:
                 bad.append("%s: findings sentence %s/%s is not a copy-"
                            "table card (REQ-LB-129)" % (rel, bid, pick))
                 continue
+            t3 = re.findall(r"<h3>([^<]*)</h3>", h[h.rfind(
+                '<article class="card finding"', 0, m.start()):m.start()])
+            title = html_mod.unescape(t3[-1]) if t3 else None
+            if title != COPY_CARDS[(bid, pick)]:
+                bad.append("%s [%s]: findings card title %r is not the "
+                           "copy table's (REQ-LB-208)" % (rel, bid, title))
+            elif (bid, pick) == sitemeta.CAVEAT_CARD and (
+                    CAVEAT is None or CAVEAT not in title):
+                bad.append("%s [%s]: the Phase 2 card title lacks the "
+                           "caveat %r before its sentence (R8.31b)"
+                           % (rel, bid, CAVEAT))
             want = recompute(bid) if bid in preg.blocks else None
             if isinstance(want, Exception) or not want or \
                     blk_page(bid) not in published_here:
@@ -1856,6 +1876,33 @@ if preg is not None:
                 bad.append("%s [%s]: findings card does not link its "
                            "result block" % (rel, bid))
         h = FIND_RE.sub("", h)
+        # R8.31b (ADR-0490; CL-17): the home's spend total is
+        # spend.total@1 recomputed from the spend unit's input, with
+        # CL-17's caveat and the /spend/ link in its paragraph — on the
+        # home only, and there exactly when the spend unit is live
+        sm = sp.SPEND_RE.findall(h)
+        if len(sm) != (1 if rel == "index.html" and SPEND_LIVE else 0):
+            bad.append("%s: %d spend-total paragraph(s); want one on the "
+                       "home exactly while the spend unit is live (%s)"
+                       % (rel, len(sm), SPEND_LIVE))
+        for ref, role, tpl, sha, inner, cav, _lk in sm:
+            n_sent += 1
+            try:
+                e = sp.spend_sentence(preg, list(p_inputs.values()))
+            except (values.Refusal, KeyError) as x:
+                bad.append("%s: spend total not recomputable — %s"
+                           % (rel, getattr(x, "reason", x)))
+                continue
+            e_html = e.html if GL is None else glossary.link(GL, e.html,
+                                                             "")[0]
+            if (ref, role, tpl, sha) != (sp.SPEND_TPL, e.role, e.tpl,
+                                         preg.sha(e.tpl)) or inner != e_html:
+                bad.append("%s: the spend total differs from %s "
+                           "recomputed (CL-17)" % (rel, sp.SPEND_TPL))
+            if sp.SPEND_CAVEAT not in cav:
+                bad.append("%s: the spend total's paragraph lacks CL-17's "
+                           "caveat %r" % (rel, sp.SPEND_CAVEAT))
+        h = sp.SPEND_RE.sub("", h)
         secs = [(m.group(1), m.group(2)) for m in SEC_RE.finditer(h)]
         inside = sum(len(PLAIN_RE.findall(body)) for _, body in secs)
         outside = SEC_RE.sub("", h)

@@ -45,7 +45,7 @@ records, not outside-verified; each number below is generated from a
 committed record and can be recomputed from it.
 
 <!-- findings:begin -->
-**Three harnesses on one model: the test separated none**
+**Three harnesses on one model: the test separated none, which does not show that they perform alike**
 - On 10 held-out tasks with 5 attempts each, success rates were 58% for mini-swe-agent, 62% for Pi and 60% for Claude Code; the pre-registered Holm test separated neither Pi nor Claude Code from mini-swe-agent (adjusted p = 1 for both); this does not show that they perform alike.  <!-- p2-fp · cmp.headline.none_separated@1 -->
 
 **An exploration estimate that did not hold up on held-out tasks**
@@ -92,7 +92,9 @@ Claude Code: anyone who runs it supplies and credentials it themselves
 
 ## Try it
 
-The first example runs offline: no model server, API key or GPU.
+Trying it costs nothing beyond your own machine: the first example runs
+offline, with no model server, API key or GPU. The experiments' recorded
+spend is on the [spend page][spend].
 
 ### Download a release
 
@@ -113,8 +115,10 @@ cd hharness-0.2.0-<target>
 
 The macOS binaries are not signed, and the Linux binaries need glibc 2.34 or
 newer: [installation](docs/getting-started.md#install-from-a-release) covers
-both. The offline example below uses a fixture from the repository, so clone
-it to run that example with released binaries.
+both. Windows is not a release target, and WSL is untested
+([FAQ](docs/faq.md#does-it-run-on-windows)). The offline example below uses
+a fixture from the repository, so clone it to run that example with
+released binaries.
 
 ### Try an offline run
 
@@ -142,8 +146,8 @@ A code-only clone is a much smaller download that builds the CLI and kernel
 and runs this example; tests and checks that read the build records need the
 full clone ([clone sizes](docs/getting-started.md#choose-how-to-clone)).
 
-This builds the CLI and kernel, checks their connection, and completes a
-scripted run using a fixture included in the repository:
+This builds the CLI and kernel, checks their connection and completes a
+scripted run:
 
 <!-- quickstart:begin -->
 ```sh
@@ -170,19 +174,11 @@ DOC=$(tr -d '\n' < clients/ts/fixture-definition.json)
 
 Look for `"connectivity":"ok"`, then a `lifecycle.run.finished` event with
 `"status":"succeeded"` and `"stop_reason":{"kind":"completed"}`. The fixture
-uses a deterministic model implementation so that you can try the runtime
-before configuring a provider. `sess-1` is the first session in this fresh
-kernel process; integrations should use the session ID returned by
-`open_session`.
-
-The last step talks to the kernel in plain JSON-RPC, the same `hh-embed/1`
-protocol every client uses: the fixture's completion is an `invoke` of
-`hh.submit`, which `hh run start` with a text prompt does not send. The run
-is stored in `.hh/store/`. The [getting started guide](docs/getting-started.md)
-explains the requests, how to inspect a run, and installation alternatives.
-The offline block above is exercised by the
-[clean-clone quickstart check](scripts/check-quickstart.sh). To see what a
-harness experiment looks like offline, continue with the
+uses a deterministic model, so you can try the runtime before configuring a
+provider. The run is stored in `.hh/store/`; the
+[getting started guide](docs/getting-started.md) explains the requests, how
+to inspect a run, and installation alternatives. To see what a harness
+experiment looks like offline, continue with the
 [first-experiment tutorial](docs/tutorial-first-experiment.md).
 
 ### Connect a local model
@@ -205,11 +201,17 @@ HH_KERNEL_CMD=./target/debug/hh-kernel \
 ```
 <!-- quickstart-live:end -->
 
-This asks the model to call the completion tool. A terminal event means the
-run ended; check its `status` and `stop_reason` to learn whether it succeeded.
-A model that does not produce the required tool-call shape can finish with
-`format_failure`. The [recorded local-model example](docs/build/reports/live/2026-10-23-quickstart-live.json)
-exercised a real provider call and ended with that outcome.
+A terminal event means the run ended; its `status` and `stop_reason` say
+whether it succeeded. A model without the required tool-call shape can finish
+with `format_failure`, as the
+[recorded local-model example](docs/build/reports/live/2026-10-23-quickstart-live.json)
+did after a real provider call.
+
+Packaged variants in `plugins/` fill a harness's slots; adding a new
+external harness needs its own adapter and admission record, and the route
+for contributing a packaged component is not open yet
+([FAQ](docs/faq.md#can-i-add-a-harness-or-a-variant),
+[contributing guide](CONTRIBUTING.md#two-routes-that-are-not-open-yet)).
 
 <!-- spine:begin -->
 ## Readiness at a glance
@@ -272,12 +274,10 @@ verification, and the change process. Decisions and releases follow
 Report vulnerabilities through the private route in [SECURITY.md](SECURITY.md).
 Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-The repository also preserves its research and construction history under
+The repository also keeps its research and construction history under
 [`research/`](research/), [`docs/adr/`](docs/adr/),
-[`docs/tickets/`](docs/tickets/), and [`docs/build/`](docs/build/).
-These records explain how the system was built; the guides above provide the
-current orientation. The [documentation map](docs/README.md) explains how each
-part of the corpus is maintained.
+[`docs/tickets/`](docs/tickets/) and [`docs/build/`](docs/build/); the
+[documentation map](docs/README.md) explains how each part is maintained.
 
 HarnessHarness is not affiliated with or endorsed by Anthropic, Ollama,
 Hugging Face, the authors of Pi or mini-swe-agent, the Terminal-Bench
@@ -291,6 +291,7 @@ option. Contributions use the same terms. See
 [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses.
 
 [site]: https://stevevitali.github.io/HarnessHarness/
+[spend]: https://stevevitali.github.io/HarnessHarness/spend/
 [release]: https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.2.0
 [external]: https://stevevitali.github.io/HarnessHarness/external/
 [about-cc]: https://stevevitali.github.io/HarnessHarness/about/#claude-code
