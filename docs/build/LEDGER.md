@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.31c
-lastCompleted:   HUMAN-H30
+nextTicket: HUMAN-H31
+lastCompleted:   R8.31c
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-11T21:31:22Z
+updatedAt:       2026-12-11T22:56:42Z
 ```
 
 ## OPEN FINDINGS
@@ -2015,3 +2015,5 @@ updatedAt:       2026-12-11T21:31:22Z
 - 2026-12-11T21:27:10Z · Coordinator RESUME (operator "resume"). Operator 2026-12-11T21:26:55Z: R8.31c Q1 record the full gateway sentence and list the ellipsis as a GATE-G45 residual risk; Q2 gateway date_text set to undated; R8.31c pre-authorized (R8.31c only). chainTip → claude/harnessharness-r8.31c (carries R8.32's third-attempt records, the rulings and the insert e7686014).
 
 - 2026-12-11T21:31:22Z · R8.31c paused before any change on the contract's material-update stop (AUP effective Dec 8, 2026). Operator 2026-12-11T21:31:12Z: take the AUP update in within R8.31c (About date cell only; residual risk at GATE-G45). R8.31c resumes from its 21:29Z retrievals.
+
+- 2026-12-11T22:56:42Z — R8.31c done — claude/harnessharness-r8.31c · PR #491 (carries every commit since 52ca37c7: coordinator d360214f, 28c79f5b, b1c943b6, 88d96b34, 0c1b2c2d, 73f0fac3, acf65e0c; R8.32 attempt-3 records 7054b816, d849473f, aa392c4c, 9cde51b2; insert e7686014) · base acf65e0c · code fc3ad078, trace record 3db1a3a2, PR body 71544f2f · /spend/ below-floor note wraps inside the chart track (kernel _note_lines, GuardError refusals); check-site a11y-static chart-text extent check (audit.text_overflow); REQ-LE-017 re-read (seven curl GETs 2026-12-11T21:29:30Z to 21:29:31Z; AUP Effective Dec 8, 2026 taken in by ruling 2026-12-11T21:31:12Z; gateway date_text undated, Q2); README and normalized home byte-identical; ADR-0492 · **Verify:** overflow scan 0 of 825 both profiles (base 5 of 820); local S-8 public 864 shots + 144 probes 0 findings (diagnostic, no record); claims trace --head at fc3ad078 pass (256 numerals, 25 surfaces); check-site both profiles and modes, reader-docs and doc-surface checkers both modes, build.py --check, register.py --check, living docs green; self-tests green (test-check-site 160, test-check-claims-trace 103, test-check-reader-docs 54, 25 site batteries, test_claims); CI replay not run (brief) · **Deferrals:** none opened, none closed · **Deviations:** paused once on the AUP material update and resumed on the operator ruling; GATE-G45 residual risks recorded in ADR-0492 (AUP update, gateway ellipsis, window end 2026-12-25T21:29:30Z future-ok: real-world: REQ-LE-132 window end) · chainTip → claude/harnessharness-r8.31c · next → HUMAN-H31 · ci: pass #491@71544f2 (cargo-deny (licenses · advisories · bans · sources) 48886006558; gitleaks (full history + PR diff) 48886006558; build · test · fmt · drift (ubuntu-latest) 48886006558; build · test · fmt · drift (macos-latest) 48886006558) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
