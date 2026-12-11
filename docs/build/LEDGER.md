@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32
+nextTicket: R8.31c
 lastCompleted:   HUMAN-H30
-blockedOn:       R8.32 at 5c686543: L-1 S-8 run 3 red (A2 clipped chart text on /spend/ at 390 and 320 px, R8.31a floor note) and L-7 battery incomplete (disk stop, coordinator hold); needs a site-fix row and a new launch commit
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-11T20:50:55Z
+updatedAt:       2026-12-11T21:03:52Z
 ```
 
 ## OPEN FINDINGS
@@ -2003,3 +2003,5 @@ updatedAt:       2026-12-11T20:50:55Z
 - 2026-12-11T07:15:18Z — R8.32 blocked (third attempt) — claude/harnessharness-r8.32c · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32c @ b1c943b6 · launch commit 5c686543 (HUMAN-H30) · measured every reachable item (ruling 2026-12-10T18:54:40Z) · L-1 missed: deploy verified (96 files, 0 mismatches, Pages run 48704480725; docs/build/reports/site/2026-12-11-deploy-verify-5c686543.json) and GH-5 true, but S-8 review run 3 at the deployment is red{A2,rubric}: chart text under the log axis floor; stated, not drawn is clipped on /spend/ at 390 px (4 shots) and 320 px (2 reflow probes), added by R8.31a 56598b26 after run 2 (docs/build/reports/site-review/2026-12-11-review-run-3.json) · L-7 missed: battery record docs/build/reports/launch/2026-12-11-battery-5c686543.json incomplete, 23 of 59 commands ran, 22 pass, 1 fail (step 23, replay-order artifact); Test (step 22) stopped by the 10 GiB disk guard 30 s in with no workspace test measured; the retry stopped at 07:09:25Z under the coordinator's hold on replays and cargo builds (poller disk alert); the rest skipped(disk-headroom), never passes · L-5 round 2 pass: 3 of 3 valid sessions (G, K, M; 4 void on budget), each 5/5 critical and 6/6 others, 0 must-not; RV-24 met by ruling (docs/build/reports/launch/2026-12-11-cold-reader.json) · L-2 pass (docs/build/reports/launch/2026-12-11-release-reread-5c686543.json: sums 4/4, smoke macOS and Linux 4/4, crates 50/50) · L-3 pass (check-reader-docs OK both modes) · L-4 pass (claims trace 256 numerals, 25 surfaces) · L-8 pass (mirror gitleaks rc 0, 2,385 commits; new records clean; GH-6 on; terms re-read due by 2026-12-13T19:41Z before posting) · L-9 pass (ci 48704480723, four required jobs green) · L-12 13 rows, none blocks a stated claim · L-15 pass · L-16 card uploaded with licence key · L-6, L-10, L-11 audit, L-13 GH-7, L-14 for the operator or HUMAN-H24 · ADR-0491 · no GATE-G45 draft (blocking items fail) · **Deferrals:** none opened, none closed · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR; ci-boundary.sh --stack exit 5, no PR found for R8.32) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-11T20:50:55Z · Operator 2026-12-11T20:50:40Z: R8.32 attempt 3's L-1 S-8 red is fixed by a scoped site-fix insert that also carries the REQ-LE-017 terms re-read (planning only); L-5 round 2 carries if the README and site home are byte-identical; the cargo battery waits for about 30 GiB free. R8.32 pre-authorization of 2026-12-11T06:24:57Z voided by the insert. blockedOn stays until the insert lands in the manifest.
+
+- 2026-12-11T21:03:52Z — R8.31c and HUMAN-H31 inserted — branch claude/harnessharness-r8.32c (head 88d96b34 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator ruling of 2026-12-11T20:50:40Z (Insert a site-fix row, Recommended; planning only), with the same-time rulings Carry round 2 if unchanged and Run once ~30 GiB is free (both bind R8.32 attempt 4): row 382e R8.31c keeps the /spend/ floor note inside the chart at 390 and 320 px (root cause: the kernel's below-floor branch writes the note at the track start with no width check, bypassing REQ-LB-214's placer; it ends at 345.4 in the 340-wide compact viewBox) by wrapping it inside the track, pinned by a kernel test that fails without the fix (plus a chart-audit check if clean); note text, data table, wide render and ADR-0489 binding unchanged; folds in the REQ-LE-017 terms re-read; README and site home byte-identical; local S-8 run over the public profile, no review record; row 382f HUMAN-H31 is merge checkpoint 2d · proposed S (about 80–220 lines), CI full, $0, read-only GETs of the seven terms URLs, owns no REQ-L id · planning record docs/build/planning/2026-12-11_R8.31c-insert-review.md · third dated note on contract 383 (chain order; attempt-4 scope with S-8 run 4; L-5 byte-identity check, carry or round 3; cargo battery at about 30 GiB free, build then Test, 10 GiB guard, wait and ask; L-8 terms window end) · terms window: REQ-LE-132 ties the 14 days to posting, not to the merge · Phase-4 review revise (1 blocker, 2 major, 5 minor, 3 nit, all accepted) · open: Q1 (gateway quote form), Q2 (gateway entry label) and the R8.31c dispatch answer · blockedOn cleared; nextTicket R8.32 → R8.31c; chainTip unchanged; no gate decision changed; nothing dispatched.
