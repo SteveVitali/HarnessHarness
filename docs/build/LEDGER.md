@@ -18,7 +18,7 @@
 projectStatus: IN_PROGRESS
 nextTicket: R8.32
 lastCompleted:   HUMAN-H30
-blockedOn:       (none)
+blockedOn:       R8.32 at 5c686543: L-1 S-8 run 3 red (A2 clipped chart text on /spend/ at 390 and 320 px, R8.31a floor note) and L-7 battery incomplete (disk stop, coordinator hold); needs a site-fix row and a new launch commit
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-11T06:25:15Z
+updatedAt:       2026-12-11T07:15:18Z
 ```
 
 ## OPEN FINDINGS
@@ -1996,3 +1996,5 @@ updatedAt:       2026-12-11T06:25:15Z
 - 2026-12-11T03:15:54Z · R8.31b close confirmed by the coordinator (PR #490 head 52ca37c7, CI green at 18cbac25, claims trace pass at b8ab3293). Operator 2026-12-11T03:15:39Z: word-budget margin accepted (round 2 measures); #490 merge requested of the poller at exact head 52ca37c7 (HUMAN-H30).
 
 - 2026-12-11T06:25:15Z · **HUMAN-H30 DONE** (merge checkpoint 2c). Operator 2026-12-11T06:24:57Z: "Confirm H30 done (Recommended)"; agent-drafted block 1124be494826 confirmed. #490 merged by the poller as 5c686543 at head 52ca37c7 (2026-12-11T03:15:56Z); launch-commit candidate 5c68654310b9cf47e59e6f4641f3d18befa1d0d9; Pages push run 48704480725 success. Readout docs/build/readouts/HUMAN-H30.md Status DONE. R8.32 round 2 pre-authorized (2026-12-11T06:24:57Z); chainTip → claude/harnessharness-r8.32c.
+
+- 2026-12-11T07:15:18Z — R8.32 blocked (third attempt) — claude/harnessharness-r8.32c · PR none (ticket not complete; branch pushed for the record) · base claude/harnessharness-r8.32c @ b1c943b6 · launch commit 5c686543 (HUMAN-H30) · measured every reachable item (ruling 2026-12-10T18:54:40Z) · L-1 missed: deploy verified (96 files, 0 mismatches, Pages run 48704480725; docs/build/reports/site/2026-12-11-deploy-verify-5c686543.json) and GH-5 true, but S-8 review run 3 at the deployment is red{A2,rubric}: chart text under the log axis floor; stated, not drawn is clipped on /spend/ at 390 px (4 shots) and 320 px (2 reflow probes), added by R8.31a 56598b26 after run 2 (docs/build/reports/site-review/2026-12-11-review-run-3.json) · L-7 missed: battery record docs/build/reports/launch/2026-12-11-battery-5c686543.json incomplete, 23 of 59 commands ran, 22 pass, 1 fail (step 23, replay-order artifact); Test (step 22) stopped by the 10 GiB disk guard 30 s in with no workspace test measured; the retry stopped at 07:09:25Z under the coordinator's hold on replays and cargo builds (poller disk alert); the rest skipped(disk-headroom), never passes · L-5 round 2 pass: 3 of 3 valid sessions (G, K, M; 4 void on budget), each 5/5 critical and 6/6 others, 0 must-not; RV-24 met by ruling (docs/build/reports/launch/2026-12-11-cold-reader.json) · L-2 pass (docs/build/reports/launch/2026-12-11-release-reread-5c686543.json: sums 4/4, smoke macOS and Linux 4/4, crates 50/50) · L-3 pass (check-reader-docs OK both modes) · L-4 pass (claims trace 256 numerals, 25 surfaces) · L-8 pass (mirror gitleaks rc 0, 2,385 commits; new records clean; GH-6 on; terms re-read due by 2026-12-13T19:41Z before posting) · L-9 pass (ci 48704480723, four required jobs green) · L-12 13 rows, none blocks a stated claim · L-15 pass · L-16 card uploaded with licence key · L-6, L-10, L-11 audit, L-13 GH-7, L-14 for the operator or HUMAN-H24 · ADR-0491 · no GATE-G45 draft (blocking items fail) · **Deferrals:** none opened, none closed · nextTicket stays R8.32; no BUILD_INDEX row · ci: unknown (no PR; ci-boundary.sh --stack exit 5, no PR found for R8.32) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
