@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_274 ADRs: 222 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_275 ADRs: 223 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -258,6 +258,7 @@ _274 ADRs: 222 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0488 | Reopen when the operator rules that REQ-LH-030's fail rule covers every detector hit (decision 4), when a third classified census is committed, when the detector reports line numbers (so (a) can be keyed by line), or when `docs/README.md` gains a mode or a mode-cell form outside decision 2. |
 | ADR-0489 | Reopen this ADR in any of these cases: - R8.32's launch-commit trace at the HUMAN-H29 candidate reads anything but `pass`. - A site numeral is bound by a label whose phrase states a packet value. - The `/glossary/` `dd` skip in check-site leg 6 is closed. - The operator overrules the Q1 narrowing. |
 | ADR-0490 | Reopen this ADR in any of these cases: - R8.32's round 2 at the HUMAN-H30 launch commit fails L-5 on question 2, or on any of questions 6, 7, 8 or 10. - A round-2 session that reads README + home + one more page is void on budget. - `cmp.headline.none_separated@1` or `spend.total@1` changes. - The spend unit's publication record is withdrawn. |
+| ADR-0491 | Reopen this ADR in any of these cases: - The operator rules differently on RV-24, or the Agent tool gains a working-directory option. - A later round's session is void for a reason other than budget, or the void count reaches six. - The `web-fetch` agent type's offered tools change. - GATE-G45 is presented more than 14 days after the terms record's latest retrieval. |
 
 ## Fired-and-answered triggers (BL-48)
 
