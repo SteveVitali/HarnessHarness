@@ -1,0 +1,1116 @@
+{
+ "schema": "hh-launch-battery/1",
+ "note": "record-local shape for REQ-LE-130's battery transcript (every command's rc and counts; skips with a reason); no validator exists",
+ "recorded_at": "2026-12-11T07:10:39Z",
+ "ticket": "R8.32",
+ "attempt": "third",
+ "requirement": "REQ-LE-130 (AC-6.4-6); L-7 of GATE-G45; the ci.yml replay of the dispatch brief",
+ "launch_commit": "5c68654310b9cf47e59e6f4641f3d18befa1d0d9",
+ "where": "first replay (steps 00-22) and a retry from step 23 after the first replay's disk-headroom stop (its 13 GiB target deleted by exact path first): a git clone --shared of the build worktree, detached at the launch commit, refs pruned to refs/heads/main and refs/remotes/origin/main (both 5c686543); clean before the first step",
+ "host": "macOS arm64 (Darwin 23.4.0); rustc 1.94.1; gitleaks 8.30.1; Chrome not used here",
+ "event": "push to main (the launch commit's own CI event): ${{ }} expressions substituted for push; fast-path mode full; matrix steps run when either leg runs them",
+ "env": "each step: its job and step env (CARGO_PROFILE_DEV_DEBUG and CARGO_PROFILE_TEST_DEBUG line-tables-only), its own TMPDIR under a short symlinked path, RUNNER_TEMP and GITHUB_OUTPUT files; bash --noprofile --norc -eo pipefail",
+ "guard": "statvfs every 60 s; a step is stopped and the rest recorded skipped(disk-headroom) below 10 GiB",
+ "mapping_to_f10": {
+  "Rust": "build = replay 21; test = replay 22; fmt = replay 18; clippy = battery B17",
+  "Contracts": "check-drift = replay 28; check-removability = B15, then cargo build -p hharness-helper = B16",
+  "Build memory": "check-bm-tools = replay 37; deferrals-open = B01; guard = B02; check-build-memory = B03; check-backlog = B04",
+  "Docs": "check-living-docs = replay 06 (no --head mode: B06 n/a); check-position, check-examples, check-trace, check-contributing, check-reader-docs, check-mode-map, check-relocations, each working tree and --head = replay 10, 08, 13, 09, 11, 12, 14; check-quickstart = replay 26; run-examples = replay 27; check-live-evidence = replay 38; gen-revisit-triggers --check = replay 39; gen-third-party-notices --check = replay 20",
+  "Site": "check-site internal and public, each working tree and --head, check-publication, every scripts/site/tests/test_*.py, dataset-scan --check = replay 15; build.py --check = B07; test-check-site = replay 04",
+  "CI and self-tests": "check-ci-gating = replay 05; the test-check-*.sh self-tests = replay 04, 14, 16 and B14",
+  "Release": "check-publish-metadata = replay 34; publish-order --check-only = B08; check-docsrs = replay 35; check-licenses = replay 20",
+  "Security": "mirror full-history gitleaks = docs/build/reports/launch/2026-12-11-mirror-gitleaks-5c686543.json; the clone's own full-history scan = replay 02; hh-secret-scan over new records = the readout's L-8 row",
+  "Added by launch notes": "check-reader-docs = replay 11; check-relocations = replay 14; check-changelog = B09; verify-deploy.py = docs/build/reports/site/2026-12-11-deploy-verify-5c686543.json; dataset-scan --check = replay 15; check-claims-trace = docs/build/reports/launch/2026-12-11-claims-trace-5c686543.json and B12; check-agent-docs-freshness = B05",
+  "Launch records": "clone-timing check = B10; check-kit = B11; check-frozen-refs = B13"
+ },
+ "steps": [
+  {
+   "source": "ci.yml replay",
+   "id": "00",
+   "name": "cargo-deny / cargo deny check (deny.toml)",
+   "run": "cargo deny check",
+   "rc": null,
+   "outcome": "skipped(tool-absent: cargo-deny is not installed on this host; the job is green in CI on 5c686543)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": 22.6
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "01",
+   "name": "gitleaks / Install gitleaks (pinned 8.30.1 + sha256)",
+   "run": "gitleaks version  # replaces the Linux install step: local pinned gitleaks 8.30.1",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T06:37:45Z",
+   "ended": "2026-12-11T06:37:45Z",
+   "seconds": 0,
+   "min_free_gib": 22.6,
+   "counts": {
+    "log_tail": [
+     "8.30.1"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "02",
+   "name": "gitleaks / Full-history scan (default-branch ∪ head .gitleaks.toml)",
+   "run": "git show \"refs/remotes/origin/$DEFAULT_BRANCH:.gitleaks.toml\" > \"$RUNNER_TEMP/gitleaks-default.toml\"\nbash scripts/ci/lib-temp-hygiene.sh run gitleaks-union-config python3 scripts/ci/gitleaks-union-config.py \"$RUNNER_TEMP/gitleaks-default.toml\" .gitleaks.toml > \"$RUNNER_TEMP/gitleaks-union.toml\"\ngitleaks git --redact --log-opts=--all -c \"$RUNNER_TEMP/gitleaks-union.toml\" .\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T06:37:45Z",
+   "ended": "2026-12-11T06:42:01Z",
+   "seconds": 256,
+   "min_free_gib": 22.1,
+   "counts": {
+    "log_tail": [
+     "\u001b[90m1:42AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m2037 commits scanned.\u001b[0m",
+     "\u001b[90m1:42AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~367836193 bytes (367.84 MB) in 4m16s\u001b[0m",
+     "\u001b[90m1:42AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "03",
+   "name": "gitleaks / PR diff scan",
+   "run": "gitleaks git --redact -c .gitleaks.toml --log-opts=\"${{ github.event.pull_request.base.sha }}..HEAD\" .",
+   "rc": null,
+   "outcome": "n/a(event push: the PR diff scan runs on pull_request only)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": 22.1
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "04",
+   "name": "build-test-drift / CI scripts self-test",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run test-fast-path bash scripts/ci/test-fast-path.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-ci-gating bash scripts/ci/test-check-ci-gating.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-full-run bash scripts/ci/test-full-run.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-live-verify bash scripts/ci/test-live-verify.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-live-verify-workflow bash scripts/ci/test-live-verify-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-living-docs bash scripts/ci/test-check-living-docs.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-examples bash scripts/ci/test-check-examples.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-contributing bash scripts/ci/test-check-contributing.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-position bash scripts/ci/test-check-position.sh\n# R8.19 (REQ-LC-237/240–243, ADR-0472): the reader-docs checker's\n# mutation battery over seeded fixture repos\nbash scripts/ci/lib-temp-hygiene.sh run test-check-reader-docs bash scripts/ci/test-check-reader-docs.sh\n# R8.31 (REQ-LC-232, REQ-LH-030; ADR-0488): the mode-map checker's\n# and the frozen-refs comparator's batteries over seeded fixtures\nbash scripts/ci/lib-temp-hygiene.sh run test-check-mode-map bash scripts/ci/test-check-mode-map.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-frozen-refs bash scripts/ci/test-check-frozen-refs.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-trace bash scripts/ci/test-check-trace.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-site bash scripts/ci/test-check-site.sh\n# R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication\n# validator's mutation battery (token gates, units, strict legs)\nbash scripts/ci/lib-temp-hygiene.sh run test-check-publication bash scripts/ci/test-check-publication.sh\nbash scripts/ci/lib-temp-hygiene.sh run test_publication_relocations python3 scripts/site/tests/test_publication_relocations.py\nbash scripts/ci/lib-temp-hygiene.sh run test_records python3 scripts/site/tests/test_records.py\nbash scripts/ci/lib-temp-hygiene.sh run test-check-pages-workflow bash scripts/ci/test-check-pages-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-gen-revisit-triggers bash scripts/ci/test-gen-revisit-triggers.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-publish-order bash scripts/ci/test-publish-order.sh\n# R8.24a (ADR-0483): check-docsrs.sh's temp-file legs over a cargo stub\nbash scripts/ci/lib-temp-hygiene.sh run test-check-docsrs bash scripts/ci/test-check-docsrs.sh\n# R8.5 (REQ-LD-120…139; ADR-0459): the release tooling's self-tests —\n# fixture workspaces/repos only; the release-workflow lint's test\n# reads the committed ADR-0459 (a docs/ read, hence this both-mode step).\nbash scripts/ci/lib-temp-hygiene.sh run test-check-publish-metadata bash scripts/ci/test-check-publish-metadata.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-bump-version bash scripts/ci/test-bump-version.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-changelog bash scripts/ci/test-check-changelog.sh\n# R8.25 (REQ-LC-247/248, REQ-LD-134, REQ-LD-045, REQ-LD-153; ADR-0484):\n# the committed CHANGELOG's [0.2.0] citations and frozen texts at HEAD,\n# the doc-count checker over a fixture, and the BR-M branch recipe\n# against a throwaway origin.\nbash scripts/ci/lib-temp-hygiene.sh run test-changelog-record bash scripts/ci/test-changelog-record.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-doc-counts bash scripts/ci/test-check-doc-counts.sh\n# R8.28 (REQ-LC-230's alias hook; ADR-0486): the write-up dating\n# recipe over a fixture tree, then a dry run on the real tree\nbash scripts/ci/lib-temp-hygiene.sh run test-date-writeup bash scripts/ci/test-date-writeup.sh\n# R8.29 (REQ-LE-101…110, 128, 129, 143, 145; ADR-0487): the launch\n# kit's structure checker and kit-image record validator over the\n# committed kit and fixture copies, and the clean-clone timing\n# validator over a synthetic record and the committed records\nbash scripts/ci/lib-temp-hygiene.sh run test-check-kit bash scripts/ci/test-check-kit.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-clone-timing bash scripts/ci/test-clone-timing.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-branch-select bash scripts/ci/test-branch-select.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh\n# R8.3 (REQ-LE-011): the data-admissions input's globs name\n# tracked docs/ paths, so its cargo-free validation runs here.\nbash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check-data bash scripts/gen-third-party-notices.sh --check-data\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T06:42:01Z",
+   "ended": "2026-12-11T07:00:12Z",
+   "seconds": 1091,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok",
+     "test-check-release-workflow: ok"
+    ],
+    "log_tail": [
+     "test-check-release-workflow: ok  missing ADR input (exit 2)",
+     "test-check-release-workflow: ok — the committed workflow passes; every leg's mutation is rejected by name",
+     "gen-third-party-notices: scripts/third-party-data.json valid (1 entries)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "05",
+   "name": "build-test-drift / CI step-mode lint",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-ci-gating bash scripts/ci/check-ci-gating.sh .github/workflows/ci.yml\nbash scripts/ci/lib-temp-hygiene.sh run check-release-workflow bash scripts/ci/check-release-workflow.sh .github/workflows/release.yml\nbash scripts/ci/lib-temp-hygiene.sh run check-ci-gating-readers bash scripts/ci/check-ci-gating.sh --readers\nbash scripts/ci/lib-temp-hygiene.sh run check-live-verify-workflow bash scripts/ci/check-live-verify-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-pages-workflow bash scripts/ci/check-pages-workflow.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:12Z",
+   "ended": "2026-12-11T07:00:16Z",
+   "seconds": 4,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-ci-gating: OK",
+     "check-release-workflow: OK",
+     "check-live-verify-workflow: OK",
+     "check-pages-workflow: OK"
+    ],
+    "log_tail": [
+     "check-ci-gating: readers scan clean (252 hit(s), 241 allowlisted)",
+     "check-live-verify-workflow: OK",
+     "check-pages-workflow: OK — .github/workflows/pages.yml"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "06",
+   "name": "build-test-drift / Living-docs personal-path guard",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-living-docs bash scripts/check-living-docs.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:16Z",
+   "ended": "2026-12-11T07:00:18Z",
+   "seconds": 2,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-living-docs: OK"
+    ],
+    "log_tail": [
+     "check-living-docs: OK — 909 living files scanned, no personal paths"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "07",
+   "name": "build-test-drift / Docs-only fast-path decision",
+   "run": "decide_out=$(bash scripts/ci/fast-path.sh decide) || decide_out=full\nmode=$(tail -n 1 <<<\"$decide_out\")\n[ \"$mode\" = fast ] || mode=full\nprintf '%s\\n' \"$decide_out\" | grep '^::notice' || true\necho \"mode=$mode\" >> \"$GITHUB_OUTPUT\"\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:18Z",
+   "ended": "2026-12-11T07:00:18Z",
+   "seconds": 0,
+   "min_free_gib": 19.0,
+   "counts": {
+    "log_tail": [
+     "ci-full-path: event=push (the fast path is pull_request-only)",
+     "::notice title=ci-full-path::event=push (the fast path is pull_request-only)"
+    ]
+   },
+   "github_output": "mode=full"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "08",
+   "name": "build-test-drift / Example cards static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-examples bash scripts/check-examples.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-examples-head bash scripts/check-examples.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:18Z",
+   "ended": "2026-12-11T07:00:22Z",
+   "seconds": 5,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-examples: OK",
+     "check-examples: OK"
+    ],
+    "log_tail": [
+     "check-examples: OK — 4 card(s), 6 pin(s) recomputed, 29 runner check ids, displayed and tutorial blocks equivalent [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]",
+     "check-examples: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-examples: tested committed HEAD 5c686543 (clean clone — working-tree edits are not tested)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "09",
+   "name": "build-test-drift / Contribution routes static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-contributing bash scripts/check-contributing.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-contributing-head bash scripts/check-contributing.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:22Z",
+   "ended": "2026-12-11T07:00:26Z",
+   "seconds": 4,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: ok",
+     "check-contributing: OK"
+    ],
+    "log_tail": [
+     "check-contributing: OK — 12 check ids green [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]",
+     "check-contributing: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs)",
+     "check-contributing: tested committed HEAD 5c686543 (clean clone — working-tree edits are not tested)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "10",
+   "name": "build-test-drift / Reader spine + evidence cards static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-position bash scripts/check-position.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-position-head bash scripts/check-position.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:26Z",
+   "ended": "2026-12-11T07:00:30Z",
+   "seconds": 4,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: ok",
+     "check-position: OK"
+    ],
+    "log_tail": [
+     "check-position: OK — 15 leg(s) green [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]",
+     "check-position: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-position: tested committed HEAD 5c686543 (clean clone — working-tree edits are not tested)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "11",
+   "name": "build-test-drift / Reader docs static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs bash scripts/check-reader-docs.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-reader-docs-head bash scripts/check-reader-docs.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:30Z",
+   "ended": "2026-12-11T07:00:34Z",
+   "seconds": 4,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-reader-docs: OK",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: ok",
+     "check-reader-docs: OK"
+    ],
+    "log_tail": [
+     "check-reader-docs: ok   [quotes] 6 quote block(s) byte-exact; no §8.8 statement outside one (3 known)",
+     "check-reader-docs: ok   [results] 12 generated block(s) equal the export (the findings block: the home's cards over it); tables whole; publication rows equal the records",
+     "check-reader-docs: OK — 10 leg(s) green [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "12",
+   "name": "build-test-drift / Documentation mode map static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-mode-map bash scripts/check-mode-map.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-mode-map-head bash scripts/check-mode-map.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:34Z",
+   "ended": "2026-12-11T07:00:37Z",
+   "seconds": 3,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: OK",
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: ok",
+     "check-mode-map: OK"
+    ],
+    "log_tail": [
+     "check-mode-map: ok   [complete]",
+     "check-mode-map: ok   [required]",
+     "check-mode-map: OK — 67 rows, 2455 human-facing Markdown files mapped, 14 reader pages [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "13",
+   "name": "build-test-drift / Annotated trace + example families static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-trace bash scripts/check-trace.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-trace-head bash scripts/check-trace.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:37Z",
+   "ended": "2026-12-11T07:00:41Z",
+   "seconds": 4,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: OK",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: ok",
+     "check-trace: OK"
+    ],
+    "log_tail": [
+     "check-trace: OK — all legs green [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]",
+     "check-trace: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-trace: tested committed HEAD 5c686543 (clean clone — working-tree edits are not tested)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "14",
+   "name": "build-test-drift / Relocated records static check",
+   "run": "if [ -s docs/program/relocations.jsonl ] \\\n   && [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then\n  git fetch --quiet --no-tags --unshallow origin\nfi\nbash scripts/ci/lib-temp-hygiene.sh run test-check-relocations bash scripts/ci/test-check-relocations.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-relocations bash scripts/check-relocations.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-relocations-head bash scripts/check-relocations.sh --head\nbash scripts/ci/lib-temp-hygiene.sh run gen-redirect-stubs-check python3 scripts/gen-redirect-stubs.py --check\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:41Z",
+   "ended": "2026-12-11T07:00:53Z",
+   "seconds": 12,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: OK",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: ok",
+     "check-relocations: OK",
+     "gen-redirect-stubs: OK"
+    ],
+    "log_tail": [
+     "check-relocations: ok   [mode-map]",
+     "check-relocations: OK — 21 map entr(y/ies), 7 legs, 56 living files scanned [committed HEAD 5c686543 (clean clone — working-tree edits are not tested)]",
+     "gen-redirect-stubs: OK — 21 stub(s) in sync"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "15",
+   "name": "build-test-drift / Results site build + claims/provenance/a11y check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-site bash scripts/check-site.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-site-head bash scripts/check-site.sh --head\nbash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public bash scripts/check-site.sh --profile public\nbash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public-head bash scripts/check-site.sh --profile public --head\nbash scripts/ci/lib-temp-hygiene.sh run check-publication bash scripts/check-publication.sh\nfor t in scripts/site/tests/test_*.py; do bash scripts/ci/lib-temp-hygiene.sh run \"$t\" python3 \"$t\"; done\nbash scripts/ci/lib-temp-hygiene.sh run spend_summary-check python3 scripts/spend/spend_summary.py --check\nbash scripts/ci/lib-temp-hygiene.sh run hf_reference-check-offline python3 scripts/external/hf_reference.py --check-offline\nbash scripts/ci/lib-temp-hygiene.sh run hf_reference_v2-check-offline python3 scripts/external/hf_reference_v2.py --check-offline\nbash scripts/ci/lib-temp-hygiene.sh run gap_extract-check-manifests python3 scripts/external/gap_extract.py --check-manifests\nbash scripts/ci/lib-temp-hygiene.sh run gap_analysis-check python3 scripts/external/gap_analysis.py --check\nbash scripts/ci/lib-temp-hygiene.sh run dataset-scan-check python3 scripts/dataset-scan.py --check\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:00:53Z",
+   "ended": "2026-12-11T07:02:36Z",
+   "seconds": 103,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: ok",
+     "test_verify_deploy: OK"
+    ],
+    "log_tail": [
+     "dataset-scan: docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: 5 record(s) and 2 card(s) valid; repository holds no Claude Code package path (REQ-LE-009)"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "16",
+   "name": "build-test-drift / Claims register + claims-trace self-test",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run register-check python3 scripts/claims/register.py --check\nbash scripts/ci/lib-temp-hygiene.sh run test_claims python3 scripts/claims/tests/test_claims.py\nbash scripts/ci/lib-temp-hygiene.sh run test-check-claims-trace bash scripts/ci/test-check-claims-trace.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:02:36Z",
+   "ended": "2026-12-11T07:03:38Z",
+   "seconds": 62,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: ok",
+     "test-check-claims-trace: OK"
+    ],
+    "log_tail": [
+     "test-check-claims-trace: ok  R8.31a NR-30: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-31: record absent → untraced",
+     "test-check-claims-trace: OK"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "17",
+   "name": "build-test-drift / Compute declaration + receipt schema check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-compute-receipts bash scripts/check-compute-receipts.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:03:38Z",
+   "ended": "2026-12-11T07:03:45Z",
+   "seconds": 7,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-compute-receipts: OK"
+    ],
+    "log_tail": [
+     "check-compute-receipts: scripts/gce-backend/declarations/fp-p4c2.json excepted (rowed: DF-R7.8-1 — dead_man.in_guest_timer)",
+     "check-compute-receipts: 32 declaration(s) valid, 1 excepted (rowed)",
+     "check-compute-receipts: OK"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "18",
+   "name": "build-test-drift / Format check",
+   "run": "cargo fmt --all --check",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:03:45Z",
+   "ended": "2026-12-11T07:03:49Z",
+   "seconds": 5,
+   "min_free_gib": 19.0,
+   "counts": {
+    "log_tail": []
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "19",
+   "name": "build-test-drift / Fetch pinned dependencies",
+   "run": "cargo fetch --locked",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:03:49Z",
+   "ended": "2026-12-11T07:03:49Z",
+   "seconds": 0,
+   "min_free_gib": 19.0,
+   "counts": {
+    "log_tail": []
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "20",
+   "name": "build-test-drift / License metadata + third-party notices check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-licenses bash scripts/check-licenses.sh\nbash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check bash scripts/gen-third-party-notices.sh --check\nbash scripts/ci/lib-temp-hygiene.sh run test-gen-third-party-notices bash scripts/ci/test-gen-third-party-notices.sh\n# R8.25 (REQ-LD-045): crates/AGENTS.md's member and publishable\n# counts equal cargo metadata.\nbash scripts/ci/lib-temp-hygiene.sh run check-doc-counts bash scripts/check-doc-counts.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:03:49Z",
+   "ended": "2026-12-11T07:03:50Z",
+   "seconds": 1,
+   "min_free_gib": 19.0,
+   "counts": {
+    "checker_lines": [
+     "check-licenses: OK",
+     "test-gen-third-party-notices: OK",
+     "check-doc-counts: OK"
+    ],
+    "log_tail": [
+     "gen-third-party-notices: THIRD_PARTY_NOTICES.md in sync",
+     "test-gen-third-party-notices: OK (7 legs)",
+     "check-doc-counts: OK — 55 workspace members, 50 publishable"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "21",
+   "name": "build-test-drift / Build",
+   "run": "cargo build --workspace --all-targets",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:03:50Z",
+   "ended": "2026-12-11T07:05:16Z",
+   "seconds": 86,
+   "min_free_gib": 13.7,
+   "counts": {
+    "log_tail": [
+     "   Compiling hharness-provenance v0.2.0 (<clone>/crates/hh-provenance)",
+     "   Compiling hharness-wire v0.2.0 (<clone>/crates/hh-wire)",
+     "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 24s"
+    ]
+   }
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "22",
+   "name": "build-test-drift / Test",
+   "run": "cargo test --workspace",
+   "rc": -15,
+   "outcome": "stopped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)",
+   "started": "2026-12-11T07:05:16Z",
+   "ended": "2026-12-11T07:05:45Z",
+   "seconds": 30,
+   "min_free_gib": 8.9,
+   "counts": {
+    "cargo_test_result_lines": 1,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "log_tail": [
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "     Running tests/cap5_2.rs (target/debug/deps/cap5_2-be19fa90ec7ef04a)",
+     "running 7 tests"
+    ]
+   },
+   "note": "what Test did: started 2026-12-11T07:05:16Z; cargo compiled nothing (step 21's build was reused: 'Finished `test` profile ... in 0.24s'); it ran one test binary to completion (the hharness lib unit tests: 0 tests, result ok) and had started tests/cap5_2.rs (7 tests) with no result printed when the runner's 60 s disk guard read 8.9 GiB free (under the 10 GiB floor) and stopped it with SIGTERM (rc -15) at 07:05:45Z, 30 s in. No test reported a pass or a failure; 0 of the workspace's tests were measured locally. The 13 GiB target from step 21 accounted for the drop from about 20 GiB free at 07:03:56Z. Not retried: the coordinator's hold on cargo builds. main's CI run 48704480723 on 5c686543 (push) ran Test green on macOS and Ubuntu (cited, not a local pass)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "23",
+   "name": "build-test-drift / GCE backend fake-shim battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-gce-backend bash scripts/check-gce-backend.sh",
+   "rc": 1,
+   "outcome": "fail",
+   "started": "2026-12-11T07:07:24Z",
+   "ended": "2026-12-11T07:08:47Z",
+   "seconds": 83,
+   "min_free_gib": 22.8,
+   "counts": {
+    "log_tail": [
+     "ok 119 — test_p4c_main_driver.py (Ran 20 tests)",
+     "ok 120 — test_p4x_main_driver.py (Ran 7 tests)",
+     "check-gce-backend: 120 passed, 1 failed"
+    ]
+   },
+   "note": "replay-order artifact, not a product failure: the step needs the fp_continuation binary that step 21 (build) produces; the first replay's target was deleted after its disk-headroom stop (to recover space) before this retry, which began at step 23. 120 of 121 legs passed; test_w4_driver.py refused with 'fp_continuation binary not found'. Counted as a failed local command; main's CI run 48704480723 on 5c686543 ran it green",
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "24",
+   "name": "build-test-drift / HF upload kit fake-shim battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-hf-upload bash scripts/check-hf-upload.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:08:47Z",
+   "ended": "2026-12-11T07:08:54Z",
+   "seconds": 8,
+   "min_free_gib": 22.8,
+   "counts": {
+    "log_tail": [
+     "check-hf-upload: 68/68 legs green"
+    ]
+   },
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "25",
+   "name": "build-test-drift / Settlement act + poller battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-settlement bash scripts/check-settlement.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T07:08:54Z",
+   "ended": "2026-12-11T07:08:55Z",
+   "seconds": 0,
+   "min_free_gib": 22.8,
+   "counts": {
+    "log_tail": [
+     "ok 15 — measurement.provider.usage.observed registered",
+     "ok 16 — measurement.cost.reconciled registered",
+     "check-settlement: 16 passed, 0 failed"
+    ]
+   },
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "26",
+   "name": "build-test-drift / Quickstart (clean clone, verbatim)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-quickstart bash scripts/check-quickstart.sh",
+   "rc": null,
+   "outcome": "stopped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": "2026-12-11T07:08:58Z",
+   "ended": "2026-12-11T07:09:25Z",
+   "seconds": null,
+   "min_free_gib": null,
+   "counts": {
+    "log_tail": [
+     "check-quickstart: extracted 18 verbatim lines (clone → build → doctor → scripted-lane run)",
+     "scripts/check-quickstart.sh: line 59: 19161 Terminated: 15          ( cd \"$TMP/home\" && bash -eu \"$TMP/run.sh\" ) > \"$TMP/out.log\" 2>&1"
+    ]
+   },
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "27",
+   "name": "build-test-drift / Offline example cards (EX-01–04)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run run-examples bash scripts/run-examples.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "28",
+   "name": "build-test-drift / Schema drift check (CC7)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-drift bash scripts/check-drift.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "29",
+   "name": "build-test-drift / Runner K-2 edge check (AR-04)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-runner-edges bash scripts/check-runner-edges.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "30",
+   "name": "build-test-drift / Proxy offline-only check (REQ-XC-125)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-proxy-offline bash scripts/check-proxy-offline.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "31",
+   "name": "build-test-drift / Hosting offline-only check (REQ-XC-329)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-hosting-offline bash scripts/check-hosting-offline.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "32",
+   "name": "build-test-drift / Rustdoc warnings gate",
+   "run": "cargo doc --workspace --no-deps",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "33",
+   "name": "build-test-drift / MSRV check (declared rust-version)",
+   "run": "MSRV=\"$(sed -n '/\\[workspace\\.package\\]/,/^\\[/s/^rust-version = \"\\(.*\\)\"/\\1/p' Cargo.toml | head -1)\"\n[ -n \"$MSRV\" ] || { echo \"workspace rust-version unreadable\"; exit 2; }\necho \"declared rust-version: $MSRV\"\nrustup toolchain install \"$MSRV\" --profile minimal --no-self-update\ncargo +\"$MSRV\" check --workspace --all-targets\n",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "34",
+   "name": "build-test-drift / Publish metadata check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-publish-metadata bash scripts/check-publish-metadata.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "35",
+   "name": "build-test-drift / docs.rs settings doc check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-docsrs bash scripts/check-docsrs.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "36",
+   "name": "build-test-drift / Cross-implementation foreign replay (E1 + E2 + E3)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run xcheck-foreign bash scripts/xcheck-foreign.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "37",
+   "name": "build-test-drift / Build-memory row-tool self-test (BM-ORIENT-01)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-bm-tools bash scripts/check-bm-tools.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "38",
+   "name": "build-test-drift / Live-evidence validator (hh-live-evidence/1)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-live-evidence bash scripts/check-live-evidence.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "39",
+   "name": "build-test-drift / Revisit-trigger catalogue drift check (L4.2)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run gen-revisit-triggers-check bash scripts/gen-revisit-triggers.sh --check",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "40",
+   "name": "build-test-drift / S2 boundary spike (AC-R-2.11.4-9 first measurement, non-gating)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run spike-s2-boundary bash scripts/spike-s2-boundary.sh",
+   "rc": null,
+   "outcome": "n/a(workflow_dispatch only)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "ci.yml replay (retry from step 23)",
+   "id": "41",
+   "name": "build-test-drift / Compute anchor",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run fast-path-record bash scripts/ci/fast-path.sh record ci-anchor.txt > anchor-name.txt\necho \"name=$(cat anchor-name.txt)\" >> \"$GITHUB_OUTPUT\"\n",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "first_replay_outcome": "skipped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B01",
+   "name": "deferrals-open",
+   "run": "bash scripts/deferrals-open.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B02",
+   "name": "supplement guard",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash docs/build/tools/check-supplement-guard.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B03",
+   "name": "build-memory validator (stock)",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash $AGENT_SKILLS_ROOT/skills/build-memory/scripts/check-build-memory.sh .",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B04",
+   "name": "check-backlog",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash $AGENT_SKILLS_ROOT/skills/reconcile-build/scripts/check-backlog.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B05",
+   "name": "check-agent-docs-freshness",
+   "run": "bash $AGENT_SKILLS_ROOT/skills/agent-docs/scripts/check-agent-docs-freshness.sh .",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B06",
+   "name": "check-living-docs --head (no such mode; working tree only)",
+   "run": "bash scripts/check-living-docs.sh --head",
+   "rc": null,
+   "outcome": "n/a(check-living-docs.sh has no --head mode; the working-tree run is CI replay step 06)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B07",
+   "name": "site build --check",
+   "run": "python3 scripts/site/build.py --check",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B08",
+   "name": "publish-order --check-only",
+   "run": "bash scripts/publish-order.sh --check-only",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B09",
+   "name": "check-changelog",
+   "run": "bash scripts/check-changelog.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B10",
+   "name": "clone-timing check (L-6)",
+   "run": "bash scripts/launch/clone-timing.sh check docs/build/reports/launch/2026-12-09-clone-timing.json",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B11",
+   "name": "check-kit (L-11 kit)",
+   "run": "bash scripts/launch/check-kit.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B12",
+   "name": "claims-trace --verify-record at the launch commit",
+   "run": "bash scripts/check-claims-trace.sh --verify-record <scratch>/ct/2026-12-11-claims-trace-5c686543.json .",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B13",
+   "name": "check-frozen-refs",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash scripts/check-frozen-refs.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B14",
+   "name": "test-check-runner-edges (not in the CI self-test list)",
+   "run": "bash scripts/ci/test-check-runner-edges.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B15",
+   "name": "check-removability",
+   "run": "bash scripts/check-removability.sh",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B16",
+   "name": "rebuild hharness-helper after removability (gotcha 9)",
+   "run": "cargo build -p hharness-helper",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B17",
+   "name": "clippy, every package (all touched in Round 8)",
+   "run": "cargo clippy --workspace -- -D warnings",
+   "rc": null,
+   "outcome": "skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  }
+ ],
+ "verdict": "incomplete: not every command ran (L-7 requires every command passing); a skip or stop is never a pass",
+ "hold": "2026-12-11T07:09Z: the coordinator relayed the factory poller's disk alert (free 9.2 GB, down 15 GB in 50 minutes) and asked every session to hold replays and cargo builds; the retry was stopped at 07:09:25Z, its clone and target deleted, and no local build or replay ran after it",
+ "summary": {
+  "commands": 59,
+  "ran": 23,
+  "passed": 22,
+  "failed": 1,
+  "failed_ids": [
+   "ci.yml replay (retry from step 23) 23"
+  ],
+  "skipped_or_na": 36,
+  "skips": [
+   "ci.yml replay 00: skipped(tool-absent: cargo-deny is not installed on this host; the job is green in CI on 5c686543)",
+   "ci.yml replay 03: n/a(event push: the PR diff scan runs on pull_request only)",
+   "ci.yml replay 22: stopped(disk-headroom: 8.9 GiB free at 2026-12-11T07:05:45Z)",
+   "ci.yml replay (retry from step 23) 26: stopped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 27: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 28: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 29: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 30: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 31: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 32: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 33: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 34: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 35: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 36: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 37: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 38: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 39: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "ci.yml replay (retry from step 23) 40: n/a(workflow_dispatch only)",
+   "ci.yml replay (retry from step 23) 41: skipped(disk-headroom: the coordinator relayed the factory poller's disk alert (free space 9.2 GB, down 15 GB in 50 minutes; hold all replays and cargo builds), so the replay retry was stopped at 2026-12-11T07:09:25Z and its clone and target deleted by exact path; main's CI run 48704480723 on 5c686543 (push) ran this step green on both legs — cited as evidence, not counted as a local pass)",
+   "F10 battery B01: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B02: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B03: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B04: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B05: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B06: n/a(check-living-docs.sh has no --head mode; the working-tree run is CI replay step 06)",
+   "F10 battery B07: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B08: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B09: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B10: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B11: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B12: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B13: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B14: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B15: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B16: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)",
+   "F10 battery B17: skipped(disk-headroom: the coordinator's hold on replays and cargo builds after the disk alert, relayed 2026-12-11T07:09Z, came before the battery extras started; the launch-commit clone was deleted)"
+  ]
+ }
+}

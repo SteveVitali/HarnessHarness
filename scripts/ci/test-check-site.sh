@@ -1387,6 +1387,32 @@ out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
        && say "ok  (r831b-f) copy table and home agree without the caveat → sentences (caveat)" \
        || bad "(r831b-f) leg sentences did not name the caveat: $(grep FAIL <<<"$out" | head -3)"; }
 
+# (r831c) R8.31c (ADR-0492): the chart audit's text-extent check under
+# a11y-static — the built public /spend/ passes, and the below-floor note
+# put back on one line in the compact render (R8.31a's output, 345.4 px
+# in a 340 px viewBox at the 0.6 em estimate) fails it, named
+R831C="$TMP/r831c"
+python3 "$ROOT/scripts/site/build.py" --out "$R831C" --profile public >/dev/null
+expect ok "(r831c) built public site with the wrapped floor note" --profile public "$ROOT" "$R831C"
+N=$(python3 - "$R831C/spend/index.html" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+pair = re.compile(r'(<text class="ck-note" x="[\d.]+" y="[\d.]+">)'
+                  r'(under the log axis floor;)</text>'
+                  r'<text class="ck-note" x="[\d.]+" y="[\d.]+">'
+                  r'(stated, not drawn)</text>')
+t, n = pair.subn(lambda m: "%s%s %s</text>" % m.groups(), t)
+open(p, "w").write(t)
+print(n)
+PY
+)
+[ "$N" -ge 1 ] || bad "(r831c) no wrapped floor note to rejoin on /spend/"
+out=$(bash "$CHK" --profile public "$ROOT" "$R831C" 2>&1) \
+  && bad "(r831c) the one-line note in the compact render passed" \
+  || { grep "FAIL \[a11y-static\]" <<<"$out" | grep -q "chart text 'under the log axis floor; stated, not drawn' (estimated 10.0–345.4 px) outside its viewBox 0–340.0" \
+       && say "ok  (r831c) the one-line floor note in the compact /spend/ render → a11y-static (chart text outside its viewBox)" \
+       || bad "(r831c) a11y-static did not name the floor note: $(grep FAIL <<<"$out" | head -3)"; }
+
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
 

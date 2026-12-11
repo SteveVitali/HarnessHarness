@@ -27,6 +27,12 @@
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
           "observed": "Effective Jun 17, 2025"
+        },
+        {
+          "from": "2026-12-11T21:29:30Z",
+          "to": "2026-12-11T21:29:30Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "Effective Jun 17, 2025"
         }
       ]
     },
@@ -51,6 +57,12 @@
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
           "observed": "Effective Oct 8, 2025"
+        },
+        {
+          "from": "2026-12-11T21:29:30Z",
+          "to": "2026-12-11T21:29:30Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "Effective Oct 8, 2025"
         }
       ]
     },
@@ -60,9 +72,9 @@
       "document": "Usage Policy (AUP)",
       "url": "https://www.anthropic.com/legal/aup",
       "date_kind": "effective",
-      "date": "2026-11-12",
-      "date_text": "Effective Nov 12, 2026",
-      "reading": "No benchmarking clause was found; this version is newer than the 2026-11-06 Q-X26 reading (note 55 F8).",
+      "date": "2026-12-08",
+      "date_text": "Effective Dec 8, 2026",
+      "reading": "No benchmarking clause was found; this version is newer than the 2026-11-06 Q-X26 reading (note 55 F8). Note 2026-12-11 (R8.31c re-read; operator ruling, GATE DECISIONS 2026-12-11T21:31:12Z): the page now reads Effective Dec 8, 2026, the 2026-12-08 Cryptography Update, which adds a Do Not Develop Cryptographic Attacks section; no benchmarking or publishing clause was found.",
       "retrievals": [
         {
           "from": "2026-11-29T19:41:20Z",
@@ -75,6 +87,12 @@
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
           "observed": "Effective Nov 12, 2026"
+        },
+        {
+          "from": "2026-12-11T21:29:30Z",
+          "to": "2026-12-11T21:29:31Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "Effective Dec 8, 2026"
         }
       ]
     },
@@ -98,6 +116,12 @@
           "from": "2026-11-30T19:19:01Z",
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
+          "observed": "undated (no effective or updated date on the page)"
+        },
+        {
+          "from": "2026-12-11T21:29:31Z",
+          "to": "2026-12-11T21:29:31Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
           "observed": "undated (no effective or updated date on the page)"
         }
       ]
@@ -123,6 +147,12 @@
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
           "observed": "Last updated: August 2026"
+        },
+        {
+          "from": "2026-12-11T21:29:31Z",
+          "to": "2026-12-11T21:29:31Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "Last updated: August 2026"
         }
       ]
     },
@@ -147,6 +177,12 @@
           "to": "2026-11-30T19:19:23Z",
           "by": "R8.3 re-read (web fetch; docs/build/runs/R8.3.md evidence log)",
           "observed": "Effective Date: September 15, 2022"
+        },
+        {
+          "from": "2026-12-11T21:29:31Z",
+          "to": "2026-12-11T21:29:31Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "Effective Date: September 15, 2022"
         }
       ]
     },
@@ -157,14 +193,20 @@
       "url": "https://code.claude.com/docs/en/llm-gateway.md",
       "date_kind": "undated",
       "date": null,
-      "date_text": "undated (no date recorded at retrieval)",
-      "reading": "States that Anthropic doesn't support routing Claude Code to non-Claude models through any gateway: the statement the site's About and Method pages quote verbatim from the admission record (Q-X26 condition 5; Q-L17; note 55 F8). Entry appended by R8.15 (2026-12-02; ADR-0468) from the launch research row E1 retrieval so the pages cite the statement's URL and retrieval date from a committed record; the next pre-launch re-read appends its own retrieval. Note 2026-12-02 (operator ruling, GATE DECISIONS 2026-12-02T17:41:14Z): \"undated\" is R8.15's label, not an observation — note 55 does not say whether the page carries a date, and R8.15 did not re-fetch the page.",
+      "date_text": "undated (no effective or updated date on the page)",
+      "reading": "States that Anthropic doesn't support routing Claude Code to non-Claude models through any gateway: the statement the site's About and Method pages quote verbatim from the admission record (Q-X26 condition 5; Q-L17; note 55 F8). Entry appended by R8.15 (2026-12-02; ADR-0468) from the launch research row E1 retrieval so the pages cite the statement's URL and retrieval date from a committed record; the next pre-launch re-read appends its own retrieval. Note 2026-12-02 (operator ruling, GATE DECISIONS 2026-12-02T17:41:14Z): \"undated\" is R8.15's label, not an observation — note 55 does not say whether the page carries a date, and R8.15 did not re-fetch the page. Note 2026-12-11 (R8.31c re-read; operator ruling, GATE DECISIONS 2026-12-11T21:26:55Z Q2): the page carries no effective or updated date, so date_text now records that observation in place of R8.15's label; the statement REQ-LE-008 quotes is still on the page.",
       "retrievals": [
         {
           "from": "2026-11-29T19:41:20Z",
           "to": "2026-11-29T19:44:28Z",
           "by": "launch research row E1 (note 55, source S7)",
           "observed": "undated (no date recorded at retrieval)"
+        },
+        {
+          "from": "2026-12-11T21:29:31Z",
+          "to": "2026-12-11T21:29:31Z",
+          "by": "R8.31c re-read (curl GET; docs/build/runs/R8.31c.md evidence log)",
+          "observed": "undated (no effective or updated date on the page)"
         }
       ]
     }

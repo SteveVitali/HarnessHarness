@@ -1,0 +1,497 @@
+{
+ "schema": "hh-launch-release-reread/1",
+ "note": "record-local shape for the L-2 transcript (REQ-LE-133, AC-8); no validator exists. Read-only: no release, tag or crate was changed",
+ "recorded_at": "2026-12-11T06:52:42Z",
+ "ticket": "R8.32",
+ "attempt": "third",
+ "launch_commit": "5c68654310b9cf47e59e6f4641f3d18befa1d0d9",
+ "release_record": "docs/build/reports/2026-12-09-v0.2.0-release-record.md",
+ "release_view": {
+  "read_at": "2026-12-11T06:52:42Z",
+  "command": "gh release view v0.2.0 -R SteveVitali/HarnessHarness --json tagName,isDraft,isPrerelease,publishedAt,assets",
+  "assets": [
+   {
+    "name": "hharness-0.2.0-aarch64-apple-darwin.tar.gz",
+    "size": 13594617
+   },
+   {
+    "name": "hharness-0.2.0-aarch64-unknown-linux-gnu.tar.gz",
+    "size": 14219979
+   },
+   {
+    "name": "hharness-0.2.0-x86_64-apple-darwin.tar.gz",
+    "size": 14916910
+   },
+   {
+    "name": "hharness-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+    "size": 16250706
+   },
+   {
+    "name": "SHA256SUMS",
+    "size": 444
+   }
+  ],
+  "isDraft": false,
+  "isPrerelease": false,
+  "publishedAt": "2026-12-09T05:26:59Z",
+  "tagName": "v0.2.0"
+ },
+ "tag": {
+  "name": "v0.2.0",
+  "tag_object": "643c093854d84df793d22d21b4e586c0d94c104c",
+  "peeled_commit": "963dde571b581ac4e43b9b66430eb031d6d773cb",
+  "on_main": "ancestor of the launch commit on main's first-parent line (position 8 before 5c686543)",
+  "ci": {
+   "run": 48210271055,
+   "event": "push",
+   "head_sha": "963dde571b581ac4e43b9b66430eb031d6d773cb",
+   "conclusion": "success",
+   "required_jobs": [
+    "gitleaks (full history + PR diff)",
+    "build · test · fmt · drift (macos-latest)",
+    "build · test · fmt · drift (ubuntu-latest)",
+    "cargo-deny (licenses · advisories · bans · sources)"
+   ],
+   "required_jobs_green": 4
+  }
+ },
+ "download": {
+  "window": [
+   "2026-12-11T06:38:36Z",
+   "2026-12-11T06:38:49Z"
+  ],
+  "command": "gh release download v0.2.0 -R SteveVitali/HarnessHarness into an empty scratch directory",
+  "sha256sums": [
+   {
+    "sha256": "54e704abfb2695e1656bfbc97f1ac244b970333f59f6a6f0ba2a9246ad38b23f",
+    "file": "hharness-0.2.0-aarch64-apple-darwin.tar.gz"
+   },
+   {
+    "sha256": "4aed6e42cfb657d9691660faf5583f071816c4cd57dcfd81ca7a5ab71b124df9",
+    "file": "hharness-0.2.0-aarch64-unknown-linux-gnu.tar.gz"
+   },
+   {
+    "sha256": "8186177f6e7385aecb4bf5427a0b1ff81777affb4fde7f12ea3e3dc788c462f3",
+    "file": "hharness-0.2.0-x86_64-apple-darwin.tar.gz"
+   },
+   {
+    "sha256": "8f2401c5e350e06bfb4d73d0543a0ce37bc70568ce9649f048c810a5759472b4",
+    "file": "hharness-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+   }
+  ],
+  "shasum_c": "shasum -a 256 -c SHA256SUMS: 4 of 4 OK (re-checked 2026-12-11T06:52Z)"
+ },
+ "archive_smoke": [
+  {
+   "target": "aarch64-apple-darwin",
+   "how": "native, macOS arm64 host",
+   "hh_help_rc": 0,
+   "hh_help_first_line": "hh 0.2.0 - the HarnessHarness command-line client",
+   "hh_doctor": {
+    "exit_class": "ok",
+    "connectivity": "ok",
+    "kernel_version": "0.2.0",
+    "kernel_resolution": "sibling (the archive's own hh-kernel)"
+   },
+   "pass": true
+  },
+  {
+   "target": "x86_64-apple-darwin",
+   "how": "Mach-O x86_64 under Rosetta 2 on the macOS arm64 host",
+   "hh_help_rc": 0,
+   "hh_help_first_line": "hh 0.2.0 - the HarnessHarness command-line client",
+   "hh_doctor": {
+    "exit_class": "ok",
+    "connectivity": "ok",
+    "kernel_version": "0.2.0",
+    "kernel_resolution": "sibling (the archive's own hh-kernel)"
+   },
+   "pass": true
+  },
+  {
+   "target": "aarch64-unknown-linux-gnu",
+   "how": "ubuntu:22.04 container (image digest sha256:b000e69a50ff…; glibc 2.35), native arm64; inside: sha256sum -c of the archive line, extract, hh --help, hh doctor",
+   "sha256sum_c": "OK",
+   "glibc": "2.35",
+   "uname_m": "aarch64",
+   "hh_help_rc": 0,
+   "hh_doctor_rc": 0,
+   "hh_doctor": "connectivity ok, kernel 0.2.0, resolution sibling",
+   "pass": true
+  },
+  {
+   "target": "x86_64-unknown-linux-gnu",
+   "how": "ubuntu:22.04 container (image digest sha256:b000e69a50ff…; glibc 2.35), linux/amd64 emulated; inside: sha256sum -c of the archive line, extract, hh --help, hh doctor",
+   "sha256sum_c": "OK",
+   "glibc": "2.35",
+   "uname_m": "x86_64",
+   "hh_help_rc": 0,
+   "hh_doctor_rc": 0,
+   "hh_doctor": "connectivity ok, kernel 0.2.0, resolution sibling",
+   "pass": true
+  }
+ ],
+ "crates": {
+  "read_window": [
+   "2026-12-11T06:40:17Z",
+   "2026-12-11T06:41:14Z"
+  ],
+  "source": "https://crates.io/api/v1/crates/<name> (read only)",
+  "publish_set": 50,
+  "status_200_at_0_2_0_not_yanked": 50,
+  "rows": [
+   {
+    "crate": "hharness",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:22:31.754104Z"
+   },
+   {
+    "crate": "hharness-acp",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:10:30.852180Z"
+   },
+   {
+    "crate": "hharness-analysis",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:13:31.499157Z"
+   },
+   {
+    "crate": "hharness-assembly",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:05:26.028113Z"
+   },
+   {
+    "crate": "hharness-bench",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:07:42.431407Z"
+   },
+   {
+    "crate": "hharness-budget",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:04:54.105876Z"
+   },
+   {
+    "crate": "hharness-bundle",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:16.256428Z"
+   },
+   {
+    "crate": "hharness-cli",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:11:32.362090Z"
+   },
+   {
+    "crate": "hharness-codegen",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:04:03.479729Z"
+   },
+   {
+    "crate": "hharness-compiler",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:05:44.796563Z"
+   },
+   {
+    "crate": "hharness-containment",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:34.677319Z"
+   },
+   {
+    "crate": "hharness-context",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:26.391763Z"
+   },
+   {
+    "crate": "hharness-control",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:09:02.123380Z"
+   },
+   {
+    "crate": "hharness-debt",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:14.683620Z"
+   },
+   {
+    "crate": "hharness-embed",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:14:36.323992Z"
+   },
+   {
+    "crate": "hharness-embed-client-generated",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:36.529411Z"
+   },
+   {
+    "crate": "hharness-embed-schema",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:56.413264Z"
+   },
+   {
+    "crate": "hharness-env",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:40.195092Z"
+   },
+   {
+    "crate": "hharness-eval",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:07:29.817954Z"
+   },
+   {
+    "crate": "hharness-evolution",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:00.790595Z"
+   },
+   {
+    "crate": "hharness-experiment",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:07:49.411442Z"
+   },
+   {
+    "crate": "hharness-fleet",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:42.085505Z"
+   },
+   {
+    "crate": "hharness-fleet-adapter",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:49.062745Z"
+   },
+   {
+    "crate": "hharness-gateway",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:49.907255Z"
+   },
+   {
+    "crate": "hharness-helper",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:57.254471Z"
+   },
+   {
+    "crate": "hharness-hir",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:04:23.855881Z"
+   },
+   {
+    "crate": "hharness-hosting",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:09:10.560043Z"
+   },
+   {
+    "crate": "hharness-identity",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:49.084853Z"
+   },
+   {
+    "crate": "hharness-kernel",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:15:32.528755Z"
+   },
+   {
+    "crate": "hharness-lab",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:03.552873Z"
+   },
+   {
+    "crate": "hharness-ledger",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:04:37.696499Z"
+   },
+   {
+    "crate": "hharness-mcp",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:09:30.283284Z"
+   },
+   {
+    "crate": "hharness-mcp-lab",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:16:33.375103Z"
+   },
+   {
+    "crate": "hharness-monitor",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:06:23.873958Z"
+   },
+   {
+    "crate": "hharness-ontology",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:04:09.860502Z"
+   },
+   {
+    "crate": "hharness-orchestrator",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:18:32.184095Z"
+   },
+   {
+    "crate": "hharness-plugin",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:05:01.791291Z"
+   },
+   {
+    "crate": "hharness-provenance",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:42.405403Z"
+   },
+   {
+    "crate": "hharness-registry",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:05:13.194665Z"
+   },
+   {
+    "crate": "hharness-results",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:12:32.894398Z"
+   },
+   {
+    "crate": "hharness-runner",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:16:53.881996Z"
+   },
+   {
+    "crate": "hharness-secrets",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:07:05.599623Z"
+   },
+   {
+    "crate": "hharness-subagent",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:17:30.702542Z"
+   },
+   {
+    "crate": "hharness-telemetry",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:08:08.216342Z"
+   },
+   {
+    "crate": "hharness-tls",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:24.614825Z"
+   },
+   {
+    "crate": "hharness-varhost",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:19:30.213191Z"
+   },
+   {
+    "crate": "hharness-verification",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:07:12.853379Z"
+   },
+   {
+    "crate": "hharness-web",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:20:31.852411Z"
+   },
+   {
+    "crate": "hharness-wire",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:03:30.375223Z"
+   },
+   {
+    "crate": "hharness-xcheck",
+    "http": 200,
+    "max_version": "0.2.0",
+    "yanked": false,
+    "created_at": "2026-12-09T05:21:32.053225Z"
+   }
+  ]
+ },
+ "verdict": "pass",
+ "verdict_detail": "release published (not draft, not prerelease); tag peels to merged-main 963dde57 with all four required CI jobs green; SHA256SUMS verifies on fresh download; archive smoke passes on macOS (arm64, x86_64) and Linux (aarch64, x86_64); crates sub-item: 50 of 50 publish-set crates at 0.2.0, none yanked"
+}
