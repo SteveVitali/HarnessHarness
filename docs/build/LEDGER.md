@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H30
-lastCompleted:   R8.31b
+nextTicket: R8.32
+lastCompleted:   HUMAN-H30
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.31b
+chainTip:        claude/harnessharness-r8.32c
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-11T03:15:54Z
+updatedAt:       2026-12-11T06:25:15Z
 ```
 
 ## OPEN FINDINGS
@@ -516,6 +516,8 @@ updatedAt:       2026-12-11T03:15:54Z
 | 2026-12-11T03:15:39Z | R8.31b | Close confirmation: PR #490 head 52ca37c7; CI green on all four checks at 18cbac25 (Test 4,939 ubuntu and 4,933 macOS passed, 0 failed), re-running on two records-only commits; claims trace pass at code head b8ab3293 (record docs/build/reports/launch/2026-12-10-claims-trace-b8ab3293.json); guard at close PASS route HOLD — human HUMAN-H30 pending | confirmation | coordinator §2.3 close confirmation, verified against the PR, the record and the LEDGER (Claude Code orchestrator session, 2026-12-11T03:15:54Z) | **DONE** — next HUMAN-H30 | confirmation |
 | 2026-12-11T03:15:39Z | R8.31b word-budget margin | README plus home grew about 56 fetched-equivalent words net (cap 100); README plus home plus /spend/ estimated about 5,949 of about 6,000 words; the README plus FAQ and README plus reproduce-results paths were already over at base | decision | "Accept; round 2 measures (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-11T03:15:39Z) | **decision** — no further trim; R8.32 round 2 measures real word counts; an over-budget session is void and re-run with the same prompt (after six voids R8.32 stops and asks) | decision |
 | 2026-12-11T03:15:39Z | HUMAN-H30 | Merge checkpoint 2c: only #490 (R8.31b, head 52ca37c7) remains unmerged; the digest's chain-merged-partial line is the expected merge-commit pattern (2026-12-01T04:47:06Z ruling) | decision | "Merge #490 via poller (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-11T03:15:39Z) | **decision** — #490 merged by the merge poller with a merge commit at exact head 52ca37c7 only while all four checks are green; the coordinator checks the push Pages run's conclusion (asking the operator before any re-dispatch) and records the new main SHA in the HUMAN-H30 readout for operator confirmation | decision |
+| 2026-12-11T06:24:57Z | HUMAN-H30 | Merge checkpoint 2c (launch candidate after the start-page fixes): the stack through R8.31b merged with merge commits; launch-commit candidate 5c68654310b9cf47e59e6f4641f3d18befa1d0d9 (PR #490 merge at 52ca37c7); first-parent 4c5ccd9c..5c686543 is one two-parent merge; Pages run 48704480725 (push on 5c686543) success, site HTTP 200 | confirmation | "Confirm H30 done (Recommended)"; "Confirm 1124be494826 (Recommended)" — HUMAN-H30 readout Status DONE; the agent-drafted block sha256 1124be494826 confirmed. (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-11T06:24:57Z) | **DONE** — next R8.32 | confirmation |
+| 2026-12-11T06:24:57Z | R8.32 | sub-agent dispatch of R8.32 round 2 (E2-T4 launch acceptance at launch-commit candidate 5c686543: cold-reader round 2 of 3 with new sessions, the fixed reader prompt aaafbd07 and grader template 057a5a48 verbatim; every GATE-G45 item measured past any blocking failure; the GATE-G45 readout drafted PENDING only if nothing blocks; offline, $0, no production mutations) after HUMAN-H30 DONE | pre-authorization | "Dispatch R8.32 round 2 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-11T06:24:57Z) | scoped authorization — item id: R8.32 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; no external write except its own branch push and PR; never signs GATE-G45 or presents it as passed; stops before HUMAN-H24 and GATE-G45; own PR, never merged by an agent (mergePolicy OPERATOR); full guard PASS route DISPATCH — R8.32 before dispatch; expires: R8.32 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 
 ## RETURN PASS
 
@@ -1992,3 +1994,5 @@ updatedAt:       2026-12-11T03:15:54Z
 - 2026-12-10T23:42:39Z — R8.31b done — claude/harnessharness-r8.31b · PR #490 (carries every commit since 5f4d410b: coordinator d56322e3, e7554e04, 66bab92e, eac655c3, 729310bd; R8.32 blocked records 0362d2df, 14c2f1cd; insert 9422c671) · base 729310bd · code b8ab3293, trace record 18cbac25 · Phase 2 card title carries the registered caveat clause (hhsite.meta.caveat_errors; check-site legs 1 and 16; README and write-up findings blocks regenerated); home term list adds withheld and refused from the glossary; home spend fragment renders spend.total@1 with CL-17 caveat and /spend/ link (leg 16 recompute; unit-gated); README: cost of trying it in words with spend link, Windows not a release target and WSL untested, own-harness route (FAQ, CONTRIBUTING); trims; about +56 net fetched-equivalent words (cap 100, operator Q1); prompts and sidecars unchanged; no reader session; ADR-0490 · **Verify:** check-claims-trace --head at b8ab3293 pass (256 numerals, 25 surfaces, 11 legs 0, verify-record valid); check-site public and internal, reader-docs and the doc-surface checkers in both modes, build.py --check, register.py --check, living docs green; check-quickstart attempt 1 hung at hh doctor under the long scratch TMPDIR (killed, exit 143), attempt 2 with a short TMPDIR OK; self-tests OK (test-check-site 158 incl. r831b-a to f, test-check-reader-docs 54, test-check-claims-trace 103, test-check-position 43, 24 site batteries, test_claims); CI replay not run (optional) · ci: pass #490@18cbac2 (build · test · fmt · drift (macos-latest) 48666063270; cargo-deny (licenses · advisories · bans · sources) 48666063270; gitleaks (full history + PR diff) 48666063270; build · test · fmt · drift (ubuntu-latest) 48666063270) · deferrals: none opened, none closed · next HUMAN-H30 (operator merge checkpoint 2c)
 
 - 2026-12-11T03:15:54Z · R8.31b close confirmed by the coordinator (PR #490 head 52ca37c7, CI green at 18cbac25, claims trace pass at b8ab3293). Operator 2026-12-11T03:15:39Z: word-budget margin accepted (round 2 measures); #490 merge requested of the poller at exact head 52ca37c7 (HUMAN-H30).
+
+- 2026-12-11T06:25:15Z · **HUMAN-H30 DONE** (merge checkpoint 2c). Operator 2026-12-11T06:24:57Z: "Confirm H30 done (Recommended)"; agent-drafted block 1124be494826 confirmed. #490 merged by the poller as 5c686543 at head 52ca37c7 (2026-12-11T03:15:56Z); launch-commit candidate 5c68654310b9cf47e59e6f4641f3d18befa1d0d9; Pages push run 48704480725 success. Readout docs/build/readouts/HUMAN-H30.md Status DONE. R8.32 round 2 pre-authorized (2026-12-11T06:24:57Z); chainTip → claude/harnessharness-r8.32c.
