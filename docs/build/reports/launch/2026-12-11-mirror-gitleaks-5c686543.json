@@ -1,0 +1,36 @@
+{
+ "schema": "hh-mirror-gitleaks/1",
+ "note": "record-local shape for REQ-LE-003's redacted summary (commits scanned, findings by rule, rc); no validator exists; same shape as the 4c5ccd9c record",
+ "ticket": "R8.32",
+ "attempt": "third",
+ "requirement": "REQ-LE-003 (AC-6.1-3); L-8 of GATE-G45",
+ "launch_commit_candidate": "5c68654310b9cf47e59e6f4641f3d18befa1d0d9",
+ "mirror": {
+  "command": "git clone --mirror https://github.com/SteveVitali/HarnessHarness.git",
+  "cloned": "2026-12-11T06:35:50Z..2026-12-11T06:35:56Z",
+  "refs_main": "5c68654310b9cf47e59e6f4641f3d18befa1d0d9",
+  "ref_counts": {
+   "heads": 13,
+   "pull": 481,
+   "tags": 2
+  },
+  "rev_list_all_commits": 2816
+ },
+ "scan": {
+  "command": "gitleaks git --redact --log-opts=--all -c .gitleaks.toml --report-format json --report-path <scratch>/findings.json <mirror>",
+  "gitleaks_version": "8.30.1",
+  "config": ".gitleaks.toml at 5c686543 (git show 5c686543:.gitleaks.toml)",
+  "config_sha256": "dbc830d64519e816fc86334cb0d37ec2a47f9e51db5b610c9e8f9a429726d4b9",
+  "started": "2026-12-11T06:35:56Z",
+  "ended": "2026-12-11T06:40:21Z",
+  "commits_scanned": 2385,
+  "bytes_scanned": "~473769230",
+  "findings": 0,
+  "findings_by_rule": {},
+  "report_json": "[]",
+  "rc": 0
+ },
+ "verdict": "pass (rc 0, no leaks)",
+ "supersedes_for_launch": "docs/build/reports/launch/2026-12-10-mirror-gitleaks-4c5ccd9c.json stays as the measurement at 4c5ccd9c; this record is the measurement at 5c686543",
+ "scope_note": "Measured at the launch-commit candidate 5c686543. REQ-LE-003 is re-run if any commit follows the launch commit (note 56 F12)."
+}
