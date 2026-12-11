@@ -1,5 +1,5 @@
 # HUMAN-H31 readout — merge checkpoint 2d (launch candidate after the spend floor-note fit and the terms re-read)
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -27,3 +27,8 @@ HUMAN-H31 (merge checkpoint 2d, launch candidate after the spend floor-note fit 
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-11T23:46:27Z via Claude Code orchestrator session, structured-question dialog): "Confirm H31 done (Recommended)" — verbatim_sha256 `3ea455be7ed962be634f01305c819a3a28c858b1eb59d20c4d92f719da746c5c`
+GATE DECISIONS row: 2026-12-11T23:46:27Z — HUMAN-H31
+Operator confirmation of agent-drafted text (verbatim, 2026-12-11T23:46:27Z): "Confirm e598c65750a0 (Recommended)" — covers sha256:e598c65750a0 — verbatim_sha256 `5aa960ceafcfa709df99513d87ce3dfb04a01309a82d318c11c7c97b823a9814`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
