@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from .. import derive
-from . import axes, envelope, kernel, marks
+from . import axes, envelope, geom, kernel, marks
 
 VOID = frozenset({"meta", "link", "img", "br", "hr", "input", "source",
                   "wbr", "col", "area", "base", "embed", "track"})
@@ -165,6 +165,36 @@ def key_overflow(key):
     return out
 
 
+# R8.31c (ADR-0492): the chart text anchors, copied from kit.css l.8-10
+# (the one place they are set; a change there changes this table):
+# (classes all present, anchor) in order, the first match wins; any other
+# chart text keeps SVG's default, start.
+TEXT_ANCHORS = ((("ck-tick", "lo"), "start"), (("ck-tick", "hi"), "end"),
+                (("ck-tick",), "middle"), (("mono",), "middle"))
+
+
+def text_overflow(s):
+    """R8.31c (ADR-0492): each ``<text>`` of a chart (``svg[data-chart]``
+    node) whose estimated extent — REQ-LB-214's 0.6 em at the kit's
+    size, anchored as kit.css sets it — leaves the chart's viewBox."""
+    try:
+        _x, _y, w, _h = [float(v) for v in s.a.get("viewbox", "").split()]
+    except ValueError:
+        return ["chart without a four-number viewBox"]
+    out = []
+    for n in [n for n in s.all() if n.tag == "text"]:
+        t, c = n.txt(), set(n.cls())
+        tw = geom.text_width(t, kernel.SIZE)
+        x = float(n.a.get("x", "0")) * 10
+        anchor = next((a for need, a in TEXT_ANCHORS if c.issuperset(need)),
+                      "start")
+        lo = {"start": x, "middle": x - tw / 2, "end": x - tw}[anchor]
+        if lo < 0 or lo + tw > w * 10:
+            out.append("chart text %r (estimated %s–%s px) outside its "
+                       "viewBox 0–%s" % (t, lo / 10, (lo + tw) / 10, w))
+    return out
+
+
 _EXT_CLS = re.compile(r"(?:^|-)ext-")
 _P5 = re.compile(r"pass[\^@]5")
 _P3 = re.compile(r"pass[\^@]3|pass_(?:all|any)3|all three attempts passed|"
@@ -276,4 +306,7 @@ def audit(html, monos=None):
     for s in [n for n in nodes if n.tag == "svg" and "data-chart" in n.a]:
         _chart(s, s.up(lambda x: x.tag == "figure"),
                kernel.monograms() if monos is None else monos, bad)
+        bad["a11y-static"].extend(  # R8.31c (ADR-0492)
+            "chart %s: %s" % (s.a.get("aria-labelledby") or "?", f)
+            for f in text_overflow(s))
     return bad

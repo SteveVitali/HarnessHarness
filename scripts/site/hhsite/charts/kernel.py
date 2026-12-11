@@ -151,6 +151,25 @@ def bare_interval(row):
 
 
 SECOND, GROW = 220, 180  # a second line's offset under the track; row growth
+NOTE_STEP = 170  # R8.31c: a wrapped note's second line, 17 px under its first
+
+
+def _note_lines(note, width):
+    """R8.31c (ADR-0492): the lines of a fixed note set from the track's
+    start within ``width`` tenths — one line when it fits, else two,
+    broken at the last clause boundary ("; ") where both lines fit, else
+    the last such word boundary. Only the whitespace at the break
+    differs from the note; GuardError when no two-line break fits."""
+    if geom.text_width(note, SIZE) <= width:
+        return [note]
+    for sep in ("; ", " "):
+        cuts = [i for i in range(len(note)) if note.startswith(sep, i)]
+        for i in reversed(cuts):
+            head, tail = note[:i + len(sep)].rstrip(), note[i + len(sep):]
+            if geom.text_width(head, SIZE) <= width and \
+                    geom.text_width(tail, SIZE) <= width:
+                return [head, tail]
+    raise GuardError("note %r does not fit the track on two lines" % note)
 
 
 def _row(row, axis, r, top, track):
@@ -202,8 +221,16 @@ def _row(row, axis, r, top, track):
         if a["scale"] != "log" or row["point"]["v"] >= a["lo"]:
             raise GuardError("below_floor on a value the %s axis draws"
                              % axis)
-        out.append(_text("ck-note", x0, y_trk + 40,
-                         row.get("note_text", NO_INTERVAL)))
+        # R8.31c (ADR-0492): every line of the note lies inside the
+        # track; a second line grows the row, and refuses when the values
+        # already fell to the second line it would occupy
+        lines = _note_lines(row.get("note_text", NO_INTERVAL), x1 - x0)
+        if len(lines) > 1 and grew:
+            raise GuardError("a wrapped below-floor note would collide with "
+                             "values on the second line")
+        for i, line in enumerate(lines):
+            out.append(_text("ck-note", x0, y_trk + 40 + i * NOTE_STEP, line))
+        grew = grew or len(lines) > 1
         return "".join(sel(grew) + out), grew
     p = row["point"]
     exs = row.get("extra", ())

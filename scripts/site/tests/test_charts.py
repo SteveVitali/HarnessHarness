@@ -422,6 +422,58 @@ def leg_css():
            "6 px radius, system fonts, 120 ms motion, no series token")
 
 
+def _floor_rows(note, name="model"):
+    """One below-floor row on the usd-log axis (R8.31a's spend shape)."""
+    from hhsite import sitepages
+    src = {"path": "scripts/site/fixtures/charts.json", "ptr": "/floor",
+           "sha256": "0" * 64}
+    return {"axis": "usd-log", "rows": [dict(
+        mono=sorted(sitepages.SPEND_MONOS.values())[0], name=name,
+        fmt="usd", point={"v": 500, "src": src}, below_floor=True,
+        note_text=note)]}
+
+
+def leg_floor_note():
+    """R8.31c (ADR-0492): a below-floor note lies inside the track in both
+    renders — one line where it fits, else two broken at "; " — and the
+    kernel refuses a note that cannot fit on two lines or would wrap into
+    values already on the second line. At the R8.31a kernel the compact
+    render's one-line note ends at 345.4 px against a 330 px track end."""
+    from hhsite import sitepages
+    note, bad = sitepages.SPEND_FLOOR_NOTE, []
+    for render in ("wide", "compact"):
+        w, _h, body = kernel.row_chart(_floor_rows(note), render)
+        lines = re.findall(r'<text class="ck-note" x="([\d.]+)" y="[\d.]+">'
+                           r'([^<]*)</text>', body)
+        x1 = kernel.RENDERS[render]["track"][1]
+        for x, t in lines:
+            end = int(float(x) * 10) + geom.text_width(t, kernel.SIZE)
+            if end > x1 or end > w:
+                bad.append("%s: note line %r ends at %s px, past the track "
+                           "end %s px" % (render, t, geom.px(end),
+                                          geom.px(x1)))
+        want = 1 if render == "wide" else 2
+        if len(lines) != want or " ".join(t for _x, t in lines) != note:
+            bad.append("%s: %d note line(s) %r, want %d carrying the note's "
+                       "words in order" % (render, len(lines),
+                                           [t for _x, t in lines], want))
+    for why, spec, says in (
+            ("a note that cannot fit on two lines",
+             _floor_rows(" ".join(["unbreakable-floor-note"] * 3)),
+             "does not fit the track on two lines"),
+            ("a wrapped note under values already on the second line",
+             _floor_rows(note, name="a row name long enough to drop it"),
+             "collide with values on the second line")):
+        try:
+            kernel.row_chart(spec, "compact")
+            bad.append("no GuardError for %s" % why)
+        except GuardError as e:
+            if says not in str(e):
+                bad.append("%s: GuardError for another reason: %s" % (why, e))
+    report("floor-note", bad, "the below-floor note inside the track in "
+           "both renders (two lines at 340); two GuardError refusals")
+
+
 def leg_keys():
     """R8.17 (DF-R8.13-2): every legend key draws inside its 24 × 12
     viewBox — no primitive point outside and no text; the pre-fix bound
@@ -461,7 +513,7 @@ def main(argv):
         return 0
     for leg in (leg_determinism, leg_code_audit, leg_geometry, leg_placer,
                 leg_absence, leg_provenance, leg_numerals, leg_trace,
-                leg_css, leg_keys):
+                leg_css, leg_keys, leg_floor_note):
         leg()
     if fails:
         print("test_charts: FAIL — %s" % ", ".join(fails), file=sys.stderr)

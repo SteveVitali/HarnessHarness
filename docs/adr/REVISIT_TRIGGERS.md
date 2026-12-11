@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_275 ADRs: 223 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_276 ADRs: 224 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -259,6 +259,7 @@ _275 ADRs: 223 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0489 | Reopen this ADR in any of these cases: - R8.32's launch-commit trace at the HUMAN-H29 candidate reads anything but `pass`. - A site numeral is bound by a label whose phrase states a packet value. - The `/glossary/` `dd` skip in check-site leg 6 is closed. - The operator overrules the Q1 narrowing. |
 | ADR-0490 | Reopen this ADR in any of these cases: - R8.32's round 2 at the HUMAN-H30 launch commit fails L-5 on question 2, or on any of questions 6, 7, 8 or 10. - A round-2 session that reads README + home + one more page is void on budget. - `cmp.headline.none_separated@1` or `spend.total@1` changes. - The spend unit's publication record is withdrawn. |
 | ADR-0491 | Reopen this ADR in any of these cases: - The operator rules differently on RV-24, or the Agent tool gains a working-directory option. - A later round's session is void for a reason other than budget, or the void count reaches six. - The `web-fetch` agent type's offered tools change. - GATE-G45 is presented more than 14 days after the terms record's latest retrieval. |
+| ADR-0492 | Reopen this ADR in any of these cases: - `kit.css` l.8–10 (the chart text anchors) or the kit's `SIZE` or `MONO_ADVANCE` change. - A chart needs a note longer than two lines, or a wrapped note on a row whose values fell to the second line. - An S-8 review finds clipped chart text that `audit.text_overflow` did not flag. - Posting is planned after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end), or any terms entry's date wording or binding condition changes before posting. |
 
 ## Fired-and-answered triggers (BL-48)
 
