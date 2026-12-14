@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32
+nextTicket: R8.31d
 lastCompleted:   HUMAN-H31
-blockedOn:       R8.32 attempt 4 at 09e64b2c: L-7 battery incomplete (factory stop; B17, 32, 35, 41 owed after the poller's 30 GiB go-ahead), B15 removability fails; L-8 new-record scan rc 1 (hf_ CI labels); operator rulings owed
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-14T17:52:58Z
+updatedAt:       2026-12-14T18:08:33Z
 ```
 
 ## OPEN FINDINGS
@@ -2036,3 +2036,5 @@ updatedAt:       2026-12-14T17:52:58Z
 - 2026-12-14T17:34:54Z — R8.32 blocked (fourth attempt, resumed) — claude/harnessharness-r8.32d · PR none (ticket not complete; branch pushed for the record) · base bc72abdc · launch commit 09e64b2c (HUMAN-H31) · cargo battery in the kept clone on the operator's go-ahead (2026-12-14T16:56:18Z): build, Test (4,933 passed, 0 failed, 47 ignored), 23, 24, 26, 27, 28, 36, B16 and MSRV 33 pass; B15 check-removability fails (facade hharness edges, pre-existing since L4.5; diagnostic: 7 legs, facade only); factory stop about 17:24Z (poller under 15 GiB; coordinator stopped the runner and deleted target/): B17 stopped, 32, 35, 41 not run; L-8 hh-secret-scan over 134 new text files rc 1 (2 hf_token hits on CI step labels in attempt 3's battery record; not dispositioned); L-9 re-read success (run 48900025318, four required jobs); L-6 met; L-1, L-2, L-3, L-4, L-15 met; L-5 by ruling. Battery record reports/launch/2026-12-14-battery-09e64b2c.json; ADR-0493; no GATE-G45 readout (draft only on a pass) · **Verify:** guard at resume PASS DISPATCH — R8.32; stock validator 0 violations; history staged 0; docs checks both modes OK · **Deferrals:** none opened, none closed · blockedOn set; nextTicket stays R8.32 · ci: unknown (no PR; ci-boundary exit 5) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-14T17:52:58Z · Operator 2026-12-14T17:52:44Z: R8.32 attempt 4's L-7 removability and L-8 scan failures are fixed by one scoped insert (facade carve-out per REQ-XC-101; hf_token pattern tightened with tests), planning only; a merge checkpoint then gives a new launch commit absorbing #492; R8.32 attempt 5 runs the full battery there on the poller's 30 GiB go-ahead. R8.32 pre-authorization of 2026-12-11T23:46:27Z voided by the insert. blockedOn stays until the insert lands in the manifest.
+
+- 2026-12-14T18:08:33Z — R8.31d and HUMAN-H32 inserted — branch claude/harnessharness-r8.32d (head 92f10997 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator rulings of 2026-12-14T17:52:44Z (Carve-out in an insert row; Tighten the pattern, same row; Plan the insert; all Recommended; planning only) · row 382g R8.31d: REQ-XC-101's facade carve-out in check-removability.sh (exactly the ten facade edges, keyed on name and manifest path; C4 edges only while optional; stale entries fail; --edges-only mode; a self-test proving every other crate's edge still fails; CI wiring proposed, Q1 pending) and a real token shape for hf_token (prefix, boundary, minimum and kept spans unchanged; no gained match; differential test, fixtures re-derived, corpus diff, independent review leg; hh-secrets tests unedited; census mirror in lockstep); acceptance: the scan over files added since v0.2.0 exits 0 and the full check-removability.sh passes, run only after the relayed 30 GiB confirmation (wait and ask, never skip) · row 382h HUMAN-H32: merge checkpoint 2e, absorbing main's 43c65d5b (#492) · proposed S (about 350–600 lines), CI full, $0, one read-only GET, owns no REQ-L id · planning record docs/build/planning/2026-12-14_R8.31d-insert-review.md (Phase-4 review revise: 0 blocker, 6 major, 9 minor, 6 nit, all dispositioned) · fourth dated note on contract 383 (attempt-5 scope, carries, battery disk rule, schedule risk) · open: Q1, Q2, Q3 and the R8.31d dispatch answer · blockedOn cleared; nextTicket R8.32 → R8.31d; chainTip unchanged; no gate decision changed; nothing dispatched.
