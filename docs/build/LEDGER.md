@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-14T18:45:54Z
+updatedAt:       2026-12-14T19:06:18Z
 ```
 
 ## OPEN FINDINGS
@@ -538,6 +538,7 @@ updatedAt:       2026-12-14T18:45:54Z
 | 2026-12-14T18:45:36Z | R8.31d Q3 (tenth facade edge) | The carve-out lists ten facade edges; hharness to hharness-fleet-adapter is required, not optional, and pulls in fleet, so a no-default build of the facade still includes the fleet layer | decision | "Admit it, record the gap (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T18:45:36Z) | **decision** — the fleet-adapter edge is admitted in the carve-out; the ADR records the no-default fleet gap | decision |
 | 2026-12-14T18:45:36Z | R8.31d Q2 (published 0.2.0 scanner) | The published 0.2.0 crates keep the old hf_token rule; only main gets the tightened one | decision | "Launch on 0.2.0, residual risk (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T18:45:36Z) | **decision** — no patch release; the GATE-G45 readout lists that the published scanner over-matches (false positives only) as a residual risk | decision |
 | 2026-12-14T18:45:36Z | R8.31d | sub-agent dispatch of R8.31d (removability facade carve-out and hf_token real token shape; size S, CI full, $0) | pre-authorization | "Dispatch R8.31d (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T18:45:36Z) | scoped authorization — item id: R8.31d only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; network use limited to one read-only GET of the pinned upstream HF fixture file plus its own branch push and PR; small cargo runs only at 20 GiB free or more, stopping under 15 GiB; the full check-removability.sh run only after the coordinator relays the factory poller's 30 GiB go-ahead, waiting and asking, never skipping; returns at any failure, guard FAIL or red CI and stops before HUMAN-H32; own PR, never merged by an agent (mergePolicy OPERATOR); full guard PASS route DISPATCH — R8.31d before dispatch; expires: R8.31d landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-14T19:06:09Z | R8.31d planning-record synthetic value | Line 103 of docs/build/planning/2026-12-14_R8.31d-insert-review.md (insert 213eb94c) quotes the 26-character synthetic hf_ test value seeded by scripts/check-hf-upload.sh; it has the real token shape the tightened rule keeps catching, so AC-5's scan over files added since v0.2.0 cannot exit 0; the contract forbids each workaround without operator words | decision | "Correct the record in R8.31d (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T19:06:09Z) | **decision** — R8.31d replaces the quoted value on line 103 with a token-free description, appends a dated correction note naming 213eb94c and line 103, and records it in the ADR; no registry row, no scan-scope change; the R8.31d pre-authorization of 2026-12-14T18:45:36Z stands | decision |
 
 ## RETURN PASS
 
