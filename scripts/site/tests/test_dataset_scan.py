@@ -8,7 +8,9 @@ Legs: codec (good/bad fixtures + named mutations), registry (one codec,
 a producer schema), load-hook (packets.Input refuses; build.py exits 2),
 roles (the FILE_ROLES copy equals hh-runner's receipt_index::FILE_ROLES),
 census (content-free classes over synthetic buffers; values are built at
-run time, never literals), claude-code (package-path rule), walk (a
+run time, never literals), census-parity (R8.31d: the census mirror's
+hf_token count equals the built scanner's, per line; skipped with a printed
+reason when no scanner binary is built), claude-code (package-path rule), walk (a
 synthetic OCI image: gzip layer, nested tar, binary and text members,
 canary, a Claude Code path — scanned through a fake ``hh-secret-scan``
 that speaks the real line format), consistency (a tampered sum refuses),
@@ -207,6 +209,8 @@ def leg_census(ds):
         (b"a " + fx + b" " + fx.lower(), "pattern:hf_token",
          ["hf_fixture_case_variant"]),
         (b"x hf_hub_download_kwargs_for_testing y", "pattern:hf_token",
+         []),  # R8.31d (ADR-0494): an identifier shape, not a token
+        (b"x hf_" + b"Q" * 20 + b"_x y", "pattern:hf_token",
          ["hf_identifier_shape"]),
         (b'"\\n' + b"hf_" + b"Q" * 30 + b'"', "pattern:hf_token",
          ["hf_alnum_shape"]),
@@ -220,6 +224,45 @@ def leg_census(ds):
         got = ds.census_classes(buf, det, reg)
         expect("census", got == want, "%s over %r → %s" % (det, buf[:24],
                                                            got))
+
+
+def leg_census_parity(ds, tmp):
+    """R8.31d: the census mirror counts what the built scanner counts, per
+    line, over the hf_token shapes (synthetic values, built at run time)."""
+    scanner = Path(os.environ.get("HH_SECRET_SCAN_BIN")
+                   or ROOT / "target" / "debug" / "hh-secret-scan")
+    if not scanner.is_file():
+        print("test_dataset_scan: skip [census-parity] no scanner binary at "
+              "%s (built by cargo; the row's verification runs it)" % scanner)
+        return
+    q = b"Synth0Parity1Body2Only3Q"
+    tok = b"hf_" + (q * 2)[:30]
+    lines = [b"run hf_reference-check-offline x",
+             b'"a\\nhf_reference_v2-check-offline b"',
+             b"x hf_hub_download_kwargs_for_testing y",
+             b"x hf_ab_" + tok + b" y", b"x hf_ab-hf_cd_" + tok + b" y",
+             b"x xhf_ab_" + tok + b" y", b"x " + tok + b"_x y",
+             b"x " + tok + b"-y y", b'"\\n' + tok + b'"',
+             b"x hf_oauth_" + q + b" y", b"x hf_oauth_Ab_c-" + q + b" y",
+             b"x hf_refresh_" + q + b" y", b"x hf_abcdefghijklmnopq_" + q,
+             b"x hf_" + q[:19] + b"_xyz y", b"x hf_r_" + q + b" y"]
+    d = Path(tmp) / "parity"
+    d.mkdir()
+    paths = []
+    for i, line in enumerate(lines):
+        paths.append(d / ("l%02d.txt" % i))
+        paths[-1].write_bytes(line + b"\n")
+    r = subprocess.run([str(scanner), "scan"] + [str(p) for p in paths],
+                       capture_output=True)
+    hits = {}
+    for out in r.stdout.decode().splitlines():
+        name = out.split(": ", 1)[0][len("artifact:"):]
+        hits[name] = hits.get(name, 0) + 1
+    for p, line in zip(paths, lines):
+        want = len(ds.census_classes(line, "pattern:hf_token", set()))
+        expect("census-parity", hits.get(str(p), 0) == want,
+               "line %s: scanner %d, census %d"
+               % (p.name, hits.get(str(p), 0), want))
 
 
 def leg_claude_code(ds):
@@ -630,6 +673,7 @@ def run_legs(tmp):
     leg_load_hook(tmp)
     leg_roles(ds)
     leg_census(ds)
+    leg_census_parity(ds, tmp)
     leg_claude_code(ds)
     leg_walk(ds, tmp)
     leg_consistency(ds)

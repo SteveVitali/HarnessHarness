@@ -23,6 +23,26 @@ pub struct SecretPattern {
     pub min_len: usize,
     /// The left-boundary rule a match must satisfy before its prefix.
     pub boundary: Boundary,
+    /// What the start of the body must look like, beyond `charset` and
+    /// `min_len` ([`BodyShape::Any`] for every row but `hf_token`).
+    pub shape: BodyShape,
+}
+
+/// The body-shape rule — what a candidate's body must start with. A shape
+/// never changes a kept match's span (the whole `charset` run) and never
+/// matches text the shape-free rule leaves unmatched.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BodyShape {
+    /// No rule beyond `charset` and `min_len`.
+    Any,
+    /// The Hugging Face spellings (2026-12-14 amendment): the body starts
+    /// with at least `min_len` `[A-Za-z0-9]` (the user-token shape), or
+    /// with `oauth_` (HF's documented OAuth spelling, kept on the shape-free
+    /// rule), or with one segment of 1–16 `[a-z]`, `_`, then at least
+    /// `min_len` `[A-Za-z0-9]` (an undocumented `hf_<word>_<token>`
+    /// spelling). Identifier-shaped bodies (`hf_reference-check-offline`)
+    /// fail all three.
+    HfToken,
 }
 
 /// The left-boundary rule — what may precede a pattern's prefix.
@@ -58,6 +78,7 @@ impl SecretPattern {
         let mut spans = Vec::new();
         let bytes = text.as_bytes();
         let mut from = 0;
+        let mut excluded_until = 0;
         while let Some(rel) = text[from..].find(self.prefix) {
             let start = from + rel;
             if self.charset == CharClass::Literal {
@@ -70,8 +91,17 @@ impl SecretPattern {
             while end < bytes.len() && self.charset.admits(bytes[end]) {
                 end += 1;
             }
-            if end - body_start >= self.min_len && self.boundary.admits(bytes, start) {
-                spans.push((start, end));
+            // A prefix inside the run of a candidate the shape-free rule
+            // matches and the shape excludes is evaluated as if its boundary
+            // held (recursively, only there): a real-shape token glued after
+            // an excluded identifier stays caught.
+            let on_boundary = self.boundary.admits(bytes, start) || start < excluded_until;
+            if end - body_start >= self.min_len && on_boundary {
+                if self.shape.admits(&bytes[body_start..end], self.min_len) {
+                    spans.push((start, end));
+                } else {
+                    excluded_until = end;
+                }
             }
             from = body_start.max(start + 1);
         }
@@ -85,6 +115,26 @@ impl CharClass {
             CharClass::Token => b.is_ascii_alphanumeric() || b == b'_' || b == b'-',
             CharClass::UpperAlnum => b.is_ascii_uppercase() || b.is_ascii_digit(),
             CharClass::Literal => false,
+        }
+    }
+}
+
+impl BodyShape {
+    /// Whether a body (the whole `charset` run after the prefix) has this
+    /// shape; `min` is the row's `min_len`.
+    fn admits(self, body: &[u8], min: usize) -> bool {
+        let alnum_run = |b: &[u8]| b.iter().take_while(|c| c.is_ascii_alphanumeric()).count();
+        match self {
+            BodyShape::Any => true,
+            BodyShape::HfToken => {
+                if alnum_run(body) >= min || body.starts_with(b"oauth_") {
+                    return true;
+                }
+                let word = body.iter().take_while(|c| c.is_ascii_lowercase()).count();
+                (1..=16).contains(&word)
+                    && body.get(word) == Some(&b'_')
+                    && alnum_run(&body[word + 1..]) >= min
+            }
         }
     }
 }
@@ -130,6 +180,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 35,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "aws_access_key",
@@ -137,6 +188,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::UpperAlnum,
         min_len: 16,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "github_token",
@@ -144,6 +196,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 20,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "github_oauth",
@@ -151,6 +204,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 20,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "github_pat",
@@ -158,18 +212,24 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 20,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     // hf_token — registered 2026-11-28 (the p4c archive repair; R7.10).
     // Amended 2026-11-30 (R8.3; REQ-LE-006; ADR-0457): the left boundary
     // also admits the end of a JSON string escape. Note 55 F2: 5 of the 34
     // `hf_` occurrences in an escaped JSON record followed `\n` and were
     // missed. Pin: `json_escape_before_hf_prefix_pin_2026_11_30`.
+    // Amended 2026-12-14 (R8.31d; ADR-0494): the body needs a real token
+    // shape (`BodyShape::HfToken`); prefix, boundary, minimum and kept spans
+    // are unchanged and no match is gained. CI step labels such as
+    // `hf_reference-check-offline` no longer match. Pins: `tests/r8_31d.rs`.
     SecretPattern {
         name: "hf_token",
         prefix: "hf_",
         charset: CharClass::Token,
         min_len: 20,
         boundary: Boundary::IdentifierOrJsonEscape,
+        shape: BodyShape::HfToken,
     },
     SecretPattern {
         name: "openai_key",
@@ -177,6 +237,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 20,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "pem_private_key",
@@ -184,6 +245,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Literal,
         min_len: 0,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
     SecretPattern {
         name: "slack_token",
@@ -191,6 +253,7 @@ pub const REGISTERED_PATTERNS: &[SecretPattern] = &[
         charset: CharClass::Token,
         min_len: 12,
         boundary: Boundary::Identifier,
+        shape: BodyShape::Any,
     },
 ];
 

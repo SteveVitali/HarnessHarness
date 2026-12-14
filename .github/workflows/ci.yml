@@ -420,6 +420,18 @@ jobs:
         if: steps.path.outputs.mode != 'fast'
         run: bash scripts/ci/lib-temp-hygiene.sh run check-runner-edges bash scripts/check-runner-edges.sh
 
+      # R8.31d / REQ-XC-101 (ADR-0494; operator ruling 2026-12-14T18:45:36Z
+      # "Edges + self-test in CI"): the removability edge legs read cargo
+      # metadata only (no compile), and the self-test proves the facade
+      # carve-out still catches every other crate's edge. The full
+      # check-removability.sh (feature-toggled builds) stays a local battery
+      # command.
+      - name: Removability edge legs + self-test (REQ-XC-101)
+        if: steps.path.outputs.mode != 'fast'
+        run: |
+          bash scripts/ci/lib-temp-hygiene.sh run check-removability-edges bash scripts/check-removability.sh --edges-only
+          bash scripts/ci/lib-temp-hygiene.sh run test-check-removability bash scripts/ci/test-check-removability.sh
+
       # R6.12 / REQ-XC-125 (ADR-0430): every proxy-machinery acceptance
       # test runs on a fixture or replay upstream; a live endpoint
       # literal must be #[ignore]d and cite ADR-0363.
