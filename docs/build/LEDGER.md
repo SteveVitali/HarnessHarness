@@ -18,7 +18,7 @@
 projectStatus: IN_PROGRESS
 nextTicket: R8.32
 lastCompleted:   HUMAN-H31
-blockedOn:       (none)
+blockedOn:       R8.32 attempt 4 at 09e64b2c: L-7 battery incomplete (factory stop; B17, 32, 35, 41 owed after the poller's 30 GiB go-ahead), B15 removability fails; L-8 new-record scan rc 1 (hf_ CI labels); operator rulings owed
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-14T16:56:30Z
+updatedAt:       2026-12-14T17:34:54Z
 ```
 
 ## OPEN FINDINGS
@@ -2029,3 +2029,5 @@ updatedAt:       2026-12-14T16:56:30Z
 - 2026-12-11T23:46:48Z · **HUMAN-H31 DONE** (merge checkpoint 2d). Operator 2026-12-11T23:46:27Z: "Confirm H31 done (Recommended)"; agent-drafted block e598c65750a0 confirmed. #491 merged by the poller as 09e64b2c at head 19483a98 (2026-12-11T23:42:03Z); launch-commit candidate 09e64b2c96f24abdefdbfdc41937152982657586; Pages push run 48900025300 success; README unchanged against 5c686543. Readout docs/build/readouts/HUMAN-H31.md Status DONE. R8.32 attempt 4 pre-authorized (2026-12-11T23:46:27Z); chainTip → claude/harnessharness-r8.32d.
 
 - 2026-12-14T16:52:57Z · Coordinator resume after a session interruption. Operator 2026-12-14T16:51:36Z: free space under standing approvals, then run R8.32's cargo battery on the poller's go-ahead. Free disk read 29 GiB at 2026-12-14T16:52:37Z.
+
+- 2026-12-14T17:34:54Z — R8.32 blocked (fourth attempt, resumed) — claude/harnessharness-r8.32d · PR none (ticket not complete; branch pushed for the record) · base bc72abdc · launch commit 09e64b2c (HUMAN-H31) · cargo battery in the kept clone on the operator's go-ahead (2026-12-14T16:56:18Z): build, Test (4,933 passed, 0 failed, 47 ignored), 23, 24, 26, 27, 28, 36, B16 and MSRV 33 pass; B15 check-removability fails (facade hharness edges, pre-existing since L4.5; diagnostic: 7 legs, facade only); factory stop about 17:24Z (poller under 15 GiB; coordinator stopped the runner and deleted target/): B17 stopped, 32, 35, 41 not run; L-8 hh-secret-scan over 134 new text files rc 1 (2 hf_token hits on CI step labels in attempt 3's battery record; not dispositioned); L-9 re-read success (run 48900025318, four required jobs); L-6 met; L-1, L-2, L-3, L-4, L-15 met; L-5 by ruling. Battery record reports/launch/2026-12-14-battery-09e64b2c.json; ADR-0493; no GATE-G45 readout (draft only on a pass) · **Verify:** guard at resume PASS DISPATCH — R8.32; stock validator 0 violations; history staged 0; docs checks both modes OK · **Deferrals:** none opened, none closed · blockedOn set; nextTicket stays R8.32 · ci: unknown (no PR; ci-boundary exit 5) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
