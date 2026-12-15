@@ -63,3 +63,9 @@ The spec's exit cell above holds, recorded in the readout with the operator's ow
 ## DEFERRALS rule for tickets that run before this completes
 
 A ticket that depends on this row but runs before it is done opens a `DF-<TICKET>-<n>` row (kind `P`) in `DEFERRALS.md` — why deferred = "HUMAN-H24 pending · withholds: <claim>", unblocked by = "HUMAN-H24 · owner: operator · trigger: R8.32's readout drafted", how to verify — and reports "gate pending": never a failure, never a fabricated pass, never a claim this row withholds (DEFERRALS rule 5). A second deferral stops the chain for the operator's explicit words. Follow the [manifest operating rules](00_MANIFEST.md#operating-rules) and RI-01…RI-16.
+
+> Amended 2026-12-15 (run-time insert; GATE DECISIONS 2026-12-15T18:33:16Z and 18:37:49Z). The text above stands, except where this note says otherwise.
+>
+> - **Chain order.** Rows 383a (R8.32f, kit authorship correction), 383b (HUMAN-H33, merge checkpoint 2f) and 383c (R8.32g, re-measurement) now come between R8.32 and this row. The `Depends on` line is frozen, so the guard enforces R8.32g by chain position.
+> - **Act 4.** The day-0 texts were drafted by an agent and approved by the operator, by the rulings above. This departs from the act's wording; R8.32f's ADR records it. The act 4 trace at `75beb447` is invalidated when the kit changes (REQ-LE-123), and R8.32g repeats it at the new launch commit with the same three approved files. A changed text is traced and approved again.
+> - **This readout** reads DONE only after R8.32g has landed and its trace is cited.

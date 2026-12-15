@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H24
+nextTicket: R8.32f
 lastCompleted:   R8.32
 blockedOn:       (none)
 pauseRequested:  false
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T18:37:49Z
+updatedAt:       2026-12-15T18:48:27Z
 ```
 
 ## OPEN FINDINGS
@@ -2085,3 +2085,5 @@ updatedAt:       2026-12-15T18:37:49Z
 - 2026-12-15T18:30:28Z — GATE-G45: L-10 signed by the operator with two notes, the seven residual risks acknowledged, the README hero overflow left for after launch (DF-R8.32-1 minted, non-blocking; the L-12 list grows from thirteen rows to fourteen). Open before the signature: L-11 only (HUMAN-H24 act 4, the operator day-0 texts and their trace). GATE-G45 stays PENDING.
 
 - 2026-12-15T18:37:49Z — HUMAN-H24 act 4: the day-0 texts were drafted by the coordinator at the operator's request (2026-12-15T18:33:16Z), traced pass (record docs/build/reports/launch/2026-12-15-claims-trace-day0-75beb447.json) and approved as drafted (2026-12-15T18:37:49Z). The kit's authorship lines must be corrected before GATE-G45; that insert is to be planned. HUMAN-H24 and GATE-G45 stay PENDING.
+
+- 2026-12-15T18:48:27Z — R8.32f, HUMAN-H33 and R8.32g inserted — branch claude/harnessharness-h24 (head 6f7fade3 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator rulings of 2026-12-15T18:33:16Z and 18:37:49Z; planning only · row 383a R8.32f: the launch kit's authorship sentences corrected (agent-drafted, operator-approved day-0 texts; the operator posts them), with an ADR for the departure from REQ-LE-102/104 · row 383b HUMAN-H33: merge checkpoint 2f, the new launch commit · row 383c R8.32g: the reopened GATE-G45 items re-measured there and appended to the PENDING readout · dated notes on contracts 384 and 385 · planning record docs/build/planning/2026-12-15_R8.32f-insert-review.md · open: Q1 (L-7 battery), Q2 (carries), Q3 (Hacker News guideline), Q4 (kit images), Q5 (courtesy-note sentence) and the R8.32f dispatch answer · nextTicket HUMAN-H24 → R8.32f; chainTip unchanged; HUMAN-H24 and GATE-G45 stay PENDING; no gate decision changed; nothing dispatched.
