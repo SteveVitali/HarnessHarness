@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32g
-lastCompleted:   HUMAN-H33
+nextTicket: HUMAN-H24
+lastCompleted:   R8.32g
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T21:05:26Z
+updatedAt:       2026-12-15T22:45:53Z
 ```
 
 ## OPEN FINDINGS
@@ -2100,3 +2100,5 @@ updatedAt:       2026-12-15T21:05:26Z
 - 2026-12-15T19:48:16Z — R8.32f done — claude/harnessharness-r8.32f · PR #495 (carries every commit since 9774f34d: coordinator 2d713dcb, 7740dd00, 592d85c4, 75beb447, 6f7fade3, f93f5848, e794451f) · base e794451f · content 9bdc33cc, records 00eba528 · launch kit authorship corrected (README, hn-brief, x-thread): an agent drafted the day-0 HN title, HN body and X thread, the operator approved and posts them; both live Hacker News rules quoted and the departure stated; image recapture rule replaced (Q4 = A); courtesy-note sentence (Q5 = A); ADR-0496 · **Verify:** check-kit 0 findings; claims trace --head at 9bdc33cc pass (256 numerals, 25 surfaces); reader-docs, mode-map and the four doc-surface checkers both modes, living docs, register, triggers green; validators 0 violations; fresh-context review PASS (8 findings, 4 acted on, 4 left with reasons); no cargo and no local ci.yml replay · **Deferrals:** none opened, none closed · **Deviations:** none · chainTip claude/harnessharness-r8.32f · next → HUMAN-H33 · ci: pass #495@00eba52 (cargo-deny (licenses · advisories · bans · sources) 49625562769; gitleaks (full history + PR diff) 49625562769; build · test · fmt · drift (ubuntu-latest) 49625562769; build · test · fmt · drift (macos-latest) 49625562769) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-15T21:05:26Z · **HUMAN-H33 DONE** (merge checkpoint 2f). #495 merged by the poller as 167e1fd5 at head 5679825e; launch commit 167e1fd5cd9eb9b292902168b422962d8696fd90, replacing 3d6472a6; Pages run 49640425886 success. Other HarnessHarness merges are frozen until R8.32g finishes. R8.32g pre-authorized; chainTip → claude/harnessharness-r8.32g · nextTicket R8.32g.
+
+- 2026-12-15T22:45:53Z — R8.32g done — claude/harnessharness-r8.32g · PR #496 (carries coordinator 36a1fbe8, 89ee72f5) · base 89ee72f5 · content 49f6340e, b9962b4a, f7627387 · reopened GATE-G45 items measured at launch commit 167e1fd5, appended to the readout (0 lines deleted, stays PENDING; agent-drafted block ece6b9ecd18a) · **Verify:** re-run or re-read L-1, L-3, L-4, L-8, L-9, L-11, L-12, none failing; L-7 37 no-cargo and scan entries run, 37 pass, 23 cargo entries carried from 3d6472a6 (B08, B15, B16, B17 no run at this commit), 4 not run; L-2, L-5 agent leg, L-6, L-10, L-13, L-15, L-16 carried; L-5 human sub-item and L-14 waived; kit images attempt 1 failed (slot 4), attempt 2 9 of 9; fresh-context review 12 findings, all fixed; validators 0 violations · **Deferrals:** none opened, none closed · **Deviations:** none · ADR-0497 · chainTip claude/harnessharness-r8.32g · next → HUMAN-H24 · ci: pass #496@f762738 (build · test · fmt · drift (macos-latest) 49660122116; cargo-deny (licenses · advisories · bans · sources) 49660122116; gitleaks (full history + PR diff) 49660122116; build · test · fmt · drift (ubuntu-latest) 49660122116) (docs-only fast path: Build and Test skipped) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
