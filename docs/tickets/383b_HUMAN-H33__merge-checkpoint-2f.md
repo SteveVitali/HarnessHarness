@@ -30,8 +30,8 @@ R8.32 measured every GATE-G45 item at `3d6472a6`, and PR #494 (records only) lef
 
 ## Checklist
 
-- [ ] Merge R8.32f's PR into `main` with a merge commit (`mergePolicy: OPERATOR`; the merge poller may carry it at an exact head on the operator's words). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] Record the new launch commit and the Pages run that deployed it, with its conclusion. A failed push run is recorded as failed and not counted; a `workflow_dispatch` run at the same SHA may stand in for it on the operator's words. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Merge R8.32f's PR into `main` with a merge commit (`mergePolicy: OPERATOR`; the merge poller may carry it at an exact head on the operator's words). — 2026-12-15 · [readout](../build/readouts/HUMAN-H33.md)
+- [x] Record the new launch commit and the Pages run that deployed it, with its conclusion. A failed push run is recorded as failed and not counted; a `workflow_dispatch` run at the same SHA may stand in for it on the operator's words. — 2026-12-15 · [readout](../build/readouts/HUMAN-H33.md)
 
 ## Exit criterion
 

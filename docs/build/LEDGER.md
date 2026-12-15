@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H33
-lastCompleted:   R8.32f
+nextTicket: R8.32g
+lastCompleted:   HUMAN-H33
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.32f
+chainTip:        claude/harnessharness-r8.32g
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T19:48:16Z
+updatedAt:       2026-12-15T21:05:26Z
 ```
 
 ## OPEN FINDINGS
@@ -569,6 +569,9 @@ updatedAt:       2026-12-15T19:48:16Z
 | 2026-12-15T19:00:44Z | R8.32f Q4 and Q5 kit fixes | Two of nine kit images no longer match their recorded hashes and the kit asks for a new capture and kit edit after every redeployment; courtesy-note.md says the operator sends a note that was declined | decision | "Fix both in this PR (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T19:00:44Z) | **decision** — Q4 = A and Q5 = A: R8.32f replaces the recapture rule and adds the decision not to send; R8.32g recaptures all nine images at the new launch commit | decision |
 | 2026-12-15T19:00:59Z | R8.32f | sub-agent dispatch of R8.32f (launch-kit authorship correction plus ADR; size XS, CI records, $0) | pre-authorization | "Start, and merge via poller when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T19:00:59Z) | scoped authorization — item id: R8.32f only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; network use limited to one read-only GET of the Hacker News guidelines page plus its own branch push and PR; no cargo; returns at any failure, guard FAIL or red CI and stops before HUMAN-H33; own PR, never merged by an agent; full guard PASS route DISPATCH — R8.32f before dispatch; expires: R8.32f landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 | 2026-12-15T19:00:59Z | R8.32f PR merge | The merge of the R8.32f PR to main, asked in the same question | decision | "Start, and merge via poller when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T19:00:59Z) | **decision** — the factory poller may merge the R8.32f PR with a merge commit at the exact head the coordinator names, only if all 4 required CI jobs pass at that head, the coordinator has checked the diff against the plan, and the diff is documentation and build records only; anything else returns to the operator; HUMAN-H33 still needs the operator's confirmation | decision |
+| 2026-12-15T21:05:26Z | HUMAN-H33 | Merge checkpoint 2f: #495 merged by the poller as 167e1fd5 at head 5679825e (2026-12-15T20:31:13Z); four docs/launch files changed outside build records since 3d6472a6, nondocs-tree equal, README unchanged, Pages run 49640425886 success; push CI 49640425930 still running and disclosed as such | DONE | "Confirm H33 done, with ec21d740beb2 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | **DONE** — the launch commit is 167e1fd5cd9eb9b292902168b422962d8696fd90, replacing 3d6472a6; agent-drafted block ec21d740beb2 confirmed; readout docs/build/readouts/HUMAN-H33.md | DONE |
+| 2026-12-15T21:05:26Z | R8.32g | sub-agent dispatch of R8.32g (re-measurement of the reopened GATE-G45 items at 167e1fd5; size XS, CI records, $0) | pre-authorization | "Start, and merge its PR when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | scoped authorization — item id: R8.32g only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; network use limited to read-only reads of the public site, GitHub and CI runs plus its own branch push and PR; the only cargo build is the hh-secret-scan binary, with a 15 GiB stop guard; appends to the GATE-G45 readout and leaves it PENDING; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H24; own PR, never merged by an agent; full guard PASS route DISPATCH — R8.32g before dispatch; expires: R8.32g landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-15T21:05:26Z | R8.32g PR merge | The merge of the R8.32g PR to main, asked in the same question | decision | "Start, and merge its PR when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | **decision** — the factory poller may merge the R8.32g PR with a merge commit at the exact head the coordinator names, only if all 4 required CI jobs pass at that head, the coordinator has checked it, and it changes only docs/build, docs/tickets and docs/adr; the launch commit stays 167e1fd5 (REQ-LH-029); anything else returns to the operator | decision |
 
 ## RETURN PASS
 
@@ -2095,3 +2098,5 @@ updatedAt:       2026-12-15T19:48:16Z
 - 2026-12-15T18:48:27Z — R8.32f, HUMAN-H33 and R8.32g inserted — branch claude/harnessharness-h24 (head 6f7fade3 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator rulings of 2026-12-15T18:33:16Z and 18:37:49Z; planning only · row 383a R8.32f: the launch kit's authorship sentences corrected (agent-drafted, operator-approved day-0 texts; the operator posts them), with an ADR for the departure from REQ-LE-102/104 · row 383b HUMAN-H33: merge checkpoint 2f, the new launch commit · row 383c R8.32g: the reopened GATE-G45 items re-measured there and appended to the PENDING readout · dated notes on contracts 384 and 385 · planning record docs/build/planning/2026-12-15_R8.32f-insert-review.md · open: Q1 (L-7 battery), Q2 (carries), Q3 (Hacker News guideline), Q4 (kit images), Q5 (courtesy-note sentence) and the R8.32f dispatch answer · nextTicket HUMAN-H24 → R8.32f; chainTip unchanged; HUMAN-H24 and GATE-G45 stay PENDING; no gate decision changed; nothing dispatched.
 
 - 2026-12-15T19:48:16Z — R8.32f done — claude/harnessharness-r8.32f · PR #495 (carries every commit since 9774f34d: coordinator 2d713dcb, 7740dd00, 592d85c4, 75beb447, 6f7fade3, f93f5848, e794451f) · base e794451f · content 9bdc33cc, records 00eba528 · launch kit authorship corrected (README, hn-brief, x-thread): an agent drafted the day-0 HN title, HN body and X thread, the operator approved and posts them; both live Hacker News rules quoted and the departure stated; image recapture rule replaced (Q4 = A); courtesy-note sentence (Q5 = A); ADR-0496 · **Verify:** check-kit 0 findings; claims trace --head at 9bdc33cc pass (256 numerals, 25 surfaces); reader-docs, mode-map and the four doc-surface checkers both modes, living docs, register, triggers green; validators 0 violations; fresh-context review PASS (8 findings, 4 acted on, 4 left with reasons); no cargo and no local ci.yml replay · **Deferrals:** none opened, none closed · **Deviations:** none · chainTip claude/harnessharness-r8.32f · next → HUMAN-H33 · ci: pass #495@00eba52 (cargo-deny (licenses · advisories · bans · sources) 49625562769; gitleaks (full history + PR diff) 49625562769; build · test · fmt · drift (ubuntu-latest) 49625562769; build · test · fmt · drift (macos-latest) 49625562769) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-15T21:05:26Z · **HUMAN-H33 DONE** (merge checkpoint 2f). #495 merged by the poller as 167e1fd5 at head 5679825e; launch commit 167e1fd5cd9eb9b292902168b422962d8696fd90, replacing 3d6472a6; Pages run 49640425886 success. Other HarnessHarness merges are frozen until R8.32g finishes. R8.32g pre-authorized; chainTip → claude/harnessharness-r8.32g · nextTicket R8.32g.
