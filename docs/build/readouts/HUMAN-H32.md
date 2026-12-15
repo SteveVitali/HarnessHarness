@@ -1,5 +1,5 @@
 # HUMAN-H32 readout — merge checkpoint 2e (launch candidate after the removability carve-out and the `hf_token` shape)
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -31,3 +31,8 @@ HUMAN-H32 (merge checkpoint 2e, launch candidate after the removability carve-ou
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-15T06:17:52Z via Claude Code orchestrator session, structured-question dialog): "Confirm H32 done (Recommended)" — verbatim_sha256 `fb4736612bb3b29f89427b7789c66b433c771a10b3e6f12002ae07f563d4ff9a`
+GATE DECISIONS row: 2026-12-15T06:17:52Z — HUMAN-H32
+Operator confirmation of agent-drafted text (verbatim, 2026-12-15T06:17:52Z): "Confirm 8ed469b92dbb (Recommended)" — covers sha256:8ed469b92dbb — verbatim_sha256 `99bff8664826475f5c1fc1db4def664838fc7a76f421d1a5bee38eae87f05d9f`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
