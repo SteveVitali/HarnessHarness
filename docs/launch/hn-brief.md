@@ -1,7 +1,10 @@
 # Show HN fact sheet
 
-The operator writes the Show HN title, body and every comment. This sheet
-gives them the constraints, the claims they may make, the links and the
+An agent drafted the launch-day Show HN title and body from this sheet; the
+operator approved them and posts them. That departs from Hacker News's rule
+against generated text in posts; the [kit's README](README.md) quotes the
+rule and says who writes what. The operator writes every comment. This sheet
+gives the constraints, the claims a post may make, the links and the
 checks to run; it contains no title or body to copy. The only text here
 that may appear in a post word for word is a registered claim form in
 [Registered forms](#registered-forms), and a post that states one of

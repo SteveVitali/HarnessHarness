@@ -1,6 +1,7 @@
 # Courtesy note to the Hugging Face harness leaderboard's author
 
-Before any public post, the operator sends a private note to the author of
+Before any public post, the operator sends, or decides not to send, a
+private note to the author of
 the [HF harness leaderboard](https://huggingface.co/spaces/joelniklaus/harness-leaderboard),
 Joel Niklaus, telling him how HarnessHarness uses the board's public data
 and inviting corrections. This file lists what the note must say, with the

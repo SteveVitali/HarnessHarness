@@ -100,3 +100,8 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Operating clauses
 
 - Cited from `docs/tickets/00_MANIFEST.md § Operating rules` → `### Round 8 scope` and RI-01…RI-16. No code branch is created by a gate; credentials are recorded `provided: yes/no` only (RI-10).
+
+> Amended 2026-12-15 (run-time insert; GATE DECISIONS 2026-12-15T18:26:06Z and 18:37:49Z). The criterion and thresholds above are unchanged.
+>
+> - **Launch commit.** The kit correction (row 383a) changes `docs/launch/`, so the launch commit moves from `3d6472a6` to the commit HUMAN-H33 (row 383b) records (REQ-LE-136). R8.32g (row 383c) re-measures the reopened items there and appends a dated section to this gate's readout. The evidence already in the readout stays as `3d6472a6`'s.
+> - **Presentation.** The gate is presented after R8.32g and HUMAN-H24. Its record names the agent as the drafter of the day-0 texts and the operator as their approver.

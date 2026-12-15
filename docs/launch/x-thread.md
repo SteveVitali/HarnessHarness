@@ -1,9 +1,11 @@
 # X thread skeleton
 
-This is the plan of the operator's X thread, not its text. Each slot names
-what its post is for, which claims it may carry, the registered sentence
-to quote if it states a result, and the one site chart it attaches. The
-operator writes every post; no slot holds a sentence to paste.
+This is the plan of the operator's launch-day X thread, not its text. Each
+slot names what its post is for, which claims it may carry, the registered
+sentence to quote if it states a result, and the one site chart it attaches.
+An agent drafted the thread from this plan; the operator approved it and
+posts it ([who writes the posts](README.md)). No slot holds a sentence to
+paste.
 
 ## Constraints
 
@@ -37,7 +39,9 @@ operator writes every post; no slot holds a sentence to paste.
 Slots are numbered S1 to S9 in posting order. The image column names the
 slot's entry (its `slot` number) in the
 [kit image record](../build/reports/launch/2026-12-09-kit-images.json):
-page URL, selector, commit, deploy record, sha256 and alt text.
+page URL, selector, commit, deploy record, sha256 and alt text. That record
+is the first capture, of 2026-12-09; the record of the images to post (see
+[Images](#images)) has the same slots, pages and alt texts.
 
 | Slot | Purpose | Claims | Registered sentence | Site chart | Image record |
 |---|---|---|---|---|---|
@@ -72,5 +76,6 @@ python3 scripts/launch/kit-images.py capture --deploy-verify docs/build/reports/
 python3 scripts/launch/kit-images.py check docs/build/reports/launch/<kit image record> --png-dir <dir>
 ```
 
-If the site is deployed again before the posts, verify the new deployment,
-capture again, and record the new image record here.
+The images to post are those of the record the launch-gate readout cites,
+captured from the deployment of the launch commit. A later deployment needs
+no new record while its charts are unchanged.
