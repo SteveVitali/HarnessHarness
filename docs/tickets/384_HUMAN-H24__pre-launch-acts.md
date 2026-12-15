@@ -37,8 +37,8 @@ Requirement rows this row's readout discharges (verbatim from the spec body):
 ## Checklist
 
 - [ ] (1) One human cold reader outside the project reads the two URLs and answers questions 1–5; recorded `human-completed` (Q-L49), anonymised, consent recorded yes/no; informational under L-5 (RV-15, per Q-L70). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] (2) The courtesy note sent privately ≥ 72 h before the planned posting time, or declined (Q-L65). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] (3) The optional TB-maintainers FYI sent or not (Q-L54; REQ-LE-109). <!-- tick with `date -u +%F` + readout pointer -->
+- [x] (2) The courtesy note sent privately ≥ 72 h before the planned posting time, or declined (Q-L65). — 2026-12-15 (declined / not sent; operator 2026-12-15T17:08:04Z) · [readout](../build/readouts/HUMAN-H24.md) <!-- tick with `date -u +%F` + readout pointer -->
+- [x] (3) The optional TB-maintainers FYI sent or not (Q-L54; REQ-LE-109). — 2026-12-15 (declined / not sent; operator 2026-12-15T17:08:04Z) · [readout](../build/readouts/HUMAN-H24.md) <!-- tick with `date -u +%F` + readout pointer -->
 - [ ] (4) Write the day-0 HN title/body and X thread from the fact sheet and the `x-thread.md` skeleton; run `bash scripts/check-claims-trace.sh --surface <file>` on each (operator-run; agents never edit the text); the trace record committed by the operator or by R8.32's resumed readout as L-11 evidence (RV-01, per Q-L73). <!-- tick with `date -u +%F` + readout pointer -->
 
 **Decomposition note (not spec text; split review SR-17):** "R8.32's resumed readout" is a coordinator act — before GATE-G45 is presented, the coordinator appends this row's evidence pointers (L-5 human sub-item, L-11, L-14) to the GATE-G45 readout in R8.32's labelled agent-drafted block (BM-GATE-08) and commits the operator-supplied trace records; agents never edit the operator's texts.

@@ -31,3 +31,13 @@ HUMAN-H24 (pre-launch operator acts) is triggered: R8.32's GATE-G45 readout was 
 <!-- agent-drafted:end -->
 
 ## Act records   <!-- appended per act as reported; nothing above is edited or deleted -->
+
+<!-- agent-drafted:begin sha256=5370f8407cba3a702dc6edf55d8fb3fb0a55372ad38af1016c2715c1715b52f5 -->
+Acts 1–3 reported by the operator in the Claude Code orchestrator session's structured-question dialog, received 2026-12-15T17:08:04Z. GATE DECISIONS rows carry the same time.
+
+- **(1) Human cold reader: not run.** Operator verbatim: "Waive it at GATE-G45". No session is held. L-5's human sub-item goes to GATE-G45, where a waiver needs the operator's verbatim words. It stays listed as waived and is never reported as passed. This record is not the waiver.
+- **(2) Courtesy note: declined.** Operator verbatim: "Decline to send". The note is not sent. L-14 goes to GATE-G45 as declined, waivable only in the operator's verbatim words there.
+- **(3) Optional Terminal-Bench maintainers FYI: not sent.** Operator verbatim: "Don't send". REQ-LE-109 is discharged by the recorded decision not to send.
+- **(4) Day-0 texts traced: pending.** Operator verbatim: "I write and trace myself". The operator writes the HN title and body and the X thread and runs `bash scripts/check-claims-trace.sh` on them. The coordinator records the verdict and commits the trace record the operator names. Agents never write, edit or trace the texts.
+- **Readout state:** `Status:` stays PENDING until act 4 is reported. That act is L-11's blocking audit.
+<!-- agent-drafted:end -->
