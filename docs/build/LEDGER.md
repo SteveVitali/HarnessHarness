@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T18:26:06Z
+updatedAt:       2026-12-15T18:30:28Z
 ```
 
 ## OPEN FINDINGS
@@ -558,6 +558,9 @@ updatedAt:       2026-12-15T18:26:06Z
 | 2026-12-15T18:26:06Z | GATE-G45 L-14 | The courtesy note was declined at HUMAN-H24 act 2 (operator 2026-12-15T17:08:04Z); L-14 is waivable in verbatim words (REQ-LE-135) | decision | "I waive L-14; the courtesy note is declined (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:26:06Z) | **decision** — L-14 is waived with the note declined; it stays listed as waived and is never reported as passed | decision |
 | 2026-12-15T18:26:06Z | GATE-G45 L-13 GH-7 | Every GitHub settings act ran except GH-7 (deleteBranchOnMerge), not_run by Q-L52 pending verification against the chain-merge tooling | decision | "I decline GH-7 for launch; it stays off (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:26:06Z) | **decision** — GH-7 is declined for launch and the setting stays off; CAP8.2 keeps the later verification; with it L-13 is done or declined per act | decision |
 | 2026-12-15T18:26:06Z | GATE-G45 blocking items L-1 to L-9, L-12 and L-15 | Evidence at launch commit 3d6472a6 in docs/build/readouts/GATE-G45.md; disclosed in the question: L-5 carried on byte identity, three L-7 checks failed once and passed on re-run, cargo-deny skipped locally and green in CI, L-11 excluded until the day-0 texts are traced | decision | "Accept all eleven as evidenced (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:26:06Z) | **decision** — L-1, L-2, L-3, L-4, L-5 (agent leg), L-6, L-7, L-8, L-9, L-12 and L-15 are each accepted as evidenced at 3d6472a6; a later public-surface change reopens the affected items (REQ-LE-136); this is not the gate signature and GATE-G45 stays PENDING | decision |
+| 2026-12-15T18:30:28Z | GATE-G45 L-10 | The spec D7.3 nine-item human checklist (REQ-LC-250); evidence sheet docs/build/reports/launch/2026-12-15-l10-review-sheet.md; two notes disclosed: the reproduce guide ran on a clean macOS clone and no Linux run was found, and the README hero has a small text overflow | decision | "I reviewed all nine and sign L-10 with both notes" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:30:28Z) | **decision** — L-10 is completed and signed by the operator with both notes; the coordinator carries the checklist and these words into the GATE-G45 readout at signing; item 5 is recorded with its gap, not as a full pass on Linux | decision |
+| 2026-12-15T18:30:28Z | README hero overflow | In docs/assets/hero-light.svg and hero-dark.svg the caption "append-only, hash-chained" runs slightly past the Run ledger box; a fix changes the README first screen and reopens L-5 and the launch commit (REQ-LE-127, REQ-LE-136) | decision | "Leave it; fix after launch (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:30:28Z) | **decision** — the hero ships as is and is fixed after launch; logged as DF-R8.32-1; it blocks no stated launch claim | decision |
+| 2026-12-15T18:30:28Z | GATE-G45 residual risks | The seven residual risks in docs/build/readouts/GATE-G45.md, each named in the question | decision | "I acknowledge all seven as listed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T18:30:28Z) | **decision** — all seven are acknowledged as listed and stay in the readout; this is not the gate signature | decision |
 
 ## RETURN PASS
 
@@ -2076,3 +2079,5 @@ updatedAt:       2026-12-15T18:26:06Z
 - 2026-12-15T17:08:04Z — HUMAN-H24 acts 1–3 recorded (operator 2026-12-15T17:08:04Z): human cold reader not run, to be waived at GATE-G45; courtesy note declined; TB FYI not sent. Act 4 (day-0 texts, operator-written and operator-traced) pending; HUMAN-H24 stays PENDING.
 
 - 2026-12-15T18:26:06Z — GATE-G45 item decisions taken ahead of presentation (operator 2026-12-15T18:26:06Z): L-5 human sub-item waived, L-14 waived, GH-7 declined, L-1 to L-9, L-12 and L-15 accepted as evidenced at 3d6472a6. Open: L-10, the residual risks, L-11 (HUMAN-H24 act 4) and the signature. GATE-G45 stays PENDING.
+
+- 2026-12-15T18:30:28Z — GATE-G45: L-10 signed by the operator with two notes, the seven residual risks acknowledged, the README hero overflow left for after launch (DF-R8.32-1 minted, non-blocking; the L-12 list grows from thirteen rows to fourteen). Open before the signature: L-11 only (HUMAN-H24 act 4, the operator day-0 texts and their trace). GATE-G45 stays PENDING.
