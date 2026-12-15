@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T05:28:39Z
+updatedAt:       2026-12-15T06:14:56Z
 ```
 
 ## OPEN FINDINGS
@@ -541,6 +541,7 @@ updatedAt:       2026-12-15T05:28:39Z
 | 2026-12-14T19:06:09Z | R8.31d planning-record synthetic value | Line 103 of docs/build/planning/2026-12-14_R8.31d-insert-review.md (insert 213eb94c) quotes the 26-character synthetic hf_ test value seeded by scripts/check-hf-upload.sh; it has the real token shape the tightened rule keeps catching, so AC-5's scan over files added since v0.2.0 cannot exit 0; the contract forbids each workaround without operator words | decision | "Correct the record in R8.31d (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T19:06:09Z) | **decision** — R8.31d replaces the quoted value on line 103 with a token-free description, appends a dated correction note naming 213eb94c and line 103, and records it in the ADR; no registry row, no scan-scope change; the R8.31d pre-authorization of 2026-12-14T18:45:36Z stands | decision |
 | 2026-12-14T19:20:48Z | R8.31d size overflow | R8.31d measured 680 changed source and test lines (659 insertions, 21 deletions; 309 in the differential test) against the contract's size S budget of 600, after deliverable 4 | decision | "Accept 680 lines (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-14T19:20:48Z) | **decision** — R8.31d stays one row at about 680 lines; the ADR and the PR record the overflow; no split, no test trimming | decision |
 | 2026-12-15T04:26:35Z | R8.31d AC-6 full check-removability.sh start | Free disk 25 GiB with Episteme Bazel tests running; the coordinator and the factory poller had set a 30 GiB start line for this 13–15 GiB run | decision | "Run now, normal build" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T04:26:35Z) | **decision** — the operator overrides the 30 GiB start line for R8.31d's one full check-removability.sh run; standard build settings; the 60 s guard that stops under 15 GiB stays; build output deleted by exact path after; a guard stop is recorded as not run, never a pass | decision |
+| 2026-12-15T06:14:48Z | R8.31d PR #493 merge | R8.31d closed (BUILD_INDEX 382g); PR #493 head 65ec68362df918e62a4f39f53baf287f67a7e3e8 open and mergeable, CI run 49471539885 green on all four jobs; full check-removability.sh attempt 2 rc 0; local ci.yml replay waived by the coordinator (PR CI on code-identical 2fd405a2), recorded as not run | decision | "Merge #493 via poller (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T06:14:48Z) | **decision** — exact-head merge request for 65ec6836 (merge commit) sent to the factory poller; the merge gives HUMAN-H32's launch-commit candidate, absorbing 43c65d5b (#492) | decision |
 
 ## RETURN PASS
 
