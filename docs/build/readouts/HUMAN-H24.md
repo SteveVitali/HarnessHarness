@@ -1,0 +1,33 @@
+# HUMAN-H24 readout — pre-launch operator acts (human cold reader, courtesy note, optional TB FYI, day-0 texts traced)
+Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+
+> An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
+> approval.
+
+## Criterion (verbatim)
+
+From the spec, §7.3.2, the HUMAN-H24 row (contract `docs/tickets/384_HUMAN-H24__pre-launch-acts.md`):
+
+> | **HUMAN-H24** (pre-launch operator acts) | operator | R8.32's readout drafted | (1) one human cold reader outside the project read the two URLs and answered questions 1–5, recorded `human-completed` (Q-L49); (2) the courtesy note sent privately ≥ 72 h before the planned posting time, or declined (Q-L65); (3) the optional TB-maintainers FYI sent or not (Q-L54; REQ-LE-109); (4) the operator writes the day-0 HN title/body and X thread from the fact sheet and the `x-thread.md` skeleton and runs `bash scripts/check-claims-trace.sh --surface <file>` on each (operator-run; agents never edit the text), and the trace record is committed by the operator or by R8.32's resumed readout as L-11 evidence (RV-01, per Q-L73). The human reader's record is anonymised with consent recorded yes/no and is informational under L-5 (RV-15, per Q-L70) | GATE-G45 items L-5 (human sub-item), L-11 and L-14 |
+
+## Evidence (per item: source, `date -u` of the read, layer reached)
+- Trigger: GATE-G45 readout drafted `Status: PENDING` (R8.32 close, PR #494 head `9774f34d`, merged as `91549f47`) — `docs/build/readouts/GATE-G45.md`, `gh pr view 494` — read 2026-12-15T12:11:42Z — layer: verified
+- (1) human cold reader — pending: operator act
+- (2) courtesy note — pending: operator act, by 2026-12-20T15:00Z
+- (3) optional TB-maintainers FYI — pending: operator act
+- (4) day-0 texts traced — pending: operator act
+
+<!-- agent-drafted:begin sha256=4d390853200cf43178bd29c5c069b47f705254da27e75f60d46c3ca96d306bab -->
+HUMAN-H24 (pre-launch operator acts) is triggered: R8.32's GATE-G45 readout was drafted PENDING at `9774f34d`, and PR #494 was merged by the factory poller as `91549f47b45e3fb76ac03e8950e0fd0c243b2ef3` at 2026-12-15T12:09:55Z. The trigger date is 2026-12-15 (`date -u +%F`). The launch commit stays `3d6472a6` (operator 2026-12-15T12:09:22Z).
+
+- **Plan (operator 2026-12-15T12:09:22Z, a plan and not a posting authorization):** posting is planned for Tuesday 2026-12-23 at about 15:00 UTC. The courtesy note is therefore sent, or declined, by 2026-12-20T15:00Z (Q-L65, at least 72 h before posting). Posting precedes 2026-12-25T21:29:30Z (ADR-0492) and begins only after GATE-G45 reads PASSED.
+- **The four acts and what each records:**
+  - (1) One human cold reader outside the project reads the two URLs and answers questions 1–5. The record is anonymised, carries consent yes/no, and is marked `human-completed`. It is informational under L-5 and never the agent pass.
+  - (2) The courtesy note to the HF harness leaderboard's author, sent per `docs/launch/courtesy-note.md` (kit sha256 `94c1512ad44f…`). Only its date and channel are recorded, or that it was declined.
+  - (3) The optional Terminal-Bench maintainers FYI: sent (date, channel) or not sent.
+  - (4) The operator's own day-0 HN title and body and X thread, written from `docs/launch/hn-brief.md` and `docs/launch/x-thread.md` and traced by the operator with `bash scripts/check-claims-trace.sh --surface …`. The trace record is committed as L-11 evidence. Agents never write or edit the texts.
+- **Operator packet:** pointers and checklist only, assembled by the coordinator from committed files (operator ruling 2026-12-15T12:09:22Z). It is kept outside the repository.
+- **How the record grows:** each act is appended below as its own agent-drafted block with its own sha256 when the operator reports it. Nothing above is edited. This readout's `Status:` leaves PENDING only for DONE or DECLINED, never PARTIAL (REQ-LH-006).
+<!-- agent-drafted:end -->
+
+## Act records   <!-- appended per act as reported; nothing above is edited or deleted -->
