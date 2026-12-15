@@ -323,7 +323,14 @@ The labelled block below is left empty by R8.32. Before presentation the coordin
 - the L-11 operator-text trace records;
 - the L-14 courtesy-note send (date and channel).
 
-<!-- agent-drafted:begin sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 -->
+<!-- agent-drafted:begin sha256=11ad49164c0e8e06b6fc94076a3c11e00a7666d2c115c790a99a1e1caba1289b -->
+HUMAN-H24 is DONE (operator 2026-12-15T23:29:26Z): [`docs/build/readouts/HUMAN-H24.md`](HUMAN-H24.md). Pointers for the items it feeds:
+
+- **L-5, human sub-item: not run, waived** (operator 2026-12-15T18:26:06Z, "I waive the human cold reader for GATE-G45 (Recommended)"). There is no `human-completed` record.
+- **L-11, text audit:** the trace with the three day-0 texts passes at `167e1fd5`, record `docs/build/reports/launch/2026-12-15-claims-trace-day0-167e1fd5.json`, sha256 `c7a9474f175e295078410cc8e8f4adf3c76b79c5b800e460f7d4cb6a972ec5c9`. The texts are agent-drafted and operator-approved, not operator-authored.
+- **L-11, first X post: no image** (operator 2026-12-15T23:29:26Z, "No image on post 1 (Recommended)"). 13 of the 32 table cells in the assigned image read "undefined — (no site input)". This is an exception to `docs/launch/x-thread.md`, which gives every post one image. Posts 2 to 9 keep theirs.
+- **L-14: the courtesy note was declined and not sent; waived** (operator 2026-12-15T18:26:06Z, "I waive L-14; the courtesy note is declined (Recommended)").
+- **`main` after the re-measurement:** PR #496 merged as `cfec83de2d4c3113cd4e876f8f1266604e2a9741` at 2026-12-15T23:19:11Z. It changes only files under `docs/build/`, `docs/tickets/` and `docs/adr/`, so the launch commit stays `167e1fd5` (REQ-LH-029). The merge redeployed the site (Pages run 49672518788, success), so the live site now prints source commit `cfec83de2d4c`.
 <!-- agent-drafted:end -->
 
 ## Decisions requested (each separate; none is pre-answered)
