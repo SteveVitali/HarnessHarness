@@ -33,8 +33,8 @@ HUMAN-H31 met that exit cell at `09e64b2c`. R8.32's fourth attempt then found L-
 
 ## Checklist
 
-- [ ] Merge the stack through R8.31d into `main` with merge commits (`mergePolicy: OPERATOR`; the merge poller may carry it on the operator's words). `main` already holds `43c65d5b` (#492), so the new head contains both.
-- [ ] Record the launch-commit candidate SHA (the new `main` head) and the Pages run that deployed that SHA, with its conclusion. If the push-triggered run fails, record it as failed and not counted. A `workflow_dispatch` run of the pages workflow on `main` at that SHA, on the operator's words, may stand in for it, as at HUMAN-H29 (GATE DECISIONS 2026-12-10T16:57:06Z).
+- [x] Merge the stack through R8.31d into `main` with merge commits (`mergePolicy: OPERATOR`; the merge poller may carry it on the operator's words). `main` already holds `43c65d5b` (#492), so the new head contains both. — 2026-12-15 · [readout](../build/readouts/HUMAN-H32.md)
+- [x] Record the launch-commit candidate SHA (the new `main` head) and the Pages run that deployed that SHA, with its conclusion. If the push-triggered run fails, record it as failed and not counted. A `workflow_dispatch` run of the pages workflow on `main` at that SHA, on the operator's words, may stand in for it, as at HUMAN-H29 (GATE DECISIONS 2026-12-10T16:57:06Z). — 2026-12-15 · [readout](../build/readouts/HUMAN-H32.md)
 
 ## Exit criterion
 
