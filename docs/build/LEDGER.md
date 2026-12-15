@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32f
-lastCompleted:   R8.32
+nextTicket: HUMAN-H33
+lastCompleted:   R8.32f
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T19:00:59Z
+updatedAt:       2026-12-15T19:48:16Z
 ```
 
 ## OPEN FINDINGS
@@ -2093,3 +2093,5 @@ updatedAt:       2026-12-15T19:00:59Z
 - 2026-12-15T18:37:49Z — HUMAN-H24 act 4: the day-0 texts were drafted by the coordinator at the operator's request (2026-12-15T18:33:16Z), traced pass (record docs/build/reports/launch/2026-12-15-claims-trace-day0-75beb447.json) and approved as drafted (2026-12-15T18:37:49Z). The kit's authorship lines must be corrected before GATE-G45; that insert is to be planned. HUMAN-H24 and GATE-G45 stay PENDING.
 
 - 2026-12-15T18:48:27Z — R8.32f, HUMAN-H33 and R8.32g inserted — branch claude/harnessharness-h24 (head 6f7fade3 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator rulings of 2026-12-15T18:33:16Z and 18:37:49Z; planning only · row 383a R8.32f: the launch kit's authorship sentences corrected (agent-drafted, operator-approved day-0 texts; the operator posts them), with an ADR for the departure from REQ-LE-102/104 · row 383b HUMAN-H33: merge checkpoint 2f, the new launch commit · row 383c R8.32g: the reopened GATE-G45 items re-measured there and appended to the PENDING readout · dated notes on contracts 384 and 385 · planning record docs/build/planning/2026-12-15_R8.32f-insert-review.md · open: Q1 (L-7 battery), Q2 (carries), Q3 (Hacker News guideline), Q4 (kit images), Q5 (courtesy-note sentence) and the R8.32f dispatch answer · nextTicket HUMAN-H24 → R8.32f; chainTip unchanged; HUMAN-H24 and GATE-G45 stay PENDING; no gate decision changed; nothing dispatched.
+
+- 2026-12-15T19:48:16Z — R8.32f done — claude/harnessharness-r8.32f · PR #495 (carries every commit since 9774f34d: coordinator 2d713dcb, 7740dd00, 592d85c4, 75beb447, 6f7fade3, f93f5848, e794451f) · base e794451f · content 9bdc33cc, records 00eba528 · launch kit authorship corrected (README, hn-brief, x-thread): an agent drafted the day-0 HN title, HN body and X thread, the operator approved and posts them; both live Hacker News rules quoted and the departure stated; image recapture rule replaced (Q4 = A); courtesy-note sentence (Q5 = A); ADR-0496 · **Verify:** check-kit 0 findings; claims trace --head at 9bdc33cc pass (256 numerals, 25 surfaces); reader-docs, mode-map and the four doc-surface checkers both modes, living docs, register, triggers green; validators 0 violations; fresh-context review PASS (8 findings, 4 acted on, 4 left with reasons); no cargo and no local ci.yml replay · **Deferrals:** none opened, none closed · **Deviations:** none · chainTip claude/harnessharness-r8.32f · next → HUMAN-H33 · ci: pass #495@00eba52 (cargo-deny (licenses · advisories · bans · sources) 49625562769; gitleaks (full history + PR diff) 49625562769; build · test · fmt · drift (ubuntu-latest) 49625562769; build · test · fmt · drift (macos-latest) 49625562769) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
