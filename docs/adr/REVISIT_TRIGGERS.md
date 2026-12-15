@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_279 ADRs: 227 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_280 ADRs: 228 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -263,6 +263,7 @@ _279 ADRs: 227 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0493 | Reopen this ADR in any of these cases: - The operator rules on either finding. - `check-removability.sh` gains a facade carve-out, or the facade drops an edge. - The `hf_token` pattern or its boundary changes. - A later attempt finds the carried round-2 cold-reader record no longer matches the README or the normalised site home. - GATE-G45 is presented after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end). |
 | ADR-0494 | Reopen this ADR in any of these cases: - The facade `hharness` gains or drops an edge into a guarded tier, or a C4 edge stops being optional. - `check-removability.sh` gains a new consumer leg or guarded crate, or the full script is wired into CI. - Hugging Face documents a token length, alphabet or refresh-token spelling, or a token spelling outside branches (a)–(c) is seen. - The `hf_token` row, its boundary or `BodyShape` changes, or another row adopts a body shape. - The next `hharness-secrets` release is cut (the 0.3.0 bump). |
 | ADR-0495 | Reopen this ADR in any of these cases: - The operator dispositions GATE-G45, or rules on any item it names. - `main` moves past `3d6472a6` with a change to a public surface, release inputs or a documented command before posting. - DF-R8.30-1 or DF-R8.29-1 fails in CI, or its hardening row lands. - GATE-G45 is presented after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end). |
+| ADR-0496 | Reopen this ADR in any of these cases: - An agent drafts any further post or reply. - One of the three texts changes in anything other than the write-up link. |
 
 ## Fired-and-answered triggers (BL-48)
 

@@ -1,12 +1,24 @@
 # Launch kit
 
 This directory holds what the operator needs to announce HarnessHarness:
-facts, constraints, links and checklists. It holds no post. The operator
-writes every Hacker News and X post and every reply, in their own words,
-from these files; no agent writes, schedules or sends a post on any
-channel. Hacker News asks for this in its guidelines ("Please don't post
-generated text or AI-edited text"), and the launch rulings ask the same of
-every channel.
+facts, constraints, links and checklists. It holds no post.
+
+**Who writes the posts.** An agent drafted the launch-day Show HN title and
+body and the launch-day X thread from these files, at the operator's
+request. The operator approved the three texts as drafted on 2026-12-15 and
+posts them. The operator writes every other post, and every reply, in their
+own words. No agent posts, schedules or sends anything on any channel.
+
+Hacker News asks for something else. Its
+[guidelines](https://news.ycombinator.com/newsguidelines.html) say of posts:
+"Please don't put generated text in HN posts. Write your text yourself—HN is
+for sharing between humans." Of comments they say: "Don't post generated
+text or AI-edited text." The drafted title and body depart from the rule for
+posts. The operator kept them after reading that rule, and accepted that the
+post may be flagged or removed, or the account penalised. The launch rulings
+had asked the operator to write every post and had barred agents from drafting
+one; a later ruling changed that for these three texts only
+([ADR-0496](../adr/ADR-0496-day-0-post-texts-agent-drafted-operator-approved.md)).
 
 ## Files
 
@@ -31,8 +43,10 @@ it was.
   (`bash scripts/check-claims-trace.sh`): a number must be bound to a row
   of the [claims register](../../scripts/claims/register.json), quoted in
   its registered form and carry its caveat, and the kit's lexicon is the
-  strictest of any surface. The operator runs the same trace over their own
-  texts before posting, for example
+  strictest of any surface. An agent ran the same trace over the three
+  drafted texts. The operator or an agent runs it again within `24` hours
+  before posting. A text that changes is traced again and needs the
+  operator's approval again. For example:
   `bash scripts/check-claims-trace.sh --surface hn-title=title.txt --surface hn-body=body.txt --surface x=thread.txt`
   (X posts separated by lines holding only `---`).
 - **Structure.** `bash scripts/launch/check-kit.sh` checks that the files
@@ -44,8 +58,10 @@ it was.
 - **Images.** The thread's images are element captures of the deployed,
   verified [results site](https://stevevitali.github.io/HarnessHarness/),
   recorded by `python3 scripts/launch/kit-images.py capture` with each
-  image's page, selector, commit, deploy record, sha256 and alt text in
-  [the kit image record](../build/reports/launch/2026-12-09-kit-images.json).
+  image's page, selector, commit, deploy record, sha256 and alt text. The
+  images to post are those of the record the launch-gate readout cites,
+  captured at the launch commit; the first capture is
+  [the kit image record of 2026-12-09](../build/reports/launch/2026-12-09-kit-images.json).
   The PNGs are not committed: `kit-images.py capture` makes them again,
   and `kit-images.py check` confirms that a new capture of the same
   deployment has the same sha256.
