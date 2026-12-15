@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.32
-lastCompleted:   HUMAN-H32
+nextTicket: HUMAN-H24
+lastCompleted:   R8.32
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T06:44:21Z
+updatedAt:       2026-12-15T11:10:37Z
 ```
 
 ## OPEN FINDINGS
@@ -2056,3 +2056,5 @@ updatedAt:       2026-12-15T06:44:21Z
 - 2026-12-15T05:28:39Z — R8.31d done — claude/harnessharness-r8.31d · PR #493 (carries every commit since 19483a98: coordinator af3d9b15, 216719c8, 1dac6442, 85066166, 265aa3e3, bc72abdc, 92f10997, 4d8382e0, 4da4bd06, cf739b6e, 960a1f9d; R8.32 attempt-4 records f1e80b26, 782bde73, ad71cd41, 6ac88c8d, 78062da2, 0cb03f40; insert 213eb94c) · base 4d8382e0 · code b13a2f87, planning correction 3572bb29, records 7c77b252 to 47fb928b · check-removability.sh facade carve-out (the ten hharness edges, name and manifest path, C4 only while optional, stale entries fail, --edges-only) with a 20-case self-test and one gated CI step (Q1); hf_token real token shape (BodyShape::HfToken) with the census mirror in lockstep; planning record l.103 corrected (ruling 2026-12-14T19:06:09Z); ADR-0494 · **Verify:** r8_31d 7 fail at base, 7 pass; differential 45,120 strings, 0 gained; cargo test -p hharness-secrets 88 passed; clippy rc 0; fmt rc 0; corpus diff 296 to 6 hits, 0 files gaining; review leg no counterexample; AC-5 scan rc 0; check-removability.sh attempt 2 rc 0 (every leg green; attempt 1 failed on the scratch TMPDIR socket-path length); normalized site builds byte-identical; check-site both profiles, doc checkers both modes, validators green; local ci.yml replay waived by the coordinator, not run · **Deferrals:** none opened, none closed · **Deviations:** two disk-rule process notes (cargo test started at 16 GiB; a replay self-test built a binary at 15 to 16 GiB, stopped); size 680 by ruling 2026-12-14T19:20:48Z; AC-6 start override 2026-12-15T04:26:35Z · chainTip claude/harnessharness-r8.31d · next → HUMAN-H32 · ci: pass #493@47fb928 (cargo-deny (licenses · advisories · bans · sources) 49465963869; build · test · fmt · drift (macos-latest) 49465963869; gitleaks (full history + PR diff) 49465963869; build · test · fmt · drift (ubuntu-latest) 49465963869) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-15T06:18:23Z · **HUMAN-H32 DONE** (merge checkpoint 2e). Operator 2026-12-15T06:17:52Z: "Confirm H32 done (Recommended)"; agent-drafted block 8ed469b92dbb confirmed. #493 merged by the poller as 3d6472a6 at head 65ec6836 (2026-12-15T06:15:51Z), absorbing #492 (43c65d5b); launch-commit candidate 3d6472a67527f756e2babd10a69bc505d18bc981; Pages push run 49477777265 success; README unchanged against 5c686543. Readout docs/build/readouts/HUMAN-H32.md Status DONE. L-5 round 2 carries only on the byte check; R8.32 attempt 5 pre-authorized with a fresh S-8 run 5 (2026-12-15T06:17:52Z); chainTip → claude/harnessharness-r8.32e.
+
+- 2026-12-15T11:10:37Z — R8.32 done (fifth attempt) — claude/harnessharness-r8.32e · PR #494 (carries 8880e51b, 84e5ca60 and 0d3d0668 since 65ec6836, coordinator 8112979e; attempt-5 records 6c27d554, 82bdf990, d7b6b705) · base 65ec6836 · launch commit 3d6472a6 (HUMAN-H32) · every GATE-G45 item measured at 3d6472a6: deploy verified (96 files), S-8 run 5 green, claims trace pass (256 numerals, 25 surfaces), mirror gitleaks rc 0, release re-read pass, L-5 round 2 carried on byte identity (ruling 2026-12-15T06:17:52Z), L-6 no documented command changed; battery 2026-12-15T06:57:27Z to 10:11:01Z one clean clone, 66 entries, 62 ran, every command passes in its final attempt, 3 failed attempts kept (22/1 DF-R8.30-1 under load, 42/1 RUNNER_OS unset in the replay, B02 clone artefact), 00 skipped(tool-absent), 03, 41, B06 n/a; GATE-G45 readout drafted PENDING (agent block 2da2ecf9f684); ADR-0495 · **Verify:** Test attempt 2 4,940 passed, 0 failed, 47 ignored; hh-secret-scan over 155 new text files rc 0; B15 check-removability rc 0; B17 clippy rc 0; CI run 49477777019 four required jobs green; docs checkers and validators green · **Deferrals:** none opened, none closed; DF-R8.30-1 dated OPEN note · **Deviations:** battery start at 20 GiB by override (2026-12-15T06:44:12Z); one incremental trim 4.83 GiB; runner switch after 22/1 with CARGO_INCREMENTAL=0; 20.51 GiB freed after · chainTip claude/harnessharness-r8.32e · next → HUMAN-H24 · ci: pass #494@e7fc953 (build · test · fmt · drift (macos-latest) 49519636408; cargo-deny (licenses · advisories · bans · sources) 49519636408; gitleaks (full history + PR diff) 49519636408; build · test · fmt · drift (ubuntu-latest) 49519636408) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
