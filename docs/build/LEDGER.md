@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.31d
-lastCompleted:   HUMAN-H31
+nextTicket: HUMAN-H32
+lastCompleted:   R8.31d
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T04:26:46Z
+updatedAt:       2026-12-15T05:28:39Z
 ```
 
 ## OPEN FINDINGS
@@ -2047,3 +2047,5 @@ updatedAt:       2026-12-15T04:26:46Z
 - 2026-12-14T18:08:33Z — R8.31d and HUMAN-H32 inserted — branch claude/harnessharness-r8.32d (head 92f10997 before this commit) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03) under the operator rulings of 2026-12-14T17:52:44Z (Carve-out in an insert row; Tighten the pattern, same row; Plan the insert; all Recommended; planning only) · row 382g R8.31d: REQ-XC-101's facade carve-out in check-removability.sh (exactly the ten facade edges, keyed on name and manifest path; C4 edges only while optional; stale entries fail; --edges-only mode; a self-test proving every other crate's edge still fails; CI wiring proposed, Q1 pending) and a real token shape for hf_token (prefix, boundary, minimum and kept spans unchanged; no gained match; differential test, fixtures re-derived, corpus diff, independent review leg; hh-secrets tests unedited; census mirror in lockstep); acceptance: the scan over files added since v0.2.0 exits 0 and the full check-removability.sh passes, run only after the relayed 30 GiB confirmation (wait and ask, never skip) · row 382h HUMAN-H32: merge checkpoint 2e, absorbing main's 43c65d5b (#492) · proposed S (about 350–600 lines), CI full, $0, one read-only GET, owns no REQ-L id · planning record docs/build/planning/2026-12-14_R8.31d-insert-review.md (Phase-4 review revise: 0 blocker, 6 major, 9 minor, 6 nit, all dispositioned) · fourth dated note on contract 383 (attempt-5 scope, carries, battery disk rule, schedule risk) · open: Q1, Q2, Q3 and the R8.31d dispatch answer · blockedOn cleared; nextTicket R8.32 → R8.31d; chainTip unchanged; no gate decision changed; nothing dispatched.
 
 - 2026-12-14T18:45:54Z · Operator 2026-12-14T18:45:36Z: R8.31d Q1 edges-only check and self-test in CI, Q3 tenth facade edge admitted with the gap recorded, Q2 launch on 0.2.0 with the scanner residual risk; R8.31d pre-authorized (R8.31d only). chainTip → claude/harnessharness-r8.31d (carries R8.32 attempt 4's records, the rulings and the insert 213eb94c).
+
+- 2026-12-15T05:28:39Z — R8.31d done — claude/harnessharness-r8.31d · PR #493 (carries every commit since 19483a98: coordinator af3d9b15, 216719c8, 1dac6442, 85066166, 265aa3e3, bc72abdc, 92f10997, 4d8382e0, 4da4bd06, cf739b6e, 960a1f9d; R8.32 attempt-4 records f1e80b26, 782bde73, ad71cd41, 6ac88c8d, 78062da2, 0cb03f40; insert 213eb94c) · base 4d8382e0 · code b13a2f87, planning correction 3572bb29, records 7c77b252 to 47fb928b · check-removability.sh facade carve-out (the ten hharness edges, name and manifest path, C4 only while optional, stale entries fail, --edges-only) with a 20-case self-test and one gated CI step (Q1); hf_token real token shape (BodyShape::HfToken) with the census mirror in lockstep; planning record l.103 corrected (ruling 2026-12-14T19:06:09Z); ADR-0494 · **Verify:** r8_31d 7 fail at base, 7 pass; differential 45,120 strings, 0 gained; cargo test -p hharness-secrets 88 passed; clippy rc 0; fmt rc 0; corpus diff 296 to 6 hits, 0 files gaining; review leg no counterexample; AC-5 scan rc 0; check-removability.sh attempt 2 rc 0 (every leg green; attempt 1 failed on the scratch TMPDIR socket-path length); normalized site builds byte-identical; check-site both profiles, doc checkers both modes, validators green; local ci.yml replay waived by the coordinator, not run · **Deferrals:** none opened, none closed · **Deviations:** two disk-rule process notes (cargo test started at 16 GiB; a replay self-test built a binary at 15 to 16 GiB, stopped); size 680 by ruling 2026-12-14T19:20:48Z; AC-6 start override 2026-12-15T04:26:35Z · chainTip claude/harnessharness-r8.31d · next → HUMAN-H32 · ci: pass #493@47fb928 (cargo-deny (licenses · advisories · bans · sources) 49465963869; build · test · fmt · drift (macos-latest) 49465963869; gitleaks (full history + PR diff) 49465963869; build · test · fmt · drift (ubuntu-latest) 49465963869) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
