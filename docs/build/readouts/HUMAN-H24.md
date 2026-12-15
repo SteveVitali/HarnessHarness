@@ -41,3 +41,15 @@ Acts 1–3 reported by the operator in the Claude Code orchestrator session's st
 - **(4) Day-0 texts traced: pending.** Operator verbatim: "I write and trace myself". The operator writes the HN title and body and the X thread and runs `bash scripts/check-claims-trace.sh` on them. The coordinator records the verdict and commits the trace record the operator names. Agents never write, edit or trace the texts.
 - **Readout state:** `Status:` stays PENDING until act 4 is reported. That act is L-11's blocking audit.
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=c60d971ff3e538a82d4c55723f81069a7ec7806e14ec5864150aaa86daa9ecf6 -->
+Act 4 record. It supersedes the act 4 line of the block above; that line is kept as written.
+
+- **(4) Day-0 texts: drafted by the agent, traced, and approved by the operator. They were not written by the operator.** This departs from this row's criterion ("the operator writes the day-0 HN title/body and X thread", "agents never edit the text") and from REQ-LE-102 (Q-L67), on the operator's words.
+- **Operator words:** 2026-12-15T18:33:16Z, chat, verbatim: "you can write those text files for me and I approve. likewise you can run the trace, etc. just have me approve". 2026-12-15T18:37:49Z, structured-question dialog, verbatim: "Approve all three exactly as drafted".
+- **Disclosed before approval:** Hacker News's guidelines say "Don't post generated text or AI-edited text" (read live 2026-12-15), so the post could be flagged or removed, or the account penalised. `docs/launch/README.md` says no agent writes a post on any channel, so the kit must be corrected first. The operator accepted both.
+- **Texts (outside the repository until posted):** `title.txt` sha256 `25e5106ee67f2a48ea890cdfd3e7b17f989d2712e9841dd5e923fd3ea0e8133b`; `body.txt` sha256 `6c9589e59418524e83721898727b026256168a078fbb51c04481dc2fcaa94126`; `thread.txt` sha256 `c933ef128b93203df1afc7f38edb7230ae8dd8252c704e6fe27431c75eb40daf`. The title is 76 characters, the body 298 words, and the thread nine posts of at most 280 weighted characters.
+- **Trace (run by the coordinator):** verdict pass, 28 surfaces, 287 numerals, 0 findings, at `75beb447`. Record `docs/build/reports/launch/2026-12-15-claims-trace-day0-75beb447.json`, sha256 `e6911844ce61499339fd64dcb329782e8ef8c8d913ee794be03e52c1eb24f5eb`.
+- **Known limit:** X post 3 states no phase 2 figure. The registered short form with its two caveats and the disclosure link exceeds 280 weighted characters, so the post points to the chart and the phase 2 page.
+- **Still owed:** the kit's authorship correction, the trace repeated at the new launch commit, and a trace within 24 hours before posting (HUMAN-H25). The write-up link changes when the write-up is dated, so the body and thread are re-traced and re-approved then.
+<!-- agent-drafted:end -->
