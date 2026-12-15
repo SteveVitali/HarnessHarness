@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_276 ADRs: 224 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_278 ADRs: 226 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -260,6 +260,8 @@ _276 ADRs: 224 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0490 | Reopen this ADR in any of these cases: - R8.32's round 2 at the HUMAN-H30 launch commit fails L-5 on question 2, or on any of questions 6, 7, 8 or 10. - A round-2 session that reads README + home + one more page is void on budget. - `cmp.headline.none_separated@1` or `spend.total@1` changes. - The spend unit's publication record is withdrawn. |
 | ADR-0491 | Reopen this ADR in any of these cases: - The operator rules differently on RV-24, or the Agent tool gains a working-directory option. - A later round's session is void for a reason other than budget, or the void count reaches six. - The `web-fetch` agent type's offered tools change. - GATE-G45 is presented more than 14 days after the terms record's latest retrieval. |
 | ADR-0492 | Reopen this ADR in any of these cases: - `kit.css` l.8–10 (the chart text anchors) or the kit's `SIZE` or `MONO_ADVANCE` change. - A chart needs a note longer than two lines, or a wrapped note on a row whose values fell to the second line. - An S-8 review finds clipped chart text that `audit.text_overflow` did not flag. - Posting is planned after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end), or any terms entry's date wording or binding condition changes before posting. |
+| ADR-0493 | Reopen this ADR in any of these cases: - The operator rules on either finding. - `check-removability.sh` gains a facade carve-out, or the facade drops an edge. - The `hf_token` pattern or its boundary changes. - A later attempt finds the carried round-2 cold-reader record no longer matches the README or the normalised site home. - GATE-G45 is presented after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end). |
+| ADR-0494 | Reopen this ADR in any of these cases: - The facade `hharness` gains or drops an edge into a guarded tier, or a C4 edge stops being optional. - `check-removability.sh` gains a new consumer leg or guarded crate, or the full script is wired into CI. - Hugging Face documents a token length, alphabet or refresh-token spelling, or a token spelling outside branches (a)–(c) is seen. - The `hf_token` row, its boundary or `BodyShape` changes, or another row adopts a body shape. - The next `hharness-secrets` release is cut (the 0.3.0 bump). |
 
 ## Fired-and-answered triggers (BL-48)
 

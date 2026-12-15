@@ -130,7 +130,7 @@ pub use metrics::{
     registered_metrics, SECRET_VALUE_IN_ENVIRONMENT, SECRET_VALUE_IN_LEDGER,
     SECRET_VALUE_IN_MODEL_CONTEXT, SECRET_VALUE_IN_REPORT,
 };
-pub use patterns::{Boundary, SecretPattern, REGISTERED_PATTERNS};
+pub use patterns::{BodyShape, Boundary, SecretPattern, REGISTERED_PATTERNS};
 pub use redact::{
     detect, leak_scan, redact, Canary, DetectorKind, DetectorSet, Hit, Leak, RedactionTombstone,
     ScanTarget,

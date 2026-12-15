@@ -1,0 +1,1510 @@
+{
+ "schema": "hh-launch-battery/1",
+ "note": "record-local shape for REQ-LE-130's battery transcript (every command's rc and counts; skips with a reason); no validator exists. Same shape as 2026-12-11-battery-5c686543.json, which stays unchanged.",
+ "recorded_at": "2026-12-14T17:25:29Z",
+ "ticket": "R8.32",
+ "attempt": "fourth",
+ "requirement": "REQ-LE-130 (AC-6.4-6); L-7 of GATE-G45; the ci.yml replay of the dispatch brief",
+ "launch_commit": "09e64b2c96f24abdefdbfdc41937152982657586",
+ "where": "one git clone --shared of the build worktree, detached at the launch commit, refs pruned to refs/heads/main and refs/remotes/origin/main (both 09e64b2c), clean before every step; first window 2026-12-11T23:58:40Z-2026-12-12T00:28:20Z (every command that needs no cargo build), then the clone was kept unchanged while the battery waited for disk; second window 2026-12-14T16:58:33Z-17:24Z (the cargo battery, on the operator's go-ahead of 2026-12-14T16:56:18Z) in the same clone, still at 09e64b2c and clean",
+ "host": "macOS arm64 (Darwin 23.4.0), 12 cores; rustc 1.94.1 and cargo 1.94.1 (the rust-toolchain.toml pin; the MSRV step's +1.94 is the same toolchain); gitleaks 8.30.1; cargo-deny not installed",
+ "event": "push to main (the launch commit's own CI event): ${{ }} expressions substituted for push; fast-path mode full (step 07); matrix steps run when either leg runs them",
+ "env": "each step: its job and step env (CARGO_PROFILE_DEV_DEBUG and CARGO_PROFILE_TEST_DEBUG line-tables-only), its own TMPDIR under a short symlinked path, RUNNER_TEMP and GITHUB_OUTPUT files; bash --noprofile --norc -eo pipefail. Battery extras B15-B17 ran with the build-test-drift job env so they reuse the build's artefacts",
+ "guard": "statvfs every 30 s; a step is stopped below 10 GiB free (the runner's guard did not fire); the factory poller's 15 GiB stop, relayed by the coordinator, ended the second window",
+ "disk_handling": [
+  "2026-12-14T17:01:02Z: target/debug/incremental (3.9 GB compiler cache, no later step's input) deleted by exact path after step 21, before Test",
+  "2026-12-14T17:21:32Z: after every step that uses the debug build had run (22, 23, 24, 26, 27, 28, 36, B15, B16), the clone's whole target/ (12 GB) deleted by exact path; 33 and B17 then started on a fresh target",
+  "about 2026-12-14T17:24Z: factory stop; the coordinator stopped the runner and deleted the fresh target/ (2.0 GB)"
+ ],
+ "order_note": "second-window order: 21, 22, 23, 24, 26, 27, 28, 36, B15, B16, 33, B17; then 32, 35 and 41 were due. It differs from the dispatch list only among steps with no dependency on each other (debug-build users first, then the steps with their own artefacts), so that the build could be deleted before them",
+ "mapping_to_f10": {
+  "Rust": "build = replay 21; test = replay 22; fmt = replay 18; clippy = battery B17",
+  "Contracts": "check-drift = replay 28; check-removability = B15, then cargo build -p hharness-helper = B16",
+  "Build memory": "check-bm-tools = replay 37; deferrals-open = B01; guard = B02 (and B02 re-run, see the run ledger); check-build-memory = B03; check-backlog = B04",
+  "Docs": "check-living-docs = replay 06 (no --head mode: B06 n/a); check-position, check-examples, check-trace, check-contributing, check-reader-docs, check-mode-map, check-relocations, each working tree and --head = replay 10, 08, 13, 09, 11, 12, 14; check-quickstart = replay 26; run-examples = replay 27; check-live-evidence = replay 38; gen-revisit-triggers --check = replay 39; gen-third-party-notices --check = replay 20",
+  "Site": "check-site internal and public, each working tree and --head, check-publication, every scripts/site/tests/test_*.py, dataset-scan --check = replay 15; build.py --check = B07; test-check-site = replay 04",
+  "CI and self-tests": "check-ci-gating = replay 05; the test-check-*.sh self-tests = replay 04, 14, 16 and B14",
+  "Release": "check-publish-metadata = replay 34; publish-order --check-only = B08 (B08b the read-only --resume form after the release); check-docsrs = replay 35; check-licenses = replay 20; MSRV = replay 33; rustdoc = replay 32",
+  "Security": "mirror full-history gitleaks = docs/build/reports/launch/2026-12-11-mirror-gitleaks-09e64b2c.json; the clone's own full-history scan = replay 02; hh-secret-scan over new records = l8_new_record_scan below",
+  "Added by launch notes": "check-reader-docs = replay 11; check-relocations = replay 14; check-changelog = B09 (B09b with its required version); verify-deploy.py = docs/build/reports/site/2026-12-11-deploy-verify-09e64b2c.json; dataset-scan --check = replay 15; check-claims-trace = docs/build/reports/launch/2026-12-11-claims-trace-09e64b2c.json and B12; check-agent-docs-freshness = B05",
+  "Launch records": "clone-timing check = B10; check-kit = B11; check-frozen-refs = B13"
+ },
+ "removability_diagnostic": "not a battery command and not a pass: after B15 failed, a scratch copy of scripts/check-removability.sh with each Python leg's sys.exit(1) changed to print-and-continue (9 replacements) ran in the clone 2026-12-14T17:18:52Z-17:21:16Z (rc 0) and was deleted. Every cargo build and test leg passed. Seven legs flag only edges from the published facade crate hharness: hosting (hharness -> hharness-hosting), S4.6 (-> hharness-orchestrator, -> hharness-subagent), S4.9 (-> hharness-fleet, -> hharness-fleet-adapter), S6.1a (-> hharness-evolution), S6.1b (-> hharness-debt), S4.11 (-> hharness-mcp-lab), S4.12 (-> hharness-acp, -> hharness-cli). The facade's edges date from L4.5 (af0ec6e0, 2026-10-22, ADR-0380); REQ-XC-101 asked for a facade carve-out or a dated row, and neither exists",
+ "l8_new_record_scan": {
+  "command": "target/debug/hh-secret-scan scan --fixture-registry scripts/secret-scan/benchmark-fixtures.json <files>",
+  "files": "the 134 text files added between the v0.2.0 tag's commit 963dde57 and 09e64b2c (git diff --name-only --diff-filter=A); 9 binary images (2 JPEG, 7 PNG) left out because the scanner reads text only",
+  "window": "2026-12-14T17:12:07Z-17:12:08Z, in the clone, with step 21's scanner build",
+  "rc": 1,
+  "outcome": "fail",
+  "hits": "2, both pattern hf_token, both in docs/build/reports/launch/2026-12-11-battery-5c686543.json (attempt 3's battery record), where it quotes ci.yml step 15: the CI step labels hf_reference-check-offline and hf_reference_v2-check-offline, each after a JSON \\n escape. The same scanner exits 1 on .github/workflows/ci.yml itself (2 hits, the same labels). gitleaks dir found no leak in that record (attempt 3). Not dispositioned here: the operator's decision",
+  "branch_records": "the 8 text records this attempt added on claude/harnessharness-r8.32d since 85066166: rc 0"
+ },
+ "verdict": "incomplete and failed: B15 check-removability failed (rc 1), and B17, 32, 35 and 41 did not run to completion under the factory stop (L-7 requires every command passing); a stop is never a pass",
+ "hold": "2026-12-14T17:18Z-17:24Z: the factory poller reported free disk under 15 GiB (13.75 GB, falling about 6 GB in 15 minutes); the coordinator's stop message was queued, so the coordinator stopped the runner and its cargo and clippy children itself at about 17:24Z and deleted the clone's target/ (2.0 GB) by exact path. No cargo step restarted; the battery waits for the poller's 30 GiB confirmation",
+ "steps": [
+  {
+   "source": "ci.yml replay",
+   "id": "00",
+   "name": "cargo-deny / cargo deny check (deny.toml)",
+   "run": "cargo deny check",
+   "rc": null,
+   "outcome": "skipped(tool-absent: cargo-deny is not installed on this host; the cargo-deny job is success in main's CI run 48900025318 on 09e64b2c, cited as evidence, not counted as a local pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "01",
+   "name": "gitleaks / Install gitleaks (pinned 8.30.1 + sha256)",
+   "run": "gitleaks version  # replaces the Linux install step: local pinned gitleaks 8.30.1",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T23:58:40Z",
+   "ended": "2026-12-11T23:58:41Z",
+   "seconds": 1,
+   "min_free_gib": 21.0,
+   "counts": {
+    "log_tail": [
+     "8.30.1"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "02",
+   "name": "gitleaks / Full-history scan (default-branch ∪ head .gitleaks.toml)",
+   "run": "git show \"refs/remotes/origin/$DEFAULT_BRANCH:.gitleaks.toml\" > \"$RUNNER_TEMP/gitleaks-default.toml\"\nbash scripts/ci/lib-temp-hygiene.sh run gitleaks-union-config python3 scripts/ci/gitleaks-union-config.py \"$RUNNER_TEMP/gitleaks-default.toml\" .gitleaks.toml > \"$RUNNER_TEMP/gitleaks-union.toml\"\ngitleaks git --redact --log-opts=--all -c \"$RUNNER_TEMP/gitleaks-union.toml\" .\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-11T23:58:41Z",
+   "ended": "2026-12-12T00:01:24Z",
+   "seconds": 163,
+   "min_free_gib": 20.9,
+   "counts": {
+    "log_tail": [
+     "    ░    gitleaks",
+     "",
+     "6:58PM INF Unknown SCM platform. Use --platform to include links in findings. host=",
+     "7:01PM INF 2054 commits scanned.",
+     "7:01PM INF scanned ~368673950 bytes (368.67 MB) in 2m43s",
+     "7:01PM INF no leaks found"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "03",
+   "name": "gitleaks / PR diff scan",
+   "run": "gitleaks git --redact -c .gitleaks.toml --log-opts=\"${{ github.event.pull_request.base.sha }}..HEAD\" .",
+   "rc": null,
+   "outcome": "n/a(event push: the PR diff scan runs on pull_request only)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "04",
+   "name": "build-test-drift / CI scripts self-test",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run test-fast-path bash scripts/ci/test-fast-path.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-ci-gating bash scripts/ci/test-check-ci-gating.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-full-run bash scripts/ci/test-full-run.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-live-verify bash scripts/ci/test-live-verify.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-live-verify-workflow bash scripts/ci/test-live-verify-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-living-docs bash scripts/ci/test-check-living-docs.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-examples bash scripts/ci/test-check-examples.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-contributing bash scripts/ci/test-check-contributing.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-position bash scripts/ci/test-check-position.sh\n# R8.19 (REQ-LC-237/240–243, ADR-0472): the reader-docs checker's\n# mutation battery over seeded fixture repos\nbash scripts/ci/lib-temp-hygiene.sh run test-check-reader-docs bash scripts/ci/test-check-reader-docs.sh\n# R8.31 (REQ-LC-232, REQ-LH-030; ADR-0488): the mode-map checker's\n# and the frozen-refs comparator's batteries over seeded fixtures\nbash scripts/ci/lib-temp-hygiene.sh run test-check-mode-map bash scripts/ci/test-check-mode-map.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-frozen-refs bash scripts/ci/test-check-frozen-refs.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-trace bash scripts/ci/test-check-trace.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-site bash scripts/ci/test-check-site.sh\n# R8.9 (REQ-LB-311/313…316/330, REQ-LH-034): the publication\n# validator's mutation battery (token gates, units, strict legs)\nbash scripts/ci/lib-temp-hygiene.sh run test-check-publication bash scripts/ci/test-check-publication.sh\nbash scripts/ci/lib-temp-hygiene.sh run test_publication_relocations python3 scripts/site/tests/test_publication_relocations.py\nbash scripts/ci/lib-temp-hygiene.sh run test_records python3 scripts/site/tests/test_records.py\nbash scripts/ci/lib-temp-hygiene.sh run test-check-pages-workflow bash scripts/ci/test-check-pages-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-gen-revisit-triggers bash scripts/ci/test-gen-revisit-triggers.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-publish-order bash scripts/ci/test-publish-order.sh\n# R8.24a (ADR-0483): check-docsrs.sh's temp-file legs over a cargo stub\nbash scripts/ci/lib-temp-hygiene.sh run test-check-docsrs bash scripts/ci/test-check-docsrs.sh\n# R8.5 (REQ-LD-120…139; ADR-0459): the release tooling's self-tests —\n# fixture workspaces/repos only; the release-workflow lint's test\n# reads the committed ADR-0459 (a docs/ read, hence this both-mode step).\nbash scripts/ci/lib-temp-hygiene.sh run test-check-publish-metadata bash scripts/ci/test-check-publish-metadata.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-bump-version bash scripts/ci/test-bump-version.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-changelog bash scripts/ci/test-check-changelog.sh\n# R8.25 (REQ-LC-247/248, REQ-LD-134, REQ-LD-045, REQ-LD-153; ADR-0484):\n# the committed CHANGELOG's [0.2.0] citations and frozen texts at HEAD,\n# the doc-count checker over a fixture, and the BR-M branch recipe\n# against a throwaway origin.\nbash scripts/ci/lib-temp-hygiene.sh run test-changelog-record bash scripts/ci/test-changelog-record.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-doc-counts bash scripts/ci/test-check-doc-counts.sh\n# R8.28 (REQ-LC-230's alias hook; ADR-0486): the write-up dating\n# recipe over a fixture tree, then a dry run on the real tree\nbash scripts/ci/lib-temp-hygiene.sh run test-date-writeup bash scripts/ci/test-date-writeup.sh\n# R8.29 (REQ-LE-101…110, 128, 129, 143, 145; ADR-0487): the launch\n# kit's structure checker and kit-image record validator over the\n# committed kit and fixture copies, and the clean-clone timing\n# validator over a synthetic record and the committed records\nbash scripts/ci/lib-temp-hygiene.sh run test-check-kit bash scripts/ci/test-check-kit.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-clone-timing bash scripts/ci/test-clone-timing.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-branch-select bash scripts/ci/test-branch-select.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-release-steps bash scripts/ci/test-release-steps.sh\nbash scripts/ci/lib-temp-hygiene.sh run test-check-release-workflow bash scripts/ci/test-check-release-workflow.sh\n# R8.3 (REQ-LE-011): the data-admissions input's globs name\n# tracked docs/ paths, so its cargo-free validation runs here.\nbash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check-data bash scripts/gen-third-party-notices.sh --check-data\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:01:24Z",
+   "ended": "2026-12-12T00:16:55Z",
+   "seconds": 931,
+   "min_free_gib": 17.6,
+   "counts": {
+    "log_tail": [
+     "test-check-release-workflow: ok  workflow publishes the draft (rejected [draft])",
+     "test-check-release-workflow: ok  smoke step removed (rejected [smoke])",
+     "test-check-release-workflow: ok  no concurrency group (rejected [concurrency])",
+     "test-check-release-workflow: ok  missing ADR input (exit 2)",
+     "test-check-release-workflow: ok — the committed workflow passes; every leg's mutation is rejected by name",
+     "gen-third-party-notices: scripts/third-party-data.json valid (1 entries)"
+    ],
+    "checker_lines": [
+     "test-check-release-workflow: ok  THIRD_PARTY_NOTICES dropped (rejected [archive])",
+     "test-check-release-workflow: ok  stage step removed (rejected [archive])",
+     "test-check-release-workflow: ok  inline --notes string (rejected [notes])",
+     "test-check-release-workflow: ok  a signed claim (rejected [notes])",
+     "test-check-release-workflow: ok  notes step removed (rejected [notes])",
+     "test-check-release-workflow: ok  dist notes check removed (rejected [notes])",
+     "test-check-release-workflow: ok  release created public (rejected [draft])",
+     "test-check-release-workflow: ok  workflow publishes the draft (rejected [draft])",
+     "test-check-release-workflow: ok  smoke step removed (rejected [smoke])",
+     "test-check-release-workflow: ok  no concurrency group (rejected [concurrency])",
+     "test-check-release-workflow: ok  missing ADR input (exit 2)",
+     "test-check-release-workflow: ok — the committed workflow passes; every leg's mutation is rejected by name"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "05",
+   "name": "build-test-drift / CI step-mode lint",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-ci-gating bash scripts/ci/check-ci-gating.sh .github/workflows/ci.yml\nbash scripts/ci/lib-temp-hygiene.sh run check-release-workflow bash scripts/ci/check-release-workflow.sh .github/workflows/release.yml\nbash scripts/ci/lib-temp-hygiene.sh run check-ci-gating-readers bash scripts/ci/check-ci-gating.sh --readers\nbash scripts/ci/lib-temp-hygiene.sh run check-live-verify-workflow bash scripts/ci/check-live-verify-workflow.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-pages-workflow bash scripts/ci/check-pages-workflow.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:16:55Z",
+   "ended": "2026-12-12T00:16:59Z",
+   "seconds": 4,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-ci-gating: OK",
+     "check-release-workflow: OK — release.yml: triggers, permissions, pins, runners, glibc ≤ 2.35, tag guard, jobs, binary set = ADR-0459 (hh hh-kernel hh-helper), archive files, CHANGELOG notes, draft, smokes, concurrency",
+     "grep: out of memory",
+     "check-ci-gating: readers scan clean (252 hit(s), 241 allowlisted)",
+     "check-live-verify-workflow: OK",
+     "check-pages-workflow: OK — .github/workflows/pages.yml"
+    ],
+    "checker_lines": [
+     "check-ci-gating: OK",
+     "check-release-workflow: OK — release.yml: triggers, permissions, pins, runners, glibc ≤ 2.35, tag guard, jobs, binary set = ADR-0459 (hh hh-kernel hh-helper), archive files, CHANGELOG notes, draft, smokes, concurrency",
+     "check-live-verify-workflow: OK",
+     "check-pages-workflow: OK — .github/workflows/pages.yml"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "06",
+   "name": "build-test-drift / Living-docs personal-path guard",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-living-docs bash scripts/check-living-docs.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:16:59Z",
+   "ended": "2026-12-12T00:17:01Z",
+   "seconds": 2,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-living-docs: OK — 909 living files scanned, no personal paths"
+    ],
+    "checker_lines": [
+     "check-living-docs: OK — 909 living files scanned, no personal paths"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "07",
+   "name": "build-test-drift / Docs-only fast-path decision",
+   "run": "decide_out=$(bash scripts/ci/fast-path.sh decide) || decide_out=full\nmode=$(tail -n 1 <<<\"$decide_out\")\n[ \"$mode\" = fast ] || mode=full\nprintf '%s\\n' \"$decide_out\" | grep '^::notice' || true\necho \"mode=$mode\" >> \"$GITHUB_OUTPUT\"\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:01Z",
+   "ended": "2026-12-12T00:17:02Z",
+   "seconds": 1,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "ci-full-path: event=push (the fast path is pull_request-only)",
+     "::notice title=ci-full-path::event=push (the fast path is pull_request-only)"
+    ]
+   },
+   "github_output": "mode=full",
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "08",
+   "name": "build-test-drift / Example cards static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-examples bash scripts/check-examples.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-examples-head bash scripts/check-examples.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:02Z",
+   "ended": "2026-12-12T00:17:07Z",
+   "seconds": 5,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-examples: OK — 4 card(s), 6 pin(s) recomputed, 29 runner check ids, displayed and tutorial blocks equivalent [working tree <clone>]",
+     "check-examples: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-examples: OK — 4 card(s), 6 pin(s) recomputed, 29 runner check ids, displayed and tutorial blocks equivalent [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "check-examples: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-examples: tested committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)"
+    ],
+    "checker_lines": [
+     "check-examples: OK — 4 card(s), 6 pin(s) recomputed, 29 runner check ids, displayed and tutorial blocks equivalent [working tree <clone>]",
+     "check-examples: OK — 4 card(s), 6 pin(s) recomputed, 29 runner check ids, displayed and tutorial blocks equivalent [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "09",
+   "name": "build-test-drift / Contribution routes static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-contributing bash scripts/check-contributing.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-contributing-head bash scripts/check-contributing.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:07Z",
+   "ended": "2026-12-12T00:17:11Z",
+   "seconds": 4,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-contributing: ok   [blocked] loss-suppression + uncleared-secrets + manifest-bureaucracy blocks (manifest tokens outside the ticket section: [])",
+     "check-contributing: ok   [codeowners] CODEOWNERS: owner review retained; manifest chain scoped to assigned build tickets (ordinary PRs carry no ritual)",
+     "check-contributing: ok   [links] repo-relative links resolve (bad: [])",
+     "check-contributing: OK — 12 check ids green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "check-contributing: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs)",
+     "check-contributing: tested committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)"
+    ],
+    "checker_lines": [
+     "check-contributing: ok   [no_run] no-run lane names the required fields (absent: [])",
+     "check-contributing: ok   [receipt] receipt lane names run/report fields + receipt-or-loss (absent: [])",
+     "check-contributing: ok   [privacy] privacy inspection + secrets block + private route (absent: [])",
+     "check-contributing: ok   [verifyfixed] verifyfixed disposition complete (absent: [])",
+     "check-contributing: ok   [no_ritual] ordinary contributors need no Q/ledger/manifest ritual; manifest workflow conditional; PR-template ticket notes optional",
+     "check-contributing: ok   [gated] optional packaged component + scientific replication explicitly gated",
+     "check-contributing: ok   [form_fields] bug_report.yml mirrors the documented fields (offender: )",
+     "check-contributing: ok   [commands_real] every cited hh command resolves in cli.rs dispatch (bogus: [])",
+     "check-contributing: ok   [blocked] loss-suppression + uncleared-secrets + manifest-bureaucracy blocks (manifest tokens outside the ticket section: [])",
+     "check-contributing: ok   [codeowners] CODEOWNERS: owner review retained; manifest chain scoped to assigned build tickets (ordinary PRs carry no ritual)",
+     "check-contributing: ok   [links] repo-relative links resolve (bad: [])",
+     "check-contributing: OK — 12 check ids green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "10",
+   "name": "build-test-drift / Reader spine + evidence cards static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-position bash scripts/check-position.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-position-head bash scripts/check-position.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:11Z",
+   "ended": "2026-12-12T00:17:16Z",
+   "seconds": 4,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-position: ok   [honesty] no favorable-treatment / scientific-claim language",
+     "check-position: ok   [links] repo-relative links resolve on touched surfaces",
+     "check-position: ok   [nav] docs/README.md navigation + mode table updated",
+     "check-position: OK — 15 leg(s) green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "check-position: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-position: tested committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)"
+    ],
+    "checker_lines": [
+     "check-position: ok   [labels] every card state is in the closed four-state vocabulary",
+     "check-position: ok   [gates] task/teaching/study gates separate; S1/S3/S4 unmet preserved",
+     "check-position: ok   [states] each spine entry's state matches its declared card",
+     "check-position: ok   [portfolio] 22 families retained with spec dispositions",
+     "check-position: ok   [portfolio] 9 later groups, 6 scenarios, one selected job retained",
+     "check-position: ok   [unmet] S1/S3 unmet objectives preserved in the partial release",
+     "check-position: ok   [sources] benefit/overlap/exclusion/revisit claims map to real sources",
+     "check-position: ok   [record] record exists; header, bounds block and links verified",
+     "check-position: ok   [honesty] no favorable-treatment / scientific-claim language",
+     "check-position: ok   [links] repo-relative links resolve on touched surfaces",
+     "check-position: ok   [nav] docs/README.md navigation + mode table updated",
+     "check-position: OK — 15 leg(s) green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "11",
+   "name": "build-test-drift / Reader docs static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-reader-docs bash scripts/check-reader-docs.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-reader-docs-head bash scripts/check-reader-docs.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:16Z",
+   "ended": "2026-12-12T00:17:21Z",
+   "seconds": 5,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-reader-docs: ok   [anchors] 726 link(s) resolve, fragments included; pinned anchors present; 29 defined term(s) are glossary entries",
+     "check-reader-docs: ok   [diagrams] 15 diagram(s) within the Mermaid and SVG rules",
+     "check-reader-docs: ok   [history] 12 dated paragraphs byte-identical under History (pin re-derived from the blob)",
+     "check-reader-docs: ok   [quotes] 6 quote block(s) byte-exact; no §8.8 statement outside one (3 known)",
+     "check-reader-docs: ok   [results] 12 generated block(s) equal the export (the findings block: the home's cards over it); tables whole; publication rows equal the records",
+     "check-reader-docs: OK — 10 leg(s) green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ],
+    "checker_lines": [
+     "check-reader-docs: OK — 10 leg(s) green [working tree <clone>]",
+     "check-reader-docs: ok   [scope] 14 reader doc(s); not yet written: none",
+     "check-reader-docs: ok   [lexicon] no banned, record_banned or docs_banned phrase (28 docs_banned entries)",
+     "check-reader-docs: ok   [jargon] README first screen and each first paragraph carry no internal ids, typed tokens, ppm or schema ids",
+     "check-reader-docs: ok   [numbers] results numerals only inside generated or quote blocks",
+     "check-reader-docs: ok   [commands] every hh command, scripts/ path and cargo test target resolves",
+     "check-reader-docs: ok   [anchors] 726 link(s) resolve, fragments included; pinned anchors present; 29 defined term(s) are glossary entries",
+     "check-reader-docs: ok   [diagrams] 15 diagram(s) within the Mermaid and SVG rules",
+     "check-reader-docs: ok   [history] 12 dated paragraphs byte-identical under History (pin re-derived from the blob)",
+     "check-reader-docs: ok   [quotes] 6 quote block(s) byte-exact; no §8.8 statement outside one (3 known)",
+     "check-reader-docs: ok   [results] 12 generated block(s) equal the export (the findings block: the home's cards over it); tables whole; publication rows equal the records",
+     "check-reader-docs: OK — 10 leg(s) green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "12",
+   "name": "build-test-drift / Documentation mode map static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-mode-map bash scripts/check-mode-map.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-mode-map-head bash scripts/check-mode-map.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:21Z",
+   "ended": "2026-12-12T00:17:25Z",
+   "seconds": 4,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-mode-map: OK — 67 rows, 2464 human-facing Markdown files mapped, 14 reader pages [working tree <clone>]",
+     "check-mode-map: ok   [vocabulary]",
+     "check-mode-map: ok   [resolve]",
+     "check-mode-map: ok   [complete]",
+     "check-mode-map: ok   [required]",
+     "check-mode-map: OK — 67 rows, 2464 human-facing Markdown files mapped, 14 reader pages [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ],
+    "checker_lines": [
+     "check-mode-map: ok   [vocabulary]",
+     "check-mode-map: ok   [resolve]",
+     "check-mode-map: ok   [complete]",
+     "check-mode-map: ok   [required]",
+     "check-mode-map: OK — 67 rows, 2464 human-facing Markdown files mapped, 14 reader pages [working tree <clone>]",
+     "check-mode-map: ok   [vocabulary]",
+     "check-mode-map: ok   [resolve]",
+     "check-mode-map: ok   [complete]",
+     "check-mode-map: ok   [required]",
+     "check-mode-map: OK — 67 rows, 2464 human-facing Markdown files mapped, 14 reader pages [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "13",
+   "name": "build-test-drift / Annotated trace + example families static check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-trace bash scripts/check-trace.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-trace-head bash scripts/check-trace.sh --head\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:25Z",
+   "ended": "2026-12-12T00:17:29Z",
+   "seconds": 4,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-trace: ok   [honesty] fixture labels, refusal idiom and no-causal-claim held",
+     "check-trace: ok   [links] repo-relative links resolve on touched surfaces",
+     "check-trace: ok   [nav] docs/README.md navigation + mode table updated",
+     "check-trace: OK — all legs green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "check-trace: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)",
+     "check-trace: tested committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)"
+    ],
+    "checker_lines": [
+     "check-trace: ok   [honesty] fixture labels, refusal idiom and no-causal-claim held",
+     "check-trace: ok   [links] repo-relative links resolve on touched surfaces",
+     "check-trace: ok   [nav] docs/README.md navigation + mode table updated",
+     "check-trace: OK — all legs green [working tree <clone>]",
+     "check-trace: ok   [excerpts] six excerpts resolve to registered classes; no invented ordering/class",
+     "check-trace: ok   [packets] hh-s1-useful/1 packet pinned + cited",
+     "check-trace: ok   [packets] hh-ops-live/1 packet pinned + cited",
+     "check-trace: ok   [families] four families + canonical run commands present",
+     "check-trace: ok   [honesty] fixture labels, refusal idiom and no-causal-claim held",
+     "check-trace: ok   [links] repo-relative links resolve on touched surfaces",
+     "check-trace: ok   [nav] docs/README.md navigation + mode table updated",
+     "check-trace: OK — all legs green [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "14",
+   "name": "build-test-drift / Relocated records static check",
+   "run": "if [ -s docs/program/relocations.jsonl ] \\\n   && [ \"$(git rev-parse --is-shallow-repository)\" = true ]; then\n  git fetch --quiet --no-tags --unshallow origin\nfi\nbash scripts/ci/lib-temp-hygiene.sh run test-check-relocations bash scripts/ci/test-check-relocations.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-relocations bash scripts/check-relocations.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-relocations-head bash scripts/check-relocations.sh --head\nbash scripts/ci/lib-temp-hygiene.sh run gen-redirect-stubs-check python3 scripts/gen-redirect-stubs.py --check\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:29Z",
+   "ended": "2026-12-12T00:17:41Z",
+   "seconds": 12,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "check-relocations: ok   [permalink]",
+     "check-relocations: ok   [living]",
+     "check-relocations: ok   [code]",
+     "check-relocations: ok   [mode-map]",
+     "check-relocations: OK — 21 map entr(y/ies), 7 legs, 56 living files scanned [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "gen-redirect-stubs: OK — 21 stub(s) in sync"
+    ],
+    "checker_lines": [
+     "check-relocations: ok   [code]",
+     "check-relocations: ok   [mode-map]",
+     "check-relocations: OK — 21 map entr(y/ies), 7 legs, 56 living files scanned [working tree <clone>]",
+     "check-relocations: ok   [schema]",
+     "check-relocations: ok   [moved]",
+     "check-relocations: ok   [stub]",
+     "check-relocations: ok   [permalink]",
+     "check-relocations: ok   [living]",
+     "check-relocations: ok   [code]",
+     "check-relocations: ok   [mode-map]",
+     "check-relocations: OK — 21 map entr(y/ies), 7 legs, 56 living files scanned [committed HEAD 09e64b2c (clean clone — working-tree edits are not tested)]",
+     "gen-redirect-stubs: OK — 21 stub(s) in sync"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "15",
+   "name": "build-test-drift / Results site build + claims/provenance/a11y check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-site bash scripts/check-site.sh\nbash scripts/ci/lib-temp-hygiene.sh run check-site-head bash scripts/check-site.sh --head\nbash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public bash scripts/check-site.sh --profile public\nbash scripts/ci/lib-temp-hygiene.sh run check-site-profile-public-head bash scripts/check-site.sh --profile public --head\nbash scripts/ci/lib-temp-hygiene.sh run check-publication bash scripts/check-publication.sh\nfor t in scripts/site/tests/test_*.py; do bash scripts/ci/lib-temp-hygiene.sh run \"$t\" python3 \"$t\"; done\nbash scripts/ci/lib-temp-hygiene.sh run spend_summary-check python3 scripts/spend/spend_summary.py --check\nbash scripts/ci/lib-temp-hygiene.sh run hf_reference-check-offline python3 scripts/external/hf_reference.py --check-offline\nbash scripts/ci/lib-temp-hygiene.sh run hf_reference_v2-check-offline python3 scripts/external/hf_reference_v2.py --check-offline\nbash scripts/ci/lib-temp-hygiene.sh run gap_extract-check-manifests python3 scripts/external/gap_extract.py --check-manifests\nbash scripts/ci/lib-temp-hygiene.sh run gap_analysis-check python3 scripts/external/gap_analysis.py --check\nbash scripts/ci/lib-temp-hygiene.sh run dataset-scan-check python3 scripts/dataset-scan.py --check\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:17:41Z",
+   "ended": "2026-12-12T00:19:27Z",
+   "seconds": 106,
+   "min_free_gib": 19.1,
+   "counts": {
+    "log_tail": [
+     "dataset-scan: docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json valid — findings{unregistered_hits:37279}, 42/42 OCI, unregistered hits 37279",
+     "dataset-scan: 5 record(s) and 2 card(s) valid; repository holds no Claude Code package path (REQ-LE-009)"
+    ],
+    "checker_lines": [
+     "test_verify_deploy: ok [worktree] a self-test run without an explicit --out refuses — it never writes a deploy record under docs/build/reports/",
+     "test_verify_deploy: ok [worktree] an unknown commit refuses before any fetch (exit 2)",
+     "test_verify_deploy: ok [codec] mutation refused: verified with a mismatch",
+     "test_verify_deploy: ok [codec] mutation refused: refused count disagrees",
+     "test_verify_deploy: ok [codec] mutation refused: unknown verdict",
+     "test_verify_deploy: ok [codec] mutation refused: unequal trees verified",
+     "test_verify_deploy: ok [codec] mutation refused: short commit",
+     "test_verify_deploy: ok [codec] mutation refused: unknown member",
+     "test_verify_deploy: ok [codec] mutation refused: deploy mode over a file:// base",
+     "test_verify_deploy: ok [codec] mutation refused: deploy mode over a supplied tree",
+     "test_verify_deploy: ok [codec] mutation refused: unknown mode",
+     "test_verify_deploy: OK"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "16",
+   "name": "build-test-drift / Claims register + claims-trace self-test",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run register-check python3 scripts/claims/register.py --check\nbash scripts/ci/lib-temp-hygiene.sh run test_claims python3 scripts/claims/tests/test_claims.py\nbash scripts/ci/lib-temp-hygiene.sh run test-check-claims-trace bash scripts/ci/test-check-claims-trace.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:19:27Z",
+   "ended": "2026-12-12T00:20:28Z",
+   "seconds": 60,
+   "min_free_gib": 19.7,
+   "counts": {
+    "log_tail": [
+     "test-check-claims-trace: ok  R8.31a NR-27: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-28: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-29: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-30: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-31: record absent → untraced",
+     "test-check-claims-trace: OK"
+    ],
+    "checker_lines": [
+     "test-check-claims-trace: ok  R8.31a NR-21: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-22: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-23: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-24: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-25: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-26: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-27: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-28: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-29: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-30: record absent → untraced",
+     "test-check-claims-trace: ok  R8.31a NR-31: record absent → untraced",
+     "test-check-claims-trace: OK"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "17",
+   "name": "build-test-drift / Compute declaration + receipt schema check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-compute-receipts bash scripts/check-compute-receipts.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:28Z",
+   "ended": "2026-12-12T00:20:35Z",
+   "seconds": 7,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "cost record: valid (n/a teardown — self-consistent)",
+     "cost record: valid",
+     "check-compute-receipts: 135 receipt(s) + 31 cost record(s) valid (12 non-compute record(s) skipped)",
+     "check-compute-receipts: scripts/gce-backend/declarations/fp-p4c2.json excepted (rowed: DF-R7.8-1 — dead_man.in_guest_timer)",
+     "check-compute-receipts: 32 declaration(s) valid, 1 excepted (rowed)",
+     "check-compute-receipts: OK"
+    ],
+    "checker_lines": [
+     "check-compute-receipts: OK"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "18",
+   "name": "build-test-drift / Format check",
+   "run": "cargo fmt --all --check",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:35Z",
+   "ended": "2026-12-12T00:20:40Z",
+   "seconds": 5,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": []
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "19",
+   "name": "build-test-drift / Fetch pinned dependencies",
+   "run": "cargo fetch --locked",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:40Z",
+   "ended": "2026-12-12T00:20:41Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": []
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "20",
+   "name": "build-test-drift / License metadata + third-party notices check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-licenses bash scripts/check-licenses.sh\nbash scripts/ci/lib-temp-hygiene.sh run gen-third-party-notices-check bash scripts/gen-third-party-notices.sh --check\nbash scripts/ci/lib-temp-hygiene.sh run test-gen-third-party-notices bash scripts/ci/test-gen-third-party-notices.sh\n# R8.25 (REQ-LD-045): crates/AGENTS.md's member and publishable\n# counts equal cargo metadata.\nbash scripts/ci/lib-temp-hygiene.sh run check-doc-counts bash scripts/check-doc-counts.sh\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:41Z",
+   "ended": "2026-12-12T00:20:42Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-licenses: OK — 55 workspace packages, all \"MIT OR Apache-2.0\"",
+     "gen-third-party-notices: THIRD_PARTY_NOTICES.md in sync",
+     "test-gen-third-party-notices: OK (7 legs)",
+     "check-doc-counts: OK — 55 workspace members, 50 publishable"
+    ],
+    "checker_lines": [
+     "check-licenses: OK — 55 workspace packages, all \"MIT OR Apache-2.0\"",
+     "test-gen-third-party-notices: OK (7 legs)",
+     "check-doc-counts: OK — 55 workspace members, 50 publishable"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "21",
+   "name": "build-test-drift / Build",
+   "run": "cargo build --workspace --all-targets",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T16:58:33Z",
+   "ended": "2026-12-14T17:00:11Z",
+   "seconds": 98,
+   "min_free_gib": 16.3,
+   "counts": {
+    "log_tail": [
+     "   Compiling hharness-ledger v0.2.0 (<clone>/crates/hh-ledger)",
+     "   Compiling hharness-ontology v0.2.0 (<clone>/crates/hh-ontology)",
+     "   Compiling hharness-identity v0.2.0 (<clone>/crates/hh-identity)",
+     "   Compiling hharness-provenance v0.2.0 (<clone>/crates/hh-provenance)",
+     "   Compiling hharness-wire v0.2.0 (<clone>/crates/hh-wire)",
+     "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 37s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "22",
+   "name": "build-test-drift / Test",
+   "run": "cargo test --workspace",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:01:24Z",
+   "ended": "2026-12-14T17:11:48Z",
+   "seconds": 624,
+   "min_free_gib": 19.6,
+   "counts": {
+    "log_tail": [
+     "   Doc-tests hharness_xcheck",
+     "",
+     "running 0 tests",
+     "",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     ""
+    ],
+    "cargo_test_result_lines": 577,
+    "passed": 4933,
+    "failed": 0,
+    "ignored": 47,
+    "checker_lines": [
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+     "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "23",
+   "name": "build-test-drift / GCE backend fake-shim battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-gce-backend bash scripts/check-gce-backend.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:12:02Z",
+   "ended": "2026-12-14T17:12:51Z",
+   "seconds": 49,
+   "min_free_gib": 19.3,
+   "counts": {
+    "log_tail": [
+     "ok 117 — test_w4_driver.py (Ran 39 tests)",
+     "ok 118 — test_ws1_proxy_session_end.py (Ran 5 tests)",
+     "ok 119 — run_verifier commit-clone fixture battery",
+     "ok 120 — test_p4c_main_driver.py (Ran 20 tests)",
+     "ok 121 — test_p4x_main_driver.py (Ran 7 tests)",
+     "check-gce-backend: 121 passed, 0 failed"
+    ],
+    "tap_ok": 121,
+    "tap_not_ok": 0
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "24",
+   "name": "build-test-drift / HF upload kit fake-shim battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-hf-upload bash scripts/check-hf-upload.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:12:51Z",
+   "ended": "2026-12-14T17:12:59Z",
+   "seconds": 8,
+   "min_free_gib": 19.3,
+   "counts": {
+    "log_tail": [
+     "check-hf-upload: 68/68 legs green"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "25",
+   "name": "build-test-drift / Settlement act + poller battery (offline)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-settlement bash scripts/check-settlement.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:42Z",
+   "ended": "2026-12-12T00:20:43Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "ok 12 — boundary_ambiguous + conventions",
+     "ok 13 — non-exclusive unreconcilable",
+     "ok 14 — missing balance snapshot refuses",
+     "ok 15 — measurement.provider.usage.observed registered",
+     "ok 16 — measurement.cost.reconciled registered",
+     "check-settlement: 16 passed, 0 failed"
+    ],
+    "tap_ok": 16,
+    "tap_not_ok": 0
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "26",
+   "name": "build-test-drift / Quickstart (clean clone, verbatim)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-quickstart bash scripts/check-quickstart.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:12:59Z",
+   "ended": "2026-12-14T17:14:14Z",
+   "seconds": 75,
+   "min_free_gib": 16.2,
+   "counts": {
+    "log_tail": [
+     "check-quickstart: extracted 18 verbatim lines (clone → build → doctor → scripted-lane run)",
+     "check-quickstart: verbatim quickstart: clone 09e64b2c96f24abdefdbfdc41937152982657586 → cargo build → doctor connectivity:ok → run finished succeeded/completed"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "27",
+   "name": "build-test-drift / Offline example cards (EX-01–04)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run run-examples bash scripts/run-examples.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:14:14Z",
+   "ended": "2026-12-14T17:16:13Z",
+   "seconds": 118,
+   "min_free_gib": 14.5,
+   "counts": {
+    "log_tail": [
+     "  test ex03_card_runs_and_verifies ... ok",
+     "  ",
+     "  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s",
+     "  ",
+     "run-examples: offline cards EX-01–04 green (diagnostics 3642 bytes — bound ≤50 MiB; scratch under the temp dir, bound ≤1 GiB)",
+     "run-examples: live: skipped(no routine PR calls — ADR-0363 owns authorized live legs; unset allowance is zero)"
+    ],
+    "checker_lines": [
+     "  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "28",
+   "name": "build-test-drift / Schema drift check (CC7)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-drift bash scripts/check-drift.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:16:13Z",
+   "ended": "2026-12-14T17:16:14Z",
+   "seconds": 1,
+   "min_free_gib": 14.3,
+   "counts": {
+    "log_tail": [
+     "hh-codegen: wrote <clone>/schema/hh-embed-1.schema.json",
+     "hh-codegen: wrote <clone>/schema/plugin-abi-1.schema.json",
+     "hh-codegen: wrote <clone>/schema/compat-1.matrix.json",
+     "hh-codegen: wrote <clone>/crates/hh-embed-client-generated/src/generated.rs",
+     "hh-codegen: wrote <clone>/clients/ts/hh-embed.ts",
+     "check-drift: ok — generated artifacts are in sync with the schema source."
+    ],
+    "checker_lines": [
+     "check-drift: ok — generated artifacts are in sync with the schema source."
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "29",
+   "name": "build-test-drift / Runner K-2 edge check (AR-04)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-runner-edges bash scripts/check-runner-edges.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:43Z",
+   "ended": "2026-12-12T00:20:44Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-runner-edges: OK — no edge into hh-embed/hh-cli/hosting/kernel/orchestrator/fleet"
+    ],
+    "checker_lines": [
+     "check-runner-edges: OK — no edge into hh-embed/hh-cli/hosting/kernel/orchestrator/fleet"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "30",
+   "name": "build-test-drift / Proxy offline-only check (REQ-XC-125)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-proxy-offline bash scripts/check-proxy-offline.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:44Z",
+   "ended": "2026-12-12T00:20:45Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-proxy-offline: PASS — all proxy acceptance tests are fixture/replay upstreams"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "31",
+   "name": "build-test-drift / Hosting offline-only check (REQ-XC-329)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-hosting-offline bash scripts/check-hosting-offline.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:45Z",
+   "ended": "2026-12-12T00:20:46Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-hosting-offline: PASS — all hosting acceptance tests are offline/cited"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "32",
+   "name": "build-test-drift / Rustdoc warnings gate",
+   "run": "cargo doc --workspace --no-deps",
+   "rc": null,
+   "outcome": "not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "33",
+   "name": "build-test-drift / MSRV check (declared rust-version)",
+   "run": "MSRV=\"$(sed -n '/\\[workspace\\.package\\]/,/^\\[/s/^rust-version = \"\\(.*\\)\"/\\1/p' Cargo.toml | head -1)\"\n[ -n \"$MSRV\" ] || { echo \"workspace rust-version unreadable\"; exit 2; }\necho \"declared rust-version: $MSRV\"\nrustup toolchain install \"$MSRV\" --profile minimal --no-self-update\ncargo +\"$MSRV\" check --workspace --all-targets\n",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:22:19Z",
+   "ended": "2026-12-14T17:23:29Z",
+   "seconds": 70,
+   "min_free_gib": 22.3,
+   "counts": {
+    "log_tail": [
+     "    Checking hharness-analysis v0.2.0 (<clone>/crates/hh-analysis)",
+     "    Checking hharness-embed v0.2.0 (<clone>/crates/hh-embed)",
+     "    Checking hharness-mcp-lab v0.2.0 (<clone>/crates/hh-mcp-lab)",
+     "    Checking hharness-kernel v0.2.0 (<clone>/crates/hh-kernel)",
+     "    Checking hharness v0.2.0 (<clone>/crates/hharness)",
+     "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 08s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "34",
+   "name": "build-test-drift / Publish metadata check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-publish-metadata bash scripts/check-publish-metadata.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:46Z",
+   "ended": "2026-12-12T00:20:47Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-publish-metadata: OK — 50 publishable crates carry the full metadata set at v0.2.0/rust 1.94; 5 publish=false (ADR-0380 (a) set); repository/homepage name no MetaHarness; 50 × 2 licence links resolve to the root files"
+    ],
+    "checker_lines": [
+     "check-publish-metadata: OK — 50 publishable crates carry the full metadata set at v0.2.0/rust 1.94; 5 publish=false (ADR-0380 (a) set); repository/homepage name no MetaHarness; 50 × 2 licence links resolve to the root files"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "35",
+   "name": "build-test-drift / docs.rs settings doc check",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-docsrs bash scripts/check-docsrs.sh",
+   "rc": null,
+   "outcome": "not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "36",
+   "name": "build-test-drift / Cross-implementation foreign replay (E1 + E2 + E3)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run xcheck-foreign bash scripts/xcheck-foreign.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:16:14Z",
+   "ended": "2026-12-14T17:16:15Z",
+   "seconds": 1,
+   "min_free_gib": 13.7,
+   "counts": {
+    "log_tail": [
+     "ok    verify ledger-scenarios causal-chain",
+     "ok    verify ledger-scenarios writer-handover",
+     "verify: 57 passed, 0 failed",
+     "xcheck-foreign: e3 covered-arm failures: 0; pending cells missing: 0",
+     "xcheck-foreign: e3 ok",
+     "xcheck-foreign: ok — E1 self-check + E2 + E3 legs all verified"
+    ],
+    "checker_lines": [
+     "xcheck-foreign: ok — E1 self-check + E2 + E3 legs all verified"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "37",
+   "name": "build-test-drift / Build-memory row-tool self-test (BM-ORIENT-01)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-bm-tools bash scripts/check-bm-tools.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:47Z",
+   "ended": "2026-12-12T00:20:48Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-bm-tools: 13 open deferral(s), each resolving to exactly one row",
+     "check-bm-tools: discharged DF-S0.1-1 is absent from the open index",
+     "check-bm-tools: spec-section.sh R-2.8.4 prints exactly one section",
+     "check-bm-tools: unknown ids exit 2",
+     "check-bm-tools: --bl lists BL ids only",
+     "check-bm-tools: OK"
+    ],
+    "checker_lines": [
+     "check-bm-tools: OK"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "38",
+   "name": "build-test-drift / Live-evidence validator (hh-live-evidence/1)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run check-live-evidence bash scripts/check-live-evidence.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:48Z",
+   "ended": "2026-12-12T00:20:49Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "check-live-evidence: OK — 51 record(s), cumulative spend $25.2598, cap enforced"
+    ],
+    "checker_lines": [
+     "check-live-evidence: OK — 51 record(s), cumulative spend $25.2598, cap enforced"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "39",
+   "name": "build-test-drift / Revisit-trigger catalogue drift check (L4.2)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run gen-revisit-triggers-check bash scripts/gen-revisit-triggers.sh --check",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:20:49Z",
+   "ended": "2026-12-12T00:20:52Z",
+   "seconds": 3,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "gen-revisit-triggers: in sync (REVISIT_TRIGGERS.md)"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "40",
+   "name": "build-test-drift / S2 boundary spike (AC-R-2.11.4-9 first measurement, non-gating)",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run spike-s2-boundary bash scripts/spike-s2-boundary.sh",
+   "rc": null,
+   "outcome": "n/a(workflow_dispatch only)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "ci.yml replay",
+   "id": "41",
+   "name": "build-test-drift / Compute anchor",
+   "run": "bash scripts/ci/lib-temp-hygiene.sh run fast-path-record bash scripts/ci/fast-path.sh record ci-anchor.txt > anchor-name.txt\necho \"name=$(cat anchor-name.txt)\" >> \"$GITHUB_OUTPUT\"\n",
+   "rc": null,
+   "outcome": "not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B01",
+   "name": "deferrals-open",
+   "run": "bash scripts/deferrals-open.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:21:01Z",
+   "ended": "2026-12-12T00:21:02Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "DF-R8.22b-1 | OPEN | 2026-12-08T02:42:07Z (R8.22b close; contract 370a § The two states) | -",
+     "DF-R8.24a-1 | OPEN | 2026-12-08T20:00:48Z) | -",
+     "DF-R8.26-1 | OPEN | 2026-12-09T00:07:24Z) | -",
+     "DF-R8.29-1 | OPEN | 2026-12-10T02:47:39Z): covers the whole hharness-env r6_45k test binary under host load, including r6_45k::d8_second_connect_completes_while_first_idle (R8.30 CI replay Test attempt 1 at cea6e1d5, Con | -",
+     "DF-R8.29-2 | OPEN | 2026-12-09T17:24:28Z) | -",
+     "DF-R8.30-1 | OPEN | 2026-12-10T02:47:39Z) | -"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B02",
+   "name": "supplement guard",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash docs/build/tools/check-supplement-guard.sh",
+   "rc": 1,
+   "outcome": "fail",
+   "started": "2026-12-12T00:21:02Z",
+   "ended": "2026-12-12T00:21:49Z",
+   "seconds": 46,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment build-index-dup-seq-325a-1",
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment p4c-completion-runroot-size-1",
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment ledger-gate-kind-escaped-pipe-1",
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment ledger-preauth-tokens-r813a-1",
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment ledger-gate-kind-disposition-g41-1",
+     "  · [classified-diagnostic] 1 warning(s) explained by dated baseline amendment ledger-preauth-tokens-r827-1"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B03",
+   "name": "build-memory validator (stock)",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash $AGENT_SKILLS_ROOT/skills/build-memory/scripts/check-build-memory.sh .",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:21:49Z",
+   "ended": "2026-12-12T00:22:32Z",
+   "seconds": 43,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "    ~ size: docs/build/reports/compute/harvest/fp-wc9/run-root.tar.gz exceeds 5 MB",
+     "    ~ size: docs/build/reports/compute/harvest/fp-wc9/journald.log exceeds 5 MB",
+     "    ~ size: docs/build/reports/compute/harvest/fp-wc7/run-root-wc7.tar.gz exceeds 5 MB",
+     "    ~ size: docs/build/reports/compute/harvest/fp-w1/MANIFEST.sha256 exceeds 5 MB",
+     "    ~ size: docs/build/reports/2026-11-20-fp-w4x-answer-scan.json exceeds 5 MB",
+     "  JSON: <short-tmp>/sB03/build-memory-check.3yjgflQy"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B04",
+   "name": "check-backlog",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash $AGENT_SKILLS_ROOT/skills/reconcile-build/scripts/check-backlog.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:22:32Z",
+   "ended": "2026-12-12T00:22:35Z",
+   "seconds": 3,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "check-backlog: docs/build/BACKLOG.csv (expected sources: 276)",
+     "  sums: engineering closed 66 / 66 · requirement satisfied 66 / 66 (MET-ENGINEERED is never counted as MET)",
+     "  ✓ complete + non-duplicating + verdict-consistent",
+     "  ~ reminder: OPEN FINDINGS and spec-register deferred rows have no ids — confirm by eye.",
+     "  JSON: <short-tmp>/sB04/backlog-check.UtH98gYz"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B05",
+   "name": "check-agent-docs-freshness",
+   "run": "bash $AGENT_SKILLS_ROOT/skills/agent-docs/scripts/check-agent-docs-freshness.sh .",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:22:35Z",
+   "ended": "2026-12-12T00:22:57Z",
+   "seconds": 22,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "  Scanning: foreign/AGENTS.md",
+     "  Checking coverage gaps...",
+     "",
+     "5 docs scanned | 0 issues found",
+     "",
+     "Full report: /tmp/agent-docs-freshness.json"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B06",
+   "name": "check-living-docs --head (no such mode; working tree only)",
+   "run": "bash scripts/check-living-docs.sh --head",
+   "rc": null,
+   "outcome": "n/a(check-living-docs.sh has no --head mode; the working-tree run is CI replay step 06)",
+   "started": null,
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null
+  },
+  {
+   "source": "F10 battery",
+   "id": "B07",
+   "name": "site build --check",
+   "run": "python3 scripts/site/build.py --check",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:22:57Z",
+   "ended": "2026-12-12T00:22:58Z",
+   "seconds": 1,
+   "min_free_gib": 20.3,
+   "counts": {
+    "log_tail": [
+     "build: site-data drift check clean"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B08",
+   "name": "publish-order --check-only",
+   "run": "bash scripts/publish-order.sh --check-only",
+   "rc": 3,
+   "outcome": "fail",
+   "started": "2026-12-12T00:22:58Z",
+   "ended": "2026-12-12T00:25:10Z",
+   "seconds": 132,
+   "min_free_gib": 19.7,
+   "counts": {
+    "log_tail": [
+     "2026-12-12T00:25:06Z  hharness-xcheck                         200           VERSION_EXISTS",
+     "publish-order: verdicts at v0.2.0 — 0 ours-update, 0 free, 0 already-published",
+     "publish-order: STOP — crates.io verdicts that stop the release: hharness(VERSION_EXISTS) hharness-acp(VERSION_EXISTS) hharness-analysis(VERSION_EXISTS) hharness-assembly(VERSION_EXISTS) hharness-bench(VERSION_EXISTS) hharness-budget(VERSION_EXISTS) hharness-bundle(VERSION_EXISTS) hharness-cli(VERSION_EXISTS) hharness-codegen(VERSION_EXISTS) hharness-compiler(VERSION_EXISTS) hharness-containment(VERSION_EXISTS) hharness-context(VERSION_EXISTS) hharness-control(VERSION_EXISTS) hharness-debt(VERSION_EXISTS) hharness-embed(VERSION_EXISTS) hharness-embed-client-generated(VERSION_EXISTS) hharness-embed-schema(VERSION_EXISTS) hharness-env(VERSION_EXISTS) hharness-eval(VERSION_EXISTS) hharness-evolution(VERSION_EXISTS) hharness-experiment(VERSION_EXISTS) hharness-fleet(VERSION_EXISTS) hharness-fleet-adapter(VERSION_EXISTS) hharness-gateway(VERSION_EXISTS) hharness-helper(VERSION_EXISTS) hharness-hir(VERSION_EXISTS) hharness-hosting(VERSION_EXISTS) hharness-identity(VERSION_EXISTS) hharness-kernel(VERSION_EXISTS) hharness-lab(VERSION_EXISTS) hharness-ledger(VERSION_EXISTS) hharness-mcp(VERSION_EXISTS) hharness-mcp-lab(VERSION_EXISTS) hharness-monitor(VERSION_EXISTS) hharness-ontology(VERSION_EXISTS) hharness-orchestrator(VERSION_EXISTS) hharness-plugin(VERSION_EXISTS) hharness-provenance(VERSION_EXISTS) hharness-registry(VERSION_EXISTS) hharness-results(VERSION_EXISTS) hharness-runner(VERSION_EXISTS) hharness-secrets(VERSION_EXISTS) hharness-subagent(VERSION_EXISTS) hharness-telemetry(VERSION_EXISTS) hharness-tls(VERSION_EXISTS) hharness-varhost(VERSION_EXISTS) hharness-verification(VERSION_EXISTS) hharness-web(VERSION_EXISTS) hharness-wire(VERSION_EXISTS) hharness-xcheck(VERSION_EXISTS)",
+     "  TAKEN / VERSION_EXISTS / inconclusive are a STOP-and-ask to the operator:",
+     "  never a silent rename, never a quiet drop from the publish set.",
+     "  (VERSION_EXISTS passes as already-published only under --resume.)"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B08b",
+   "name": "publish-order --check-only --resume (after the release: a crate at 0.2.0 reads already-published; phases 1-3 only, read-only)",
+   "run": "bash scripts/publish-order.sh --check-only --resume --expect-count 50",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:26:08Z",
+   "ended": "2026-12-12T00:28:19Z",
+   "seconds": 131,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "2026-12-12T00:28:08Z  hharness-verification                   200           already-published",
+     "2026-12-12T00:28:11Z  hharness-web                            200           already-published",
+     "2026-12-12T00:28:13Z  hharness-wire                           200           already-published",
+     "2026-12-12T00:28:16Z  hharness-xcheck                         200           already-published",
+     "publish-order: verdicts at v0.2.0 — 0 ours-update, 0 free, 50 already-published",
+     "publish-order: all 50 publish-set names publishable at v0.2.0 (owners: SteveVitali)."
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B09",
+   "name": "check-changelog",
+   "run": "bash scripts/check-changelog.sh",
+   "rc": 2,
+   "outcome": "fail",
+   "started": "2026-12-12T00:25:10Z",
+   "ended": "2026-12-12T00:25:11Z",
+   "seconds": 1,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "usage: changelog-candidates.py --check [--root DIR] [--ref REF] [--changelog FILE] <version>"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B09b",
+   "name": "check-changelog 0.2.0 (the version argument the script requires)",
+   "run": "bash scripts/check-changelog.sh 0.2.0",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:28:19Z",
+   "ended": "2026-12-12T00:28:20Z",
+   "seconds": 1,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "check-changelog: OK — [0.2.0] 33 bullet(s), 62 cited id(s), all manifest rows landed at HEAD"
+    ],
+    "checker_lines": [
+     "check-changelog: OK — [0.2.0] 33 bullet(s), 62 cited id(s), all manifest rows landed at HEAD"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B10",
+   "name": "clone-timing check (L-6)",
+   "run": "bash scripts/launch/clone-timing.sh check docs/build/reports/launch/2026-12-09-clone-timing.json",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:25:11Z",
+   "ended": "2026-12-12T00:25:12Z",
+   "seconds": 1,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "clone-timing: record valid"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B11",
+   "name": "check-kit (L-11 kit)",
+   "run": "bash scripts/launch/check-kit.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:25:12Z",
+   "ended": "2026-12-12T00:25:13Z",
+   "seconds": 1,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "check-kit: ok — 0 finding(s)"
+    ],
+    "checker_lines": [
+     "check-kit: ok — 0 finding(s)"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B12",
+   "name": "claims-trace --verify-record at the launch commit",
+   "run": "bash scripts/check-claims-trace.sh --verify-record <scratch>/ct/2026-12-11-claims-trace-09e64b2c.json .",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:25:13Z",
+   "ended": "2026-12-12T00:25:20Z",
+   "seconds": 7,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "claims-trace: record valid"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B13",
+   "name": "check-frozen-refs",
+   "run": "AGENT_SKILLS_ROOT=$AGENT_SKILLS_ROOT bash scripts/check-frozen-refs.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:25:20Z",
+   "ended": "2026-12-12T00:25:47Z",
+   "seconds": 27,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "check-frozen-refs: ok   [input]",
+     "check-frozen-refs: ok   [living]",
+     "check-frozen-refs: ok   [classified]",
+     "check-frozen-refs: ok   [allow]",
+     "check-frozen-refs: OK — 238 detector hits (a 43, allow 2, b 148, c 45); sets a 36, b 147, c 45"
+    ],
+    "checker_lines": [
+     "check-frozen-refs: ok   [input]",
+     "check-frozen-refs: ok   [living]",
+     "check-frozen-refs: ok   [classified]",
+     "check-frozen-refs: ok   [allow]",
+     "check-frozen-refs: OK — 238 detector hits (a 43, allow 2, b 148, c 45); sets a 36, b 147, c 45"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B14",
+   "name": "test-check-runner-edges (not in the CI self-test list)",
+   "run": "bash scripts/ci/test-check-runner-edges.sh",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-12T00:25:47Z",
+   "ended": "2026-12-12T00:25:48Z",
+   "seconds": 1,
+   "min_free_gib": 20.2,
+   "counts": {
+    "log_tail": [
+     "check-runner-edges: OK — no edge into hh-embed/hh-cli/hosting/kernel/orchestrator/fleet",
+     "test-check-runner-edges: OK — clean tree passes, seeded edge refuses"
+    ],
+    "checker_lines": [
+     "check-runner-edges: OK — no edge into hh-embed/hh-cli/hosting/kernel/orchestrator/fleet",
+     "test-check-runner-edges: OK — clean tree passes, seeded edge refuses"
+    ]
+   },
+   "window": "first (2026-12-11/12, non-cargo)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B15",
+   "name": "check-removability",
+   "run": "bash scripts/check-removability.sh",
+   "rc": 1,
+   "outcome": "fail",
+   "started": "2026-12-14T17:16:15Z",
+   "ended": "2026-12-14T17:16:43Z",
+   "seconds": 28,
+   "min_free_gib": 12.9,
+   "counts": {
+    "log_tail": [
+     "== removability(extension): no base crate depends on the variant host ==",
+     "extension tier is edge-free into the base (removable; 1 declared exception(s) skipped)",
+     "check-removability: extension tier verified removable",
+     "== removability(hosting): no crate depends on hharness-hosting ==",
+     "hosting-tier edges into the base:",
+     "  hharness -> hharness-hosting"
+    ],
+    "cargo_test_result_lines": 3,
+    "passed": 17,
+    "failed": 0,
+    "ignored": 0,
+    "checker_lines": [
+     "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.16s",
+     "test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s",
+     "check-removability: OK (tier-0 honest refusals verified; tier-1 suite green)",
+     "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.41s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B16",
+   "name": "rebuild hharness-helper after removability (gotcha 9)",
+   "run": "cargo build -p hharness-helper",
+   "rc": 0,
+   "outcome": "pass",
+   "started": "2026-12-14T17:16:43Z",
+   "ended": "2026-12-14T17:16:44Z",
+   "seconds": 1,
+   "min_free_gib": 12.9,
+   "counts": {
+    "log_tail": [
+     "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s"
+    ]
+   },
+   "window": "second (2026-12-14, cargo battery)"
+  },
+  {
+   "source": "F10 battery",
+   "id": "B17",
+   "name": "clippy, every package (all touched in Round 8)",
+   "run": "cargo clippy --workspace -- -D warnings",
+   "env": {
+    "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
+    "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"
+   },
+   "rc": null,
+   "outcome": "stopped(factory stop: started 2026-12-14T17:23:30Z at 22.3 GiB free; the coordinator sent SIGTERM to the runner, cargo-clippy, cargo check and the clippy-driver processes at about 17:24Z on the factory poller's disk stop; no result printed; not run to completion and not a pass)",
+   "started": "2026-12-14T17:23:30Z",
+   "ended": null,
+   "seconds": null,
+   "min_free_gib": null,
+   "window": "second (2026-12-14, cargo battery)"
+  }
+ ],
+ "summary": {
+  "commands": 61,
+  "ran": 53,
+  "passed": 49,
+  "failed": 4,
+  "failed_ids": [
+   "F10 battery B02",
+   "F10 battery B08",
+   "F10 battery B09",
+   "F10 battery B15"
+  ],
+  "not_run_stopped_or_na": 8,
+  "not_run": [
+   "ci.yml replay 00: skipped(tool-absent: cargo-deny is not installed on this host; the cargo-deny job is success in main's CI run 48900025318 on 09e64b2c, cited as evidence, not counted as a local pass)",
+   "ci.yml replay 03: n/a(event push: the PR diff scan runs on pull_request only)",
+   "ci.yml replay 32: not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "ci.yml replay 35: not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "ci.yml replay 40: n/a(workflow_dispatch only)",
+   "ci.yml replay 41: not run(factory stop: the coordinator relayed the factory poller's disk stop (free disk under 15 GiB, 13.75 GB at 2026-12-14T17:18Z, falling about 6 GB in 15 min), stopped the battery at about 2026-12-14T17:24Z and deleted the clone's target/ by exact path; the battery restarts only after the poller confirms at least 30 GiB free; not a skip and not a pass)",
+   "F10 battery B06: n/a(check-living-docs.sh has no --head mode; the working-tree run is CI replay step 06)",
+   "F10 battery B17: stopped(factory stop: started 2026-12-14T17:23:30Z at 22.3 GiB free; the coordinator sent SIGTERM to the runner, cargo-clippy, cargo check and the clippy-driver processes at about 17:24Z on the factory poller's disk stop; no result printed; not run to completion and not a pass)"
+  ],
+  "cargo_test": {
+   "cargo_test_result_lines": 577,
+   "passed": 4933,
+   "failed": 0,
+   "ignored": 47
+  },
+  "failure_classes": {
+   "kept_failed_attempts_with_passing_corrected_runs": {
+    "B02": "the pruned clone has no chain-tip branch to resolve (an artefact of the clone); re-run 2026-12-12T00:24Z in a git clone --shared at 09e64b2c with the chain branches present: rc 0, verdict PASS, route HOLD — human HUMAN-H31 pending — RETURN PASS (the ledger state at that commit); log kept, gitignored, as docs/build/logs/R8.32-attempt4/B02-rerun.log",
+    "B08": "publish-order --check-only refuses after a release (50 x VERSION_EXISTS, its designed stop); B08b, the read-only --resume form, passed",
+    "B09": "check-changelog needs a version argument (usage error); B09b with 0.2.0 passed"
+   },
+   "real_failures": {
+    "B15": "check-removability.sh exits 1 at its hosting leg (hharness -> hharness-hosting); see removability_diagnostic"
+   }
+  }
+ }
+}

@@ -156,12 +156,20 @@ def census_classes(buf, detector, registry):
                 out.append("pem_non_private_header")
     elif detector == "pattern:hf_token":
         # patterns.rs find_all: every prefix occurrence, the search resuming
-        # after the prefix (so a prefix inside a body is seen too)
-        s, found, fixtures = buf.find(b"hf_"), [], set()
+        # after the prefix (so a prefix inside a body is seen too). R8.31d
+        # (ADR-0494): the body needs the HfToken shape; a prefix inside the
+        # run of a candidate the shape excludes is evaluated as if its
+        # boundary held.
+        s, found, fixtures, excluded = buf.find(b"hf_"), [], set(), 0
         while s >= 0:
             end = _TOKEN.match(buf, s + 3).end()
             if end - s - 3 >= 20 and (s == 0 or not _ident(buf[s - 1])
-                                      or _json_escape_end(buf, s)):
+                                      or _json_escape_end(buf, s)
+                                      or s < excluded):
+                if not _hf_shape(buf[s + 3:end]):
+                    excluded = end
+                    s = buf.find(b"hf_", s + 3)
+                    continue
                 v = bytes(buf[s:end])
                 if (records.sha256_hex(v), len(v)) in registry:
                     fixtures.add(v)
@@ -192,6 +200,17 @@ def census_classes(buf, detector, registry):
 
 
 _TOKEN = re.compile(rb"[A-Za-z0-9_-]*")
+_ALNUM = re.compile(rb"[A-Za-z0-9]*")
+_HF_WORD = re.compile(rb"[a-z]{1,16}_")
+
+
+def _hf_shape(body):
+    """patterns.rs BodyShape::HfToken: 20+ leading alphanumerics, an
+    ``oauth_`` start, or one lower-case word and ``_`` before 20+."""
+    if _ALNUM.match(body).end() >= 20 or body.startswith(b"oauth_"):
+        return True
+    m = _HF_WORD.match(body)
+    return bool(m) and _ALNUM.match(body, m.end()).end() - m.end() >= 20
 _PEM_LABEL = re.compile(rb"^[A-Z0-9 ]+$")
 CENSUS = ("pattern:pem_private_key", "pattern:hf_token",
           "pattern:aws_access_key")

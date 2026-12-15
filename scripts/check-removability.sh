@@ -9,8 +9,63 @@
 # surface unchanged. Tiers 1–3 have no feature surface yet — the check is
 # the honest gate: each absent tier is rebuilt+refusal-verified the moment
 # its feature lands.
+#
+# --edges-only (R8.31d; ADR-0494) runs only the metadata legs and the S6.4
+# schema read — no cargo build or test — so the edge legs can run in CI and
+# in the self-test (scripts/ci/test-check-removability.sh). With
+# HH_REMOVABILITY_METADATA=<file> every metadata leg reads that
+# `cargo metadata --format-version 1 --no-deps` JSON instead of running cargo
+# (the HH_RUNNER_TREE_FILE precedent). Without the flag every leg runs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+EDGES_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --edges-only) EDGES_ONLY=1 ;;
+    *) echo "usage: check-removability.sh [--edges-only]" >&2; exit 2 ;;
+  esac
+done
+
+# metadata — the workspace's `cargo metadata --no-deps` JSON on stdout (or
+# the seeded file); every metadata leg reads it on stdin.
+metadata() {
+  if [ -n "${HH_REMOVABILITY_METADATA:-}" ]; then
+    cat "$HH_REMOVABILITY_METADATA"
+  else
+    cargo metadata --format-version 1 --no-deps
+  fi
+}
+
+# The facade carve-out (REQ-XC-101 for the hosting leg; operator ruling
+# 2026-12-14T17:52:44Z "Carve-out in an insert row" for all seven consumer
+# legs; ADR-0380, ADR-0494). The published facade `hharness` re-exports the
+# publish set, so it names each guarded crate below as a normal dependency.
+# A consumer leg skips an edge only if it is listed here, its source is the
+# package `hharness` whose manifest is FACADE_MANIFEST under the metadata's
+# workspace_root, and it is a normal dependency; an entry marked (optional)
+# is admitted only while the edge stays optional (tier-c4). A listed edge
+# the metadata no longer shows fails ("stale carve-out entry"). The facade
+# is not exempt from anything else; BL-49's EXT_EXCEPTIONS is separate.
+export FACADE_MANIFEST="crates/hharness/Cargo.toml"
+export FACADE_EDGES="hharness -> hharness-hosting;hharness -> hharness-orchestrator;hharness -> hharness-subagent;hharness -> hharness-fleet (optional);hharness -> hharness-fleet-adapter;hharness -> hharness-evolution (optional);hharness -> hharness-debt (optional);hharness -> hharness-mcp-lab;hharness -> hharness-acp;hharness -> hharness-cli"
+FACADE_PY="
+import os
+def is_facade(meta, pkg):
+    return pkg['name'] == 'hharness' and pkg['manifest_path'] == meta['workspace_root'] + '/' + os.environ['FACADE_MANIFEST']
+def carve_entries():
+    out = {}
+    for e in os.environ['FACADE_EDGES'].split(';'):
+        src, dst = e.strip().split(' -> ')
+        assert src == 'hharness', e
+        out[dst.split()[0]] = dst.endswith('(optional)')
+    return out
+def carved(meta, pkg, d):
+    want = carve_entries().get(d['name'])
+    if want is None or not is_facade(meta, pkg) or d.get('kind') not in (None, 'normal'):
+        return False
+    return bool(d.get('optional')) if want else True
+"
 
 # Saturated-spawn detection (AGENTS.md gotcha 10): on a loaded host the
 # `syspolicyd` first-exec assessment can stall a fresh `hh-helper` for
@@ -54,6 +109,7 @@ run_helper_leg() {
   fi
 }
 
+if [ "$EDGES_ONLY" = 0 ]; then
 mkdir -p target/check-removability
 
 echo "== removability(0): hh-helper without tier-c1 =="
@@ -77,6 +133,7 @@ echo "== removability(0): the S2.3 C1 surface (hharness-ledger + hharness-env) =
 cargo build -p hharness-ledger --no-default-features
 cargo build -p hharness-env --no-default-features
 cargo test -p hharness-ledger --no-default-features --test durable_execution removability0
+fi
 
 echo "== removability(extension): no base crate depends on the variant host =="
 # S2.2 (§8.4 removability tiers): hharness-varhost, hh-plugin-fixture and the
@@ -92,7 +149,7 @@ EXT="hharness-varhost hharness-plugin-fixture hharness-compact-evict-oldest hhar
 # dependency because the facade re-exports the publish set by design. The
 # exception admits exactly that one edge; any other ext-tier edge still fails.
 EXT_EXCEPTIONS="hharness -> hharness-varhost"
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "
 import json,sys
 ext=set(sys.argv[1].split())
 exceptions=set(sys.argv[2].split(';')) - {''}
@@ -115,13 +172,31 @@ print('extension tier is edge-free into the base (removable; %d declared excepti
 
 echo "check-removability: extension tier verified removable"
 
+echo "== removability(facade carve-out): the declared facade edges, none stale =="
+metadata | python3 -c "$FACADE_PY
+import json,sys
+meta=json.load(sys.stdin)
+have=set()
+for pkg in meta['packages']:
+    if is_facade(meta, pkg):
+        for d in pkg['dependencies']:
+            if d.get('kind') in (None, 'normal'):
+                have.add(d['name'])
+stale=sorted(n for n in carve_entries() if n not in have)
+if stale:
+    print('stale carve-out entry (the metadata no longer shows it):')
+    for n in stale: print('  hharness -> ' + n)
+    sys.exit(1)
+print('facade carve-out: %d declared edge(s), each present in the metadata' % len(carve_entries()))
+"
+
 echo "== removability(hosting): no crate depends on hharness-hosting =="
 # S3.4d (§6.6; AC-R-2.10.6-5): the Hosting ABI schema crate is a removable
 # tier — `hosting_edges = []`: no HIR entity, C0 contract or other workspace
 # crate names hharness-hosting as a normal dependency (the projection's class data
 # lives in hharness-ledger's `hosted_lowering` column — data, not a dependency —
 # so removing the crate removes the whole tier; T-LCD-06).
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.stdin)
 bad=[]
@@ -130,6 +205,8 @@ for pkg in meta['packages']:
         continue
     for d in pkg['dependencies']:
         if d['name'] == 'hharness-hosting' and d.get('kind') in (None, 'normal'):
+            if carved(meta, pkg, d):
+                continue
             bad.append(pkg['name'] + ' -> ' + d['name'])
 if bad:
     print('hosting-tier edges into the base:')
@@ -144,9 +221,11 @@ echo "== removability(S4.6): C1 subagent slice independent; C3 is its only consu
 # §5e.3 CC6 note: the C1 `spawn` slice must survive removability(1); the
 # C3 orchestrator is the removable consumer. `cargo metadata` reports a
 # normal dependency's `kind` as null — accept both null and "normal" here.
+if [ "$EDGES_ONLY" = 0 ]; then
 cargo build -p hharness-subagent
 cargo test -p hharness-subagent
-cargo metadata --format-version 1 --no-deps | python3 -c "
+fi
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -155,7 +234,7 @@ consumers=[]
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue
         if name == 'hharness-subagent' and d['name'] == 'hharness-orchestrator':
             bad.append('hharness-subagent -> hharness-orchestrator (C1 depends on C3)')
@@ -184,10 +263,12 @@ echo "== removability(S4.9): C4 fleet tier — hharness-fleet optional; hharness
 # `Unsupported{by: "tier-c4"}` — a typed refusal, never silent degrade.
 # Lower tiers are untouched: hharness-fleet consumes hharness-ledger / hharness-budget /
 # hharness-monitor / hharness-embed-schema and nothing below C4 depends on hh-fleet.
+if [ "$EDGES_ONLY" = 0 ]; then
 cargo build -p hharness-embed --no-default-features
 cargo build -p hharness-embed
 cargo build -p hharness-fleet
-cargo metadata --format-version 1 --no-deps | python3 -c "
+fi
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -196,7 +277,7 @@ consumers=[]
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue  # dev-deps don't ship (hharness-varhost's fixture test consumes hharness-fleet dev-only)
         if name == 'hharness-fleet' and d['name'] == 'hharness-embed':
             bad.append('hharness-fleet -> hharness-embed (C4 depends on its consumer)')
@@ -213,7 +294,7 @@ for name, kind in consumers:
 for pkg in meta['packages']:
     name = pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue
         if d['name'] == 'hharness-fleet-adapter' and name not in ('hharness-fleet-adapter', 'hharness-tracker-fixture', 'hharness-github-issues'):
             bad.append(name + ' -> hharness-fleet-adapter (consumer outside the C4/extension tier)')
@@ -241,7 +322,7 @@ echo "== removability(S6.1a): C4 evolution tier — hharness-evolution optional;
 # --no-default-features` leg above already proves the absent-tier
 # build). hharness-evolution consumes only kernel-side crates — never a
 # surface, never its consumer.
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -258,7 +339,7 @@ allowed_deps={
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue
         if name == 'hharness-evolution':
             if d['name'] == 'hharness-embed':
@@ -291,7 +372,7 @@ echo "== removability(S6.1b): C4 debt-manager tier — hharness-debt optional; h
 # consumer; it holds no authority handle over subject runs (D-2: it
 # authors specs and proposals; `commit_kernel_row_for` is the one write
 # path).
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -304,7 +385,7 @@ allowed_deps={
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue
         if name == 'hharness-debt':
             if d['name'] == 'hharness-embed':
@@ -338,7 +419,9 @@ echo "== removability(S6.4): co-evolution interface — hharness-embed tier-c4 o
 # `Unsupported{by: "tier-c4"}` — a typed refusal, never silent degrade.
 # The no-default-features test leg exercises the honest refusal; the
 # schema grep proves the ops remain declared regardless of the tier.
+if [ "$EDGES_ONLY" = 0 ]; then
 cargo test -p hharness-embed --no-default-features --test s6_4
+fi
 python3 - <<'EOF'
 import json, sys
 schema = json.load(open('schema/hh-embed-1.schema.json'))
@@ -392,7 +475,7 @@ echo "== removability(S4.11): C1 MCP-server surface — hharness-mcp-lab is a le
 # hharness-mcp, hharness-ledger, hharness-embed-schema, …) — never the reverse. The schema
 # (CC7 single source) is unchanged by the surface's absence: `hh-embed/1`
 # ops stay declared regardless of who fronts them.
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.argv[1]) if len(sys.argv)>1 else json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -400,6 +483,8 @@ bad=[]
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
+        if carved(meta, pkg, d):
+            continue
         if d['name'] == 'hharness-mcp-lab' and name != 'hharness-mcp-lab' and normal(d):
             bad.append(name + ' -> hharness-mcp-lab (a kernel/base crate may not consume the surface)')
         if name == 'hharness-mcp-lab' and d['name'] == 'hharness-mcp-lab':
@@ -434,7 +519,7 @@ echo "== removability(S4.12): C1 embedding/SDK surface — hharness-cli + hharne
 # `hh-embed/1` through the declared boundary, never the reverse. The
 # schema (CC7 single source) is unchanged by the surfaces' absence:
 # `hh-embed/1` ops stay declared regardless of who fronts them.
-cargo metadata --format-version 1 --no-deps | python3 -c "
+metadata | python3 -c "$FACADE_PY
 import json,sys
 meta=json.load(sys.argv[1]) if len(sys.argv)>1 else json.load(sys.stdin)
 normal=lambda d: d.get('kind') in (None,'normal')
@@ -443,7 +528,7 @@ surfaces={'hharness-acp','hharness-cli'}
 for pkg in meta['packages']:
     name=pkg['name']
     for d in pkg['dependencies']:
-        if not normal(d):
+        if not normal(d) or carved(meta, pkg, d):
             continue
         if d['name'] in surfaces and name not in surfaces:
             bad.append(name + ' -> ' + d['name'] + ' (a kernel/base crate may not consume the surface)')
