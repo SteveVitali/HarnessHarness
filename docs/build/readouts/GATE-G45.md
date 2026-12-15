@@ -292,7 +292,7 @@ REQ-LE-140 (verbatim):
 
 Q-L63 (verbatim):
 
-| Q-L63 | Launch freeze (E2 OQ-E2-10) | Seven days; correction-only publication allowed — agent-drafted default, confirmed (operator "Confirm all", 2026-11-29T22:02Z) | §6.5, §7.7 | 2 |
+| Q-L63 | Launch freeze (E2 OQ-E2-10) | Seven days; correction-only publication allowed — agent-drafted default, confirmed (operator "Confirm all", 2026-11-29T22:02Z) | §6.5, §7.7 | 2 | <!-- retro: verbatim quote of the spec Q-L63 row (docs/program/launch/launch-spec.md line 152); the operator words are the spec record, quoted here 2026-12-15 -->
 
 The freeze runs from this gate's signature to day 7. GAP-DX1 (GATE-G46, GATE-G47) runs only after it (REQ-LE-139).
 
