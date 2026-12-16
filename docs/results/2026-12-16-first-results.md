@@ -1,6 +1,6 @@
 # First results from HarnessHarness
 
-*Dateline: not yet dated. This is a living draft until the launch signature; it takes that date and is historical from then on.*
+*Dateline: 2026-12-16, the date of the launch signature. This page is historical from that date: corrections are dated addenda at the end.*
 
 This write-up is for readers who want the whole story of our first
 experiments in one place: what we set out to measure, how we measured

@@ -70,7 +70,7 @@ ask most often.
 | See every published result with its caveats | [Results site](https://stevevitali.github.io/HarnessHarness/) — the phase pages, the external reference and the recorded spend, generated from committed records |
 | Learn how a result is produced | [How experiments work](how-experiments-work.md) — the method stage by stage, with one committed example record per stage |
 | Read a phase record | [Results](results/README.md) — dated phase records, starting with the phase-1 execution-surface replay record |
-| Read the first results in one place | [First-results write-up](results/YYYY-MM-DD-first-results.md) — method, findings, the Hugging Face board, spend and limitations; dated at the launch signature |
+| Read the first results in one place | [First-results write-up](results/2026-12-16-first-results.md) — method, findings, the Hugging Face board, spend and limitations; dated at the launch signature |
 | Check a number we published | [Reproducing the results](reproduce-results.md) — verify a packet, rebuild the site and compare it with the deployed copy, recompute a rate and fetch the archived dataset, with no model calls |
 | Check evidence and the portfolio | [Evidence and readiness](evidence.md) — per-surface cards, gate states, the selected job, and the capability catalogue |
 | Assess readiness | [Status and limitations](status.md) — the dated current state, available distribution, evidence, and known limits |
@@ -158,7 +158,7 @@ human-facing Markdown file has a row of its own or a directory row here.
 | [examples.md](examples.md) | living | The four offline example families — jobs, versions/pins, costs, commands, checks, failure routes |
 | [results/README.md](results/README.md) | living | Index of dated phase records |
 | [Reproducing the results](reproduce-results.md) | living | How to check the published results from a clean full clone; each command is executed, with its output, in the run record of the ticket that changes it |
-| [First-results write-up](results/YYYY-MM-DD-first-results.md) | living, then historical | The dated results write-up: living until the launch signature, when `scripts/launch/date-writeup.sh` sets its file name and dateline; historical after it, with dated addenda only |
+| [First-results write-up](results/2026-12-16-first-results.md) | living, then historical | The dated results write-up: living until the launch signature, when `scripts/launch/date-writeup.sh` sets its file name and dateline; historical after it, with dated addenda only |
 | [launch/README.md](launch/README.md) | living | The launch kit's index: what each file is, its mode and how the kit is checked (`scripts/launch/check-kit.sh`, the claims trace). The launch program's frozen records are elsewhere, under [program/launch/](program/launch/) |
 | [launch/hn-brief.md](launch/hn-brief.md) · [launch/x-thread.md](launch/x-thread.md) · [launch/courtesy-note.md](launch/courtesy-note.md) · [launch/answer-notes.md](launch/answer-notes.md) · [launch/triage.md](launch/triage.md) | living, then historical | The operator's launch kit (facts, constraints and checklists, no posts): living until the launch signature; historical after it, with dated addenda only |
 | [launch/github-description.txt](launch/github-description.txt) | living | The repository's one-line description; a claims-trace surface |

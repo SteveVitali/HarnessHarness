@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H24
-lastCompleted:   R8.32g
+nextTicket: HUMAN-H25
+lastCompleted:   GATE-G45
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.32g
+chainTip:        claude/harnessharness-g45
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-15T22:45:53Z
+updatedAt:       2026-12-16T00:22:55Z
 ```
 
 ## OPEN FINDINGS
@@ -572,6 +572,13 @@ updatedAt:       2026-12-15T22:45:53Z
 | 2026-12-15T21:05:26Z | HUMAN-H33 | Merge checkpoint 2f: #495 merged by the poller as 167e1fd5 at head 5679825e (2026-12-15T20:31:13Z); four docs/launch files changed outside build records since 3d6472a6, nondocs-tree equal, README unchanged, Pages run 49640425886 success; push CI 49640425930 still running and disclosed as such | confirmation | "Confirm H33 done, with ec21d740beb2 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | **DONE** — the launch commit is 167e1fd5cd9eb9b292902168b422962d8696fd90, replacing 3d6472a6; agent-drafted block ec21d740beb2 confirmed; readout docs/build/readouts/HUMAN-H33.md | confirmation |
 | 2026-12-15T21:05:26Z | R8.32g | sub-agent dispatch of R8.32g (re-measurement of the reopened GATE-G45 items at 167e1fd5; size XS, CI records, $0) | pre-authorization | "Start, and merge its PR when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | scoped authorization — item id: R8.32g only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; network use limited to read-only reads of the public site, GitHub and CI runs plus its own branch push and PR; the only cargo build is the hh-secret-scan binary, with a 15 GiB stop guard; appends to the GATE-G45 readout and leaves it PENDING; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H24; own PR, never merged by an agent; full guard PASS route DISPATCH — R8.32g before dispatch; expires: R8.32g landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 | 2026-12-15T21:05:26Z | R8.32g PR merge | The merge of the R8.32g PR to main, asked in the same question | decision | "Start, and merge its PR when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T21:05:26Z) | **decision** — the factory poller may merge the R8.32g PR with a merge commit at the exact head the coordinator names, only if all 4 required CI jobs pass at that head, the coordinator has checked it, and it changes only docs/build, docs/tickets and docs/adr; the launch commit stays 167e1fd5 (REQ-LH-029); anything else returns to the operator | decision |
+| 2026-12-15T23:29:26Z | HUMAN-H24 | Pre-launch operator acts: human cold reader not run and waived, courtesy note declined, TB FYI not sent, day-0 texts agent-drafted, operator-approved and traced at 167e1fd5 (pass, 287 numerals); R8.32g landed as cfec83de | confirmation | "Confirm H24 done, with all four blocks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T23:29:26Z) | **DONE** — agent-drafted blocks 4d390853200c, 5370f8407cba, c60d971ff3e5 and 8bd71551c045 confirmed; readout docs/build/readouts/HUMAN-H24.md | confirmation |
+| 2026-12-15T23:29:26Z | GATE-G45 L-11, X post 1 image | The assigned slot 1 image shows "undefined — (no site input)" in 13 of 32 table cells | decision | "No image on post 1 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-15T23:29:26Z) | **decision** — the first X post carries no image, an exception to docs/launch/x-thread.md; posts 2 to 9 keep theirs; no public surface changes, so the launch commit stays 167e1fd5 | decision |
+| 2026-12-16T00:20:28Z | GATE-G45 L-1, L-3, L-4, L-8, L-9, L-12 | Six items re-measured at launch commit 167e1fd5, presented one by one in the question | decision | "Accept all six as evidenced (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted as evidenced at 167e1fd5; the gate itself stays PENDING | decision |
+| 2026-12-16T00:20:28Z | GATE-G45 L-7 | Battery at 167e1fd5: 37 run and passed, 23 cargo entries carried from 3d6472a6, 4 not run; publish order, full removability, the helper rebuild and clippy have no run there | decision | "Accept L-7 with the carry and its limits (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted with the carry and its limits; the carry is acknowledged as a residual risk | decision |
+| 2026-12-16T00:20:28Z | GATE-G45 L-11 | Kit frozen by sha256; three agent-drafted, operator-approved texts traced (pass, 287 numerals); risks named: the Hacker News rule on generated text, and the image 2 wording against image 4 | decision | "Accept L-11 and both risks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted with both risks; the readout keeps saying who drafted the texts | decision |
+| 2026-12-16T00:20:28Z | GATE-G45 L-10 scope | Whether the checklist item on promotion covers docs/launch/ | decision | "It doesn't cover the kit; L-10 stands (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — it does not cover the kit; the signed checklist carries to 167e1fd5 with its two notes | decision |
+| 2026-12-16T00:22:55Z | GATE-G45 | LAUNCH: sixteen items at launch commit 167e1fd5; every blocking item accepted; L-5 human sub-item and L-14 waived; GH-7 declined; seven first-listed residual risks acknowledged 2026-12-15T18:30:28Z and the later ones with L-7 and L-11 | decision | "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:22:55Z) | **PASSED** — posting is authorized as an operator act under HUMAN-H25, before 2026-12-25T21:29:30Z; the launch freeze (REQ-LE-140) runs from this time to day 7; agent-drafted blocks 2da2ecf9f684, 11ad49164c0e, ece6b9ecd18a and dbbdcba67ad1 confirmed; readout docs/build/readouts/GATE-G45.md | decision |
 
 ## RETURN PASS
 
@@ -2102,3 +2109,9 @@ updatedAt:       2026-12-15T22:45:53Z
 - 2026-12-15T21:05:26Z · **HUMAN-H33 DONE** (merge checkpoint 2f). #495 merged by the poller as 167e1fd5 at head 5679825e; launch commit 167e1fd5cd9eb9b292902168b422962d8696fd90, replacing 3d6472a6; Pages run 49640425886 success. Other HarnessHarness merges are frozen until R8.32g finishes. R8.32g pre-authorized; chainTip → claude/harnessharness-r8.32g · nextTicket R8.32g.
 
 - 2026-12-15T22:45:53Z — R8.32g done — claude/harnessharness-r8.32g · PR #496 (carries coordinator 36a1fbe8, 89ee72f5) · base 89ee72f5 · content 49f6340e, b9962b4a, f7627387 · reopened GATE-G45 items measured at launch commit 167e1fd5, appended to the readout (0 lines deleted, stays PENDING; agent-drafted block ece6b9ecd18a) · **Verify:** re-run or re-read L-1, L-3, L-4, L-8, L-9, L-11, L-12, none failing; L-7 37 no-cargo and scan entries run, 37 pass, 23 cargo entries carried from 3d6472a6 (B08, B15, B16, B17 no run at this commit), 4 not run; L-2, L-5 agent leg, L-6, L-10, L-13, L-15, L-16 carried; L-5 human sub-item and L-14 waived; kit images attempt 1 failed (slot 4), attempt 2 9 of 9; fresh-context review 12 findings, all fixed; validators 0 violations · **Deferrals:** none opened, none closed · **Deviations:** none · ADR-0497 · chainTip claude/harnessharness-r8.32g · next → HUMAN-H24 · ci: pass #496@f762738 (build · test · fmt · drift (macos-latest) 49660122116; cargo-deny (licenses · advisories · bans · sources) 49660122116; gitleaks (full history + PR diff) 49660122116; build · test · fmt · drift (ubuntu-latest) 49660122116) (docs-only fast path: Build and Test skipped) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-15T23:29:26Z · **HUMAN-H24 DONE.** R8.32g landed (#496 merged as cfec83de, records only; launch commit stays 167e1fd5). GATE-G45 pointer block filled; first X post carries no image. Other HarnessHarness merges stay held until GATE-G45 is decided. chainTip → claude/harnessharness-g45 · nextTicket GATE-G45 (pending gate, RETURN PASS).
+
+- 2026-12-16T00:20:28Z · **GATE-G45 items decided.** L-1, L-3, L-4, L-7, L-8, L-9, L-11, L-12 accepted at 167e1fd5; L-10 stands. Live site verified at cfec83de (96 files, 0 mismatches). The gate stays PENDING until the operator signs it.
+
+- 2026-12-16T00:22:55Z · **GATE-G45 PASSED** (LAUNCH) at 167e1fd5cd9eb9b292902168b422962d8696fd90. Launch freeze starts (REQ-LE-140), to day 7 after posting. Next: HUMAN-H25, the dating-only commit first, then the operator posts; planned 2026-12-23 about 15:00Z. nextTicket HUMAN-H25.

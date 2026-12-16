@@ -1,5 +1,5 @@
 # HUMAN-H24 readout — pre-launch operator acts (human cold reader, courtesy note, optional TB FYI, day-0 texts traced)
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -53,3 +53,25 @@ Act 4 record. It supersedes the act 4 line of the block above; that line is kept
 - **Known limit:** X post 3 states no phase 2 figure. The registered short form with its two caveats and the disclosure link exceeds 280 weighted characters, so the post points to the chart and the phase 2 page.
 - **Still owed:** the kit's authorship correction, the trace repeated at the new launch commit, and a trace within 24 hours before posting (HUMAN-H25). The write-up link changes when the write-up is dated, so the body and thread are re-traced and re-approved then.
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=8bd71551c045d02aeaa998d888d870c2f939d00b37a2a8011ae26011c33c36da -->
+Closing record for the four acts, drafted 2026-12-15T23:19:20Z. It adds to the blocks above; their lines are kept as written.
+
+- **(1) Human cold reader: not run, and waived.** Operator verbatim, 2026-12-15T18:26:06Z: "I waive the human cold reader for GATE-G45 (Recommended)". No one outside the project read the two URLs for this row. It is listed as waived under L-5, never as passed and never as `human-completed`.
+- **(2) Courtesy note: declined** (2026-12-15T17:08:04Z, "Decline to send"). L-14 is waived (2026-12-15T18:26:06Z, "I waive L-14; the courtesy note is declined (Recommended)").
+- **(3) Optional Terminal-Bench maintainers FYI: not sent** (2026-12-15T17:08:04Z, "Don't send"). This decision discharges REQ-LE-109.
+- **(4) Day-0 texts: drafted by an agent, approved by the operator, and traced by agents.** The operator did not write them or run the trace. ADR-0496 records the departure.
+  - **Correction to the act 4 block above:** the sentence it quotes from Hacker News is the rule for comments. The rule for posts reads "Please don't put generated text in HN posts. Write your text yourself—HN is for sharing between humans." The operator was shown that rule and answered, 2026-12-15T19:00:44Z: "Keep my approval of the drafted HN text".
+  - **The two items owed above are done:** R8.32f corrected the kit's authorship statements (PR #495, merged as `167e1fd5`), and R8.32g repeated the trace at that launch commit.
+  - **Trace at `167e1fd5`:** verdict pass, 287 numerals, 28 surfaces, zero untraced. Record `docs/build/reports/launch/2026-12-15-claims-trace-day0-167e1fd5.json`, sha256 `c7a9474f175e295078410cc8e8f4adf3c76b79c5b800e460f7d4cb6a972ec5c9`. The three texts have the approved hashes: title `25e5106ee67f`, body `6c9589e59418`, thread `c933ef128b93`.
+- **Left for HUMAN-H25:** when the write-up is dated, its link changes in the body and the thread. Both are then traced again and approved again before posting. The claim markers (`<!-- cl:… -->`) in both files are removed from the text that is pasted.
+- **Reading of the exit criterion:** every act has an outcome in the operator's own words. Act 1 was waived and act 4 departed from its wording, so DONE here means that the row is closed on those words, not that all four acts were carried out as written.
+<!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-15T23:29:26Z via Claude Code orchestrator session, structured-question dialog): "Confirm H24 done, with all four blocks (Recommended)" — verbatim_sha256 `64c6f32f6ee2adcd5273905a94268586d82a1f7c8c7e0891e46c447cf11695fa`
+GATE DECISIONS row: 2026-12-15T23:29:26Z — HUMAN-H24
+Operator confirmation of agent-drafted text (verbatim, 2026-12-15T23:29:26Z): "Confirm H24 done, with all four blocks (Recommended)" — covers sha256:4d390853200c, sha256:5370f8407cba, sha256:c60d971ff3e5, sha256:8bd71551c045 — verbatim_sha256 `64c6f32f6ee2adcd5273905a94268586d82a1f7c8c7e0891e46c447cf11695fa`
+R8.32g landed before this signature was recorded: PR #496 merged as `cfec83de2d4c3113cd4e876f8f1266604e2a9741` at 2026-12-15T23:19:11Z.
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
