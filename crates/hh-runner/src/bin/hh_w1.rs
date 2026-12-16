@@ -17,15 +17,18 @@ use std::time::Instant;
 
 use hharness_env::egress_allowlist::{
     admit_allowlist_mediated, cell_env_projection, scan_hosts_in_text, Allowlist, AllowlistFreeze,
-    ImageFamily, MediatedCell, MediatedDecl, RelayPair, WithheldHost, EGRESS_RELAY_PORT,
+    ImageFamily, MediatedCell, MediatedDecl, OpenAgent, RelayPair, WithheldHost, EGRESS_RELAY_PORT,
     EGRESS_SOCK_PATH, MODEL_RELAY_PORT_MIN, MODEL_SOCK_PATH,
 };
 use hharness_env::record::{EnvironmentClass, EnvironmentRecord, ImageRef, ProvisioningRecipe};
 use hharness_gateway::recording::{RecordedCall, RecordedReleased, RecordedResponse, Recording};
 use hharness_helper::podman::{CellSpec, PodmanBackend, RelaySpec, SocketMount};
 use hharness_runner::admission_build::{self, BuildPlan, InstallStep};
+use hharness_runner::answer_scan;
 use hharness_runner::carried::{self, ExportPlan, ExportShape};
 use hharness_runner::cell::{run_cell, CellError, CellExec, CellOps, CellOutcome, CellPlan};
+use hharness_runner::disposition::EndCause;
+use hharness_runner::gap_dx1;
 use hharness_runner::harbor::{self, BlobSink, HarborPin, JobConfig};
 use hharness_runner::json_ext::JsonExt;
 use hharness_runner::reproof::{
@@ -39,7 +42,7 @@ use hharness_wire::sha256::sha256_hex;
 
 fn usage() -> ! {
     eprintln!(
-        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
+        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 freeze --agent-open-from <freeze> --epoch <n> --out <f>\n  hh-w1 egress-probe --cfg <f> --work <dir> [--resolve h=ip,...]\n  hh-w1 gap-slot --cfg <f> --request <f>\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
     );
     std::process::exit(2)
 }
@@ -193,16 +196,11 @@ fn freeze_at(path: &str) -> Result<AllowlistFreeze, String> {
         .get("list")
         .and_then(Json::as_obj)
         .ok_or_else(|| "freeze.list required".to_string())?;
-    let hosts = |k: &str| -> Result<BTreeSet<String>, String> {
-        Ok(list_j
-            .get(k)
-            .and_then(Json::as_arr)
-            .cloned()
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|h| h.as_str().map(str::to_string))
-            .collect())
+    let strings = |v: Option<&Json>| -> BTreeSet<String> {
+        let v = v.and_then(Json::as_arr).into_iter().flatten();
+        v.filter_map(|h| h.as_str().map(str::to_string)).collect()
     };
+    let hosts = |k: &str| -> Result<BTreeSet<String>, String> { Ok(strings(list_j.get(k))) };
     let list = Allowlist {
         agent: hosts("agent")?,
         verify: hosts("verify")?,
@@ -220,7 +218,15 @@ fn freeze_at(path: &str) -> Result<AllowlistFreeze, String> {
                 })
             })
             .collect(),
+        agent_open: list_j.get("agent_open").map(|o| OpenAgent {
+            basis_digest: jstr(o, "basis_digest").unwrap_or("").to_string(),
+            mirror_denies: strings(o.get("mirror_denies")),
+        }),
     };
+    // Any member this reader drops or misreads changes the digest.
+    if jstr(&j, "digest") != Some(list.digest().as_str()) {
+        return Err(format!("{path}: freeze.digest differs from its list"));
+    }
     Ok(AllowlistFreeze {
         protocol_id: jstr(&j, "protocol_id")
             .ok_or_else(|| "freeze.protocol_id".to_string())?
@@ -302,9 +308,23 @@ fn stage_task(cfg: &Cfg, task: &str, slot: &Path) -> Result<PathBuf, String> {
 
 // ── freeze ──────────────────────────────────────────────────────────────
 
+/// `hh-w1 freeze` — the first-pass derivation, or with `--agent-open-from`
+/// the open-minus-answer-keys epoch over a committed freeze (REQ-LA-218).
 fn cmd_freeze(args: &[String]) -> Result<String, String> {
-    let protocol = req(args, "--protocol");
     let epoch: u64 = req(args, "--epoch").parse().map_err(|_| "epoch int")?;
+    if let Some(basis) = arg(args, "--agent-open-from") {
+        // Every other member comes from the basis; a flag that would be
+        // silently dropped refuses instead.
+        let dropped = ["--protocol", "--family", "--verify-extra", "--withheld"];
+        if let Some(f) = dropped.iter().find(|f| arg(args, f).is_some()) {
+            return Err(format!("freeze: {f} contradicts --agent-open-from"));
+        }
+        let f = AllowlistFreeze::open_minus_answer_keys(&freeze_at(&basis)?, epoch)
+            .map_err(|r| format!("{}: {} -> {}", r.code, r.committed, r.candidate))?;
+        write_json(Path::new(&req(args, "--out")), &f.to_json())?;
+        return Ok(Json::obj([("digest", Json::str(&f.digest))]).to_canonical_string());
+    }
+    let protocol = req(args, "--protocol");
     let family = match req(args, "--family").as_str() {
         "ubuntu" => ImageFamily::Ubuntu,
         _ => ImageFamily::Debian,
@@ -1896,7 +1916,21 @@ fn arm_run_once(
     let _ = backend.stop();
     drop(guard);
     let denied = collect_denied(&store_root, &run_id, verify_version_id.as_deref());
+    let deny = |_| MediatorRow {
+        phase: "verify".to_string(),
+        decision: "deny".to_string(),
+    };
+    let rows: Vec<MediatorRow> = denied.iter().map(deny).collect();
+    let verify = report.verify.as_ref();
+    let files = verify.map(|v| v.files.clone()).unwrap_or_default();
+    let v = verdict::classify(&files, &rows, verify.is_some_and(|v| v.timed_out));
+    let reward = v.reward_ppm.map(|p| Json::Int(p as i64));
+    let allowlist = rec_env.ext.get("allowlist").cloned();
     let rep = Json::obj([
+        // The verdict and the freeze coordinate the slot ran under.
+        ("classification", Json::str(&v.classification)),
+        ("reward_ppm", reward.unwrap_or(Json::Null)),
+        ("allowlist", allowlist.unwrap_or(Json::Null)),
         (
             "agent_end_cause",
             Json::str(report.agent_end_cause.as_str()),
@@ -2746,6 +2780,163 @@ fn cmd_l1_raws(args: &[String]) -> Result<String, String> {
     Ok(format!("raws: {}", arr.len()))
 }
 
+// ── GAP-DX1 (R8.34): probes, slot settlement, closure ─────────────────────
+
+/// One CONNECT through the mediator socket; `true` iff it answered 200.
+fn connect_once(sock: &Path, host: &str) -> std::io::Result<bool> {
+    use std::io::{BufRead, BufReader, Write};
+    let mut s = std::os::unix::net::UnixStream::connect(sock)?;
+    s.set_read_timeout(Some(std::time::Duration::from_secs(30)))?;
+    write!(s, "CONNECT {host}:443 HTTP/1.1\r\nHost: {host}:443\r\n\r\n")?;
+    let mut line = String::new();
+    BufReader::new(s).read_line(&mut line)?;
+    Ok(line.split_whitespace().nth(1) == Some("200"))
+}
+
+/// `hh-w1 egress-probe` — one arm's reachability probes (REQ-LA-219): the
+/// arm's own freeze rendered by `render-policy`, the real mediator, and the
+/// decision read back from its durable rows. No model route is opened.
+/// Prints the record; a `withheld{…}` disposition is a normal exit.
+fn cmd_egress_probe(args: &[String]) -> Result<String, String> {
+    let cfg = load_cfg(&req(args, "--cfg"))?;
+    let work = PathBuf::from(req(args, "--work"));
+    std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+    let frz = freeze(&cfg)?;
+    let (policy, sock) = (work.join("policy.json"), work.join("egress.sock"));
+    let (store_root, run_id) = (work.join("mediator-store"), "ws1-probe");
+    let (frozen, out) = (&cfg.freeze_file, policy.display().to_string());
+    let render = ["--freeze", frozen, "--phase", "agent", "--out", &out];
+    cmd_render_policy(&render.map(str::to_string))?;
+    let mut med = Command::new(&cfg.mediator_bin);
+    med.arg("--store-root").arg(&store_root);
+    med.arg("--socket").arg(&sock).arg("--policy").arg(&policy);
+    med.args(["--env-handle", "env-gdx1", "--effect-id", "eff-gdx1"]);
+    med.args(["--participant", "probe", "--run-id", run_id]);
+    for pin in arg(args, "--resolve").iter().flat_map(|r| r.split(',')) {
+        med.args(["--resolve", pin]);
+    }
+    let med = med.stdout(Stdio::null()).spawn();
+    let guard = MediatorGuard {
+        child: med.map_err(|e| format!("mediator spawn: {e}"))?,
+    };
+    let t0 = Instant::now();
+    while !sock.exists() {
+        if t0.elapsed().as_secs() > 10 {
+            return Err("mediator socket never bound".to_string());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+    let reached: Vec<&str> = gap_dx1::probe_plan(&frz.list)
+        .iter()
+        .map(|(host, _)| *host)
+        .filter(|host| connect_once(&sock, host).unwrap_or(false))
+        .collect();
+    drop(guard); // the store has one writer; read it once the mediator ended
+    let rows = run_events(&store_root, run_id)?;
+    let mut record = gap_dx1::run_probes(&frz.list, &|host| {
+        let decided = rows.iter().find(|(class, p)| {
+            class == "security.egress.decided" && jstr(p, "host_norm") == Some(host)
+        });
+        let decision = decided.and_then(|(_, p)| jstr(p, "decision"));
+        (decision.unwrap_or("").to_string(), reached.contains(&host))
+    });
+    if let Json::Obj(m) = &mut record {
+        let open = frz.list.agent_open.as_ref();
+        let basis = open.map_or(Json::Null, |o| Json::str(&o.basis_digest));
+        m.insert("epoch".to_string(), Json::Int(frz.epoch as i64));
+        m.insert("digest".to_string(), Json::str(&frz.digest));
+        m.insert("basis_digest".to_string(), basis);
+    }
+    Ok(record.to_canonical_string())
+}
+
+/// A run's durable `(class, payload)` rows.
+fn run_events(store_root: &Path, run_id: &str) -> Result<Vec<(String, Json)>, String> {
+    let store = hharness_ledger::store::Store::open(store_root).map_err(|e| e.to_string())?;
+    let rows = store.events(run_id).map_err(|e| e.to_string())?;
+    Ok(rows
+        .iter()
+        .map(|e| (e.class.clone(), e.payload.clone()))
+        .collect())
+}
+
+/// `hh-w1 gap-slot` — settle one ended attempt (REQ-LA-222, REQ-LA-228).
+/// The request names the slot dir and the slot's proxy receipts by blob
+/// path. `stop_facts` carries what the driver may schedule on; the graded
+/// result sits apart under `outcome`.
+fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
+    let cfg = load_cfg(&req(args, "--cfg"))?;
+    let q = read_json(&req(args, "--request"))?;
+    let need = |k: &str| jstr(&q, k).ok_or_else(|| format!("request.{k} required"));
+    let (slot_id, dir) = (need("slot_id")?, PathBuf::from(need("slot_dir")?));
+    let report = read_json(&dir.join("cell-report.json").display().to_string()).ok();
+    let mut receipts = Vec::new();
+    let mut bodies = Vec::new();
+    let listed = q.get("receipts").and_then(Json::as_arr);
+    for r in listed.into_iter().flatten() {
+        let text = |k: &str| jstr(r, k).and_then(|p| std::fs::read_to_string(p).ok());
+        // An unreadable receipt or body is a missing one, never a clean one.
+        let (Some(doc), Some(body)) = (text("receipt"), text("body")) else {
+            return Err(format!("{slot_id}: receipt blob unreadable"));
+        };
+        let doc = json::parse(&doc).map_err(|e| format!("receipt: {e}"))?;
+        bodies.push(body);
+        receipts.push(gap_dx1::receipt_fact(
+            r.get("infra").and_then(Json::as_bool) == Some(true),
+            &doc,
+            &text("response").unwrap_or_default(),
+        ));
+    }
+    let member = |k: &str| report.as_ref().and_then(|r| r.get(k));
+    let text = |k: &str| member(k).and_then(Json::as_str);
+    let unreceipted = q.get("unreceipted").and_then(Json::as_int).unwrap_or(0) as u64;
+    let settled = gap_dx1::settle(&gap_dx1::AttemptFacts {
+        end_cause: text("agent_end_cause").and_then(EndCause::parse),
+        unreceipted,
+        classification: text("classification").map(str::to_string),
+        reward_ppm: member("reward_ppm").and_then(Json::as_int),
+        receipts,
+    });
+    // The in-window scan reads the received bodies only. The full
+    // answer-scan over every scored trial runs before the fold (§6.9).
+    let input = answer_scan::ScanInput {
+        received_requests: bodies.iter().map(|b| (b.clone(), None, vec![])).collect(),
+        seal_present: true,
+        ..Default::default()
+    };
+    let scan = answer_scan::scan(&input, None, None).map_err(|e| e.to_string())?;
+    // Only an attempt with neither a cell report nor a mediator store may
+    // lack rows: an unreadable store never reads as "nothing reached".
+    let store = dir.join("mediator-store");
+    let rows = run_events(&store, &format!("ws1-{slot_id}"));
+    if let (Err(e), true) = (&rows, report.is_some() || store.exists()) {
+        return Err(format!("{slot_id}: egress rows: {e}"));
+    }
+    let rows = rows.unwrap_or_default();
+    let events = rows.iter().map(|(c, p)| (c.as_str(), p));
+    let causes = gap_dx1::integrity_causes(&freeze(&cfg)?.list, events, &bodies, &scan);
+    let flagged = unreceipted > 0 || !(causes.is_empty() && scan.hits.is_empty());
+    let allowlist = member("allowlist").cloned();
+    let integrity = causes.iter().map(Json::str).collect();
+    let stop_facts = Json::obj([
+        ("class", Json::str(settled.class.as_str())),
+        ("cause", Json::str(&settled.cause)),
+        ("replans", Json::Bool(settled.replans())),
+        ("integrity", Json::Arr(integrity)),
+    ]);
+    let review = Json::Bool(settled.pass == Some(true) && flagged);
+    let pass = settled.pass.map_or(Json::Null, Json::Bool);
+    let outcome = Json::obj([("pass", pass), ("review_required", review)]);
+    Ok(Json::obj([
+        ("schema", Json::str("hh-gap-dx-slot/1")),
+        ("slot_id", Json::str(slot_id)),
+        ("allowlist", allowlist.unwrap_or(Json::Null)),
+        ("stop_facts", stop_facts),
+        ("outcome", outcome),
+    ])
+    .to_canonical_string())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first() else { usage() };
@@ -2760,6 +2951,8 @@ fn main() {
         "o-run" => cmd_o_run(rest),
         "h-run" => cmd_h_run(rest),
         "arm-run" => cmd_arm_run(rest),
+        "egress-probe" => cmd_egress_probe(rest),
+        "gap-slot" => cmd_gap_slot(rest),
         "prove" => cmd_prove(rest),
         "fault" => cmd_fault(rest),
         "census" => cmd_census(rest),

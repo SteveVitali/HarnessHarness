@@ -35,6 +35,27 @@ def ctl(proc, op):
         raise SystemExit("session: proxy control channel closed")
     return json.loads(line)
 
+def serve_grants(proc, grant_dir, grants):
+    """Apply each waiting grant request once, through the proxy's own ops."""
+    for req in sorted(f for f in os.listdir(grant_dir) if f.endswith(".req")):
+        sid, path = req[:-4], os.path.join(grant_dir, req)
+        with open(path) as f:
+            ask = json.load(f)
+        if ask.get("revoke"):
+            rep = ctl(proc, {"op": "revoke_slot", "slot_id": sid})
+        else:
+            rep = ctl(proc, {"op": "register_slot", "slot_id": sid,
+                             "effort": ask["effort"],
+                             "slice_micros": ask["slice_micros"]})
+            if rep.get("ok"):
+                grants[sid] = dict(ask, slot_token=rep["ok"].get("token"))
+        out = os.path.join(grant_dir, sid + ".rep")
+        with open(os.open(out + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+                          0o600), "w") as f:
+            json.dump(rep, f)
+        os.remove(path)
+        os.replace(out + ".tmp", out)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--proxy-bin", required=True)
@@ -51,6 +72,10 @@ def main():
                     help="replay declaration JSON (mode=replay only)")
     ap.add_argument("--seal-recordings", action="store_true",
                     help="seal_recording each slot at close (record mode)")
+    ap.add_argument("--grant-dir", default=None,
+                    help="serve `<sid>.req` files while the session is open: "
+                         "{slice_micros, effort} registers the slot and answers "
+                         "in `<sid>.rep` (0600), {revoke: true} returns its slice")
     ap.add_argument("--session-out", required=True)
     ap.add_argument("--sentinel", required=True)
     ap.add_argument("--poll-seconds", type=int, default=20)
@@ -119,6 +144,8 @@ def main():
             if waited >= a.max_wait_seconds:
                 eprint("session: sentinel timeout — closing honestly")
                 break
+            if a.grant_dir:
+                serve_grants(proc, a.grant_dir, grants)
             time.sleep(a.poll_seconds); waited += a.poll_seconds
         # Close honestly (R6.52 repair): only acknowledged revocations
         # enter `revoked`; every seal/revoke/stop failure is recorded

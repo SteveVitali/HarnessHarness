@@ -69,6 +69,9 @@ pub const RELAY_PAIR_NAMES: [&str; 2] = ["model", "egress"];
 /// leaderboard-comparable" plus the granted first-pass hosts).
 pub const RESULT_LABEL: &str =
     "allowlisted agent network; not leaderboard-comparable — model proxy, apt, PyPI, npm, crates; no github.com";
+/// The result-line spelling of an open-minus-answer-keys cell (ADR-0498).
+pub const OPEN_RESULT_LABEL: &str =
+    "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable";
 /// The allowlist freeze record kind (schema owned here; consumer R6.17).
 pub const FREEZE_SCHEMA: &str = "hh-egress-allowlist-freeze/1";
 
@@ -140,6 +143,12 @@ pub fn registry_hosts() -> BTreeSet<String> {
 /// The always-denied answer-key hosts (§3.5 — denies are host-level).
 pub const PERMANENT_DENY_HOSTS: [&str; 2] = ["hub.harborframework.com", "tbench.ai"];
 
+/// Dedicated TB 2.1 solution-repository mirrors, denied in an open agent
+/// phase beside [`PERMANENT_DENY_HOSTS`] (REQ-LA-218). A copy on a shared
+/// host (`github.com`, `huggingface.co`) cannot be denied by name; the
+/// received-body scan is its control (REQ-LA-228).
+pub const TB21_MIRROR_HOSTS: [&str; 1] = ["git.harbor-framework.org"];
+
 /// Verify-phase-only mirror hosts — reachable only through an already-
 /// granted host's redirect, so no `tests/*` scan (ruling S-3) can ever
 /// name them: `release-assets.githubusercontent.com` is github.com's
@@ -163,6 +172,18 @@ pub struct WithheldHost {
     pub reason: String,
 }
 
+/// The "open minus answer keys" agent posture (REQ-LA-218; AR-08): the
+/// agent phase reaches any public host on 80/443 except the denies.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OpenAgent {
+    /// The list digest of the freeze this one opens. The verify layer is
+    /// rendered under it, so both arms carry the same verify bytes.
+    pub basis_digest: String,
+    /// Agent-phase-only denies (dedicated mirrors). They stay out of
+    /// `permanent_denies`, which every layer carries.
+    pub mirror_denies: BTreeSet<String>,
+}
+
 /// The frozen host list — the profile's entire granted/denied host
 /// surface (§3.5; REQ-XB-116).
 #[derive(Debug, Clone, PartialEq)]
@@ -177,6 +198,9 @@ pub struct Allowlist {
     /// Withheld-and-logged hosts (denied at the mediator; recorded
     /// with their reasons).
     pub withheld: Vec<WithheldHost>,
+    /// `Some` opens the agent phase. The member is written only when
+    /// present, so every earlier freeze keeps its bytes and digest.
+    pub agent_open: Option<OpenAgent>,
 }
 
 impl Allowlist {
@@ -208,14 +232,24 @@ impl Allowlist {
             verify,
             permanent_denies,
             withheld,
+            agent_open: None,
         }
+    }
+
+    /// The host is denied to an open agent phase (apex or subdomain).
+    pub fn open_denies(&self, host: &str) -> bool {
+        let mirrors = self.agent_open.iter().flat_map(|o| &o.mirror_denies);
+        self.permanent_denies
+            .iter()
+            .chain(mirrors)
+            .any(|d| host == d || host.ends_with(&format!(".{d}")))
     }
 
     /// The canonical list document (the freeze digest's basis).
     pub fn to_json(&self) -> Json {
         let strs =
             |s: &BTreeSet<String>| Json::Arr(s.iter().map(|h| Json::str(h.clone())).collect());
-        Json::obj([
+        let mut members = vec![
             ("agent", strs(&self.agent)),
             ("verify", strs(&self.verify)),
             ("permanent_denies", strs(&self.permanent_denies)),
@@ -233,7 +267,15 @@ impl Allowlist {
                         .collect(),
                 ),
             ),
-        ])
+        ];
+        if let Some(o) = &self.agent_open {
+            let open = Json::obj([
+                ("basis_digest", Json::str(o.basis_digest.clone())),
+                ("mirror_denies", strs(&o.mirror_denies)),
+            ]);
+            members.push(("agent_open", open));
+        }
+        Json::obj(members)
     }
 
     /// The list digest — `idp` over the canonical list document.
@@ -284,7 +326,11 @@ pub fn allowlist_gap_basis(host: &str) -> String {
 pub fn check_agent_hosts(required: &[String], list: &Allowlist) -> Result<(), AllowlistGap> {
     for h in required {
         let n = hharness_containment::policy::normalize_host(h);
-        if !list.agent.contains(&n) {
+        let granted = match list.agent_open {
+            Some(_) => !list.open_denies(&n),
+            None => list.agent.contains(&n),
+        };
+        if !granted {
             return Err(AllowlistGap {
                 host: n.clone(),
                 basis: allowlist_gap_basis(&n),
@@ -327,7 +373,9 @@ pub struct AllowlistFreeze {
 /// A freeze refusal — typed, never a relabel.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FreezeRefusal {
-    /// `allowlist_changed` — a changed list under an unchanged key.
+    /// `allowlist_changed` — a changed list under an unchanged key;
+    /// `epoch_not_new` — an amendment that does not advance the epoch;
+    /// `basis_already_open` — an open list derived from an open list.
     pub code: &'static str,
     /// The committed digest.
     pub committed: String,
@@ -345,6 +393,35 @@ impl AllowlistFreeze {
             list,
             digest,
         }
+    }
+
+    /// `open_minus_answer_keys(basis, epoch)` — the amendment that opens
+    /// the agent phase of `basis` (REQ-LA-218; AR-08): same protocol, a
+    /// new epoch, the same named, verify, deny and withheld members.
+    pub fn open_minus_answer_keys(
+        basis: &AllowlistFreeze,
+        epoch: u64,
+    ) -> Result<AllowlistFreeze, FreezeRefusal> {
+        let list = Allowlist {
+            agent_open: Some(OpenAgent {
+                basis_digest: basis.digest.clone(),
+                mirror_denies: TB21_MIRROR_HOSTS.iter().map(|h| h.to_string()).collect(),
+            }),
+            ..basis.list.clone()
+        };
+        Self::check_candidate(basis, &basis.protocol_id, epoch, &list)?;
+        let refuse = |code| FreezeRefusal {
+            code,
+            committed: basis.digest.clone(),
+            candidate: list.digest(),
+        };
+        if basis.list.agent_open.is_some() {
+            return Err(refuse("basis_already_open"));
+        }
+        if epoch < basis.epoch {
+            return Err(refuse("epoch_not_new"));
+        }
+        Ok(Self::freeze(&basis.protocol_id, epoch, list))
     }
 
     /// The canonical record (`{schema, protocol_id, epoch, list, digest}`).
@@ -757,6 +834,10 @@ fn phase_layer(
 /// kernel-only entitlement). Agent grants the agent list on both
 /// sockets. Verify grants the verify list on the egress socket only —
 /// the model socket narrows closed.
+///
+/// An open list adds one explicit any-host allow on 80/443 and its mirror
+/// denies to the agent layer only. The other layers render under the basis
+/// digest, so they are byte-equal to the basis freeze's.
 pub fn build_phase_schedule(
     base: &ContainmentPolicy,
     list: &Allowlist,
@@ -771,6 +852,17 @@ pub fn build_phase_schedule(
             ("layer", layer.to_json()),
         ])
     };
+    let mut agent = phase_layer(base, "agent", &list.agent, &both, digest, at);
+    let mut basis = digest;
+    if let Some(open) = &list.agent_open {
+        basis = &open.basis_digest;
+        let mut any = allow_rule("any", "agent", digest, at);
+        any.host = HostPattern::Global;
+        agent.net.rules.push(any);
+        let mirrors = open.mirror_denies.iter().map(|h| deny_rule(h, at));
+        agent.net.rules.extend(mirrors);
+        agent.compute_ids();
+    }
     Json::obj([
         (
             "setup",
@@ -779,14 +871,11 @@ pub fn build_phase_schedule(
                 "setup",
                 &BTreeSet::new(),
                 &both,
-                digest,
+                basis,
                 at,
             )),
         ),
-        (
-            "agent",
-            entry(phase_layer(base, "agent", &list.agent, &both, digest, at)),
-        ),
+        ("agent", entry(agent)),
         (
             "verify",
             entry(phase_layer(
@@ -794,7 +883,7 @@ pub fn build_phase_schedule(
                 "verify",
                 &list.verify,
                 &egress_only,
-                digest,
+                basis,
                 at,
             )),
         ),
@@ -836,7 +925,8 @@ pub struct MediatedDecl {
 /// record; a relay pair or socket mount outside the closed
 /// `{model, egress}` set; an env projection missing the mandatory
 /// `no_proxy`; an empty slot token; a `github.com` agent-phase grant
-/// (always denied in the first pass); the resulting policy failing
+/// (a named grant never opens it; only an open-minus-answer-keys freeze
+/// does, ADR-0498); the resulting policy failing
 /// `validate()`.
 pub fn admit_allowlist_mediated(
     record: &mut EnvironmentRecord,
@@ -1003,13 +1093,15 @@ pub fn admit_allowlist_mediated(
     record
         .ext
         .insert(MEDIATED_CELL_FIELD.to_string(), decl.cell.to_json());
+    let open = decl.allowlist.agent_open.as_ref();
+    let label = open.map_or(RESULT_LABEL, |_| OPEN_RESULT_LABEL);
     record.ext.insert(
         "allowlist".to_string(),
         Json::obj([
             ("protocol_id", Json::str(decl.protocol_id.clone())),
             ("epoch", Json::Int(decl.epoch as i64)),
             ("digest", Json::str(digest)),
-            ("result_label", Json::str(RESULT_LABEL)),
+            ("result_label", Json::str(label)),
         ]),
     );
     Ok(())

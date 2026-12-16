@@ -140,7 +140,7 @@ pub struct RequestFingerprint {
 
 /// The decoded per-slot integrity-input bundle (records-in; the
 /// `hh-integrity-bundle/1` member roles verbatim).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ScanInput {
     /// The slot.
     pub slot_ref: String,
@@ -179,7 +179,7 @@ pub struct ScanHit {
 }
 
 /// The per-slot scan record (`answer-scan/1`).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct ScanRecord {
     /// The slot.
     pub slot_ref: String,

@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_281 ADRs: 229 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_283 ADRs: 231 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -265,6 +265,8 @@ _281 ADRs: 229 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0495 | Reopen this ADR in any of these cases: - The operator dispositions GATE-G45, or rules on any item it names. - `main` moves past `3d6472a6` with a change to a public surface, release inputs or a documented command before posting. - DF-R8.30-1 or DF-R8.29-1 fails in CI, or its hardening row lands. - GATE-G45 is presented after 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end). |
 | ADR-0496 | Reopen this ADR in any of these cases: - An agent drafts any further post or reply. - One of the three texts changes in anything other than the write-up link. |
 | ADR-0497 | Reopen this ADR in any of these cases: - `main` moves past `167e1fd5` before posting with a change to a public surface, or with any change outside `docs/`. The dating-only commit of Q-L69 is expected and reopens L-4 and L-9 only. - The operator rejects the carry when GATE-G45 is presented. - A carried entry fails at `167e1fd5` or later on the same non-docs tree. |
+| ADR-0498 | Reopen this ADR in any of these cases: - GATE-G46 or the R8.35 pre-registration changes an arm, a retry bound or a stop rule. - A TB 2.1 solution mirror on a dedicated host becomes known. - A probe or a recorded window shows a request to a denied host that was allowed. |
+| ADR-0499 | Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze. |
 
 ## Fired-and-answered triggers (BL-48)
 

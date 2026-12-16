@@ -832,6 +832,7 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
 # absent binary FAILS here, never skips). Neither battery calls a provider,
 # cloud API, container or the driver's main.
 for t in scripts/gce-backend/tests/test_w4_driver.py \
+         scripts/gce-backend/tests/test_gap_dx1_driver.py \
          scripts/gce-backend/tests/test_ws1_proxy_session_end.py; do
   if PYTHONDONTWRITEBYTECODE=1 python3 "$t" >"$T/$(basename "$t").log" 2>&1; then
     ok "$(basename "$t") ($(grep -Eo '^Ran [0-9]+ tests' "$T/$(basename "$t").log"))"
