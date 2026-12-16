@@ -11,6 +11,8 @@
 
 The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so that nothing experimental was built during the launch week. Q-L63 set a seven-day launch freeze, and REQ-LE-140 and REQ-LH-017 apply it from the GATE-G45 signature. GATE-G45 passed on 2026-12-16. The operator has not posted yet and plans to on 2026-12-23.
 
+> Correction, 2026-12-16T05:51:05Z (coordinator). The Context above says that the operator plans to post on 2026-12-23. That plan was withdrawn before this ADR was written (GATE DECISIONS 2026-12-16T02:12:38Z): the operator posts at a time of their choosing, before the terms window ends. The decisions do not depend on the date.
+
 ## Decision
 
 1. **Order.** R8.34 runs directly after GATE-G45 and before HUMAN-H25 and R8.33. The operator's words: "Approve the move and start R8.34 (Recommended)". None of its inputs comes from those two rows. Its id, file name and sequence 388 stay.
@@ -32,5 +34,3 @@ The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so tha
 ## Revisit trigger
 
 Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze.
-
-> Correction, 2026-12-16T05:51:05Z (coordinator). The Context above says that the operator plans to post on 2026-12-23. That plan was withdrawn before this ADR was written (GATE DECISIONS 2026-12-16T02:12:38Z): the operator posts at a time of their choosing, before the terms window ends. The decisions do not depend on the date.
