@@ -144,7 +144,7 @@ with its block and template id.
 |---|---|
 | Repository (the Show HN URL) | <https://github.com/SteveVitali/HarnessHarness> |
 | Results site | <https://stevevitali.github.io/HarnessHarness/> |
-| Write-up (dated at the launch signature) | [First results from HarnessHarness](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/results/YYYY-MM-DD-first-results.md) |
+| Write-up (dated at the launch signature) | [First results from HarnessHarness](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/results/2026-12-16-first-results.md) |
 | FAQ | [docs/faq.md](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md) |
 | Reproducing the results | [docs/reproduce-results.md](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/reproduce-results.md) |
 | Release | <https://github.com/SteveVitali/HarnessHarness/releases/tag/v0.2.0> |

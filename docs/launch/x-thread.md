@@ -57,7 +57,7 @@ is the first capture, of 2026-12-09; the record of the images to post (see
 
 Slot S9's links: the [repository](https://github.com/SteveVitali/HarnessHarness),
 the [results site](https://stevevitali.github.io/HarnessHarness/), the
-[write-up](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/results/YYYY-MM-DD-first-results.md),
+[write-up](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/results/2026-12-16-first-results.md),
 the [reproduce guide](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/reproduce-results.md)
 and the [FAQ](https://github.com/SteveVitali/HarnessHarness/blob/main/docs/faq.md).
 The write-up link names the undated draft until the launch signature, when

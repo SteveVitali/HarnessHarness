@@ -34,7 +34,7 @@ is committed.
 
 ## Sources outside the FAQ
 
-The [write-up](../results/YYYY-MM-DD-first-results.md) and the
+The [write-up](../results/2026-12-16-first-results.md) and the
 [reproduce guide](../reproduce-results.md) are the longer reading the
 notes may link after the FAQ answer. Neither adds a claim that the claim
 table does not hold.

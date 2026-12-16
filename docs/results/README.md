@@ -22,7 +22,7 @@ tables below list every record, and nothing here is outside-verified.
 
 The numbers behind these lines are on the site pages and in
 [status](../status.md#current-state), quoted from the site's generated
-sentences. The [first-results write-up](YYYY-MM-DD-first-results.md)
+sentences. The [first-results write-up](2026-12-16-first-results.md)
 tells the whole story in one place, and
 [reproducing the results](../reproduce-results.md) shows how to check
 each number yourself. The comparison with the external Hugging Face board is on the

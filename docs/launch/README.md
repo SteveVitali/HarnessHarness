@@ -65,7 +65,7 @@ it was.
   The PNGs are not committed: `kit-images.py capture` makes them again,
   and `kit-images.py check` confirms that a new capture of the same
   deployment has the same sha256.
-- **Dates.** The [write-up](../results/YYYY-MM-DD-first-results.md) these
+- **Dates.** The [write-up](../results/2026-12-16-first-results.md) these
   files link is a living draft until the launch signature.
   `scripts/launch/date-writeup.sh` renames it then and rewrites the links in
   this directory to the dated path.
