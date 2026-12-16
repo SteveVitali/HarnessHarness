@@ -39,7 +39,7 @@ impl<K: ToString, T: ToJson> ToJson for BTreeMap<K, T> {
     }
 }
 
-/// `{key: value, …}` over [`gap_dx1_records::ToJson`] values.
+/// `{key: value, …}` over [`ToJson`] values.
 #[macro_export]
 macro_rules! obj {
     ($($k:literal: $v:expr),* $(,)?) => {
