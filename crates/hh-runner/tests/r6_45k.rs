@@ -65,6 +65,7 @@ fn freeze_list() -> Allowlist {
         verify: hosts("verify"),
         permanent_denies: hosts("permanent_denies"),
         withheld: vec![],
+        agent_open: None,
     }
 }
 

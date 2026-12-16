@@ -563,6 +563,7 @@ fn allowlist_from_json(
         verify: hosts("verify")?,
         permanent_denies: hosts("permanent_denies")?,
         withheld,
+        agent_open: None, // an open list is an unknown member here and refuses
     })
 }
 

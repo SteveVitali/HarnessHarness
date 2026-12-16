@@ -719,3 +719,82 @@ fn ac6_freeze_record_changed_list_and_gap() {
 #[test]
 #[ignore = "live — ADR-0363: scripts/live-verify.sh r6_15_cell_reachability — on the provisioned VM a --network none cell reaches only the two bind-mounted sockets (a direct connect fails; an allowed host answers through the relay+mediator)"]
 fn live_cell_reaches_only_the_two_sockets() {}
+
+// ── R8.34 (REQ-LA-218; ADR-0498): the open-minus-answer-keys epoch ──────────
+
+/// The admitted schedule's layer for `phase`, plus the record stamp.
+fn admitted_layer(f: &AllowlistFreeze, phase: &str) -> (Json, Json) {
+    let (mut rec, mut pol) = (cell_record(), kernel_default(0));
+    let d = MediatedDecl {
+        allowlist: f.list.clone(),
+        epoch: f.epoch,
+        ..decl()
+    };
+    admit_allowlist_mediated(&mut rec, &mut pol, &d, 1).unwrap();
+    assert_eq!(rec.ext["cell_network"].as_str(), Some("none"));
+    let profile = rec.ext["egress_profile"].as_str();
+    assert_eq!(profile, Some("allowlist_mediated"));
+    let layer = pol.ext["phase_schedule"].get(phase).unwrap().get("layer");
+    (layer.unwrap().clone(), rec.ext["allowlist"].clone())
+}
+
+fn decide(layer: &Json, host: &str, port: u16) -> bool {
+    use hharness_containment::egress::{decide_egress, EgressVerdict};
+    let req = req(host, port, EgressProtocol::HttpsConnect, "tok");
+    let pol = ContainmentPolicy::from_json(layer).unwrap();
+    decide_egress(&pol, &req, true, &ApprovalCache::default()).decision == EgressVerdict::Allow
+}
+
+#[test]
+fn la218_open_agent_phase_keeps_every_deny_and_the_verify_bytes() {
+    let basis = AllowlistFreeze::freeze("protocol:t", 5, list());
+    let open = AllowlistFreeze::open_minus_answer_keys(&basis, 6).unwrap();
+    let (agent, stamp) = admitted_layer(&open, "agent");
+    let (closed, closed_stamp) = admitted_layer(&basis, "agent");
+    for host in ["github.com", "huggingface.co", "example.org", "pypi.org"] {
+        let reached = [80, 443].map(|port| decide(&agent, host, port));
+        assert_eq!(reached, [true, true], "{host}");
+    }
+    assert!(!decide(&closed, "github.com", 443));
+    // A permanent deny and a dedicated mirror beat the any-host allow, at
+    // the apex, below it, and under another spelling of the same host.
+    let denied = "tbench.ai www.TBENCH.ai. hub.harborframework.com git.harbor-framework.org";
+    for host in denied.split(' ') {
+        assert!(!decide(&agent, host, 443), "{host}");
+    }
+    // Non-public destinations and other ports stay denied.
+    for host in ["127.0.0.1", "10.0.0.8", "169.254.169.254"] {
+        assert!(!decide(&agent, host, 443), "{host}");
+    }
+    assert!(!decide(&agent, "github.com", 22));
+    // The verify and setup layers are byte-equal across the arms.
+    for phase in ["verify", "setup"] {
+        let bytes = |f| admitted_layer(f, phase).0.to_canonical_string();
+        assert_eq!(bytes(&open), bytes(&basis), "{phase}");
+    }
+    // The record names its own epoch and never claims "no github.com".
+    assert_eq!(stamp.get("epoch").and_then(Json::as_int), Some(6));
+    let label = |s: &Json| s.get("result_label").unwrap().as_str().unwrap().to_string();
+    assert_eq!(label(&stamp), OPEN_RESULT_LABEL);
+    assert_eq!(label(&closed_stamp), RESULT_LABEL);
+    // The host check follows the posture.
+    let need = |h: &str| vec![h.to_string()];
+    assert!(check_agent_hosts(&need("github.com"), &open.list).is_ok());
+    assert!(check_agent_hosts(&need("sub.tbench.ai"), &open.list).is_err());
+    assert!(check_agent_hosts(&need("github.com"), &basis.list).is_err());
+}
+
+#[test]
+fn la218_the_open_list_is_a_new_epoch() {
+    let basis = AllowlistFreeze::freeze("protocol:t", 5, list());
+    let code = |r: Result<AllowlistFreeze, FreezeRefusal>| r.unwrap_err().code;
+    let open = |f: &AllowlistFreeze, e| AllowlistFreeze::open_minus_answer_keys(f, e);
+    assert_eq!(code(open(&basis, 5)), "allowlist_changed");
+    assert_eq!(code(open(&basis, 4)), "epoch_not_new");
+    let six = open(&basis, 6).unwrap();
+    assert_eq!(code(open(&six, 7)), "basis_already_open");
+    assert_ne!(six.digest, basis.digest);
+    // A closed list keeps its earlier bytes: no new member appears.
+    let closed = basis.to_json().to_canonical_string();
+    assert!(!closed.contains("agent_open"));
+}
