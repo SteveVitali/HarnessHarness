@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.34
-lastCompleted:   GATE-G45
+nextTicket: HUMAN-H25
+lastCompleted:   R8.34
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T03:10:57Z
+updatedAt:       2026-12-16T05:12:01Z
 ```
 
 ## OPEN FINDINGS
@@ -2129,3 +2129,5 @@ updatedAt:       2026-12-16T03:10:57Z
 - 2026-12-16T01:48:40Z · **L-9 green at the launch commit of record** c32cbf5f: push CI 49689320695 success, four of four jobs, full Build and Test on both legs. HUMAN-H25 stays PENDING for the operator posts.
 
 - 2026-12-16T03:10:57Z · **R8.34 moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest row 388 sits between GATE-G45 and HUMAN-H25; contract 388 depends on GATE-G45. R8.34 may merge without waiting for the launch posts. The launch freeze is waived. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.34 · chainTip → claude/harnessharness-r8.34.
+
+- 2026-12-16T05:12:01Z — R8.34 done — claude/harnessharness-r8.34 · PR #498 (carries the coordinator's commits since c32cbf5f) · base 49dc4c35 · content 3ac842e7 · GAP-DX1 machinery I, offline: egress epoch 6 (open minus answer keys, verify layer byte-equal), both arms' reachability probes before the proxy, the §6.8 missingness map with exit 134, the two-arm driver with bounded retries and stop rules that read no outcome, the arm-B integrity stop · **Verify:** REQ-LA-218, 219, 222, 223, 228 met (build legs); 670 package tests pass (attempt 1 had 15 failures, helper binary not built, kept); 39 of 39 mutants caught; check-gce-backend 122 of 122; drift, removability and doc checkers green; fresh-context review 11 findings, 8 fixed, 2 kept, 1 deferred; 1,493 of 1,500 lines · **Deferrals:** DF-R8.34-1 opened (lands R8.35, before GATE-G46), none closed · **Deviations:** order and launch freeze, by ruling (ADR-0499) · ADR-0498, ADR-0499 · no public surface changed, launch commit stays c32cbf5f · chainTip claude/harnessharness-r8.34 · next → HUMAN-H25 · ci: pass #498@3ac842e (cargo-deny (licenses · advisories · bans · sources) 49718163156; gitleaks (full history + PR diff) 49718163156; build · test · fmt · drift (ubuntu-latest) 49718163156; build · test · fmt · drift (macos-latest) 49718163156) (full mode) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
