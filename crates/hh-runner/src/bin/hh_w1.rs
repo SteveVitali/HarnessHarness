@@ -1610,6 +1610,8 @@ fn arm_run_once(
         .and_then(|p| p.get("version_id"))
         .and_then(Json::as_str)
         .map(str::to_string);
+    let agent_version_id = agent_policy.as_ref().and_then(|p| p.get("version_id"));
+    let agent_version_id = agent_version_id.cloned().unwrap_or(Json::Null);
     let policy_file = slot.join("policy.json");
     std::fs::write(
         &policy_file,
@@ -1935,6 +1937,7 @@ fn arm_run_once(
             "agent_end_cause",
             Json::str(report.agent_end_cause.as_str()),
         ),
+        ("agent_policy_version_id", agent_version_id),
         ("verify_attempts", Json::Int(report.verify_attempts as i64)),
         (
             "native_log",
@@ -2863,7 +2866,8 @@ fn run_events(store_root: &Path, run_id: &str) -> Result<Vec<(String, Json)>, St
 /// `hh-w1 gap-slot` — settle one ended attempt (REQ-LA-222, REQ-LA-228).
 /// The request names the slot dir and the slot's proxy receipts by blob
 /// path. `stop_facts` carries what the driver may schedule on; the graded
-/// result sits apart under `outcome`.
+/// result sits apart under `outcome`, and the agent-phase hosts the
+/// manipulation check reads (REQ-LA-220) under `egress`.
 fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
     let cfg = load_cfg(&req(args, "--cfg"))?;
     let q = read_json(&req(args, "--request"))?;
@@ -2915,6 +2919,9 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
     let rows = rows.unwrap_or_default();
     let events = rows.iter().map(|(c, p)| (c.as_str(), p));
     let causes = gap_dx1::integrity_causes(&freeze(&cfg)?.list, events, &bodies, &scan);
+    let layer = text("agent_policy_version_id");
+    let events = rows.iter().map(|(c, p)| (c.as_str(), p));
+    let egress = layer.map(|v| gap_dx1::agent_egress(events, v));
     let flagged = unreceipted > 0 || !(causes.is_empty() && scan.hits.is_empty());
     let allowlist = member("allowlist").cloned();
     let integrity = causes.iter().map(Json::str).collect();
@@ -2933,6 +2940,7 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
         ("allowlist", allowlist.unwrap_or(Json::Null)),
         ("stop_facts", stop_facts),
         ("outcome", outcome),
+        ("egress", egress.unwrap_or(Json::Null)),
     ])
     .to_canonical_string())
 }

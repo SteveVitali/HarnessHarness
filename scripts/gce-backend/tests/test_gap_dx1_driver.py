@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Offline battery for gap-dx1-driver.py (R8.34; REQ-LA-219/222/223/228). The
+"""Offline battery for gap-dx1-driver.py (R8.34, R8.35; REQ-LA-216/219/222/223/228). The
 scheduler runs over a fake clock and fake slots, the session shim over the
 fake proxy of test_ws1_proxy_session_end.py. No provider, cell or cloud."""
-import argparse, importlib.util, json, os, subprocess, sys, tempfile, time, unittest
+import argparse, hashlib, importlib.util, json, os, socket, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +21,44 @@ LIMITS = {"slot_deadline_s": 10, "compute_ceiling_epoch": 9e9, "dead_man_epoch":
           "concurrency": 4}
 
 OUT = tempfile.TemporaryDirectory()
+
+DESIGN = {"e_tasks": ["e"], "c_tasks": ["c"], "e_replicates": 1, "c_replicates": 1,
+          "seed": "s", "concurrency": 2, "slot_deadline_s": 60, "slot_slice_micros": 50,
+          "root_cap_micros": 10 ** 6, "model": "m", "effort": "high", "upstream_bound": 3,
+          "trials": 80, "max_new_attempts_per_slot": 2, "max_new_attempts_per_window": 8,
+          "infra_stop_over_ppm": 200000, "infra_stop_min_attempts": 10,
+          "arms": {"A": {"digest": "digest-A"}, "B": {"digest": "digest-B"}}}
+
+with open(os.path.join(HERE, "fixtures", "gap-dx1-fakes.py")) as _f:
+    BIN = _f.read()
+
+def drive(d, sha=None, **changes):
+    """Run `main()` once in directory `d`; `(exit code, window record, log)`."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        listen = "127.0.0.1:%d" % s.getsockname()[1]
+    files = {"cfg-a": '{"freeze_file": "a"}', "cfg-b": '{"freeze_file": "b"}',
+             "prereg": json.dumps({"design": DESIGN}),
+             "arm-layers": json.dumps({"mini-swe-agent": {"e": "img", "c": "img"}}),
+             "pricing": '{"model_ref": {"provider_model_id": "m"}}',
+             **dict.fromkeys(("admission-mini", "authorization-file"), "{}"),
+             "lane-file": '{"upstream_concurrency": 3}',
+             **dict.fromkeys(("w1-bin", "fp-continuation-bin", "proxy-bin"), BIN), **changes}
+    for name, text in {**files, "podman": BIN}.items():
+        with open(os.path.join(d, name), "w") as f:
+            f.write(text)
+        os.chmod(os.path.join(d, name), 0o755)
+    sha = sha or hashlib.sha256(files["prereg"].encode()).hexdigest()
+    argv = ["x", "--run-id", "run", "--listen", listen, "--proxy-session", str(SHIM.SHIM)]
+    argv += ["--prereg-sha256", sha]
+    argv += [w for k in [*files, "store-root", "out"] for w in ("--" + k, os.path.join(d, k))]
+    for k in ("compute-ceiling-epoch", "dead-man-epoch", "calendar-end-epoch"):
+        argv += ["--" + k, "9999999999"]
+    path = {"PATH": d + os.pathsep + os.environ["PATH"], "OLLAMA_API_KEY": "fixture-not-a-key"}
+    with mock.patch.object(sys, "argv", argv), mock.patch.dict(os.environ, path):
+        rc = D.main()
+    with open(f"{d}/out/gap-dx1-window.json") as f, open(f"{d}/log") as g:
+        return rc, json.load(f), g.read().splitlines()
 
 class Doc(dict):
     """A settled attempt whose graded result must not be read."""
@@ -133,33 +171,48 @@ class GapDx1(unittest.TestCase):
         self.assertIsNone(D.delta_e_refusal(["t"], 1, rows[1:3]))
 
     def test_a_wrong_probe_ends_the_window_before_the_proxy(self):
+        wrong = BIN.replace('"passed"', '"withheld{probe_failed:github.com}"')
+        other = BIN.replace('"digest-" + arm', '"another epoch"')
+        for w1, why in ((wrong, "withheld{probe_failed:github.com}"),
+                        (other, "withheld{admission:egress_profile}")):
+            with tempfile.TemporaryDirectory() as d:
+                rc, rec, log = drive(d, **{"w1-bin": w1})
+            self.assertEqual((rc, log), (3, ["egress-probe B"]))
+            self.assertEqual(rec["stop"], {"cause": "probe", "disposition": why})
+            self.assertEqual({s["withheld"] for s in rec["finals"]}, {why})
+        # The cfgs may differ in the freeze only; the record, its rules and the lane are frozen.
+        other = json.dumps({"design": {**DESIGN, "max_new_attempts_per_slot": 3}})
+        for bad in ({"cfg-b": '{"deadline": 1}'}, {"lane-file": '{"upstream_concurrency": 2}'},
+                    {"prereg": other}, {"sha": "0" * 64}):
+            with tempfile.TemporaryDirectory() as d, self.assertRaises(SystemExit):
+                drive(d, **bad)
+
+    def test_main_drives_a_whole_window_to_a_clean_teardown(self):
+        """DF-R8.34-1: every step of the paid path, in order, with fake binaries."""
         with tempfile.TemporaryDirectory() as d:
-            out, marker = os.path.join(d, "out"), os.path.join(d, "proxy-ran")
-            for name, text in (("w1", '#!/bin/sh\necho \'{"disposition":'
-                                '"withheld{probe_failed:github.com}"}\'\n'),
-                               ("proxy", f"open({marker!r}, 'w')\n"), ("json", "{}"),
-                               ("other", '{"agent_deadline_ms": 1}')):
-                with open(os.path.join(d, name), "w") as f:
-                    f.write(text)
-            os.chmod(os.path.join(d, "w1"), 0o755)
-            argv = ["x", "--w1-bin", f"{d}/w1", "--proxy-session", f"{d}/proxy", "--out", out,
-                    "--listen", "h:1", "--e-tasks", "e", "--c-tasks", "c", "--arm-layers", f"{d}/json"]
-            argv += ["--cfg-a", f"{d}/json", "--cfg-b", f"{d}/other"]
-            for k in ("fp-continuation-bin seed admission-mini proxy-bin lane-file "
-                      "authorization-file pricing store-root run-id model slot-slice-micros root-cap-micros "
-                      "compute-ceiling-epoch dead-man-epoch calendar-end-epoch").split():
-                argv += ["--" + k, "1"]
-            with mock.patch.object(sys, "argv", argv), mock.patch.object(D.W4, "load_probe_pricing"), \
-                    mock.patch.object(D.W4, "lane_probe_plan"):
-                with self.assertRaises(SystemExit):  # the cfgs may differ in the freeze only
-                    D.main()
-                argv[argv.index(f"{d}/other")] = f"{d}/json"
-                self.assertEqual(D.main(), 3)
-            with open(os.path.join(out, "gap-dx1-window.json")) as f:
-                rec = json.load(f)
-            self.assertFalse(os.path.exists(marker))
-            self.assertEqual(rec["stop"]["disposition"], "withheld{probe_failed:github.com}")
-            self.assertEqual({s["withheld"] for s in rec["finals"]}, {rec["stop"]["disposition"]})
+            rc, rec, log = drive(d)
+            left = [f for _p, _d, fs in os.walk(d) for f in fs if f == "slot-token"]
+        self.assertEqual((rc, rec.get("driver_failure"), left), (0, None, []))
+        probe = "w4-lane-probe"
+        self.assertEqual(log[:7], [
+            "egress-probe B", "egress-probe A", "proxy configure", f"proxy register_slot {probe}",
+            "lane-probe pass", f"proxy revoke_slot {probe}", log[6]])
+        self.assertEqual(log[-1], "proxy stop")
+        slots = [f"gdx1-{arm}-{t}-r1" for arm in "AB" for t in "ce"]
+        for slot in slots:
+            k, arm = slot + "-a1", slot[5]
+            steps = [line for line in log[6:] if k in line]
+            # The last revocation is the shim's own closing sweep.
+            self.assertEqual(steps, [
+                f"proxy register_slot {k}", f"arm-run {arm} {k}", f"podman hh-ws1-{k}",
+                f"proxy revoke_slot {k}", f"gap-slot {arm} {k} 1 0", f"proxy revoke_slot {k}"])
+        self.assertEqual(sorted(s["slot"] for s in rec["finals"]), slots)
+        self.assertEqual({(s["pass"], s["doc"]["cost_micros"]) for s in rec["finals"]}, {(True, 7)})
+        self.assertEqual((rec["stop"], rec["stop_arm_b"], rec["delta_e_refusal"]), (None,) * 3)
+        self.assertEqual((rec["lane_probe"]["disposition"], rec["teardown"]["status"]),
+                         ("pass", "clean"))
+        self.assertEqual(rec["prereg_sha256"], hashlib.sha256(
+            json.dumps({"design": DESIGN}).encode()).hexdigest())
 
     def test_a_slot_grant_and_its_receipts_go_through_the_open_session(self):
         with tempfile.TemporaryDirectory() as d:

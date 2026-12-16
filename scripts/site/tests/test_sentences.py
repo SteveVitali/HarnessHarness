@@ -218,6 +218,14 @@ def leg_goldens():
         if got != want or len(GOLD["records"]) != len(RECORD_GOLDENS):
             fail("goldens", "%s over its record: %r" % (tid, got))
         n += 1
+    # K11 over what the results emitter writes (R8.35, DF-R8.10-3)
+    emitted = committed("crates/hh-runner/tests/fixtures/r8_35/results.json")
+    for name, want in GOLD["emitted"].items():
+        got = render("dx.%s@1" % name,
+                     Fake(name, emitted[name], "hh-gap-dx-results/1"))
+        if got != want:
+            fail("goldens", "dx.%s@1 over the emitter: %r" % (name, got))
+        n += 1
     # ext.p4c names the native-port distinction (REQ-LB-131)
     ext4 = copy.deepcopy(EXT)
     ext4["rows"][0]["hh_arm_kind"] = "native_port"
