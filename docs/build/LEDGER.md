@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-g45
+chainTip:        claude/harnessharness-h25
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T00:22:55Z
+updatedAt:       2026-12-16T00:32:14Z
 ```
 
 ## OPEN FINDINGS
@@ -579,6 +579,8 @@ updatedAt:       2026-12-16T00:22:55Z
 | 2026-12-16T00:20:28Z | GATE-G45 L-11 | Kit frozen by sha256; three agent-drafted, operator-approved texts traced (pass, 287 numerals); risks named: the Hacker News rule on generated text, and the image 2 wording against image 4 | decision | "Accept L-11 and both risks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted with both risks; the readout keeps saying who drafted the texts | decision |
 | 2026-12-16T00:20:28Z | GATE-G45 L-10 scope | Whether the checklist item on promotion covers docs/launch/ | decision | "It doesn't cover the kit; L-10 stands (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — it does not cover the kit; the signed checklist carries to 167e1fd5 with its two notes | decision |
 | 2026-12-16T00:22:55Z | GATE-G45 | LAUNCH: sixteen items at launch commit 167e1fd5; every blocking item accepted; L-5 human sub-item and L-14 waived; GH-7 declined; seven first-listed residual risks acknowledged 2026-12-15T18:30:28Z and the later ones with L-7 and L-11 | decision | "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:22:55Z) | **PASSED** — posting is authorized as an operator act under HUMAN-H25, before 2026-12-25T21:29:30Z; the launch freeze (REQ-LE-140) runs from this time to day 7; agent-drafted blocks 2da2ecf9f684, 11ad49164c0e, ece6b9ecd18a and dbbdcba67ad1 confirmed; readout docs/build/readouts/GATE-G45.md | decision |
+| 2026-12-16T00:32:14Z | PR #497 merge (dating-only commit, Q-L69) | Merge of the write-up dating commit dc0cdb06 and the GATE-G45 records to main | decision | "Merge #497 via the poller when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:32:14Z) | **decision** — the factory poller may merge #497 with a merge commit at head dc0cdb06 only, if all 4 required CI jobs pass and nothing outside docs/ changes; the merge commit becomes the launch commit of record, and L-4 and L-9 are checked again on it | decision |
+| 2026-12-16T00:32:14Z | HUMAN-H25 day-0 texts | Dated versions of the agent-drafted texts; the only change is the write-up link, now 2026-12-16-first-results.md; title sha256 25e5106ee67f, body c6543d6f1622, thread 4ba99daf9c98; trace pass, 287 numerals, on the merge of dc0cdb06 with main | decision | "Approve the dated texts (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:32:14Z) | **decision** — approved for posting by the operator; hidden claim markers are removed from the pasted copies; the trace is repeated within 24 h before posting (REQ-LE-123); any further change needs a new trace and approval | decision |
 
 ## RETURN PASS
 
