@@ -507,4 +507,41 @@ Agent summary (R8.32g; claude-code/claude-opus-5-5/subagent). This summarises me
 - Time limit: posting must begin before 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end).
 <!-- agent-drafted:end -->
 
+## State at presentation — 2026-12-16T00:21:07Z
+
+<!-- agent-drafted:begin sha256=dbbdcba67ad1df62b8a89cfdf14eac6889d0449f81e1f433e296c884eec2c5e4 -->
+State of the sixteen items at presentation, drafted 2026-12-16T00:21:07Z. Launch commit: `167e1fd5cd9eb9b292902168b422962d8696fd90`. Every quotation is the operator's, from the GATE DECISIONS row with the same time.
+
+| Item | State | Operator's words |
+|---|---|---|
+| L-1, L-3, L-4, L-8, L-9, L-12 | accepted as evidenced at `167e1fd5` | 2026-12-16T00:20:28Z, "Accept all six as evidenced (Recommended)" |
+| L-2, L-6 | accepted at `3d6472a6`, carried | 2026-12-15T18:26:06Z, "Accept all eleven as evidenced (Recommended)"; carry 19:00:44Z |
+| L-5 | agent leg accepted and carried; human sub-item **waived**, not passed | 2026-12-15T18:26:06Z, "I waive the human cold reader for GATE-G45 (Recommended)"; carry 19:00:44Z |
+| L-7 | accepted, with 23 entries carried and the limits listed above | 2026-12-16T00:20:28Z, "Accept L-7 with the carry and its limits (Recommended)" |
+| L-10 | signed, with two notes; carried | 2026-12-15T18:30:28Z, "I reviewed all nine and sign L-10 with both notes"; 2026-12-16T00:20:28Z, "It doesn't cover the kit; L-10 stands (Recommended)" |
+| L-11 | accepted, with agent-drafted texts and two risks | 2026-12-16T00:20:28Z, "Accept L-11 and both risks (Recommended)" |
+| L-13 | done per act; GH-7 **declined** | 2026-12-15T18:26:06Z, "I decline GH-7 for launch; it stays off (Recommended)" |
+| L-14 | **waived**, not passed; the note was declined and not sent | 2026-12-15T18:26:06Z, "I waive L-14; the courtesy note is declined (Recommended)" |
+| L-15 | accepted at `3d6472a6`, carried; `pending{operator_spend_gate}` | 2026-12-15T18:26:06Z, "Accept all eleven as evidenced (Recommended)"; carry 19:00:44Z |
+| L-16 | met; no decision was asked for | none |
+
+**L-10, the review checklist the operator signed (spec D7.3).** Evidence per item: `docs/build/reports/launch/2026-12-15-l10-review-sheet.md`.
+
+1. README first screen, light and dark, desktop and mobile: reviewed. Note: one caption in the hero runs slightly past its box (DF-R8.32-1).
+2. Diagrams render in both themes: reviewed.
+3. The findings use the same sentences in the README, the site home and the write-up: reviewed.
+4. The Hugging Face paragraph is plain and respectful, and no vendor logo appears: reviewed.
+5. The documented paths run on clean macOS and Linux: reviewed. Note: no Linux run of the reproduce guide was found.
+6. The status page is dated and its sources open: reviewed.
+7. Nothing reads as promotion, and negatives come first: reviewed. The operator reads this item as not covering `docs/launch/`.
+8. The 0.2.0 changelog reads as a user summary and its ids resolve: reviewed.
+9. The cold-reader record is attached and passed: reviewed, for the agent sessions only.
+
+**Residual risks.** The seven listed first were acknowledged 2026-12-15T18:30:28Z. Of the three added at `167e1fd5`, the L-7 carry was accepted with L-7, and the agent-drafted Hacker News text and the image 2 wording were accepted with L-11. The slot 1 image is not posted.
+
+**After the re-measurement.** `main` is `cfec83de2d4c3113cd4e876f8f1266604e2a9741` (PR #496, records only). Its push CI run 49672518824 succeeded. The live site was verified against that commit: 96 files, 0 mismatches, fetched 2026-12-15T23:38:01Z, record `docs/build/reports/site/2026-12-15-deploy-verify-cfec83de.json`, sha256 `26ced7a3afe321288f5dabb0f7ba8b57e24efa7baacecf3caa69ca14936e36c3`.
+
+**What a signature does.** It authorizes posting (HUMAN-H25) and starts the launch freeze, which runs to day 7. Before the first post, the operator merges a dating-only commit. That commit becomes the launch commit of record, and L-4 and L-9 are checked again on it. Posting begins before 2026-12-25T21:29:30Z (future-ok: real-world: REQ-LE-132 window end).
+<!-- agent-drafted:end -->
+
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
