@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.35
-lastCompleted:   R8.34
+nextTicket: HUMAN-H26
+lastCompleted:   R8.35
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T06:00:22Z
+updatedAt:       2026-12-16T08:45:59Z
 ```
 
 ## OPEN FINDINGS
@@ -2138,3 +2138,5 @@ updatedAt:       2026-12-16T06:00:22Z
 - 2026-12-16T05:12:01Z — R8.34 done — claude/harnessharness-r8.34 · PR #498 (carries the coordinator's commits since c32cbf5f) · base 49dc4c35 · content 3ac842e7 · GAP-DX1 machinery I, offline: egress epoch 6 (open minus answer keys, verify layer byte-equal), both arms' reachability probes before the proxy, the §6.8 missingness map with exit 134, the two-arm driver with bounded retries and stop rules that read no outcome, the arm-B integrity stop · **Verify:** REQ-LA-218, 219, 222, 223, 228 met (build legs); 670 package tests pass (attempt 1 had 15 failures, helper binary not built, kept); 39 of 39 mutants caught; check-gce-backend 122 of 122; drift, removability and doc checkers green; fresh-context review 11 findings, 8 fixed, 2 kept, 1 deferred; 1,493 of 1,500 lines · **Deferrals:** DF-R8.34-1 opened (lands R8.35, before GATE-G46), none closed · **Deviations:** order and launch freeze, by ruling (ADR-0499) · ADR-0498, ADR-0499 · no public surface changed, launch commit stays c32cbf5f · chainTip claude/harnessharness-r8.34 · next → HUMAN-H25 · ci: pass #498@3ac842e (cargo-deny (licenses · advisories · bans · sources) 49718163156; gitleaks (full history + PR diff) 49718163156; build · test · fmt · drift (ubuntu-latest) 49718163156; build · test · fmt · drift (macos-latest) 49718163156) (full mode) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-16T05:54:23Z · **GAP-DX1 block moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest rows 389 to 397 now sit between R8.34 and HUMAN-H25. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.35 · chainTip → claude/harnessharness-r8.35.
+
+- 2026-12-16T08:45:59Z — R8.35 done — claude/harnessharness-r8.35 · PR #499 (carries R8.34's later note commit 4c3579f8 and merge 81bde911) · base 81bde911 · content 3abc5f1a · GAP-DX1 machinery II, offline: stratified estimators, the outcome-blind selection, the pre-registration (sha256 58302b90, recorded 07:14:39Z, minted db9a6c23), the quote (model cap 13.07 USD, compute 5.42, total 18.49, expected 9.38 USD) and the results fold; driver reads the frozen record; site seal; GATE-G46 readout drafted PENDING · **Verify:** REQ-LA-216, 217, 220, 221, 224, REQ-LB-308, 309 met (build legs); 578 package tests pass (attempt 1 had 1 R8.34 probe failure under load, re-run passed, kept); 40 of 40 mutants caught; check-gce-backend 122 of 122; claims trace pass; fresh-context review 12 findings, 9 fixed or partly fixed, 3 kept; 1,499 of 1,500 lines (86-line fake-binary fixture excluded) · **Deferrals:** DF-R8.34-1 closed; DF-R8.10-3 noted (K11 golden falls to R8.37) · **Amendment:** REQ-LA-223 proxy_stopped by ruling (manifest) · ADR-0500 · public surfaces: scripts/site seal and K11 golden only, rendered site identical apart from the commit id · chainTip claude/harnessharness-r8.35 · next → HUMAN-H26 · ci: pass #499@3abc5f1 (build · test · fmt · drift (macos-latest) 49747228486; cargo-deny (licenses · advisories · bans · sources) 49747228486; gitleaks (full history + PR diff) 49747228486; build · test · fmt · drift (ubuntu-latest) 49747228486) (full mode) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
