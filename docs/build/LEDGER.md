@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H25
+nextTicket: R8.34
 lastCompleted:   GATE-G45
 blockedOn:       (none)
 pauseRequested:  false
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-h25
+chainTip:        claude/harnessharness-r8.34
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T02:12:38Z
+updatedAt:       2026-12-16T03:10:57Z
 ```
 
 ## OPEN FINDINGS
@@ -583,6 +583,10 @@ updatedAt:       2026-12-16T02:12:38Z
 | 2026-12-16T00:32:14Z | HUMAN-H25 day-0 texts | Dated versions of the agent-drafted texts; the only change is the write-up link, now 2026-12-16-first-results.md; title sha256 25e5106ee67f, body c6543d6f1622, thread 4ba99daf9c98; trace pass, 287 numerals, on the merge of dc0cdb06 with main | decision | "Approve the dated texts (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:32:14Z) | **decision** — approved for posting by the operator; hidden claim markers are removed from the pasted copies; the trace is repeated within 24 h before posting (REQ-LE-123); any further change needs a new trace and approval | decision |
 | 2026-12-16T02:12:38Z | HUMAN-H25 posting time | When the operator posts; the plan had been 2026-12-23 about 15:00Z | decision | "I'll post it myself" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T02:12:38Z); "yes continue working, I'll do the launch myself when i want" (same dialog) | **decision** — the planned date is withdrawn; the operator posts at a time of their choosing, before 2026-12-25T21:29:30Z, with a trace less than 24 h old (REQ-LE-123) | decision |
 | 2026-12-16T02:12:38Z | R8.34 before HUMAN-H25 and R8.33 | Whether to prepare a change of order so that R8.34 (offline DX1 machinery, $0) can start before the launch posts; the question said that the change is drafted, reviewed and brought back for approval before any code work | decision | "yes continue working, I'll do the launch myself when i want" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T02:12:38Z) | **decision** — prepare the change of order; this row does not authorize dispatch of R8.34; nothing from it merges until the operator has posted | decision |
+| 2026-12-16T03:10:57Z | R8.34 ahead of HUMAN-H25 | Approve the change of order in docs/build/planning/2026-12-16_R8.34-order-review.md | decision | "Approve the move and start R8.34 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | **decision** — manifest row 388 moves between GATE-G45 and HUMAN-H25 and depends on GATE-G45; R8.35 stays where it is; if HUMAN-H25 lands first, the coordinator moves the row back without asking again | decision |
+| 2026-12-16T03:10:57Z | R8.34 | sub-agent dispatch of R8.34 (offline GAP-DX1 machinery I; size M, full CI, USD 0) | pre-authorization | "Approve the move and start R8.34 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | scoped authorization — item id: R8.34 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, no probe of a live host, no window, no provisioning, no spend; network limited to git, gh and its own branch push and PR; local tests scoped to the packages it touches, with a 15 GiB stop guard; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H25; never merged by an agent; guard PASS route DISPATCH — R8.34 before dispatch; expires: R8.34 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-16T03:10:57Z | R8.34 merge timing | When the finished R8.34 may merge to main; the options were after HUMAN-H25 closes, or once the operator has posted | decision | "no need to block on the HN post" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | **decision** — neither wait applies; the factory poller may merge the R8.34 PR at the exact head the coordinator names, before or after the launch posts, once all 4 required CI jobs pass and the coordinator has checked it; the launch commit of record stays c32cbf5f while no public surface changes (REQ-LE-136) | decision |
+| 2026-12-16T03:10:57Z | Launch freeze (REQ-LE-140, Q-L63) | When the launch freeze ends: 7 days after posting, or 7 days from the GATE-G45 signature as the spec counts it | decision | "no need for launch freeze at all actually" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | **decision** — the operator waives the launch freeze from this time, a departure from Q-L63, REQ-LE-140 and REQ-LH-017 that an ADR records; the freeze no longer holds back GAP-DX1 (REQ-LE-139, REQ-LH-013); spend still needs GATE-G46 and publication still needs its own gate; the day-7 record (R8.33) reports the freeze as waived, not as observed | decision |
 
 ## RETURN PASS
 
@@ -2123,3 +2127,5 @@ updatedAt:       2026-12-16T02:12:38Z
 - 2026-12-16T01:07:00Z · **HUMAN-H25 opened (PENDING).** #497 merged as c32cbf5fb41ab9e78ac1bcd01d4542d34207b6e4, the launch commit of record (Q-L69). There: claims trace pass (256 numerals), dated texts pass (287), live site verified (96 files, 0 mismatches). Push CI 49689320695 still running. Owed: trace within 24 h of posting, then the operator posts (planned 2026-12-23 about 15:00Z).
 
 - 2026-12-16T01:48:40Z · **L-9 green at the launch commit of record** c32cbf5f: push CI 49689320695 success, four of four jobs, full Build and Test on both legs. HUMAN-H25 stays PENDING for the operator posts.
+
+- 2026-12-16T03:10:57Z · **R8.34 moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest row 388 sits between GATE-G45 and HUMAN-H25; contract 388 depends on GATE-G45. R8.34 may merge without waiting for the launch posts. The launch freeze is waived. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.34 · chainTip → claude/harnessharness-r8.34.
