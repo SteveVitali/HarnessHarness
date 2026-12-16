@@ -3,7 +3,7 @@
   APPEND-ONLY: the `Status:` line is the only line that ever changes; signing APPENDS the Signature block.
 -->
 # GATE-G45 (LAUNCH) readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -545,3 +545,9 @@ State of the sixteen items at presentation, drafted 2026-12-16T00:21:07Z. Launch
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-16T00:22:55Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" — verbatim_sha256 `56e34184b5eca609a30bb555786f518ab05b01a2e9212e788874cb34113c8ff7`
+Launch commit at signing: `167e1fd5cd9eb9b292902168b422962d8696fd90`
+GATE DECISIONS row: 2026-12-16T00:22:55Z — GATE-G45 (item rows: 2026-12-15T18:26:06Z, 18:30:28Z, 23:29:26Z and 2026-12-16T00:20:28Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-16T00:22:55Z): "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" — covers sha256:2da2ecf9f684, sha256:11ad49164c0e, sha256:ece6b9ecd18a, sha256:dbbdcba67ad1 — verbatim_sha256 `56e34184b5eca609a30bb555786f518ab05b01a2e9212e788874cb34113c8ff7`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.

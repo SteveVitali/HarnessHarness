@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G45
-lastCompleted:   HUMAN-H24
+nextTicket: HUMAN-H25
+lastCompleted:   GATE-G45
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T00:20:28Z
+updatedAt:       2026-12-16T00:22:55Z
 ```
 
 ## OPEN FINDINGS
@@ -578,6 +578,7 @@ updatedAt:       2026-12-16T00:20:28Z
 | 2026-12-16T00:20:28Z | GATE-G45 L-7 | Battery at 167e1fd5: 37 run and passed, 23 cargo entries carried from 3d6472a6, 4 not run; publish order, full removability, the helper rebuild and clippy have no run there | decision | "Accept L-7 with the carry and its limits (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted with the carry and its limits; the carry is acknowledged as a residual risk | decision |
 | 2026-12-16T00:20:28Z | GATE-G45 L-11 | Kit frozen by sha256; three agent-drafted, operator-approved texts traced (pass, 287 numerals); risks named: the Hacker News rule on generated text, and the image 2 wording against image 4 | decision | "Accept L-11 and both risks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — accepted with both risks; the readout keeps saying who drafted the texts | decision |
 | 2026-12-16T00:20:28Z | GATE-G45 L-10 scope | Whether the checklist item on promotion covers docs/launch/ | decision | "It doesn't cover the kit; L-10 stands (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:20:28Z) | **decision** — it does not cover the kit; the signed checklist carries to 167e1fd5 with its two notes | decision |
+| 2026-12-16T00:22:55Z | GATE-G45 | LAUNCH: sixteen items at launch commit 167e1fd5; every blocking item accepted; L-5 human sub-item and L-14 waived; GH-7 declined; seven first-listed residual risks acknowledged 2026-12-15T18:30:28Z and the later ones with L-7 and L-11 | decision | "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:22:55Z) | **PASSED** — posting is authorized as an operator act under HUMAN-H25, before 2026-12-25T21:29:30Z; the launch freeze (REQ-LE-140) runs from this time to day 7; agent-drafted blocks 2da2ecf9f684, 11ad49164c0e, ece6b9ecd18a and dbbdcba67ad1 confirmed; readout docs/build/readouts/GATE-G45.md | decision |
 
 ## RETURN PASS
 
@@ -2112,3 +2113,5 @@ updatedAt:       2026-12-16T00:20:28Z
 - 2026-12-15T23:29:26Z · **HUMAN-H24 DONE.** R8.32g landed (#496 merged as cfec83de, records only; launch commit stays 167e1fd5). GATE-G45 pointer block filled; first X post carries no image. Other HarnessHarness merges stay held until GATE-G45 is decided. chainTip → claude/harnessharness-g45 · nextTicket GATE-G45 (pending gate, RETURN PASS).
 
 - 2026-12-16T00:20:28Z · **GATE-G45 items decided.** L-1, L-3, L-4, L-7, L-8, L-9, L-11, L-12 accepted at 167e1fd5; L-10 stands. Live site verified at cfec83de (96 files, 0 mismatches). The gate stays PENDING until the operator signs it.
+
+- 2026-12-16T00:22:55Z · **GATE-G45 PASSED** (LAUNCH) at 167e1fd5cd9eb9b292902168b422962d8696fd90. Launch freeze starts (REQ-LE-140), to day 7 after posting. Next: HUMAN-H25, the dating-only commit first, then the operator posts; planned 2026-12-23 about 15:00Z. nextTicket HUMAN-H25.
