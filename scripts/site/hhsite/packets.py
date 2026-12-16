@@ -41,7 +41,8 @@ MD_BOUNDS_FORMAT = "markdown-bounds"
 # Anything else is refused at load (exit 2).
 FIXTURE_GATED_SCHEMAS = frozenset({
     "hh-comparative-results/1", "hh-pilot-measure/1",
-    "comparative-quote/1", "hh-fp-l2/1", "hh-fp-l3/1"})
+    "comparative-quote/1", "hh-fp-l2/1", "hh-fp-l3/1",
+    "hh-gap-dx-results/1"})
 
 
 def sha256_bytes(b):
@@ -84,8 +85,8 @@ class Input(object):
             if self.schema in records.SCHEMAS:
                 records.check(self.doc, "input %r" % self.id)
         if self.schema in FIXTURE_GATED_SCHEMAS:
-            fixture_ok = (entry.get("fixture") is True and
-                          self.doc.get("fixture") is True)
+            fixture_ok = (entry.get("fixture") is True and  # REQ-LB-308: frozen only
+                          self.doc.get("fixture") is True and self.schema != "hh-gap-dx-results/1")
             frozen_ok = (entry.get("frozen") is True and
                          isinstance(self.doc.get("freeze"), dict) and
                          self.doc["freeze"].get("state") == "frozen")

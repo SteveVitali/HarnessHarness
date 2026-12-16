@@ -317,7 +317,9 @@ jobs:
       # hh-compute-decl/1 files; a docs-only head that drifts a receipt or
       # declaration must not take the fast path green.
       - name: Compute declaration + receipt schema check
-        run: bash scripts/ci/lib-temp-hygiene.sh run check-compute-receipts bash scripts/check-compute-receipts.sh
+        run: |
+          bash scripts/ci/lib-temp-hygiene.sh run check-compute-receipts bash scripts/check-compute-receipts.sh
+          bash scripts/ci/lib-temp-hygiene.sh run check-gap-dx1 bash scripts/check-gap-dx1.sh
 
       # rust-toolchain.toml pins the channel + rustfmt; this action honors it.
       - name: Install pinned toolchain

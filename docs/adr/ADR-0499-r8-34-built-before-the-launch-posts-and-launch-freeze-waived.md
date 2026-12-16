@@ -26,6 +26,8 @@ The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so tha
 - The 2.4 text "every DX1 window falls after day 7" no longer follows from a freeze. A window still cannot start before GATE-G46.
 - If HUMAN-H25 closes while this row is open, the coordinator moves the row back, as the contract's note says.
 
+> Addendum, 2026-12-16T06:00:22Z (coordinator; operator ruling GATE DECISIONS 2026-12-16T05:54:23Z, "Move the whole experiment ahead and start R8.35 (Recommended)"). The consequence above that R8.35 keeps its place after R8.33 no longer holds: manifest rows 389 to 397 now come before HUMAN-H25 and R8.33. The revisit trigger on public surfaces is expected to fire, because R8.35 and R8.38 change some and may merge before the posts. It is answered by the rule in the manifest: posting is held, the affected launch checks are repeated, and the hold is then cleared.
+
 ## Alternatives considered
 
 - **Keep the ratified order.** The agent dispatch would have waited until seven days after the posts for no input it needs.
