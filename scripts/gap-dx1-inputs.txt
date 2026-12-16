@@ -1,6 +1,6 @@
 # gap-dx1-inputs.txt — the inputs manifest of `gap_dx1` (manifest 389/R8.35).
 # The reader rule keeps every docs/ relpath at script level. name=relpath.
-recorded_at=@RECORDED_AT@
+recorded_at=2026-12-16T07:14:39Z
 design=docs/build/reports/2026-12-16-gap-dx1-design.json
 launch_spec=docs/program/launch/launch-spec.md
 sentences=scripts/site/config/sentences.json
