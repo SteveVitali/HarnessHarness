@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T00:32:14Z
+updatedAt:       2026-12-16T02:12:38Z
 ```
 
 ## OPEN FINDINGS
@@ -581,6 +581,8 @@ updatedAt:       2026-12-16T00:32:14Z
 | 2026-12-16T00:22:55Z | GATE-G45 | LAUNCH: sixteen items at launch commit 167e1fd5; every blocking item accepted; L-5 human sub-item and L-14 waived; GH-7 declined; seven first-listed residual risks acknowledged 2026-12-15T18:30:28Z and the later ones with L-7 and L-11 | decision | "I sign GATE-G45 as PASSED, with all four blocks (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:22:55Z) | **PASSED** — posting is authorized as an operator act under HUMAN-H25, before 2026-12-25T21:29:30Z; the launch freeze (REQ-LE-140) runs from this time to day 7; agent-drafted blocks 2da2ecf9f684, 11ad49164c0e, ece6b9ecd18a and dbbdcba67ad1 confirmed; readout docs/build/readouts/GATE-G45.md | decision |
 | 2026-12-16T00:32:14Z | PR #497 merge (dating-only commit, Q-L69) | Merge of the write-up dating commit dc0cdb06 and the GATE-G45 records to main | decision | "Merge #497 via the poller when green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:32:14Z) | **decision** — the factory poller may merge #497 with a merge commit at head dc0cdb06 only, if all 4 required CI jobs pass and nothing outside docs/ changes; the merge commit becomes the launch commit of record, and L-4 and L-9 are checked again on it | decision |
 | 2026-12-16T00:32:14Z | HUMAN-H25 day-0 texts | Dated versions of the agent-drafted texts; the only change is the write-up link, now 2026-12-16-first-results.md; title sha256 25e5106ee67f, body c6543d6f1622, thread 4ba99daf9c98; trace pass, 287 numerals, on the merge of dc0cdb06 with main | decision | "Approve the dated texts (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T00:32:14Z) | **decision** — approved for posting by the operator; hidden claim markers are removed from the pasted copies; the trace is repeated within 24 h before posting (REQ-LE-123); any further change needs a new trace and approval | decision |
+| 2026-12-16T02:12:38Z | HUMAN-H25 posting time | When the operator posts; the plan had been 2026-12-23 about 15:00Z | decision | "I'll post it myself" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T02:12:38Z); "yes continue working, I'll do the launch myself when i want" (same dialog) | **decision** — the planned date is withdrawn; the operator posts at a time of their choosing, before 2026-12-25T21:29:30Z, with a trace less than 24 h old (REQ-LE-123) | decision |
+| 2026-12-16T02:12:38Z | R8.34 before HUMAN-H25 and R8.33 | Whether to prepare a change of order so that R8.34 (offline DX1 machinery, $0) can start before the launch posts; the question said that the change is drafted, reviewed and brought back for approval before any code work | decision | "yes continue working, I'll do the launch myself when i want" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T02:12:38Z) | **decision** — prepare the change of order; this row does not authorize dispatch of R8.34; nothing from it merges until the operator has posted | decision |
 
 ## RETURN PASS
 
