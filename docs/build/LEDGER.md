@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H25
+nextTicket: R8.35
 lastCompleted:   R8.34
 blockedOn:       (none)
 pauseRequested:  false
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.34
+chainTip:        claude/harnessharness-r8.35
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T05:12:01Z
+updatedAt:       2026-12-16T05:54:23Z
 ```
 
 ## OPEN FINDINGS
@@ -587,6 +587,10 @@ updatedAt:       2026-12-16T05:12:01Z
 | 2026-12-16T03:10:57Z | R8.34 | sub-agent dispatch of R8.34 (offline GAP-DX1 machinery I; size M, full CI, USD 0) | pre-authorization | "Approve the move and start R8.34 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | scoped authorization — item id: R8.34 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, no probe of a live host, no window, no provisioning, no spend; network limited to git, gh and its own branch push and PR; local tests scoped to the packages it touches, with a 15 GiB stop guard; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H25; never merged by an agent; guard PASS route DISPATCH — R8.34 before dispatch; expires: R8.34 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 | 2026-12-16T03:10:57Z | R8.34 merge timing | When the finished R8.34 may merge to main; the options were after HUMAN-H25 closes, or once the operator has posted | decision | "no need to block on the HN post" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | **decision** — neither wait applies; the factory poller may merge the R8.34 PR at the exact head the coordinator names, before or after the launch posts, once all 4 required CI jobs pass and the coordinator has checked it; the launch commit of record stays c32cbf5f while no public surface changes (REQ-LE-136) | decision |
 | 2026-12-16T03:10:57Z | Launch freeze (REQ-LE-140, Q-L63) | When the launch freeze ends: 7 days after posting, or 7 days from the GATE-G45 signature as the spec counts it | decision | "no need for launch freeze at all actually" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T03:10:57Z) | **decision** — the operator waives the launch freeze from this time, a departure from Q-L63, REQ-LE-140 and REQ-LH-017 that an ADR records; the freeze no longer holds back GAP-DX1 (REQ-LE-139, REQ-LH-013); spend still needs GATE-G46 and publication still needs its own gate; the day-7 record (R8.33) reports the freeze as waived, not as observed | decision |
+| 2026-12-16T05:54:23Z | GAP-DX1 block ahead of HUMAN-H25 | Move R8.35, HUMAN-H26, GATE-G46, R8.36, HUMAN-H27, R8.37, GATE-G47, R8.38 and HUMAN-H28 ahead of HUMAN-H25 and R8.33; each gate still stops for the operator | decision | "Move the whole experiment ahead and start R8.35 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — the nine rows move between R8.34 and HUMAN-H25 after an independent review of the edits; every contract keeps its dependencies; when HUMAN-H25 closes, the coordinator moves HUMAN-H25 and R8.33 up at the next ticket boundary so that the day-7 record is not delayed | decision |
+| 2026-12-16T05:54:23Z | R8.35 | sub-agent dispatch of R8.35 (GAP-DX1 machinery II, frozen pre-registration, quote, GATE-G46 readout drafted PENDING; full CI, USD 0) | pre-authorization | "Move the whole experiment ahead and start R8.35 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | scoped authorization — item id: R8.35 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, no probe of a live host, no window, no provisioning, no spend; network limited to git, gh and its own branch push and PR, plus read-only public price pages if the quote needs them; local tests scoped to the packages it touches, with a 15 GiB stop guard; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H26; never merged by an agent; guard PASS route DISPATCH — R8.35 before dispatch; expires: R8.35 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-16T05:54:23Z | R8.35 merge timing | R8.35 changes site code, a public surface (REQ-LE-136) | decision | "When ready; re-run the launch checks if needed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — the factory poller may merge the R8.35 PR at the exact head the coordinator names, once all 4 required CI jobs pass and the coordinator has checked it, before or after the launch posts; if the operator has not posted by then, the coordinator repeats the affected launch checks on the new commit | decision |
+| 2026-12-16T05:54:23Z | GAP-DX1 stop rules (ADR-0498 decisions 8 and 9) | After an arm-B integrity stop, arm A continues as the frozen protocol is written; a cost proxy that halts itself stops the whole window as withheld infra, a cause that REQ-LA-223 does not list | decision | "Confirm both as built (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — both confirmed as built; R8.35 freezes them in the pre-registration | decision |
 
 ## RETURN PASS
 
@@ -2131,3 +2135,5 @@ updatedAt:       2026-12-16T05:12:01Z
 - 2026-12-16T03:10:57Z · **R8.34 moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest row 388 sits between GATE-G45 and HUMAN-H25; contract 388 depends on GATE-G45. R8.34 may merge without waiting for the launch posts. The launch freeze is waived. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.34 · chainTip → claude/harnessharness-r8.34.
 
 - 2026-12-16T05:12:01Z — R8.34 done — claude/harnessharness-r8.34 · PR #498 (carries the coordinator's commits since c32cbf5f) · base 49dc4c35 · content 3ac842e7 · GAP-DX1 machinery I, offline: egress epoch 6 (open minus answer keys, verify layer byte-equal), both arms' reachability probes before the proxy, the §6.8 missingness map with exit 134, the two-arm driver with bounded retries and stop rules that read no outcome, the arm-B integrity stop · **Verify:** REQ-LA-218, 219, 222, 223, 228 met (build legs); 670 package tests pass (attempt 1 had 15 failures, helper binary not built, kept); 39 of 39 mutants caught; check-gce-backend 122 of 122; drift, removability and doc checkers green; fresh-context review 11 findings, 8 fixed, 2 kept, 1 deferred; 1,493 of 1,500 lines · **Deferrals:** DF-R8.34-1 opened (lands R8.35, before GATE-G46), none closed · **Deviations:** order and launch freeze, by ruling (ADR-0499) · ADR-0498, ADR-0499 · no public surface changed, launch commit stays c32cbf5f · chainTip claude/harnessharness-r8.34 · next → HUMAN-H25 · ci: pass #498@3ac842e (cargo-deny (licenses · advisories · bans · sources) 49718163156; gitleaks (full history + PR diff) 49718163156; build · test · fmt · drift (ubuntu-latest) 49718163156; build · test · fmt · drift (macos-latest) 49718163156) (full mode) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-16T05:54:23Z · **GAP-DX1 block moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest rows 389 to 397 now sit between R8.34 and HUMAN-H25. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.35 · chainTip → claude/harnessharness-r8.35.
