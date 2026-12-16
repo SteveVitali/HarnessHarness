@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T05:54:23Z
+updatedAt:       2026-12-16T06:00:22Z
 ```
 
 ## OPEN FINDINGS
@@ -591,6 +591,7 @@ updatedAt:       2026-12-16T05:54:23Z
 | 2026-12-16T05:54:23Z | R8.35 | sub-agent dispatch of R8.35 (GAP-DX1 machinery II, frozen pre-registration, quote, GATE-G46 readout drafted PENDING; full CI, USD 0) | pre-authorization | "Move the whole experiment ahead and start R8.35 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | scoped authorization — item id: R8.35 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, no probe of a live host, no window, no provisioning, no spend; network limited to git, gh and its own branch push and PR, plus read-only public price pages if the quote needs them; local tests scoped to the packages it touches, with a 15 GiB stop guard; returns at any blocking failure, guard FAIL or red CI and stops before HUMAN-H26; never merged by an agent; guard PASS route DISPATCH — R8.35 before dispatch; expires: R8.35 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 | 2026-12-16T05:54:23Z | R8.35 merge timing | R8.35 changes site code, a public surface (REQ-LE-136) | decision | "When ready; re-run the launch checks if needed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — the factory poller may merge the R8.35 PR at the exact head the coordinator names, once all 4 required CI jobs pass and the coordinator has checked it, before or after the launch posts; if the operator has not posted by then, the coordinator repeats the affected launch checks on the new commit | decision |
 | 2026-12-16T05:54:23Z | GAP-DX1 stop rules (ADR-0498 decisions 8 and 9) | After an arm-B integrity stop, arm A continues as the frozen protocol is written; a cost proxy that halts itself stops the whole window as withheld infra, a cause that REQ-LA-223 does not list | decision | "Confirm both as built (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — both confirmed as built; R8.35 freezes them in the pre-registration | decision |
+| 2026-12-16T05:54:23Z | R8.35 | The pre-authorization row of the same time allows "read-only public price pages if the quote needs them"; the question put to the operator did not mention them | correction | (coordinator correction; no new operator words) | **correction** — those words are withdrawn; R8.35 is offline apart from git, gh and its own branch push and PR, and prices come from committed records; if those do not suffice, the ticket stops and asks | correction |
 
 ## RETURN PASS
 

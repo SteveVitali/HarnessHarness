@@ -34,3 +34,5 @@ The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so tha
 Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze.
 
 > Correction, 2026-12-16T05:51:05Z (coordinator). The Context above says that the operator plans to post on 2026-12-23. That plan was withdrawn before this ADR was written (GATE DECISIONS 2026-12-16T02:12:38Z): the operator posts at a time of their choosing, before the terms window ends. The decisions do not depend on the date.
+
+> Addendum, 2026-12-16T06:00:22Z (coordinator; operator ruling GATE DECISIONS 2026-12-16T05:54:23Z, "Move the whole experiment ahead and start R8.35 (Recommended)"). The consequence above that R8.35 keeps its place after R8.33 no longer holds: manifest rows 389 to 397 now come before HUMAN-H25 and R8.33. The revisit trigger on public surfaces is expected to fire, because R8.35 and R8.38 change some and may merge before the posts. It is answered by the rule in the manifest: posting is held, the affected launch checks are repeated, and the hold is then cleared.
