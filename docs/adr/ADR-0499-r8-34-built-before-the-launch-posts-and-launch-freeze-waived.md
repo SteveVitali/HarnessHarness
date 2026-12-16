@@ -32,3 +32,5 @@ The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so tha
 ## Revisit trigger
 
 Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze.
+
+> Correction, 2026-12-16T05:51:05Z (coordinator). The Context above says that the operator plans to post on 2026-12-23. That plan was withdrawn before this ADR was written (GATE DECISIONS 2026-12-16T02:12:38Z): the operator posts at a time of their choosing, before the terms window ends. The decisions do not depend on the date.
