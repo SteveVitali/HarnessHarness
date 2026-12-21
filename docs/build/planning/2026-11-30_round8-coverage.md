@@ -29,8 +29,10 @@ There are **522** candidates (474 note candidates + 48 program ids): **446 adopt
 | capstone | 8 |
 | gate | 29 |
 | human | 6 |
-| skeleton | 1 |
-| ticket | 478 |
+| skeleton | 0 |
+| ticket | 479 |
+
+2026-12-21T18:08:43Z: R8.36 (the one skeleton owner, REQ-LH-043) fleshed to a ticket under GATE-G46 PASSED; its `primary_kind` and these counts moved from skeleton 1 / ticket 478 (the R6.44 precedent, 8df2ca4f). No owner changed.
 
 ## Merged-with aliases owned at a row other than their target's owner
 

@@ -2158,3 +2158,5 @@ updatedAt:       2026-12-21T17:58:14Z
 - 2026-12-21T17:53:54Z · **HUMAN-H26 correction:** experiment project hh-dx1-5e7a09 (the id R8.35 froze in the declaration), billing linked, 25 USD alert moved onto it; the empty hh-dx1-5e5cee deleted. GATE-G46 section 8 filled from HUMAN-H26.
 
 - 2026-12-21T17:58:14Z · **GATE-G46 PASSED** (operator 2026-12-21T17:57:46Z): GAP-DX1 window authorized at ≤ 25.00 USD (model ≤ 14.00, compute ≤ 6.00, reserve 5.00 not pre-authorized) in hh-dx1-5e7a09; DS-2 confirmed; launch posts deferred past the signature. lastCompleted GATE-G46 · nextTicket R8.36 (skeleton; flesh before dispatch).
+
+- 2026-12-21T18:08:43Z · **R8.36 fleshed** (skeleton → ticket, contract 392, under GATE-G46 PASSED; scoped decompose-spec insert, REQ-LH-043): the envelope verbatim, the run order and stop rules, the operator facts, records and evidence classes; coverage primary_kind for REQ-LH-043 now ticket. Owed before provisioning (contract Stage 0): the declaration ruling (gap-dx1.json unstamped, model_line none, bytes pinned) and the DS-2 act-frozen lines. Offline, USD 0. nextTicket stays R8.36; GATE DECISIONS unchanged.

@@ -34,11 +34,11 @@
   "double_owned": 0,
   "owner_rows": 52,
   "by_owner_kind": {
-   "ticket": 478,
+   "ticket": 479,
    "gate": 29,
    "human": 6,
    "capstone": 8,
-   "skeleton": 1
+   "skeleton": 0
   },
   "by_family": {
    "LA": {
@@ -18168,7 +18168,7 @@
    "target": "REQ-LH-043",
    "primary": "R8.36",
    "primary_file": "docs/tickets/392_R8.36__dx1-window.md",
-   "primary_kind": "skeleton",
+   "primary_kind": "ticket",
    "owner_note": "O1",
    "target_primary": "R8.36",
    "ac_hook": "AC-7.10-43",
