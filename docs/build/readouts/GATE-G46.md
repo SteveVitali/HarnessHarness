@@ -5,7 +5,7 @@
   anything above it. An agent never signs, ticks or pre-answers this readout.
 -->
 # GATE-G46 readout — authorize the GAP-DX1 window and its archive upload (DS-2)
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -125,3 +125,15 @@ HUMAN-H26 is DONE (operator 2026-12-21T17:50:29Z, "Confirm done; add the $25 ale
 - **Project:** `hh-dx1-5e7a09`, the id the frozen declaration names, now exists in the operator's organization with billing linked and nothing running in it. The recipe finds it and skips the create and link steps; the run is pinned to it on every call, never to the gcloud default; teardown deletes it (`phase_close: true`). The recipe still refuses without `HH_BILLING_ACCOUNT`, so R8.36 sets it at provisioning from the project's own billing link (operator-local, never recorded).
 - **Billing alerts:** 25 USD scoped to `hh-dx1-5e7a09` only, 50 / 90 / 100 % of current spend (first alert at $12.50); the organization-wide 105 USD budget also covers the project. A budget alert notifies; it does not stop spend.
 <!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-21T17:57:46Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G46 as PASSED (Recommended)" — verbatim_sha256 `908268c866e8505ca4b42dd4fe934219735b248c3573e675a6c23cb88036c2f5`
+Item answers (verbatim, received 2026-12-21T17:57:37Z, same channel): item 1, 2 and 7 "Authorize as written (Recommended)" (the A3 F15 text as presented: "Operator authorizes, verbatim: model ≤ $14.00 (proxy root cap), compute ≤ $6.00 (quote ceiling, 12 h dead-man), reserve $5.00 not pre-authorized"; total ≤ 25.00 USD); items 3 and 4 "Accept as committed (Recommended)"; item 5 "Approve DS-2 as templated (Recommended)"; item 6 "Accept (Recommended)". Launch order (verbatim, received 2026-12-21T17:56:44Z, same channel): "defer post and  ontinue" — the operator defers the launch posts past this signature.
+Main at signing: `bd9267f93a807bc003440cfe40da4001ae4bc457`
+GATE DECISIONS row: 2026-12-21T17:57:46Z — GATE-G46 (item rows: 2026-12-21T17:57:37Z and 2026-12-21T17:56:44Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-21T17:57:46Z): "I sign GATE-G46 as PASSED (Recommended)" — covers sha256:f0169938da7c, sha256:10bf71f55ef9 — verbatim_sha256 `908268c866e8505ca4b42dd4fe934219735b248c3573e675a6c23cb88036c2f5`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
+
+- **act-confirmation** acts: DS-2, DS-2R · utc: 2026-12-21T17:57:37Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog · verbatim: "Approve DS-2 as templated (Recommended)" · verbatim_sha256: e1a965d140cd6853f10a6672dd2dbec40e1b052bfb001215b55223063341515d
+

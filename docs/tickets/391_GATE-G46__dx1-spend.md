@@ -14,7 +14,7 @@
 - **base_branch:** current checkout
 - **Depends on:** HUMAN-H26
 - **Blocks:** the scoped insert that fleshes R8.36
-- **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
+- **Gate status:** PASSED 2026-12-21 (readout `docs/build/readouts/GATE-G46.md`) — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
 - **Readout:** `docs/build/readouts/GATE-G46.md` (drafted `Status: PENDING` by R8.35 from `docs/build/readouts/_TEMPLATE.md` with the DS-2 act row; never pre-signed — split review SR-02)
 - **Spend:** the only Round-8 spend gate — GAP-DX1 ≤ $25.00 (spec §7.5)
 

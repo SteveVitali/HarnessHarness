@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G46
-lastCompleted:   HUMAN-H26
+nextTicket: R8.36
+lastCompleted:   GATE-G46
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-21T17:53:54Z
+updatedAt:       2026-12-21T17:58:14Z
 ```
 
 ## OPEN FINDINGS
@@ -597,6 +597,9 @@ updatedAt:       2026-12-21T17:53:54Z
 | 2026-12-21T16:38:06Z | HUMAN-H26 | How the three HUMAN-H26 items are completed | decision | "I'll top up to ≥ $14, then tell you the balance (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z); "I'll tell you which one (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z); "I'll recreate it at $25 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z) | **decision** — the operator tops up Ollama and reports the balance; names the GCP project for the experiment (recorded provided yes/no, never its id), and before any window the run is pinned to that project rather than the gcloud default, which now points at another project; recreates the billing alert at $25 scoped to that project with 50/90/100 % thresholds, which the coordinator verifies read-only | decision |
 | 2026-12-21T17:50:29Z | HUMAN-H26 | Confirm HUMAN-H26 done: credentials present, Ollama balance 22.88 USD, project hh-dx1-5e5cee covered by the organization budget; add a 25 USD project alert before GATE-G46 | confirmation | "Confirm done; add the $25 alert before GATE-G46 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:50:29Z) | **confirmation** — HUMAN-H26 DONE (readout covers sha256:bdf86de9c2f8, sha256:82e0bbddcadb); the 25 USD alert scoped to hh-dx1-5e5cee was created and verified at 2026-12-21T17:51:04Z; nextTicket GATE-G46 | confirmation |
 | 2026-12-21T17:53:54Z | HUMAN-H26 | The confirmation row of 2026-12-21T17:50:29Z names project hh-dx1-5e5cee; R8.35's frozen declaration names hh-dx1-5e7a09 | correction | (coordinator correction; no new operator words) | **correction** — the experiment project is hh-dx1-5e7a09, created in the same folder with billing linked and the 25 USD alert moved onto it; hh-dx1-5e5cee was empty and is deleted; the frozen declaration, quote and pre-registration are unchanged | correction |
+| 2026-12-21T17:56:44Z | launch order | Post the launch before or after signing GATE-G46 | decision | "defer post and  ontinue" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:56:44Z) | **decision** — the posts are deferred past GATE-G46; before any post, the coordinator brings corrected texts (X thread, the two write-up passages, answer-notes A1, courtesy note) traced and for re-approval; if posting begins after 2026-12-25T21:29:30Z the REQ-LE-017 terms re-read is owed first | decision |
+| 2026-12-21T17:57:37Z | GATE-G46 items | Items 1 to 7 of contract 391 | decision | "Authorize as written (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Accept as committed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Approve DS-2 as templated (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Accept (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z) | **decision** — the A3 F15 authorization as written (model ≤ 14.00 USD proxy root cap, compute ≤ 6.00 USD quote ceiling with the 12 h dead-man, reserve 5.00 USD not pre-authorized); the pre-registration 58302b90, the quote 744f17fa, ADR-0498, the probes, stop rules and B-arm posture as committed; DS-2 and DS-2R as templated; the freeze waiver and the HUMAN-H26 accounts accepted; not declined | decision |
+| 2026-12-21T17:57:46Z | GATE-G46 | GAP-DX1 spend: authorize the diagnostic window in hh-dx1-5e7a09 and its archive upload | decision | "I sign GATE-G46 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:46Z) | **PASSED** — R8.36 may be fleshed and dispatched under this authorization, nothing beyond its lines; agent-drafted blocks f0169938da7c, 10bf71f55ef9 confirmed; act DS-2 confirmed | decision |
 
 ## RETURN PASS
 
@@ -2153,3 +2156,5 @@ updatedAt:       2026-12-21T17:53:54Z
 - 2026-12-21T17:51:04Z · **HUMAN-H26 DONE** (operator 2026-12-21T17:50:29Z). Credentials provided: yes (three); Ollama balance 22.88 USD, auto-reload on; experiment project hh-dx1-5e5cee in the organization, billing linked, covered by the organization budget and by a 25 USD project alert (50/90/100 %). lastCompleted HUMAN-H26 · nextTicket GATE-G46.
 
 - 2026-12-21T17:53:54Z · **HUMAN-H26 correction:** experiment project hh-dx1-5e7a09 (the id R8.35 froze in the declaration), billing linked, 25 USD alert moved onto it; the empty hh-dx1-5e5cee deleted. GATE-G46 section 8 filled from HUMAN-H26.
+
+- 2026-12-21T17:58:14Z · **GATE-G46 PASSED** (operator 2026-12-21T17:57:46Z): GAP-DX1 window authorized at ≤ 25.00 USD (model ≤ 14.00, compute ≤ 6.00, reserve 5.00 not pre-authorized) in hh-dx1-5e7a09; DS-2 confirmed; launch posts deferred past the signature. lastCompleted GATE-G46 · nextTicket R8.36 (skeleton; flesh before dispatch).
