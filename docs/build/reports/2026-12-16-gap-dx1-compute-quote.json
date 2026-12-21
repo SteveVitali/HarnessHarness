@@ -1,0 +1,109 @@
+{
+  "label": "quote",
+  "phase": "dx1",
+  "pricing": {
+    "bound_micros": 9261991,
+    "ceiling_micros": 5050420,
+    "egress": {
+      "gib": "6",
+      "label": "estimated"
+    },
+    "hourly_micros": 314140,
+    "lines": {
+      "bound": {
+        "egress_micros": 720000,
+        "instance_hours": "3263/120",
+        "micros": 8541991
+      },
+      "ceiling": {
+        "dead_man_hours": "12",
+        "egress_micros": 720000,
+        "instance_hours": "13",
+        "instance_micros": 4083820,
+        "residual_disk_gib_hours": "1800",
+        "residual_disk_micros": 246600,
+        "restart_hours": "1"
+      },
+      "planning": {
+        "egress_micros": 600000,
+        "instance_hours": "8729/900",
+        "micros": 3046809
+      }
+    },
+    "planning_micros": 3646809,
+    "rate_rows": {
+      "disk_gib_hour": 137,
+      "egress_gib": 120000,
+      "ipv4_hour": 5000,
+      "machine_type": 268040,
+      "nat_gateway_hour": 0
+    },
+    "rounding": "ceil per line"
+  },
+  "quantities": {
+    "admission_cutoff_hours": 1.3,
+    "concurrency": {
+      "inputs": {
+        "memory_gib_available": 26,
+        "memory_per_trial_gib": 6,
+        "model_in_flight_limit": 4,
+        "model_wait_fraction": 0.5,
+        "vcpu_budget": 8
+      },
+      "rule": "min(memory_packing, vcpu_budget, ceil(K/f))",
+      "value": 4
+    },
+    "dead_man_hours": 12,
+    "disk_gib": 300,
+    "disk_type": "pd-balanced",
+    "egress_gib": {
+      "label": "estimated",
+      "value": 6
+    },
+    "export_size_gib": null,
+    "external_ipv4": "ephemeral",
+    "load_hours": 0,
+    "machine_type": "e2-standard-8",
+    "nat": false,
+    "overhead_hours": 3.31,
+    "per_trial_bound_seconds": 3738,
+    "per_trial_planning_seconds": 1000,
+    "provisioning_model": "STANDARD",
+    "residual_disk_hours": 6,
+    "restart_hours": 1,
+    "retry_trials": 8,
+    "surfaces": 1,
+    "trials": 84,
+    "trials_effective": 92,
+    "work_items": [
+      "gap_dx1_window",
+      "harvest",
+      "receipt_archive",
+      "teardown"
+    ]
+  },
+  "rate_table": {
+    "path": "docs/build/reports/live/pricing.json",
+    "sha256": "045e0b8612e901505b9dbd66cbb460286ba763f8b6a169bef7721eb6251033e2"
+  },
+  "schema": "hh-compute-quote/1",
+  "symbols": {
+    "C": 4,
+    "D": 12,
+    "E_gib": {
+      "label": "estimated",
+      "value": 6
+    },
+    "H_load": 0,
+    "H_o": 3.31,
+    "H_rs": 1,
+    "N": 84,
+    "N_retry": 8,
+    "h_r": 6,
+    "s": 1,
+    "t_b": 3738,
+    "t_p": 1000
+  },
+  "ticket": "GATE-G46",
+  "window": "dx1"
+}

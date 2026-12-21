@@ -71,5 +71,10 @@
   "HH-native port (candidate{facts_only}) is a candidate cause, consistent with the recorded difference but not tested.",
   "Serving route (Ollama Cloud versus Z.ai via the HF router) (candidate{facts_only}) is a candidate cause, consistent with the recorded difference but not tested.",
   "A harness-version difference (candidate{facts_only}) is a candidate cause, consistent with the recorded difference but not tested."
- ]
+ ],
+ "emitted": {
+  "positive": "On these 3 tasks, giving the agent open network access (answer-key sites still blocked) raised mini-swe-agent's success from 25% to 75% (pre-registered diagnostic, 8 attempts per arm per task, one-sided permutation p < 0.01). This identifies agent network access as one cause of HarnessHarness's lower rates on these tasks. It does not reproduce the HF board's setup or account for the rest of the difference.",
+  "negative": "On these 3 tasks, the pre-registered permutation test did not separate arm B from arm A (Δ = +25 points, one-sided p = 0.07); this does not show that network access has no effect on them.",
+  "inconclusive": "The pre-registered network-access diagnostic (GAP-DX1) was inconclusive (inconclusive{manipulation_failed})."
+ }
 }

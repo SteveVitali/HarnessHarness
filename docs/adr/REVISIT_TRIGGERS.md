@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_283 ADRs: 231 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_284 ADRs: 232 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -267,6 +267,7 @@ _283 ADRs: 231 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0497 | Reopen this ADR in any of these cases: - `main` moves past `167e1fd5` before posting with a change to a public surface, or with any change outside `docs/`. The dating-only commit of Q-L69 is expected and reopens L-4 and L-9 only. - The operator rejects the carry when GATE-G45 is presented. - A carried entry fails at `167e1fd5` or later on the same non-docs tree. |
 | ADR-0498 | Reopen this ADR in any of these cases: - GATE-G46 or the R8.35 pre-registration changes an arm, a retry bound or a stop rule. - A TB 2.1 solution mirror on a dedicated host becomes known. - A probe or a recorded window shows a request to a denied host that was allowed. |
 | ADR-0499 | Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze. |
+| ADR-0500 | Reopen this ADR if GATE-G46 changes any number above, if a subject runs under a record that does not match the pre-registration's hash, or if the external-reference record changes its percentile rule. |
 
 ## Fired-and-answered triggers (BL-48)
 

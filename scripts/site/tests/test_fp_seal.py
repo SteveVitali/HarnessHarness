@@ -25,6 +25,7 @@ Exit 0 green, 1 a leg failed.
 """
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
@@ -188,6 +189,19 @@ def main():
         ok("leaderboard", "tfp refuses typed on a sealed packet")
     except Exception as e:  # noqa: BLE001
         fail("leaderboard", "non-typed failure: %r" % e)
+
+    # Leg 5 — a GAP-DX1 results record loads only when frozen (REQ-LB-308).
+    dx = json.loads((ROOT / "crates/hh-runner/tests/fixtures/r8_35/results.json")
+                    .read_text())["positive"]
+    with tempfile.TemporaryDirectory() as d:
+        for flag, state in (("frozen", "unfrozen"), ("fixture", "unfrozen"), ("frozen", "frozen")):
+            (Path(d) / "dx.json").write_text(json.dumps(dict(dx, fixture=True, freeze={"state": state})))
+            try:
+                packets.Input({"id": "dx", "path": "dx.json", "phase": "2", flag: True,
+                               "schema": "hh-gap-dx-results/1"}, d)
+                (ok if state == "frozen" else fail)("gap-dx", "%s %s" % (flag, state))
+            except values.Refusal as e:
+                (fail if state == "frozen" else ok)("gap-dx", "%s %s: %s" % (flag, state, e.reason[:40]))
 
     if fails:
         print("test_fp_seal: %d leg(s) failed" % fails, file=sys.stderr)

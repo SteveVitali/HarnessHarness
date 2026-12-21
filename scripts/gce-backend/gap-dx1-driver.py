@@ -9,7 +9,8 @@ starts, so it costs no model spend (REQ-LA-219).
 
 The driver schedules on `StopFacts` and each attempt's `stop_facts` only. It
 keeps the graded `outcome` member unread until the window has ended
-(REQ-LA-223). Attempt settlement and the integrity scan are `hh-w1 gap-slot`;
+(REQ-LA-223); design values come from the frozen `--prereg`. Attempt settlement
+and the integrity scan are `hh-w1 gap-slot`;
 launching, receipts and the lane probe are w4-main-driver.py's functions.
 """
 import argparse, collections, importlib.util, json, os, subprocess, sys, time
@@ -192,8 +193,8 @@ def run_probes(a):
                                 "--work", os.path.join(a.out, f"probe-{arm}"))
         if rec["disposition"] != "passed":
             return records, rec["disposition"]
-    if records["B"]["basis_digest"] != records["A"]["digest"]:
-        return records, "withheld{admission:egress_profile}"
+        if rec["digest"] != a.arms[arm]["digest"]:
+            return records, "withheld{admission:egress_profile}"
     return records, None
 
 def write_window(a, window, win):
@@ -292,7 +293,9 @@ class Effects:
         try:
             with open(f, "w") as out:
                 json.dump(self.request(m), out)
-            return w1(self.a, "gap-slot", "--cfg", self.a.cfgs[m["arm"]], "--request", f)
+            doc = w1(self.a, "gap-slot", "--cfg", self.a.cfgs[m["arm"]], "--request", f)
+            doc["cost_micros"] = W4.slot_cost_micros(W4.read_events(self.store), sid(m))
+            return doc
         except Exception as e:
             # An attempt nobody could scan is not a clean one (REQ-LA-228).
             return failed(f"settle:{type(e).__name__}", ["unverifiable"])
@@ -328,29 +331,30 @@ def closure(a, win):
             "stop_arm_b": win.stop_b, "attempts": win.attempts,
             "retries": win.retries, "finals": finals,
             "review_required": [s["slot"] for s in finals if s["review_required"]],
-            "delta_e_refusal": delta_e_refusal(a.e_tasks.split(","),
-                                               a.e_replicates, finals)}
+            "delta_e_refusal": delta_e_refusal(a.e_tasks, a.e_replicates, finals)}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name in ("cfg-a", "cfg-b", "w1-bin", "fp-continuation-bin", "e-tasks",
-                 "c-tasks", "seed", "admission-mini", "arm-layers",
-                 "proxy-session", "proxy-bin", "lane-file", "authorization-file",
-                 "pricing", "store-root", "run-id", "listen", "model", "out"):
+    for name in ("prereg", "prereg-sha256", "cfg-a", "cfg-b", "w1-bin", "fp-continuation-bin",
+                 "admission-mini", "arm-layers", "proxy-session", "proxy-bin", "lane-file",
+                 "authorization-file", "pricing", "store-root", "run-id", "listen", "out"):
         ap.add_argument("--" + name, required=True)
-    for name in ("slot-slice-micros", "root-cap-micros", "compute-ceiling-epoch",
-                 "dead-man-epoch", "calendar-end-epoch"):
+    for name in ("compute-ceiling-epoch", "dead-man-epoch", "calendar-end-epoch"):
         ap.add_argument("--" + name, type=int, required=True)
-    for name, default in (("e-replicates", 8), ("c-replicates", 2),
-                          ("concurrency", 4), ("slot-deadline-s", 3738)):
-        ap.add_argument("--" + name, type=int, default=default)
-    ap.add_argument("--effort", default="high")
     a = ap.parse_args()
+    vars(a).update(W4.read_json(a.prereg)["design"])  # tasks, k, seed, caps, arms
+    with open(a.prereg, "rb") as f:
+        prereg_sha256 = W4.sha256_hex(f.read())
+    built = {"max_new_attempts_per_slot": MAX_RETRIES_PER_SLOT, "infra_stop_over_ppm": 200_000,
+             "infra_stop_min_attempts": INFRA_MIN_ATTEMPTS, "max_new_attempts_per_window": a.trials // 10}
+    if {k: vars(a).get(k) for k in built} != built or a.prereg_sha256 != prereg_sha256:
+        ap.error("not the frozen pre-registration, or not the rules it froze")
     both = [dict(W4.read_json(c), freeze_file=None) for c in (a.cfg_a, a.cfg_b)]
     if both[0] != both[1]:
         ap.error("the arms' cfgs differ in more than freeze_file")
-    units = plan(a.e_tasks.split(","), a.c_tasks.split(","),
-                 a.e_replicates, a.c_replicates, a.seed)
+    if W4.read_json(a.lane_file)["upstream_concurrency"] != a.upstream_bound:
+        ap.error("the lane file does not carry the frozen upstream bound")
+    units = plan(a.e_tasks, a.c_tasks, a.e_replicates, a.c_replicates, a.seed)
     stamp = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # noqa: E731
     a.cfgs, a.window = {"A": a.cfg_a, "B": a.cfg_b}, "gap-dx1"
     a.arm_layers = W4.read_json(a.arm_layers)
@@ -361,6 +365,7 @@ def main():
     pricing = W4.load_probe_pricing(a.pricing, a.model)
     lane_plan = W4.lane_probe_plan(adapter, pricing, a.effort)
     window = {"schema": "hh-gap-dx-window/1", "run_id": a.run_id, "seed": a.seed,
+              "prereg_sha256": prereg_sha256,
               "started_at": stamp(), "planned": [[m["slot"] for m in u] for u in units]}
     win = Window(units, vars(a), None)
     shim, rc = None, 0

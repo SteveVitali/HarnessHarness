@@ -65,3 +65,8 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Operating clauses
 
 - Cited from `docs/tickets/00_MANIFEST.md § Operating rules` → `### Round 8 scope` and RI-01…RI-16. No code branch is created by a gate; credentials are recorded `provided: yes/no` only (RI-10).
+
+> Amended 2026-12-16 (GATE DECISIONS 2026-12-16T03:10:57Z and 2026-12-16T05:54:23Z; ADR-0499). The text above stands, except where this note says otherwise.
+>
+> - **Freeze.** The operator waived the launch freeze. Threshold 6 and "window start ≥ day 7" are read without it; the window still cannot start before this gate passes.
+> - **Order.** This gate now comes before HUMAN-H25. If the operator has not posted when it is presented, the presentation says which public text signing makes untrue (contract 389's note) and asks them to post first or to have it corrected and approved again.

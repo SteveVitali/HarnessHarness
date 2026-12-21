@@ -575,6 +575,124 @@ pub fn pass_at_k(c: u64, n: u64, k: u64) -> Option<i64> {
     Some(PPM - miss as i64)
 }
 
+// ── two-arm stratified estimators (REQ-LA-221) ──────────────────────────────
+
+/// Per-stratum pass counts `(passes_a, passes_b)`, `k` slots in each arm.
+pub type Strata = [(i64, i64)];
+
+/// Newcombe's hybrid-score interval for `p_b − p_a` in ppm, built from the two
+/// [`wilson`] intervals. An arm is `(passes, n)`.
+pub fn newcombe(a: (i64, i64), b: (i64, i64), confidence_ppm: i64) -> Option<Interval> {
+    let wa = wilson(a.0, a.1, confidence_ppm)?;
+    let wb = wilson(b.0, b.1, confidence_ppm)?;
+    let rate = |(c, n): (i64, i64)| c as f64 * PPM as f64 / n as f64;
+    let (pa, pb) = (rate(a), rate(b));
+    let reach = |x: f64, y: f64| (x * x + y * y).sqrt();
+    let below = reach(pb - wb.lo as f64, wa.hi as f64 - pa);
+    let above = reach(wb.hi as f64 - pb, pa - wa.lo as f64);
+    let (lo, hi) = (
+        (pb - pa - below).round() as i64,
+        (pb - pa + above).round() as i64,
+    );
+    Some(Interval { lo, hi })
+}
+
+/// The one-sided stratified permutation p-value (ppm, rounded up) for "arm B
+/// passes more often than arm A" over [`Strata`]: integer pass-count sums,
+/// each draw re-randomizing the arm labels within every stratum's `2k` slots,
+/// smoothed by +1 hit / +1 draw as [`permutation_signflip_p`].
+pub fn stratified_permutation_p(strata: &Strata, k: i64, draws: u64, seed: &str) -> Option<i64> {
+    (balanced(strata, k) && draws > 0).then_some(())?;
+    let observed: i64 = strata.iter().map(|(a, b)| b - a).sum();
+    let mut rng = XorShift64::seeded(seed);
+    let mut hits = 0u64;
+    for _ in 0..draws {
+        let mut sum = 0;
+        for (a, b) in strata {
+            // Draw arm B's k slots without replacement from the pooled 2k.
+            let (mut passes, mut to_b) = ((a + b) as usize, 0);
+            for left in ((k as usize + 1)..=(2 * k as usize)).rev() {
+                let drawn = rng.below(left) < passes;
+                (passes, to_b) = (passes - usize::from(drawn), to_b + i64::from(drawn));
+            }
+            sum += to_b - passes as i64;
+        }
+        hits += u64::from(sum >= observed);
+    }
+    let (num, den) = ((hits + 1) as u128 * PPM as u128, draws as u128 + 1);
+    Some(num.div_ceil(den) as i64)
+}
+
+/// The percentile interval of the mean per-stratum difference `p_b − p_a`
+/// (ppm) under a bootstrap that resamples slots within each stratum and arm.
+/// Strata as in [`stratified_permutation_p`].
+pub fn stratified_bootstrap(
+    strata: &Strata,
+    k: i64,
+    confidence_ppm: i64,
+    draws: u32,
+    seed: &str,
+) -> Option<Interval> {
+    (balanced(strata, k) && draws > 0).then_some(())?;
+    let mut rng = XorShift64::seeded(seed);
+    let mut resample = |passes: i64| {
+        let hit = |_: &i64| (rng.below(k as usize) as i64) < passes;
+        (0..k).filter(hit).count() as i64
+    };
+    let mut sums = Vec::new();
+    for _ in 0..draws {
+        sums.push(
+            strata
+                .iter()
+                .map(|(a, b)| -resample(*a) + resample(*b))
+                .sum::<i64>(),
+        );
+    }
+    let tail = (PPM - confidence_ppm) / 2;
+    let den = k * strata.len() as i64;
+    let [lo, hi] = [tail, PPM - tail].map(|q| quantile(&sums, q).map(|s| ratio_ppm(s, den)));
+    Some(Interval { lo: lo?, hi: hi? })
+}
+
+/// The mean of per-task rates with the percentile interval of a bootstrap over
+/// tasks, under the inclusive (interpolated) percentile rule of the committed
+/// external-reference record.
+pub fn task_bootstrap(
+    rates: &[i64],
+    confidence_ppm: i64,
+    draws: u32,
+    seed: &str,
+) -> Option<(i64, Interval)> {
+    let n = rates.len();
+    (n > 0 && draws > 0).then_some(())?;
+    let mut rng = XorShift64::seeded(seed);
+    let mut sums: Vec<i64> = (0..draws)
+        .map(|_| (0..n).map(|_| rates[rng.below(n)]).sum())
+        .collect();
+    sums.sort_unstable();
+    let inclusive = |q: i64| {
+        let at = q * (draws as i64 - 1);
+        let (i, part) = ((at / PPM) as usize, (at % PPM) as f64 / PPM as f64);
+        let next = sums[(i + 1).min(sums.len() - 1)] - sums[i];
+        ((sums[i] as f64 + next as f64 * part) / n as f64).round() as i64
+    };
+    let tail = (PPM - confidence_ppm) / 2;
+    let (lo, hi) = (inclusive(tail), inclusive(PPM - tail));
+    Some((mean(rates)?, Interval { lo, hi }))
+}
+
+/// `num / den` in ppm, to the nearest integer (ties away from zero).
+pub fn ratio_ppm(num: i64, den: i64) -> i64 {
+    let n = num as i128 * PPM as i128;
+    let half = den as i128 / 2;
+    ((if n >= 0 { n + half } else { n - half }) / den as i128) as i64
+}
+
+fn balanced(strata: &Strata, k: i64) -> bool {
+    let ok = |c: i64| (0..=k).contains(&c);
+    k > 0 && !strata.is_empty() && strata.iter().all(|(a, b)| ok(*a) && ok(*b))
+}
+
 // ── sign profile / multiplicity helpers ─────────────────────────────────────
 
 /// The exact-enumeration ceiling for the sign-flip permutation test —

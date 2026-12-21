@@ -7,6 +7,8 @@
 //! are the launch spec's window dispositions (ADR-0498). They do not extend
 //! the closed experiments set in [`crate::disposition::WithheldReason`].
 
+use std::collections::BTreeSet;
+
 use hharness_env::egress_allowlist::Allowlist;
 use hharness_ontology::control::OutcomeClass;
 use hharness_wire::json::Json;
@@ -223,4 +225,26 @@ pub fn integrity_causes<'a>(
     out.sort();
     out.dedup();
     out
+}
+
+/// The distinct hosts one attempt's agent layer `layer` allowed and denied;
+/// verify-phase rows carry another layer's id and do not count.
+pub fn agent_egress<'a>(
+    events: impl IntoIterator<Item = (&'a str, &'a Json)>,
+    layer: &str,
+) -> Json {
+    let (mut allowed, mut denied) = (BTreeSet::new(), BTreeSet::new());
+    for (class, payload) in events {
+        let text = |k: &str| payload.get(k).and_then(Json::as_str);
+        if class != "security.egress.decided" || text("policy_version_id") != Some(layer) {
+            continue;
+        }
+        match (text("decision"), text("host_norm")) {
+            (Some("allow"), Some(h)) => allowed.insert(h),
+            (Some("deny"), Some(h)) => denied.insert(h),
+            _ => false,
+        };
+    }
+    let hosts = |s: BTreeSet<&str>| Json::Arr(s.into_iter().map(Json::str).collect());
+    Json::obj([("allowed", hosts(allowed)), ("denied", hosts(denied))])
 }
