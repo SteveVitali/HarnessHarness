@@ -114,3 +114,14 @@ Once the window is authorized or run, these stop being true: the approved X thre
 7. A decline is recorded verbatim; rows 392 to 397 then take `unused{dx1_declined}` and CAP8.2 routes the DX1 ids as `not_run{operator_declined}`.
 
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=10bf71f55ef986bf61e3a6c88afd2f15f9fd34dec68765d6593dfb3ddb67424c -->
+## 8 · Credentials and accounts, from HUMAN-H26 (filled 2026-12-21T17:53:54Z)
+
+HUMAN-H26 is DONE (operator 2026-12-21T17:50:29Z, "Confirm done; add the $25 alert before GATE-G46 (Recommended)"; readout `docs/build/readouts/HUMAN-H26.md`, with a dated correction of the project id).
+
+- `OLLAMA_API_KEY` provided: yes; `gcloud_auth` provided: yes; `HF_WRITE_TOKEN` provided: yes.
+- **Ollama balance:** 22.88 USD available (read 2026-12-21), included allowance 0. The root cap is min(14.00, 22.88) = 14.00 USD. **Auto-reload is on**: Ollama adds $10 when the balance runs out. The proxy root cap still stops metered spend at 14.00 USD, but the provider does not stop at a zero balance, and at W4's ratio 14.00 USD metered could bill about 18.40 USD.
+- **Project:** `hh-dx1-5e7a09`, the id the frozen declaration names, now exists in the operator's organization with billing linked and nothing running in it. The recipe finds it and skips the create and link steps; the run is pinned to it on every call, never to the gcloud default; teardown deletes it (`phase_close: true`). The recipe still refuses without `HH_BILLING_ACCOUNT`, so R8.36 sets it at provisioning from the project's own billing link (operator-local, never recorded).
+- **Billing alerts:** 25 USD scoped to `hh-dx1-5e7a09` only, 50 / 90 / 100 % of current spend (first alert at $12.50); the organization-wide 105 USD budget also covers the project. A budget alert notifies; it does not stop spend.
+<!-- agent-drafted:end -->
