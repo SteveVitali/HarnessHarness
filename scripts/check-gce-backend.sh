@@ -400,6 +400,19 @@ python3 -I scripts/gce-backend/validate_receipt.py "$PR" \
   && ok "provision receipt validates" || bad "provision receipt invalid"
 grep -q '"firewall_rules"' "$PR" \
   && ok "provision receipt lists the rule set" || bad "receipt lacks rule set"
+# DF-R8.36-1 — a billing-account id never enters a receipt: the link
+# call's `--billing-account <id>` and the joined `=<id>` form are masked.
+has "[--billing-account] [$HH_BILLING_ACCOUNT]" 'argv: billing link call carries the account'
+grep -rqF "$HH_BILLING_ACCOUNT" "$REPORTS" \
+  && bad "billing account id in a receipt (DF-R8.36-1)" \
+  || ok "billing account id masked in every receipt"
+: > "$T/bill.jsonl"; : > "$T/bill.out"; : > "$T/bill.err"
+python3 -I scripts/gce-backend/receipt_lib.py command "$T/bill.jsonl" t0 t1 0 \
+  "$T/bill.out" "$T/bill.err" -- beta billing projects link p \
+  "--billing-account=$HH_BILLING_ACCOUNT" --billing-account "$HH_BILLING_ACCOUNT"
+grep -qF "$HH_BILLING_ACCOUNT" "$T/bill.jsonl" \
+  && bad "billing account id in commands[] (DF-R8.36-1)" \
+  || ok "billing account id masked in commands[] (both forms)"
 
 # authorization mismatch (AC-7)
 python3 -c "
@@ -833,6 +846,7 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
 # cloud API, container or the driver's main.
 for t in scripts/gce-backend/tests/test_w4_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_driver.py \
+         scripts/gce-backend/tests/test_gap_dx1_setup.py \
          scripts/gce-backend/tests/test_ws1_proxy_session_end.py; do
   if PYTHONDONTWRITEBYTECODE=1 python3 "$t" >"$T/$(basename "$t").log" 2>&1; then
     ok "$(basename "$t") ($(grep -Eo '^Ran [0-9]+ tests' "$T/$(basename "$t").log"))"

@@ -51,15 +51,28 @@ def jwalk(doc, path):
     return cur, True
 
 
+# Flags whose value is an operator identifier, never recorded (DF-R8.36-1):
+# masked as `--flag=<value>` and as the argument after `--flag`.
+ID_FLAGS = ("--billing-account",)
+
+
 def redact_arg(a):
     # argv never carries a secret by construction (deliver-secret streams
     # stdin); this mask is defence-in-depth for =joined credential flags.
+    for flag in ID_FLAGS:
+        if a.startswith(flag + "="):
+            return flag + "=<redacted>"
     for tok in ("token", "secret", "key", "password"):
         for sep in ("=", ":"):
             p = a.lower().find(tok + sep)
             if p >= 0:
                 return a[: p + len(tok) + 1] + "<redacted>"
     return a
+
+
+def redact_argv(args):
+    return ["<redacted>" if i and args[i - 1] in ID_FLAGS else redact_arg(a)
+            for i, a in enumerate(args)]
 
 
 def cmd_append(argv):
@@ -79,7 +92,7 @@ def cmd_append(argv):
     except OSError:
         err_ex = ""
     rec = {
-        "argv_redacted": [redact_arg(a) for a in args],
+        "argv_redacted": redact_argv(args),
         "started_at": started,
         "ended_at": ended,
         "exit": int(rc),
