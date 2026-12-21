@@ -11,7 +11,7 @@ From the spec, §7.3.2, the HUMAN-H26 row (contract `docs/tickets/390_HUMAN-H26_
 ## Evidence (per item: source, `date -u` of the read, layer reached)
 - Credentials — presence by name in the operator's environment file; `gcloud auth list` — read 2026-12-21T16:38:30Z — layer: verified
 - GCP project and billing alert — `gcloud projects list`, `gcloud billing projects describe`, `gcloud billing budgets list` (read-only) — read 2026-12-21T16:38:30Z — layer: verified (state found: alert absent, project unsettled)
-- Ollama balance — pending: operator act
+- Ollama balance — ollama.com billing page, read-only — read 2026-12-21T17:41:50Z — layer: verified
 
 <!-- agent-drafted:begin sha256=bdf86de9c2f8ad4abc0cedc17ca171a0c8b26377f9766259633dfb243b7adeff -->
 HUMAN-H26 is triggered: R8.35 landed as #499 (merge `232eea24`, 2026-12-21T16:27:51Z), and the operator resumed the build (2026-12-21T16:32:52Z). These reads are read-only and record presence or state, never a value or an id.
@@ -20,4 +20,12 @@ HUMAN-H26 is triggered: R8.35 landed as #499 (merge `232eea24`, 2026-12-21T16:27
 - **GCP project:** not yet settled. No project on the account is named for HarnessHarness. The gcloud default project on this machine is now one that another program's budget covers, and the GAP-DX1 scripts use the gcloud default. The operator names the project (2026-12-21T16:38:06Z); before any window, the run is pinned to it explicitly.
 - **Billing alert:** absent. HUMAN-H13's $20 budget with 50/90/100 % thresholds is not among the 8 budgets on the open billing account, and none of them is for HarnessHarness. The operator recreates it at $25 scoped to the experiment's project (2026-12-21T16:38:06Z); the coordinator then verifies amount, thresholds, scope and recipients read-only.
 - **Ollama balance:** pending. Last committed observation: purchased 3.42963 USD, included allowance 0 (2026-11-27). The operator tops up to at least $14 and reports the balance; the top-up is the operator's prepayment, not Round-8 spend (spec §7.5).
+<!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=82e0bbddcadba39e6f8d24113f3019659fbbb798bec472ac4991d4f234b67a04 -->
+Update 2026-12-21T17:41:50Z. The operator said "ollama balance is fixed. you figure out gcp project to use" (typed message), then chose "New project inside the elabs org (Recommended)" (structured-question dialog), after saying "not yet, find existing one" about the $25 alert.
+
+- **Ollama balance:** read 2026-12-21T17:41:50Z from the operator's ollama.com billing page (read-only): available balance 22.88 USD; pay-as-you-go, so the included allowance is 0. That is at or above the $14 model line. Auto-reload is on: Ollama adds $10 when the balance runs out. The HarnessHarness proxy root cap still bounds metered spend at $14, but the provider does not stop at a zero balance; GATE-G46 states this.
+- **GCP project:** `hh-dx1-5e5cee`, created 2026-12-21 by the coordinator at the operator's choice, empty (no API but the defaults enabled, 0 instances), labels `program=harnessharness`, `purpose=gap-dx1`, in the `shared` folder of the operator's organization beside the project that holds the private evidence bucket. Billing linked: provided: yes (`billingEnabled: true`; the account id is not recorded). The run is pinned to this project by its declaration's `project_id`; the recipe names it on every call, so the gcloud default project is never used. Teardown deletes this project only (REQ-XB-212).
+- **Billing alert:** the organization-wide budget covers this project (amount $105; alerts at about 92 % and 100 % of current spend and about 92 % of forecast). No alert scoped to this project yet: the operator said "not yet". HUMAN-H13's $20 project alert is gone.
 <!-- agent-drafted:end -->
