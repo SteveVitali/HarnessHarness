@@ -1,0 +1,291 @@
+{
+  "authorization": {
+    "ceiling_micros": 5050420,
+    "gate": "GATE-G46",
+    "quote_id": "pq-fd4bb9071ee3c815",
+    "readout_path": "docs/build/readouts/GATE-G46.md",
+    "verbatim_sha256": "908268c866e8505ca4b42dd4fe934219735b248c3573e675a6c23cb88036c2f5"
+  },
+  "commands": [
+    {
+      "argv_redacted": [
+        "auth",
+        "list",
+        "--format=value(account)"
+      ],
+      "ended_at": "2026-12-21T22:06:02Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:02Z",
+      "stderr_excerpt": "",
+      "stdout_excerpt": "14stevevitali@gmail.com\nstevevitali@episteme.live\n",
+      "stdout_sha256": "6ebc340e37435579223c26815ea84a62ad5f50a0a63c521f10824b73b3fe4c56"
+    },
+    {
+      "argv_redacted": [
+        "projects",
+        "describe",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:03Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:02Z",
+      "stderr_excerpt": "",
+      "stdout_excerpt": "createTime: '2026-12-21T17:53:13.118Z'\nlabels:\n  program: harnessharness\n  purpose: gap-dx1\nlifecycleState: ACTIVE\nname: hh-dx1\nparent:\n  id: '614825775022'\n  type: folder\nprojectId: hh-dx1-5e7a09\nprojectNumber: '318427799587'\n",
+      "stdout_sha256": "6bf286c780d12676e19119a3d5be246159c76ae40a3811361b8c81bdd4a5f370"
+    },
+    {
+      "argv_redacted": [
+        "billing",
+        "projects",
+        "describe",
+        "hh-dx1-5e7a09",
+        "--format=value(billingEnabled)"
+      ],
+      "ended_at": "2026-12-21T22:06:03Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:03Z",
+      "stderr_excerpt": "",
+      "stdout_excerpt": "True\n",
+      "stdout_sha256": "a9ac0c3ac83c40e1b4c3416066d63d324ee9f8c144641dfeed72d140b6557245"
+    },
+    {
+      "argv_redacted": [
+        "services",
+        "enable",
+        "compute.googleapis.com",
+        "iap.googleapis.com",
+        "--project",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:22Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:03Z",
+      "stderr_excerpt": "Operation \"operations/acf.p2-318427799587-1923fef8-409c-430f-aef2-e7b231d4b509\" finished successfully.\n",
+      "stdout_excerpt": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "networks",
+        "describe",
+        "hh-net",
+        "--project",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:23Z",
+      "exit": 1,
+      "started_at": "2026-12-21T22:06:22Z",
+      "stderr_excerpt": "ERROR: (gcloud.compute.networks.describe) Could not fetch resource:\n - The resource 'projects/hh-dx1-5e7a09/global/networks/hh-net' was not found\n\n",
+      "stdout_excerpt": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "networks",
+        "create",
+        "hh-net",
+        "--subnet-mode=auto",
+        "--project",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:47Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:23Z",
+      "stderr_excerpt": "Created [https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/global/networks/hh-net].\n\nInstances on this network will not be reachable until firewall rules\nare created. As an example, you can allow all internal traffic between\ninstances as well as SSH, RDP, and ICMP by running:\n\n$ gcloud compute firewall-rules create <FIREWALL_NAME> --network hh-net --allow tcp,udp,icmp --source-ranges <IP_RANGE>\n$ gcloud compute firewall-rules create <FIREWALL_NAME> --network hh-net --allow tcp:22,tcp:3389,icmp\n\n",
+      "stdout_excerpt": "NAME    SUBNET_MODE  BGP_ROUTING_MODE  IPV4_RANGE  GATEWAY_IPV4  INTERNAL_IPV6_RANGE\nhh-net  AUTO         REGIONAL\n",
+      "stdout_sha256": "47a42e998fc333d1663dba5a2504d416f45119318d777408b2e91b23e7aec5ff"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "firewall-rules",
+        "describe",
+        "hh-iap-ssh",
+        "--project",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:47Z",
+      "exit": 1,
+      "started_at": "2026-12-21T22:06:47Z",
+      "stderr_excerpt": "ERROR: (gcloud.compute.firewall-rules.describe) Could not fetch resource:\n - The resource 'projects/hh-dx1-5e7a09/global/firewalls/hh-iap-ssh' was not found\n\n",
+      "stdout_excerpt": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "firewall-rules",
+        "create",
+        "hh-iap-ssh",
+        "--network",
+        "hh-net",
+        "--allow",
+        "tcp:22",
+        "--source-ranges",
+        "35.235.240.0/20",
+        "--project",
+        "hh-dx1-5e7a09"
+      ],
+      "ended_at": "2026-12-21T22:06:53Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:47Z",
+      "stderr_excerpt": "Creating firewall...\n..Created [https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/global/firewalls/hh-iap-ssh].\ndone.\n",
+      "stdout_excerpt": "NAME        NETWORK  DIRECTION  PRIORITY  ALLOW   DENY  DISABLED\nhh-iap-ssh  hh-net   INGRESS    1000      tcp:22        False\n",
+      "stdout_sha256": "64720c2949739c786144ed11ecafacc16173e9fc35b9f2afd2b4b0bef351a821"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "instances",
+        "describe",
+        "hh-dx1-dx1",
+        "--project",
+        "hh-dx1-5e7a09",
+        "--zone",
+        "us-central1-a",
+        "--format",
+        "json"
+      ],
+      "ended_at": "2026-12-21T22:06:54Z",
+      "exit": 1,
+      "started_at": "2026-12-21T22:06:53Z",
+      "stderr_excerpt": "ERROR: (gcloud.compute.instances.describe) Could not fetch resource:\n - The resource 'projects/hh-dx1-5e7a09/zones/us-central1-a/instances/hh-dx1-dx1' was not found\n\n",
+      "stdout_excerpt": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "instances",
+        "create",
+        "hh-dx1-dx1",
+        "--project",
+        "hh-dx1-5e7a09",
+        "--zone",
+        "us-central1-a",
+        "--machine-type",
+        "e2-standard-8",
+        "--network",
+        "hh-net",
+        "--provisioning-model",
+        "STANDARD",
+        "--image-project",
+        "debian-cloud",
+        "--image",
+        "debian-12-bookworm-v20261014",
+        "--boot-disk-type",
+        "pd-balanced",
+        "--boot-disk-size",
+        "300GB",
+        "--no-service-account",
+        "--no-scopes",
+        "--shielded-secure-boot",
+        "--max-run-duration=43200s",
+        "--instance-termination-action",
+        "STOP",
+        "--metadata",
+        "hh_deadman_minutes=735",
+        "--metadata-from-file",
+        "startup-script=/Users/stevenvitali/MetaHarness-harnessharness-r8/scripts/gce-backend/startup.sh,hh_packages=/var/folders/0r/9hmb0nh57nv2tqxgh71hd92m0000gn/T//hh-gce.732CZC/packages.txt",
+        "--labels",
+        "hh-phase=dx1,hh-window=dx1,hh-ticket=gate-g46,ttl=window"
+      ],
+      "ended_at": "2026-12-21T22:08:06Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:06:54Z",
+      "stderr_excerpt": "Created [https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/zones/us-central1-a/instances/hh-dx1-dx1].\nWARNING: Some requests generated warnings:\n - Disk size: '300 GB' is larger than image size: '10 GB'. You might need to resize the root repartition manually if the operating system does not support automatic resizing. See https://cloud.google.com/compute/docs/disks/add-persistent-disk#resize_pd for details.\n - The resource 'projects/debian-cloud/global/images/debian-12-bookworm-v20261014' is deprecated. A suggested replacement is 'projects/debian-cloud/global/images/debian-12-bookworm-v20261023'.\n\n",
+      "stdout_excerpt": "NAME        ZONE           MACHINE_TYPE   PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP   STATUS\nhh-dx1-dx1  us-central1-a  e2-standard-8               10.128.0.2   34.60.69.178  RUNNING\n",
+      "stdout_sha256": "2a8074f6b327c7e874c616c387b4dc695901271d40b27e8276a5b565041c42c3"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "instances",
+        "describe",
+        "hh-dx1-dx1",
+        "--project",
+        "hh-dx1-5e7a09",
+        "--zone",
+        "us-central1-a",
+        "--format",
+        "json"
+      ],
+      "ended_at": "2026-12-21T22:08:07Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:08:06Z",
+      "stderr_excerpt": "",
+      "stdout_excerpt": "{\n  \"canIpForward\": false,\n  \"cpuPlatform\": \"AMD Rome\",\n  \"creationTimestamp\": \"2026-12-21T14:06:57.308-08:00\",\n  \"deletionProtection\": false,\n  \"disks\": [\n    {\n      \"architecture\": \"X86_64\",\n      \"autoDelete\": true,\n      \"boot\": true,\n      \"deviceName\": \"persistent-disk-0\",\n      \"diskSizeGb\": \"300\",\n      \"guestOsFeatures\": [\n        {\n          \"type\": \"UEFI_COMPATIBLE\"\n        },\n        {\n          \"type\": \"VIRTIO_SCSI_MULTIQUEUE\"\n        },\n        {\n          \"type\": \"GVNIC\"\n        },\n        {\n          \"type\": \"SEV_CAPABLE\"\n        },\n        {\n          \"type\": \"SEV_LIVE_MIGRATABLE_V2\"\n        },\n        {\n          \"type\": \"SUSPEND_SAFE_FPR\"\n        }\n      ],\n      \"index\": 0,\n      \"interface\": \"SCSI\",\n      \"kind\": \"compute#attachedDisk\",\n      \"licenses\": [\n        \"https://www.googleapis.com/compute/v1/projects/debian-cloud/global/licenses/debian-12-bookworm\"\n      ],\n      \"mode\": \"READ_WRITE\",\n      \"source\": \"https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/zones/us-central1-a/disks/hh-dx1-dx1\",\n      \"type\": \"PERSISTENT\"\n    }\n  ],\n  \"fingerprint\": \"gUhvUDLqnjM=\",\n  \"id\": \"3338904331960458735\",\n  \"kind\": \"compute#instance\",\n  \"labelFingerprint\": \"aL0xOqiwkZA=\",\n  \"labels\": {\n    \"hh-phase\": \"dx1\",\n    \"hh-ticket\": \"gate-g46\",\n    \"hh-window\": \"dx1\",\n    \"ttl\": \"window\"\n  },\n  \"lastStartTimestamp\": \"2026-12-21T14:08:05.425-08:00\",\n  \"machineType\": \"https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/zones/us-central1-a/machineTypes/e2-standard-8\",\n  \"metadata\": {\n    \"fingerprint\": \"136Gj_mqlFs=\",\n    \"items\": [\n      {\n        \"key\": \"hh_deadman_minutes\",\n        \"value\": \"735\"\n      },\n      {\n        \"key\": \"hh_packages\",\n        \"value\": \"podman=4.3.1+ds1-8+deb12u1+b3 crun=1.8.1-1+deb12u1 conmon=2.1.6+ds1-1 netavark=1.4.0-3 podman-compose=1.0.3-3\\n\"\n      },\n      {\n        \"key\": \"startup-script\",\n        \"value\": \"#!/usr/bin/env bash\\n# startup.sh \u2014 in-guest bootstrap for a hh compute window VM\\n# (manifest 266/R6.13; spec \u00a73.9; ADR-0431/AR-15; REQ-XB-204/209/220).\\n#\\n# Passed to `instances create` as `--metadata-from-file startup-script=`.\\n# NO SECRETS: this file is recorded by sha256 in every provision receipt and\\n# leak-swept before use. The only inputs are instance metadata keys set by\\n# gce-backend.sh: `hh_packages` (name=version pins) and\\n# `hh_deadman_minutes` (D + 15 \u2014 REQ-XB-209's in-guest timer).\\nset -euo pipefail\\nset +x # belt: tracing never exposes metadata contents\\n\\nMETA=\\\"http://metadata.google.internal/computeMetadata/v1/instance/attributes\\\"\\nmh() { curl -fs -H \\\"Metadata-Flavor: Google\\\" \\\"$META/$1\\\"; }\\n\\nDEADMAN_MIN=\\\"$(mh hh_deadman_minutes)\\\"   # minutes until in-guest poweroff\\nPACKAGES=\\\"$(mh hh_packages)\\\"            # whitespace-sep name=version pins\\n\\n# \u2500\u2500 REQ-XB-220: disable unattended upgrades for the window \u2014 the package\\n# set must not move mid-run (a podman restart kills in-flight cells).\\nsystemctl disable --now unattended-upgrades.service 2>/dev/null || true\\nsystemctl disable --now apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true\\nsystemctl mask apt-daily.service apt-daily-upgrade.service 2>/dev/null || true\\n\\n# \u2500\u2500 pinned package set (podman, crun, conmon, netavark, compose frontend)\\nexport DEBIAN_FRONTEND=noninteractive\\napt-get update -y\\napt-get install -y --allow-downgrades $PACKAGES\\nmkdir -p /var/log/hh\\ndpkg-query -W -f='${Package}=${Version}\\\\n' \\\\\\n  | sort > /var/log/hh/dpkg-pins.txt\\n\\n# \u2500\u2500 rootful podman socket, group-restricted (never TCP-bound, never\\n# forwarded \u2014 REQ-XB-205). The `hh` group owns the local socket.\\ngroupadd -f hh\\nmkdir -p /etc/systemd/system/podman.socket.d\\ncat > /etc/systemd/system/podman.socket.d/10-hh.conf <<'UNIT'\\n[Socket]\\nSocketMode=0660\\nSocketGroup=hh\\nUNIT\\nsystemctl daemon-reload\\nsystemctl enable --now podman.socket\\n\\n# \u2500\u2500 REQ-XB-209: in-guest dead-man timer at D + 15 min \u2014 the second physical\\n# layer. Runs even if every controller session is lost.\\nshutdown -h \\\"+${DEADMAN_MIN}\\\" || \\\\\\n  ( sleep \\\"$((DEADMAN_MIN * 60))\\\" && systemctl powe",
+      "stdout_sha256": "61bfab84e679185df09df1ab26b03ada7cb4bf4eefe3ef5f5e8f79e082c30dea"
+    },
+    {
+      "argv_redacted": [
+        "compute",
+        "firewall-rules",
+        "list",
+        "--filter",
+        "network:hh-net",
+        "--project",
+        "hh-dx1-5e7a09",
+        "--format",
+        "json"
+      ],
+      "ended_at": "2026-12-21T22:08:08Z",
+      "exit": 0,
+      "started_at": "2026-12-21T22:08:07Z",
+      "stderr_excerpt": "",
+      "stdout_excerpt": "[\n  {\n    \"allowed\": [\n      {\n        \"IPProtocol\": \"tcp\",\n        \"ports\": [\n          \"22\"\n        ]\n      }\n    ],\n    \"creationTimestamp\": \"2026-12-21T14:06:48.574-08:00\",\n    \"description\": \"\",\n    \"direction\": \"INGRESS\",\n    \"disabled\": false,\n    \"id\": \"8771949605333244951\",\n    \"kind\": \"compute#firewall\",\n    \"logConfig\": {\n      \"enable\": false\n    },\n    \"name\": \"hh-iap-ssh\",\n    \"network\": \"https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/global/networks/hh-net\",\n    \"priority\": 1000,\n    \"selfLink\": \"https://www.googleapis.com/compute/v1/projects/hh-dx1-5e7a09/global/firewalls/hh-iap-ssh\",\n    \"sourceRanges\": [\n      \"35.235.240.0/20\"\n    ]\n  }\n]\n",
+      "stdout_sha256": "db86109b1ab798c779ed9dbe8210a351d7e2f47a63e390709dafd5949db21a92"
+    }
+  ],
+  "declaration": {
+    "path": "scripts/gce-backend/declarations/gap-dx1-g46.json",
+    "sha256": "429dfebe119f62df3da3bbbe31f04a4fdc880e9484ea8da42d99e7e9110d3b0c"
+  },
+  "kind": "provision",
+  "phase": "dx1",
+  "provided": {
+    "OLLAMA_API_KEY": "yes",
+    "gcloud_auth": "yes"
+  },
+  "recipe": {
+    "git_head": "b3dbea4370fabb9cfa20b51c2d5dd88ee12ba3cc",
+    "path": "scripts/gce-backend.sh",
+    "sha256": "c7355e8f9e7783a06677731008bbc0ce99885150fddf5356014277273c1d084a"
+  },
+  "recorded_at": "2026-12-21T22:08:08Z",
+  "resources": {
+    "creation_timestamp": "2026-12-21T22:06:57.308Z",
+    "deletion_operation_end": null,
+    "disks": [],
+    "external_ipv4": "present",
+    "instance_id": 3338904331960458735,
+    "instance_name": "hh-dx1-dx1",
+    "machine_type": "e2-standard-8",
+    "project_id": "hh-dx1-5e7a09",
+    "project_number": null,
+    "zone": "us-central1-a"
+  },
+  "schema": "hh-compute-receipt/1",
+  "ticket": "GATE-G46",
+  "verification": {
+    "firewall_rules": [
+      {
+        "allowed": [
+          {
+            "IPProtocol": "tcp",
+            "ports": [
+              "22"
+            ]
+          }
+        ],
+        "name": "hh-iap-ssh",
+        "sourceRanges": [
+          "35.235.240.0/20"
+        ]
+      }
+    ]
+  },
+  "window": "dx1"
+}

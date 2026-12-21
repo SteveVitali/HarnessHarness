@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.36
-lastCompleted:   GATE-G46
+nextTicket: HUMAN-H27
+lastCompleted:   R8.36
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-21T19:59:41Z
+updatedAt:       2026-12-21T22:32:09Z
 ```
 
 ## OPEN FINDINGS
@@ -2168,3 +2168,5 @@ updatedAt:       2026-12-21T19:59:41Z
 - 2026-12-21T18:08:43Z · **R8.36 fleshed** (skeleton → ticket, contract 392, under GATE-G46 PASSED; scoped decompose-spec insert, REQ-LH-043): the envelope verbatim, the run order and stop rules, the operator facts, records and evidence classes; coverage primary_kind for REQ-LH-043 now ticket. Owed before provisioning (contract Stage 0): the declaration ruling (gap-dx1.json unstamped, model_line none, bytes pinned) and the DS-2 act-frozen lines. Offline, USD 0. nextTicket stays R8.36; GATE DECISIONS unchanged.
 
 - 2026-12-21T19:59:41Z · **R8.36 fleshed, reviewed and pre-authorized.** Contract 392 fleshed in place under GATE-G46 PASSED (head 3e89a761), revised after an independent review (verdict revise: four major, four minor, one nit) and the operator rulings of 2026-12-21T19:50:09Z. DS-2 and DS-2b move to R8.37, after HUMAN-H27. R8.36 dispatched as a sub-agent. chainTip → claude/harnessharness-r8.36.
+
+- 2026-12-21T22:32:09Z · **R8.36 closed (DONE, typed early stop).** GAP-DX1 window under GATE-G46 in hh-dx1-5e7a09: Stage 0 green (PR #504, CI 50899369497 at b3dbea43, guard DISPATCH — R8.36); provisioned 22:06:57Z, probes A and B passed with the frozen digests, the lane probe refused_budget (65,873 µ$ reservation over the 50,000 µ$ probe slice), window stopped withheld{infra} for all 84 slots before any subject; model 0 µ$, compute 815,989 µ$ estimate; teardown DELETE_REQUESTED 22:25:17Z, inventory clean; harvest sealed privately; flag list empty; DF-R8.36-2 opened, DF-R8.36-1 DONE going forward, ADR-0501. lastCompleted → R8.36 · next → HUMAN-H27.

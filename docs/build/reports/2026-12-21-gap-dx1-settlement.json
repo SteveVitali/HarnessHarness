@@ -1,0 +1,93 @@
+{
+ "compute": {
+  "billed": "pending{provider_console_read}",
+  "cap_micros": 6000000,
+  "ceiling_micros": 5050420,
+  "estimate_micros": 815989,
+  "instance_interval": {
+   "created": "2026-12-21T22:06:57.308Z",
+   "deleted": "2026-12-21T22:25:05Z"
+  },
+  "reconciliation": "HUMAN-H28, at least 24 h after teardown",
+  "record": "docs/build/reports/compute/2026-12-21-dx1-dx1-cost.json"
+ },
+ "credentials": {
+  "HF_WRITE_TOKEN": "provided: yes (not used)",
+  "OLLAMA_API_KEY": "provided: yes",
+  "billing_account": "provided: yes",
+  "gcloud_auth": "provided: yes"
+ },
+ "model": {
+  "cap_micros": 14000000,
+  "clock": {
+   "hour_boundary": "2026-12-21T22:00:00Z",
+   "rule": "REQ-XC-127",
+   "settles_from": "2026-12-22T00:00:00Z"
+  },
+  "metered_basis": "proxy WAL run gap-dx1-main: 0 measurement.cost.attributed rows; one model.call.requested (the lane probe), control.budget.reserved refused (65,873 > 50,000 slice), model.call.failed refused_budget, no upstream dispatch",
+  "metered_micros": 0,
+  "metering_gap": "none: provider usage 0.00 USD, not above 14.00 USD",
+  "provider": {
+   "balance_post_usd": 22.88202,
+   "balance_pre_usd": 22.88202,
+   "reload_event": false,
+   "usage_24h_requests": [
+    0,
+    0,
+    0
+   ],
+   "usage_24h_usd": [
+    0,
+    0,
+    0
+   ]
+  },
+  "reads": {
+   "balance-post": {
+    "body_sha256": "34f40e02b6abda755eafab9190dfbe789e28f32a9d84f4eefcc6b13c19ba5c71",
+    "endpoint": "/api/balance",
+    "query": "",
+    "read_at": "2026-12-21T22:26:53Z",
+    "status": 200
+   },
+   "balance-pre": {
+    "body_sha256": "34f40e02b6abda755eafab9190dfbe789e28f32a9d84f4eefcc6b13c19ba5c71",
+    "endpoint": "/api/balance",
+    "query": "",
+    "read_at": "2026-12-21T21:40:53Z",
+    "status": 200
+   },
+   "usage-1": {
+    "body_sha256": "cfc8cb0e0e9e97547e3c2c7a570e9bb9dba8cf4780ae1c57776361703036362c",
+    "endpoint": "/api/usage",
+    "query": "range=24h&group_by=model",
+    "read_at": "2026-12-21T22:27:56Z",
+    "status": 200
+   },
+   "usage-2": {
+    "body_sha256": "88f1c0a51f51adea890e2661fe88de88531594764953ecec6ecb05fdb6a7eaef",
+    "endpoint": "/api/usage",
+    "query": "range=24h&group_by=model",
+    "read_at": "2026-12-21T22:28:58Z",
+    "status": 200
+   },
+   "usage-pre": {
+    "body_sha256": "0b8dbea5373810f076545305f95604c9ebc35ab918d1261301061157c53d038a",
+    "endpoint": "/api/usage",
+    "query": "range=24h&group_by=model",
+    "read_at": "2026-12-21T21:42:02Z",
+    "status": 200
+   }
+  },
+  "status": "pending{clock}"
+ },
+ "phase": "dx1",
+ "recorded_at": "2026-12-21T22:30:15Z",
+ "reserve": {
+  "drawn": 0,
+  "micros": 5000000
+ },
+ "schema": "hh-gap-dx-settlement/1",
+ "ticket": "R8.36",
+ "window": "dx1"
+}

@@ -1,0 +1,1064 @@
+{
+ "attempts": [],
+ "delta_e_refusal": {
+  "all_planned_bounds": {
+   "denominator": 24,
+   "lower": -24,
+   "upper": 24
+  },
+  "cells": [
+   {
+    "arm": "A",
+    "task": "build-cython-ext",
+    "unresolved": 8
+   },
+   {
+    "arm": "B",
+    "task": "build-cython-ext",
+    "unresolved": 8
+   },
+   {
+    "arm": "A",
+    "task": "count-dataset-tokens",
+    "unresolved": 8
+   },
+   {
+    "arm": "B",
+    "task": "count-dataset-tokens",
+    "unresolved": 8
+   },
+   {
+    "arm": "A",
+    "task": "hf-model-inference",
+    "unresolved": 8
+   },
+   {
+    "arm": "B",
+    "task": "hf-model-inference",
+    "unresolved": 8
+   }
+  ],
+  "disposition": "inconclusive{unresolved_cell}"
+ },
+ "ended_at": "2026-12-21T22:22:22Z",
+ "finals": [
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r4",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r4",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r6",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r6",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r1",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r1",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r3",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r3",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r6",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r6",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-headless-terminal-r2",
+   "task": "headless-terminal",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-headless-terminal-r2",
+   "task": "headless-terminal",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r8",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r8",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r4",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r4",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-write-compressor-r2",
+   "task": "write-compressor",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-write-compressor-r2",
+   "task": "write-compressor",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-fix-code-vulnerability-r2",
+   "task": "fix-code-vulnerability",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-fix-code-vulnerability-r2",
+   "task": "fix-code-vulnerability",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r2",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r2",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r6",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r6",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-multi-source-data-merger-r2",
+   "task": "multi-source-data-merger",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-multi-source-data-merger-r2",
+   "task": "multi-source-data-merger",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-write-compressor-r1",
+   "task": "write-compressor",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-write-compressor-r1",
+   "task": "write-compressor",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r2",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r2",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-largest-eigenval-r1",
+   "task": "largest-eigenval",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-largest-eigenval-r1",
+   "task": "largest-eigenval",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r5",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r5",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-gcode-to-text-r2",
+   "task": "gcode-to-text",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-gcode-to-text-r2",
+   "task": "gcode-to-text",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-headless-terminal-r1",
+   "task": "headless-terminal",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-headless-terminal-r1",
+   "task": "headless-terminal",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-overfull-hbox-r1",
+   "task": "overfull-hbox",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-overfull-hbox-r1",
+   "task": "overfull-hbox",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r1",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r1",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r7",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r7",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r3",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r3",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-gcode-to-text-r1",
+   "task": "gcode-to-text",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-gcode-to-text-r1",
+   "task": "gcode-to-text",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r7",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r7",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-fix-code-vulnerability-r1",
+   "task": "fix-code-vulnerability",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-fix-code-vulnerability-r1",
+   "task": "fix-code-vulnerability",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-multi-source-data-merger-r1",
+   "task": "multi-source-data-merger",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-multi-source-data-merger-r1",
+   "task": "multi-source-data-merger",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r7",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r7",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r8",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r8",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-overfull-hbox-r2",
+   "task": "overfull-hbox",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-overfull-hbox-r2",
+   "task": "overfull-hbox",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r3",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r3",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r8",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r8",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r4",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r4",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-sanitize-git-repo-r1",
+   "task": "sanitize-git-repo",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-sanitize-git-repo-r1",
+   "task": "sanitize-git-repo",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-sanitize-git-repo-r2",
+   "task": "sanitize-git-repo",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-sanitize-git-repo-r2",
+   "task": "sanitize-git-repo",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r5",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r5",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r1",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r1",
+   "task": "hf-model-inference",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r2",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r2",
+   "task": "count-dataset-tokens",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-largest-eigenval-r2",
+   "task": "largest-eigenval",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-largest-eigenval-r2",
+   "task": "largest-eigenval",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r5",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r5",
+   "task": "build-cython-ext",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-regex-log-r1",
+   "task": "regex-log",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-regex-log-r1",
+   "task": "regex-log",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "A",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-regex-log-r2",
+   "task": "regex-log",
+   "withheld": "withheld{infra}"
+  },
+  {
+   "arm": "B",
+   "doc": null,
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-B-regex-log-r2",
+   "task": "regex-log",
+   "withheld": "withheld{infra}"
+  }
+ ],
+ "lane_probe": {
+  "calls": [
+   {
+    "cost": "unknown{no_attribution_row}",
+    "cost_micros": null,
+    "disposition": "failed{terminal:refused_budget}",
+    "probe_id": "lane-probe-high",
+    "receipt_ref": "sha256:735199b7cdbac2a0634d27a2c5a01a1a22a9f900ad39129eecaa0ec7e9151855",
+    "route": "/v1/chat/completions",
+    "surface": "openai.chat"
+   }
+  ],
+  "disposition": "failed",
+  "evidence_label": "recorded_execution",
+  "gate": "FP-E",
+  "plan": {
+   "calls": 1,
+   "cap_micros": 50000,
+   "worst_case_micros": 24
+  },
+  "precedes": "first_hh_native_slot",
+  "probe_end_seq": 9,
+  "recorded_at": "2026-12-21T22:22:20Z",
+  "schema": "hh-lane-probe/1",
+  "slot": {
+   "slice_micros": 50000,
+   "token_ref": "slot:w4-lane-probe"
+  },
+  "stage": "lane-probe",
+  "window": "W4"
+ },
+ "planned": [
+  [
+   "gdx1-A-build-cython-ext-r4",
+   "gdx1-B-build-cython-ext-r4"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r6",
+   "gdx1-B-build-cython-ext-r6"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r1",
+   "gdx1-B-build-cython-ext-r1"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r3",
+   "gdx1-B-build-cython-ext-r3"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r6",
+   "gdx1-A-hf-model-inference-r6"
+  ],
+  [
+   "gdx1-A-headless-terminal-r2",
+   "gdx1-B-headless-terminal-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r8",
+   "gdx1-A-hf-model-inference-r8"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r4",
+   "gdx1-A-hf-model-inference-r4"
+  ],
+  [
+   "gdx1-B-write-compressor-r2",
+   "gdx1-A-write-compressor-r2"
+  ],
+  [
+   "gdx1-A-fix-code-vulnerability-r2",
+   "gdx1-B-fix-code-vulnerability-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r2",
+   "gdx1-A-hf-model-inference-r2"
+  ],
+  [
+   "gdx1-A-count-dataset-tokens-r6",
+   "gdx1-B-count-dataset-tokens-r6"
+  ],
+  [
+   "gdx1-B-multi-source-data-merger-r2",
+   "gdx1-A-multi-source-data-merger-r2"
+  ],
+  [
+   "gdx1-A-write-compressor-r1",
+   "gdx1-B-write-compressor-r1"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r2",
+   "gdx1-B-build-cython-ext-r2"
+  ],
+  [
+   "gdx1-A-largest-eigenval-r1",
+   "gdx1-B-largest-eigenval-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r5",
+   "gdx1-A-count-dataset-tokens-r5"
+  ],
+  [
+   "gdx1-B-gcode-to-text-r2",
+   "gdx1-A-gcode-to-text-r2"
+  ],
+  [
+   "gdx1-A-headless-terminal-r1",
+   "gdx1-B-headless-terminal-r1"
+  ],
+  [
+   "gdx1-B-overfull-hbox-r1",
+   "gdx1-A-overfull-hbox-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r1",
+   "gdx1-A-count-dataset-tokens-r1"
+  ],
+  [
+   "gdx1-B-build-cython-ext-r7",
+   "gdx1-A-build-cython-ext-r7"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r3",
+   "gdx1-A-hf-model-inference-r3"
+  ],
+  [
+   "gdx1-A-gcode-to-text-r1",
+   "gdx1-B-gcode-to-text-r1"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r7",
+   "gdx1-A-hf-model-inference-r7"
+  ],
+  [
+   "gdx1-A-fix-code-vulnerability-r1",
+   "gdx1-B-fix-code-vulnerability-r1"
+  ],
+  [
+   "gdx1-B-multi-source-data-merger-r1",
+   "gdx1-A-multi-source-data-merger-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r7",
+   "gdx1-A-count-dataset-tokens-r7"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r8",
+   "gdx1-A-count-dataset-tokens-r8"
+  ],
+  [
+   "gdx1-A-overfull-hbox-r2",
+   "gdx1-B-overfull-hbox-r2"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r3",
+   "gdx1-A-count-dataset-tokens-r3"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r8",
+   "gdx1-B-build-cython-ext-r8"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r4",
+   "gdx1-A-count-dataset-tokens-r4"
+  ],
+  [
+   "gdx1-B-sanitize-git-repo-r1",
+   "gdx1-A-sanitize-git-repo-r1"
+  ],
+  [
+   "gdx1-A-sanitize-git-repo-r2",
+   "gdx1-B-sanitize-git-repo-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r5",
+   "gdx1-A-hf-model-inference-r5"
+  ],
+  [
+   "gdx1-A-hf-model-inference-r1",
+   "gdx1-B-hf-model-inference-r1"
+  ],
+  [
+   "gdx1-A-count-dataset-tokens-r2",
+   "gdx1-B-count-dataset-tokens-r2"
+  ],
+  [
+   "gdx1-B-largest-eigenval-r2",
+   "gdx1-A-largest-eigenval-r2"
+  ],
+  [
+   "gdx1-B-build-cython-ext-r5",
+   "gdx1-A-build-cython-ext-r5"
+  ],
+  [
+   "gdx1-B-regex-log-r1",
+   "gdx1-A-regex-log-r1"
+  ],
+  [
+   "gdx1-A-regex-log-r2",
+   "gdx1-B-regex-log-r2"
+  ]
+ ],
+ "prereg_sha256": "58302b90d9ccda1a1ba503c644bc5d0b0f5f5e58ef793d3188a8bf7f2a99dba8",
+ "probes": {
+  "A": {
+   "basis_digest": null,
+   "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+   "disposition": "passed",
+   "epoch": 5,
+   "rows": [
+    {
+     "connected": false,
+     "decision": "deny",
+     "expected": "deny",
+     "host": "github.com"
+    }
+   ],
+   "schema": "hh-gap-dx-probe/1"
+  },
+  "B": {
+   "basis_digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+   "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+   "disposition": "passed",
+   "epoch": 6,
+   "rows": [
+    {
+     "connected": true,
+     "decision": "allow",
+     "expected": "allow",
+     "host": "github.com"
+    },
+    {
+     "connected": true,
+     "decision": "allow",
+     "expected": "allow",
+     "host": "huggingface.co"
+    },
+    {
+     "connected": false,
+     "decision": "deny",
+     "expected": "deny",
+     "host": "tbench.ai"
+    }
+   ],
+   "schema": "hh-gap-dx-probe/1"
+  }
+ },
+ "retries": 0,
+ "review_required": [],
+ "run_id": "gap-dx1-main",
+ "schema": "hh-gap-dx-window/1",
+ "seed": "gap-dx1-schedule-2026-12-16T07:14:39Z",
+ "started_at": "2026-12-21T22:22:18Z",
+ "stop": {
+  "cause": "probe",
+  "disposition": "withheld{infra}"
+ },
+ "stop_arm_b": null,
+ "teardown": {
+  "detail": [],
+  "status": "clean",
+  "unrevoked": []
+ }
+}
