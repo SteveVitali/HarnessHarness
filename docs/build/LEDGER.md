@@ -19,7 +19,7 @@ projectStatus: IN_PROGRESS
 nextTicket: HUMAN-H26
 lastCompleted:   R8.35
 blockedOn:       (none)
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   spec/CANONICAL_SPEC.md
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.35
+chainTip:        claude/harnessharness-r8-pause
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-16T08:45:59Z
+updatedAt:       2026-12-21T16:30:20Z
 ```
 
 ## OPEN FINDINGS
@@ -592,6 +592,7 @@ updatedAt:       2026-12-16T08:45:59Z
 | 2026-12-16T05:54:23Z | R8.35 merge timing | R8.35 changes site code, a public surface (REQ-LE-136) | decision | "When ready; re-run the launch checks if needed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — the factory poller may merge the R8.35 PR at the exact head the coordinator names, once all 4 required CI jobs pass and the coordinator has checked it, before or after the launch posts; if the operator has not posted by then, the coordinator repeats the affected launch checks on the new commit | decision |
 | 2026-12-16T05:54:23Z | GAP-DX1 stop rules (ADR-0498 decisions 8 and 9) | After an arm-B integrity stop, arm A continues as the frozen protocol is written; a cost proxy that halts itself stops the whole window as withheld infra, a cause that REQ-LA-223 does not list | decision | "Confirm both as built (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-16T05:54:23Z) | **decision** — both confirmed as built; R8.35 freezes them in the pre-registration | decision |
 | 2026-12-16T05:54:23Z | R8.35 | The pre-authorization row of the same time allows "read-only public price pages if the quote needs them"; the question put to the operator did not mention them | correction | (coordinator correction; no new operator words) | **correction** — those words are withdrawn; R8.35 is offline apart from git, gh and its own branch push and PR, and prices come from committed records; if those do not suffice, the ticket stops and asks | correction |
+| 2026-12-16T07:22:24Z | build pause | Pause the build once R8.35 has landed, before the next row (HUMAN-H26) | decision | "Complete the current in-progress ticket and then pause before starting the next one." (operator verbatim, Claude Code orchestrator session, typed message, received 2026-12-16T07:22:24Z) | **decision** — R8.35 landed as #499 (merge 232eea24, 2026-12-21T16:27:51Z); pauseRequested is true; no ticket, human act or gate is presented or dispatched until the operator resumes the build | decision |
 
 ## RETURN PASS
 
@@ -2140,3 +2141,5 @@ updatedAt:       2026-12-16T08:45:59Z
 - 2026-12-16T05:54:23Z · **GAP-DX1 block moved ahead of HUMAN-H25** (operator approval in GATE DECISIONS). Manifest rows 389 to 397 now sit between R8.34 and HUMAN-H25. HUMAN-H25 stays PENDING; the operator posts at a time of their choosing. nextTicket R8.35 · chainTip → claude/harnessharness-r8.35.
 
 - 2026-12-16T08:45:59Z — R8.35 done — claude/harnessharness-r8.35 · PR #499 (carries R8.34's later note commit 4c3579f8 and merge 81bde911) · base 81bde911 · content 3abc5f1a · GAP-DX1 machinery II, offline: stratified estimators, the outcome-blind selection, the pre-registration (sha256 58302b90, recorded 07:14:39Z, minted db9a6c23), the quote (model cap 13.07 USD, compute 5.42, total 18.49, expected 9.38 USD) and the results fold; driver reads the frozen record; site seal; GATE-G46 readout drafted PENDING · **Verify:** REQ-LA-216, 217, 220, 221, 224, REQ-LB-308, 309 met (build legs); 578 package tests pass (attempt 1 had 1 R8.34 probe failure under load, re-run passed, kept); 40 of 40 mutants caught; check-gce-backend 122 of 122; claims trace pass; fresh-context review 12 findings, 9 fixed or partly fixed, 3 kept; 1,499 of 1,500 lines (86-line fake-binary fixture excluded) · **Deferrals:** DF-R8.34-1 closed; DF-R8.10-3 noted (K11 golden falls to R8.37) · **Amendment:** REQ-LA-223 proxy_stopped by ruling (manifest) · ADR-0500 · public surfaces: scripts/site seal and K11 golden only, rendered site identical apart from the commit id · chainTip claude/harnessharness-r8.35 · next → HUMAN-H26 · ci: pass #499@3abc5f1 (build · test · fmt · drift (macos-latest) 49747228486; cargo-deny (licenses · advisories · bans · sources) 49747228486; gitleaks (full history + PR diff) 49747228486; build · test · fmt · drift (ubuntu-latest) 49747228486) (full mode) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-21T16:30:20Z · **R8.35 merged; build paused.** #499 merged at head 3cc726a0 as 232eea24 (2026-12-21T16:27:51Z); push Pages 50846192124 success; the live site verifies at 232eea24 (96 files, 0 mismatches) and the claims trace with the approved day-0 texts passes there; the operator's posting check reads clear. The R8.34 merge 99deb351: push CI 49736653890 failed once on macOS in the CI scripts self-test (`test-check-release-workflow.sh` line 36, broken pipe) and passed in full on re-run; recorded as DF-R8.34-2. pauseRequested true at the operator's request (GATE DECISIONS 2026-12-16T07:22:24Z). nextTicket HUMAN-H26 · chainTip → claude/harnessharness-r8-pause.
