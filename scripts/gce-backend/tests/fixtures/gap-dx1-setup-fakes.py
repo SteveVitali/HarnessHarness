@@ -41,13 +41,6 @@ elif name == "hh_w1" or name == "hh-w1":  # image-build: the iidfile of the tag
     iid = h(args[args.index("--tag") + 1])
     open(f"{out}/iidfile", "w").write(f"sha256:{iid}\n")
     load(iid)
-elif name == "uv" and args[:2] == ["python", "install"]:
-    b = f"{os.environ['UV_PYTHON_INSTALL_DIR']}/cpython-{args[2]}-linux/bin"
-    os.makedirs(b, exist_ok=True)
-    open(f"{b}/python3", "w").write(f"#!/bin/sh\necho Python {args[2]}\n")
-    os.chmod(f"{b}/python3", 0o755)
-elif name == "uv" and args[:2] == ["python", "find"]:
-    print(f"{os.environ['UV_PYTHON_INSTALL_DIR']}/cpython-{args[2]}-linux/bin/python3.12")
 elif name == "podman":
     if args[0] == "pull" and args[-1].startswith("oci:"):
         iid = json.load(open(args[-1][4:] + "/index.json"))["iid"]
@@ -64,12 +57,17 @@ elif name == "podman":
         sys.exit(0 if args[2][7:] in loaded() else 1)
     elif args[0] == "create":
         print("cid-1")
-    elif args[0] == "export":
+    elif args[0] == "export":  # the bundle: its venv and the uv python it links to
+        py = "root/.local/share/uv/python/cpython-3.12.16-linux/bin/python3.12"
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w") as tf:
-            info = tarfile.TarInfo("opt/hh-harness/mini-swe-agent-2.4.6/bin/python")
-            info.size = 3
-            tf.addfile(info, io.BytesIO(b"py\n"))
+            link = tarfile.TarInfo("opt/hh-harness/mini-swe-agent-2.4.6/bin/python")
+            link.type, link.linkname = tarfile.SYMTYPE, "/" + py
+            tf.addfile(link)
+            body = b"#!/bin/sh\necho Python 3.12.16\n"
+            exe = tarfile.TarInfo(py)
+            exe.size, exe.mode = len(body), 0o755
+            tf.addfile(exe, io.BytesIO(body))
         sys.stdout.buffer.write(buf.getvalue())
     elif args[0] == "run" and switch("probe_fail") and switch("probe_fail") in args:
         print("python: not found")

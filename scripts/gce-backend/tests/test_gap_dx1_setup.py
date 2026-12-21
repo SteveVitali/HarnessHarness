@@ -53,7 +53,7 @@ class Setup(unittest.TestCase):
         os.makedirs(f"{self.pre}/var/lib/hh/runs/run-root-dx1")
         self.bin = os.path.join(self.d, "bin")
         os.makedirs(self.bin)
-        for n in ("apt-get", "curl", "git", "cargo", "rustup", "uv", "podman"):
+        for n in ("apt-get", "curl", "git", "cargo", "rustup", "podman"):
             os.symlink(FAKES, f"{self.bin}/{n}")
         arts = []
         for n in ["mini-swe-agent"] + [f"mini-swe-agent-{t}" for t in CARRIED]:
@@ -117,6 +117,11 @@ class Setup(unittest.TestCase):
         for t in DESIGN["e_tasks"]:
             self.assertIn(f"--tag hh-admit/mini-swe-agent-2.4.6-{t}", self.log)
             self.assertEqual(layers[t], "sha256:" + sha(f"hh-admit/mini-swe-agent-2.4.6-{t}".encode()))
+        pyd = f"{self.pre}/opt/dx1/python/cpython-3.12.16-linux"
+        self.assertEqual((a["python_dist_dir"], b["python_dist_dir"]), (pyd, pyd))
+        self.assertTrue(os.access(f"{pyd}/bin/python3.12", os.X_OK))
+        loads = read(f"{self.pre}/var/lib/hh/runs/run-root-dx1/wiring/loads.jsonl")
+        self.assertIn('"version": "Python 3.12.16"', loads)
         images = self.staged("images.json")
         self.assertTrue(all("@sha256:" in images[t]["image"] for t in TASKS))
         self.assertEqual(self.log.count("podman run --rm --network none"), len(TASKS))

@@ -92,8 +92,6 @@ CORPUS="$(jq1 "$SELECTION" source | sed 's/:.*//')"  # <repo>@<commit>
 # ── tools ────────────────────────────────────────────────────────────────
 export PATH="/root/.local/bin:/root/.cargo/bin:$PATH"
 apt-get install -y git curl ca-certificates build-essential pkg-config musl-tools >/dev/null 2>&1 || true
-command -v uv >/dev/null 2>&1 || (curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null 2>&1)
-command -v uv >/dev/null 2>&1 || fail "uv absent"
 command -v cargo >/dev/null 2>&1 || \
   (curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null 2>&1)
 command -v cargo >/dev/null 2>&1 || fail "cargo absent"
@@ -193,20 +191,36 @@ done
 install -m 755 "$REL/hh-cell-relay" "$R/bin/hh-cell-relay"
 for b in "$R"/bin/*; do printf '%s  %s\n' "$(sha "$b")" "$b"; done > "$W/bins.sha256"
 
-# ── layers for the tasks W1 never carried: the W1/W4 mint shape ──────────
+# ── the W1 bundle: the harness tree and the interpreter its venv links to ──
+# The bundle venv's bin/python points into the builder's uv python tree, which
+# the layers do not carry; arm-run copies cfg.python_dist_dir there before the
+# agent phase. The tree comes from the bundle image itself, never a download.
 VER="$(jq1 "$ADMISSION" harness.version)"
-if [ -n "$MINT" ]; then
-  B="$(load_carried mini-swe-agent)"; LC="$R/lctx"
-  if [ ! -d "$LC/bundle" ]; then
-    mkdir -p "$LC/x"; cid="$(podman create "$B")"
-    podman export "$cid" | tar -x -C "$LC/x" ./opt/hh-harness 2>/dev/null \
-      || podman export "$cid" | tar -x -C "$LC/x" opt/hh-harness || fail "bundle export"
-    podman rm "$cid" >/dev/null; mv "$LC/x/opt/hh-harness" "$LC/bundle"; rm -rf "$LC/x"
-  fi
-  [ -d "$LC/bundle/mini-swe-agent-$VER" ] || fail "bundle shape"
-  for t in $MINT; do
-    base="$(jq1 "$O/images.json" "$t.image")"; cf="$LC/Containerfile-$t"
-    cat > "$cf" <<CF
+B="$(load_carried mini-swe-agent)"; LC="$R/lctx"
+if [ ! -d "$LC/bundle" ]; then
+  rm -rf "$LC/x"; mkdir -p "$LC/x"; cid="$(podman create "$B")"
+  podman export "$cid" > "$LC/export.tar"; podman rm "$cid" >/dev/null
+  tar -xf "$LC/export.tar" -C "$LC/x" opt/hh-harness 2>/dev/null \
+    || tar -xf "$LC/export.tar" -C "$LC/x" ./opt/hh-harness || fail "bundle export"
+  mv "$LC/x/opt/hh-harness" "$LC/bundle"
+fi
+[ -d "$LC/bundle/mini-swe-agent-$VER" ] || fail "bundle shape"
+PYBIN="$(readlink "$LC/bundle/mini-swe-agent-$VER/bin/python")"
+case "$PYBIN" in /*/bin/python*) ;; *) fail "bundle python link $PYBIN";; esac
+PYREL="$(dirname "$(dirname "$PYBIN")")"; PYD="$O/python/$(basename "$PYREL")"
+if [ ! -d "$PYD" ]; then
+  tar -xf "$LC/export.tar" -C "$LC/x" "${PYREL#/}" 2>/dev/null \
+    || tar -xf "$LC/export.tar" -C "$LC/x" "./${PYREL#/}" || fail "bundle python tree"
+  mkdir -p "$O/python"; mv "$LC/x/${PYREL#/}" "$PYD"
+fi
+rm -rf "$LC/x" "$LC/export.tar"
+PYOBS="$("$PYD/bin/$(basename "$PYBIN")" --version 2>&1)" || fail "python dist $PYD"
+emit "python-dist" runtime extracted "{\"from\":\"$B\",\"tree\":\"$PYREL\",\"version\":\"$PYOBS\"}"
+
+# ── layers for the tasks W1 never carried: the W1/W4 mint shape ──────────
+for t in $MINT; do
+  base="$(jq1 "$O/images.json" "$t.image")"; cf="$LC/Containerfile-$t"
+  cat > "$cf" <<CF
 # hh-harness-layer/1 — per (harness x task image) layer (AR-18/ADR-0436); built_mint
 FROM $base
 RUN apt-get update && apt-get install -y --no-install-recommends curl git ca-certificates
@@ -214,24 +228,19 @@ COPY bundle/ /opt/hh-harness/
 RUN printf '%s\n' '$VER' > /opt/hh-harness/mini-swe-agent-$VER/.hh-version
 RUN mkdir -p "\$(dirname '/opt/hh-harness-link')" && ln -sfn '/opt/hh-harness/mini-swe-agent-$VER' '/opt/hh-harness-link'
 CF
-    mkdir -p "$LC/build-$t"
-    "$R/bin/hh-w1" image-build --kind layer --containerfile "$cf" --context "$LC" \
-      --tag "hh-admit/mini-swe-agent-$VER-$t" --out "$LC/build-$t" >"$LC/build-$t/log" 2>&1 \
-      || fail "$t: layer mint (see $LC/build-$t/log)"
-    iid="$(tr -d '[:space:]' < "$LC/build-$t/iidfile")"; iid="sha256:${iid#sha256:}"
-    emit "mini-swe-agent-$t" layer built_mint "{\"base\":\"$base\",\"iid\":\"$iid\"}"
-    setlayer "$t" "$iid"
-  done
-fi
+  mkdir -p "$LC/build-$t"
+  "$R/bin/hh-w1" image-build --kind layer --containerfile "$cf" --context "$LC" \
+    --tag "hh-admit/mini-swe-agent-$VER-$t" --out "$LC/build-$t" >"$LC/build-$t/log" 2>&1 \
+    || fail "$t: layer mint (see $LC/build-$t/log)"
+  iid="$(tr -d '[:space:]' < "$LC/build-$t/iidfile")"; iid="sha256:${iid#sha256:}"
+  emit "mini-swe-agent-$t" layer built_mint "{\"base\":\"$base\",\"iid\":\"$iid\"}"
+  setlayer "$t" "$iid"
+done
 
-# ── the cell's python (admission runtime.python) and the harness probe ──
-PYV="$(jq1 "$ADMISSION" runtime.python.version)"
-UV_PYTHON_INSTALL_DIR="$O/uv-python" uv python install "$PYV" >/dev/null 2>&1 || fail "python $PYV"
-PYD="$(dirname "$(dirname "$(UV_PYTHON_INSTALL_DIR="$O/uv-python" uv python find "$PYV")")")"
-[ "$("$PYD/bin/python3" --version 2>&1)" = "Python $PYV" ] || fail "python dist $PYD"
+# ── the harness probe on every layer (no network) ────────────────────────
 NAME="$(basename "$(jq1 "$ADMISSION" install.version_probe.0)")"
 # arm-run's python materialization before the agent phase, verbatim, then the
-# entry script's own import under its shebang interpreter (no network).
+# entry script's own imports under its shebang interpreter.
 read -r -d '' LINK <<'SH' || true
 mkdir -p /opt/python && cp -a /opt/pydist/. /opt/python && \
 D=$(dirname "$(dirname "$(readlink /opt/hh-harness-link/bin/python)")") && \
@@ -239,7 +248,7 @@ mkdir -p "$D" && cp -a /opt/python/. "$D/" && \
 T=$(head -1 /opt/hh-harness-link/bin/@NAME@ | tr -d '#!') && \
 L=$(dirname "$(dirname "$T")") && mkdir -p "$(dirname "$L")" && \
 rmdir "$L" 2>/dev/null; ln -sfnT /opt/hh-harness-link "$L" && \
-"$T" -c "$(grep -m1 -E '^(from|import) ' /opt/hh-harness-link/bin/@NAME@)"
+"$T" -c "$(grep -E '^(from|import) ' /opt/hh-harness-link/bin/@NAME@ | tr '\n' ';')"
 SH
 LINK="${LINK//@NAME@/$NAME}"
 for t in $TASKS; do
