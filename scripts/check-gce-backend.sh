@@ -242,7 +242,8 @@ cat > "$STATE/new_instance_describe.json" <<'EOF'
  "lastStopTimestamp":"2026-11-07T20:00:00.000Z",
  "scheduling":{"maxRunDuration":{"seconds":"43200"}},
  "serviceAccounts":[],
- "networkInterfaces":[{"accessConfigs":[{"natIP":"34.0.0.1"}]}]}
+ "networkInterfaces":[{"network":"https://www.googleapis.com/compute/v1/projects/hh-p1-a1b2c3/global/networks/hh-net",
+   "accessConfigs":[{"natIP":"34.0.0.1"}]}]}
 EOF
 printf 'serial-line-1 serial-line-2\n' > "$STATE/serial.txt"
 printf '{"lifecycleState":"ACTIVE"}\n' > "$LIVE/projects_describe.json"
@@ -394,6 +395,9 @@ printf '%s\n' "$MFF_ARG" | tr ',' '\n' | grep -q '^startup-script=' \
   || bad "file-backed metadata keys split or missing: '$MFF_ARG'"
 has '[--metadata] [hh_deadman_minutes=735]' \
   'argv: dead-man minutes under inline --metadata'
+printf '%s' "$CREATE_LN" | grep -qF '[--network] [hh-net]' \
+  && ok "create attaches the declared network (R8.36)" \
+  || bad "create names no network: gcloud would attach default"
 PR="$REPORTS/$(date -u +%F)-p1-w1x-provision.json"
 [ -f "$PR" ] && ok "provision receipt written" || bad "no provision receipt"
 python3 -I scripts/gce-backend/validate_receipt.py "$PR" \
@@ -462,6 +466,14 @@ d = json.load(open('$LIVE/instance_describe.json'))
 d['scheduling']['maxRunDuration']['seconds'] = '9999'
 json.dump(d, open('$LIVE/instance_describe.json', 'w'))"
 expect_rc 4 "max_run_duration mismatch" G verify "$DECLS/base.json"
+cp "$STATE/new_instance_describe.json" "$LIVE/instance_describe.json"
+# R8.36 — an instance on the project's `default` network refuses
+python3 -c "
+import json
+d = json.load(open('$LIVE/instance_describe.json'))
+d['networkInterfaces'][0]['network'] = 'projects/p/global/networks/default'
+json.dump(d, open('$LIVE/instance_describe.json', 'w'))"
+expect_rc 4 "instance off the declared network refuses" G verify "$DECLS/base.json"
 cp "$STATE/new_instance_describe.json" "$LIVE/instance_describe.json"
 
 # ── 6 · prepull (AC-11) ──────────────────────────────────────────────────

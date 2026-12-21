@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_284 ADRs: 232 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_285 ADRs: 233 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -268,6 +268,7 @@ _284 ADRs: 232 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0498 | Reopen this ADR in any of these cases: - GATE-G46 or the R8.35 pre-registration changes an arm, a retry bound or a stop rule. - A TB 2.1 solution mirror on a dedicated host becomes known. - A probe or a recorded window shows a request to a denied host that was allowed. |
 | ADR-0499 | Reopen this ADR if a change merged before the posts touches a public surface, or if the operator sets a new freeze. |
 | ADR-0500 | Reopen this ADR if GATE-G46 changes any number above, if a subject runs under a record that does not match the pre-registration's hash, or if the external-reference record changes its percentile rule. |
+| ADR-0501 | Reopen this ADR if a window project needs more than one network, if `verify` must accept a shared VPC, or if HUMAN-H27 asks for the flag list in another shape. |
 
 ## Fired-and-answered triggers (BL-48)
 

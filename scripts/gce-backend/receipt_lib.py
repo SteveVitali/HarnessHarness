@@ -411,6 +411,8 @@ def cmd_describe(_argv=None):
         "max_run_seconds": int(mrd) if mrd is not None else None,
         "service_accounts": doc.get("serviceAccounts") or [],
         "external_ipv4": ext,
+        "networks": [str(ni.get("network") or "").rsplit("/", 1)[-1]
+                     for ni in doc.get("networkInterfaces") or []],
     }, sort_keys=True))
 
 
