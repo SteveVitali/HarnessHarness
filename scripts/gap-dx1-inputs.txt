@@ -1,0 +1,21 @@
+# gap-dx1-inputs.txt — the inputs manifest of `gap_dx1` (manifest 389/R8.35).
+# The reader rule keeps every docs/ relpath at script level. name=relpath.
+recorded_at=2026-12-16T07:14:39Z
+design=docs/build/reports/2026-12-16-gap-dx1-design.json
+launch_spec=docs/program/launch/launch-spec.md
+sentences=scripts/site/config/sentences.json
+p4c_prereg=docs/build/reports/2026-11-24-fp-p4c-prereg.json
+epoch_5=docs/build/reports/2026-11-16-fp-egress-allowlist-freeze-epoch-5.json
+epoch_6=docs/build/reports/2026-12-16-gap-dx1-egress-allowlist-freeze-epoch-6.json
+w4_window=docs/build/reports/2026-11-19-fp-w4-window.json
+w4_cost=docs/build/reports/compute/2026-11-19-fp-w4-cost.json
+w4_provider=docs/build/reports/2026-11-19-fp-w4-settle-confirm-read.json
+w4_metered=docs/build/reports/2026-11-19-fp-w4-settlement-3.json
+compute_decl=scripts/gce-backend/declarations/gap-dx1.json
+compute_quote=docs/build/reports/2026-12-16-gap-dx1-compute-quote.json
+w4_outcomes=docs/build/reports/2026-11-19-fp-w4-outcomes.json
+external=docs/build/reports/2026-12-05-hf-external-reference.json
+selection=docs/build/reports/2026-12-16-gap-dx1-selection.json
+quote=docs/build/reports/2026-12-16-gap-dx1-quote.json
+quote_inputs=docs/build/reports/2026-12-16-gap-dx1-quote-inputs.json
+prereg=docs/build/reports/2026-12-16-gap-dx1-prereg.json
