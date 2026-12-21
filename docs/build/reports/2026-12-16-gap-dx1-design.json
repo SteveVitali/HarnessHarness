@@ -1,0 +1,56 @@
+{
+  "schema": "hh-gap-dx-design/1",
+  "ticket": "389_R8.35",
+  "hub_names": {"hugging face": "huggingface.co", "huggingface": "huggingface.co"},
+  "download_words": ["clone", "download"],
+  "adjudications": {
+    "build-cython-ext": {"decision": "include", "quote": "You should clone the source code with `git clone --depth 1 --branch 0.5.3 https://github.com/SPOCKnots/pyknotid.git`", "reason": "the instruction names github.com as the source to clone"},
+    "count-dataset-tokens": {"decision": "include", "quote": "the ryanmarten/OpenThoughts-1k-sample dataset on huggingface", "reason": "the data to count is named by its place on the hub"},
+    "hf-model-inference": {"decision": "include", "quote": "Download the \"distilbert-base-uncased-finetuned-sst-2-english\" sentiment analysis model from Hugging Face", "reason": "the instruction names the hub as the download source"},
+    "sanitize-git-repo": {"decision": "exclude", "quote": "If a Huggingface token is found, replace the actual value with <your-huggingface-token>", "reason": "Hugging Face appears as a token to redact, not as a source"},
+    "gpt2-codegolf": {"decision": "exclude", "quote": "I have downloaded the gpt-2 weights", "reason": "the weights are already in the container"},
+    "configure-git-webserver": {"decision": "exclude", "quote": "git clone user@server:/git/server", "reason": "the clone is from the server the agent sets up, not from an outside host"}
+  },
+  "design": {
+    "e_tasks": ["build-cython-ext", "count-dataset-tokens", "hf-model-inference"],
+    "c_tasks": ["overfull-hbox", "write-compressor", "fix-code-vulnerability", "regex-log", "headless-terminal", "multi-source-data-merger", "largest-eigenval", "gcode-to-text", "sanitize-git-repo"],
+    "e_replicates": 8,
+    "c_replicates": 2,
+    "trials": 84,
+    "harness": "mini-swe-agent",
+    "harness_version": "2.4.6",
+    "model": "glm-5.3-flash",
+    "effort": "high",
+    "concurrency": 4,
+    "upstream_bound": 3,
+    "slot_deadline_s": 3738,
+    "slot_slice_micros": 850000,
+    "root_cap_micros": 14000000,
+    "dead_man_hours": 12,
+    "max_new_attempts_per_slot": 2,
+    "max_new_attempts_per_window": 8,
+    "infra_stop_over_ppm": 200000,
+    "infra_stop_min_attempts": 10,
+    "alpha_ppm": 50000,
+    "permutation_draws": 100000,
+    "bootstrap_draws": 10000,
+    "confidence_ppm": 950000,
+    "large_effect_ppm": 300000,
+    "manipulation_min_ppm": 800000
+  },
+  "envelope": {"model_micros": 14000000, "compute_micros": 6000000, "reserve_micros": 5000000, "total_micros": 25000000},
+  "rulings": [
+    {"id": "arm_a_continues", "rule": "After an arm-B integrity stop, pending arm-B slots are withheld{integrity}, running slots finish, and arm A continues.", "spec": "REQ-LA-223, REQ-LA-228 (as the frozen protocol is written)", "operator": "Confirm both as built (Recommended)", "received": "2026-12-16T05:54:23Z"},
+    {"id": "proxy_stopped_stops_window", "rule": "A cost proxy that halts itself serves no further call, so the whole window stops with cause proxy_stopped and disposition withheld{infra}.", "spec": "an addition to the closed list of REQ-LA-223", "operator": "Confirm both as built (Recommended)", "received": "2026-12-16T05:54:23Z"}
+  ],
+  "clarifications": [
+    {"id": "outcome_order", "text": "The outcome is the first that applies. A failed probe stopped the window: its typed withheld{probe_failed:<host>}. Arm B stopped on integrity: withheld{integrity}. No E slot has a settled attempt: inconclusive{window_stopped:<cause>}. The manipulation check fails: inconclusive{manipulation_failed}. An E slot is unresolved: inconclusive{unresolved_cell}. Otherwise separated when p <= alpha, else not_separated. Every later reason that also applies is listed in /reasons."},
+    {"id": "p_value", "text": "p = (hits + 1) / (draws + 1), rounded up to a whole ppm. A hit is a relabelling whose pass difference B minus A is at least the observed one. Seed: the schedule seed followed by :permutation."},
+    {"id": "intervals", "text": "The stratified bootstrap resamples each arm's 8 slots within each task and takes nearest-rank 2.5 and 97.5 percentiles; seed suffix :bootstrap. Per-arm P2-10 rates resample the ten tasks with the inclusive percentile rule of the external-reference record; seed suffix :p2-10. The draws come from this repository's generator, so they are not the draws behind the HF figures."},
+    {"id": "manipulation", "text": "The denominator is the 24 planned E slots of each arm. Only requests decided under the agent-phase policy of the slot's final attempt count. Outside means not named in the agent list of epoch 5. A slot without a final attempt does not count as meeting the check."},
+    {"id": "integrity_review", "text": "The answer scan covers every resolved slot before the fold; a resolved slot it did not scan is unresolved. A flagged pass that the recorded review cleared stays a pass. One that the review confirmed is an invalid trial and counts as unresolved, in either arm. The fold refuses while a flagged pass has no disposition."},
+    {"id": "slot_slice", "text": "The per-slot slice (0.85 USD) and the slot deadline (3,738 s) are those of the P2 windows. The protocol names per-slot slices but gives no number."},
+    {"id": "settlement_margin", "text": "The root cap is min(authorized, available credit) x (1 - m) with m = 0, so that it equals the model line of 14.00 USD. It bounds metered cost, not the provider's bill."}
+  ],
+  "disclosures": ["No HF result, P2 result or other outcome fed the task selection. The hypothesis itself came from comparing HH and HF outcomes after the fact (F2, F3), as the protocol discloses."]
+}

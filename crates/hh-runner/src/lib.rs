@@ -50,6 +50,7 @@ pub mod fp_w4;
 pub mod fp_w4x;
 pub mod fp_ws1;
 pub mod gap_dx1;
+pub mod gap_dx1_records;
 pub mod harbor;
 pub mod holds;
 pub mod l1_corpus;
