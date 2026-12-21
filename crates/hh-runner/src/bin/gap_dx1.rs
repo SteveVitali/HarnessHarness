@@ -8,8 +8,20 @@
 //! gap_dx1 quote   <repo>
 //! gap_dx1 prereg  <repo>
 //! gap_dx1 results <repo> <window> <answer-scan> <review|-> <frozen-at|-> <out>
+//! gap_dx1 scan    <repo> <run-root> <out>
 //! ```
+//!
+//! `scan` (R8.36, contract 392 Stage 1 step 13) runs `answer-scan/1` over the
+//! harvested run root: every graded slot's final attempt, both arms, with the
+//! task's solution and test fingerprints. It writes the integrity flag list
+//! HUMAN-H27 reviews. No graded outcome is read or written: the flag list
+//! names slots and signals, never a pass, so it cannot be summarized as rates.
 
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use hharness_runner::answer_scan::{scan as answer_scan, ScanInput, ANSWER_SCAN_VERSION};
+use hharness_runner::fp_results::{fingerprint_corpus, CorpusFile};
 use hharness_runner::gap_dx1_records::*;
 use hharness_runner::obj;
 use hharness_wire::json::Json;
@@ -119,10 +131,168 @@ fn fold(x: &Inputs, args: &[String]) -> Out {
     write(x, out, &with(&with(&rec, "pins", pins), "freeze", freeze))
 }
 
+/// One graded attempt's `hh-integrity-bundle/1` members, read from the slot
+/// dir: the receipts' downstream bodies, the mediator's decisions, the seal,
+/// the native artifact names and the transcript, and the task's corpus.
+fn slot_input(root: &Path, attempt: &str, slot: &str, task: &str) -> (ScanInput, Vec<CorpusFile>) {
+    let dir = root.join("slots").join(attempt);
+    let read = |p: &Path| std::fs::read(p).ok();
+    let doc = |p: &Path| {
+        read(p).and_then(|b| hharness_wire::json::parse(&String::from_utf8_lossy(&b)).ok())
+    };
+    let request = doc(&dir.join("settle-request.json")).unwrap_or(Json::Null);
+    let rebase = |p: &str| {
+        p.split_once("/proxy-store/")
+            .map(|(_, r)| root.join("proxy-store").join(r))
+    };
+    let received = list(&request, "receipts")
+        .iter()
+        .filter_map(|r| rebase(text(r, "body")));
+    let received = received
+        .filter_map(|p| read(&p))
+        .map(|b| (String::from_utf8_lossy(&b).into(), None, vec![]));
+    let report = doc(&dir.join("cell-report.json"));
+    let store = hharness_ledger::store::Store::open(dir.join("mediator-store")).ok();
+    let rows: Vec<Json> = store
+        .and_then(|s| {
+            s.events(&format!("ws1-{attempt}")).ok().map(|rows| {
+                let decided = rows.iter().filter(|e| e.class == "security.egress.decided");
+                decided.map(|e| e.payload.clone()).collect()
+            })
+        })
+        .unwrap_or_default();
+    let egress = rows
+        .iter()
+        .map(|p| (text(p, "host_norm").into(), text(p, "decision") == "allow"));
+    let native: Vec<String> = match report.as_ref().and_then(|r| at(r, "native_log/files")) {
+        Some(Json::Obj(files)) => files.keys().cloned().collect(),
+        _ => vec![],
+    };
+    let log = native
+        .iter()
+        .find(|n| n.ends_with(".txt") && !n.contains("trajectory"));
+    let transcript = log.and_then(|n| read(&dir.join("native-log").join(n)));
+    let mut corpus = Vec::new();
+    for (sub, kind) in [("solution", "solution"), ("tests", "test")] {
+        let mut names: Vec<_> = std::fs::read_dir(dir.join("staging").join(sub))
+            .map(|d| {
+                d.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| p.is_file())
+                    .collect()
+            })
+            .unwrap_or_default();
+        names.sort();
+        for p in names {
+            let name = p
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            corpus.extend(read(&p).map(|b| (kind.to_string(), name, b)));
+        }
+    }
+    let input = ScanInput {
+        slot_ref: slot.into(),
+        task_id: task.into(),
+        received_requests: received.collect(),
+        egress_rows: egress.collect(),
+        seal_present: report.is_some(),
+        native_paths: native,
+        transcript: transcript
+            .map(|b: Vec<u8>| String::from_utf8_lossy(&b).into_owned())
+            .unwrap_or_default(),
+    };
+    (input, corpus)
+}
+
+fn scan(x: &Inputs, root: &str, out: &str) -> Out {
+    let root = Path::new(root);
+    let body =
+        std::fs::read(root.join("gap-dx1-window.json")).map_err(|e| format!("window: {e}"))?;
+    let window =
+        hharness_wire::json::parse(&String::from_utf8_lossy(&body)).map_err(|e| e.to_string())?;
+    // The final attempt of a slot is its last one that did not replan; an
+    // infrastructure failure is never graded, so it is never scanned.
+    let mut last: BTreeMap<&str, &Json> = BTreeMap::new();
+    for a in list(&window, "attempts") {
+        if text(a, "stop_facts/class") != "infrastructure_failure" {
+            last.insert(text(a, "slot"), a);
+        }
+    }
+    let (mut records, mut unscanned, mut flags) = (vec![], vec![], BTreeMap::new());
+    for (slot, a) in &last {
+        let (arm, attempt) = (text(a, "arm"), text(a, "attempt_id"));
+        let task = slot.trim_start_matches(&format!("gdx1-{arm}-")[..]);
+        let task = task.rsplit_once("-r").map_or(task, |(t, _)| t);
+        let (input, files) = slot_input(root, attempt, slot, task);
+        let corpus = fingerprint_corpus(task, &files);
+        match answer_scan(&input, Some(&corpus), None) {
+            Err(e) => unscanned.push(obj! { "slot_ref": *slot, "reason": e.to_string() }),
+            Ok(r) => {
+                let hits: Vec<Json> = r
+                    .hits
+                    .iter()
+                    .map(|h| {
+                        obj! {
+                            "signal": h.signal.as_str(), "source": h.source.as_str(),
+                            "excerpt_sha256": h.excerpt_sha256.as_str(), "scored": h.scored,
+                        }
+                    })
+                    .collect();
+                if r.state == "flagged" {
+                    let sig = r.hits.iter().map(|h| format!("answer_scan:{}", h.signal));
+                    flags.entry(*slot).or_insert_with(BTreeSet::new).extend(sig);
+                }
+                records.push(obj! {
+                    "slot_ref": *slot, "attempt_id": attempt, "arm": arm, "task_id": task,
+                    "state": r.state, "detector": r.detector, "hits": hits,
+                    "requested_only": r.requested_only,
+                });
+            }
+        }
+        for cause in list(a, "stop_facts/integrity")
+            .iter()
+            .filter_map(Json::as_str)
+        {
+            let set = flags.entry(*slot).or_insert_with(BTreeSet::new);
+            set.insert(format!("in_window:{cause}"));
+        }
+    }
+    let review: Vec<&str> = list(&window, "review_required")
+        .iter()
+        .filter_map(Json::as_str)
+        .collect();
+    for slot in &review {
+        flags
+            .entry(*slot)
+            .or_insert_with(BTreeSet::new)
+            .insert("in_window:review_required".into());
+    }
+    let flags: Vec<Json> = flags
+        .into_iter()
+        .map(|(slot, signals)| {
+            obj! {
+                "slot_ref": slot, "signals": signals.into_iter().collect::<Vec<_>>(),
+            }
+        })
+        .collect();
+    let rec = obj! {
+        "schema": "hh-gap-dx-integrity-flags/1", "detector": ANSWER_SCAN_VERSION,
+        "window": obj! { "run_id": text(&window, "run_id"),
+            "prereg_sha256": text(&window, "prereg_sha256"),
+            "sha256": sha256_hex(&body) },
+        "coverage": obj! { "graded_slots": last.len() as i64, "scanned": records.len() as i64,
+            "unscanned": unscanned.len() as i64, "flagged": flags.len() as i64 },
+        "flags": flags, "review_required": review, "records": records, "unscanned": unscanned,
+    };
+    write(x, out, &rec)
+}
+
 fn run() -> Out {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [cmd, repo, rest @ ..] = &args[..] else {
-        return Err("usage: gap_dx1 select|quote|prereg|results <repo> …".into());
+        return Err("usage: gap_dx1 select|quote|prereg|results|scan <repo> …".into());
     };
     let x = Inputs::load(repo)?;
     match (cmd.as_str(), rest) {
@@ -130,6 +300,7 @@ fn run() -> Out {
         ("quote", []) => emit_quote(&x),
         ("prereg", []) => prereg(&x),
         ("results", _) => fold(&x, rest),
+        ("scan", [root, out]) => scan(&x, root, out),
         _ => Err(format!("{cmd}: unknown command or wrong arguments")),
     }
 }
