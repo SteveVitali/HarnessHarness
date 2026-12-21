@@ -32,9 +32,9 @@ Spec [§7.3.2](../launch-spec.md#s7-3) HUMAN row (verbatim):
 
 ## Checklist
 
-- [ ] `OLLAMA_API_KEY`, `gcloud_auth`, `HF_WRITE_TOKEN` each recorded `provided: yes/no` (never a value). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] Ollama included-allowance and purchased balance read before the window (the model envelope needs a balance ≥ $14 or a recorded consequence); topping up is the operator's prepayment, not Round-8 spend (spec §7.5). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] GCP project and billing-alert state recorded. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] `OLLAMA_API_KEY`, `gcloud_auth`, `HF_WRITE_TOKEN` each recorded `provided: yes/no` (never a value). — 2026-12-21, readout `docs/build/readouts/HUMAN-H26.md`
+- [x] Ollama included-allowance and purchased balance read before the window (the model envelope needs a balance ≥ $14 or a recorded consequence); topping up is the operator's prepayment, not Round-8 spend (spec §7.5). — 2026-12-21, readout `docs/build/readouts/HUMAN-H26.md`
+- [x] GCP project and billing-alert state recorded. — 2026-12-21, readout `docs/build/readouts/HUMAN-H26.md`
 
 ## Out-of-chain operator acts in this window (not exit criteria)
 

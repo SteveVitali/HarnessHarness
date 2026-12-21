@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H26
-lastCompleted:   R8.35
+nextTicket: GATE-G46
+lastCompleted:   HUMAN-H26
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-21T16:38:30Z
+updatedAt:       2026-12-21T17:51:04Z
 ```
 
 ## OPEN FINDINGS
@@ -595,6 +595,7 @@ updatedAt:       2026-12-21T16:38:30Z
 | 2026-12-16T07:22:24Z | build pause | Pause the build once R8.35 has landed, before the next row (HUMAN-H26) | decision | "Complete the current in-progress ticket and then pause before starting the next one." (operator verbatim, Claude Code orchestrator session, typed message, received 2026-12-16T07:22:24Z) | **decision** — R8.35 landed as #499 (merge 232eea24, 2026-12-21T16:27:51Z); pauseRequested is true; no ticket, human act or gate is presented or dispatched until the operator resumes the build | decision |
 | 2026-12-21T16:32:52Z | build pause | Lift the pause recorded 2026-12-16T07:22:24Z and start HUMAN-H26 | decision | "Resume and start HUMAN-H26 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:32:52Z) | **decision** — pauseRequested false; HUMAN-H26 is presented to the operator one item at a time; nothing is spent and GATE-G46 still stops for the operator | decision |
 | 2026-12-21T16:38:06Z | HUMAN-H26 | How the three HUMAN-H26 items are completed | decision | "I'll top up to ≥ $14, then tell you the balance (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z); "I'll tell you which one (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z); "I'll recreate it at $25 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T16:38:06Z) | **decision** — the operator tops up Ollama and reports the balance; names the GCP project for the experiment (recorded provided yes/no, never its id), and before any window the run is pinned to that project rather than the gcloud default, which now points at another project; recreates the billing alert at $25 scoped to that project with 50/90/100 % thresholds, which the coordinator verifies read-only | decision |
+| 2026-12-21T17:50:29Z | HUMAN-H26 | Confirm HUMAN-H26 done: credentials present, Ollama balance 22.88 USD, project hh-dx1-5e5cee covered by the organization budget; add a 25 USD project alert before GATE-G46 | confirmation | "Confirm done; add the $25 alert before GATE-G46 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:50:29Z) | **confirmation** — HUMAN-H26 DONE (readout covers sha256:bdf86de9c2f8, sha256:82e0bbddcadb); the 25 USD alert scoped to hh-dx1-5e5cee was created and verified at 2026-12-21T17:51:04Z; nextTicket GATE-G46 | confirmation |
 
 ## RETURN PASS
 
@@ -2147,3 +2148,5 @@ updatedAt:       2026-12-21T16:38:30Z
 - 2026-12-21T16:30:20Z · **R8.35 merged; build paused.** #499 merged at head 3cc726a0 as 232eea24 (2026-12-21T16:27:51Z); push Pages 50846192124 success; the live site verifies at 232eea24 (96 files, 0 mismatches) and the claims trace with the approved day-0 texts passes there; the operator's posting check reads clear. The R8.34 merge 99deb351: push CI 49736653890 failed once on macOS in the CI scripts self-test (`test-check-release-workflow.sh` line 36, broken pipe) and passed in full on re-run; recorded as DF-R8.34-2. pauseRequested true at the operator's request (GATE DECISIONS 2026-12-16T07:22:24Z). nextTicket HUMAN-H26 · chainTip → claude/harnessharness-r8-pause.
 
 - 2026-12-21T16:38:30Z · **Build resumed; HUMAN-H26 opened** (operator 2026-12-21T16:32:52Z). Credentials provided: yes for all three. The November HarnessHarness billing alert is gone and the gcloud default project now points at another project; the operator names the project, recreates the alert at $25 and tops up Ollama (GATE DECISIONS 2026-12-21T16:38:06Z). chainTip → claude/harnessharness-h26.
+
+- 2026-12-21T17:51:04Z · **HUMAN-H26 DONE** (operator 2026-12-21T17:50:29Z). Credentials provided: yes (three); Ollama balance 22.88 USD, auto-reload on; experiment project hh-dx1-5e5cee in the organization, billing linked, covered by the organization budget and by a 25 USD project alert (50/90/100 %). lastCompleted HUMAN-H26 · nextTicket GATE-G46.

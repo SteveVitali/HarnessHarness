@@ -1,5 +1,5 @@
 # HUMAN-H26 readout — GAP-DX1 account readiness
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -29,3 +29,15 @@ Update 2026-12-21T17:41:50Z. The operator said "ollama balance is fixed. you fig
 - **GCP project:** `hh-dx1-5e5cee`, created 2026-12-21 by the coordinator at the operator's choice, empty (no API but the defaults enabled, 0 instances), labels `program=harnessharness`, `purpose=gap-dx1`, in the `shared` folder of the operator's organization beside the project that holds the private evidence bucket. Billing linked: provided: yes (`billingEnabled: true`; the account id is not recorded). The run is pinned to this project by its declaration's `project_id`; the recipe names it on every call, so the gcloud default project is never used. Teardown deletes this project only (REQ-XB-212).
 - **Billing alert:** the organization-wide budget covers this project (amount $105; alerts at about 92 % and 100 % of current spend and about 92 % of forecast). No alert scoped to this project yet: the operator said "not yet". HUMAN-H13's $20 project alert is gone.
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=10e74999f8287b9273bcc9d358b8e024377f084118bf893e8cf411da93ce79d4 -->
+Update 2026-12-21T17:51:04Z. The operator's confirmation (2026-12-21T17:50:29Z) directed the coordinator to add the $25 alert before GATE-G46. Created 2026-12-21 by the coordinator and read back read-only: budget "hh-dx1 GAP-DX1 window — 25 USD (GATE-G46 cap)", amount 25 USD, scoped to project `hh-dx1-5e5cee` only, thresholds 50 / 90 / 100 % of current spend, sent to the billing account's default recipients (recipients provided: yes). The first alert fires at $12.50. The account id is not recorded.
+<!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-21T17:50:29Z via Claude Code orchestrator session, structured-question dialog): "Confirm done; add the $25 alert before GATE-G46 (Recommended)" — verbatim_sha256 `44f30126979527053bc9f0fc4d4f3b94fbdcc6b43dcf36f29dcd0c9e3d520bfa`
+GATE DECISIONS row: 2026-12-21T17:50:29Z — HUMAN-H26
+Operator confirmation of agent-drafted text (verbatim, 2026-12-21T17:50:29Z): "Confirm done; add the $25 alert before GATE-G46 (Recommended)" — covers sha256:bdf86de9c2f8, sha256:82e0bbddcadb — verbatim_sha256 `44f30126979527053bc9f0fc4d4f3b94fbdcc6b43dcf36f29dcd0c9e3d520bfa`
+The block sha256:10e74999f828 records the act that this decision directed; it was written after the confirmation and is not covered by it.
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
