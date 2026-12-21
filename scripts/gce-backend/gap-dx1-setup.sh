@@ -229,15 +229,19 @@ PYV="$(jq1 "$ADMISSION" runtime.python.version)"
 UV_PYTHON_INSTALL_DIR="$O/uv-python" uv python install "$PYV" >/dev/null 2>&1 || fail "python $PYV"
 PYD="$(dirname "$(dirname "$(UV_PYTHON_INSTALL_DIR="$O/uv-python" uv python find "$PYV")")")"
 [ "$("$PYD/bin/python3" --version 2>&1)" = "Python $PYV" ] || fail "python dist $PYD"
-PROBE="$(jq1 "$ADMISSION" install.version_probe)"
-NAME="$(basename "${PROBE%% *}")"
-# The python materialization arm-run does before the agent phase, verbatim.
-LINK="mkdir -p /opt/python && cp -a /opt/pydist/. /opt/python && \
-D=\$(dirname \"\$(dirname \"\$(readlink /opt/hh-harness-link/bin/python)\")\") && \
-mkdir -p \"\$D\" && cp -a /opt/python/. \"\$D/\" && \
-T=\$(head -1 /opt/hh-harness-link/bin/$NAME | tr -d '#!') && \
-L=\$(dirname \"\$(dirname \"\$T\")\") && mkdir -p \"\$(dirname \"\$L\")\" && \
-rmdir \"\$L\" 2>/dev/null; ln -sfnT /opt/hh-harness-link \"\$L\" && $PROBE"
+NAME="$(basename "$(jq1 "$ADMISSION" install.version_probe.0)")"
+# arm-run's python materialization before the agent phase, verbatim, then the
+# entry script's own import under its shebang interpreter (no network).
+read -r -d '' LINK <<'SH' || true
+mkdir -p /opt/python && cp -a /opt/pydist/. /opt/python && \
+D=$(dirname "$(dirname "$(readlink /opt/hh-harness-link/bin/python)")") && \
+mkdir -p "$D" && cp -a /opt/python/. "$D/" && \
+T=$(head -1 /opt/hh-harness-link/bin/@NAME@ | tr -d '#!') && \
+L=$(dirname "$(dirname "$T")") && mkdir -p "$(dirname "$L")" && \
+rmdir "$L" 2>/dev/null; ln -sfnT /opt/hh-harness-link "$L" && \
+"$T" -c "$(grep -m1 -E '^(from|import) ' /opt/hh-harness-link/bin/@NAME@)"
+SH
+LINK="${LINK//@NAME@/$NAME}"
 for t in $TASKS; do
   img="$(jq1 "$O/layers.json" "mini-swe-agent.$t")"
   out="$(podman run --rm --network none -v "$PYD:/opt/pydist:ro" --entrypoint /bin/sh \
