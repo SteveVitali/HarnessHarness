@@ -93,7 +93,7 @@
  },
  "runner": {
   "build": "source",
-  "commit": "c225a7bad74e334d9b7e75912c58afcd912b1e7a"
+  "commit": "fb283ba99e24ee2f8c5a93e7a6ee0032fdb23b5c"
  },
  "schema": "hh-compute-decl/1",
  "service_account": "none",
