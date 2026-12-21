@@ -176,7 +176,11 @@ done
 
 # ── binaries at this tree ────────────────────────────────────────────────
 TGT="${CARGO_TARGET_DIR:-$SRC/target}"
-rustup target add x86_64-unknown-linux-musl >/dev/null 2>&1 || true
+# The pinned toolchain, installed explicitly (rustup 1.28 no longer does it
+# implicitly on first use), with the relay's static target.
+CH="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+rustup toolchain install "$CH" --profile minimal >/dev/null 2>&1 || fail "toolchain $CH"
+rustup target add --toolchain "$CH" x86_64-unknown-linux-musl >/dev/null 2>&1 || true
 cargo build -q --release -p hharness-runner --bin hh_w1 --bin fp_continuation \
   -p hharness-hosting --bin hh-model-proxy -p hharness-env --bin hh-egress-mediator \
   || fail "cargo build"

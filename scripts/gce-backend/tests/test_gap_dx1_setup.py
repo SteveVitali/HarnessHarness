@@ -14,7 +14,7 @@ INDEX = "docs/build/reports/archive/2026-11-10-fp-w1-receipt-index.json"
 COPIED = [PREREG, "crates/hh-runner/tests/fixtures/r6_22/mini-swe-agent.json",
           "docs/build/reports/2026-11-16-fp-egress-allowlist-freeze-epoch-5.json",
           "docs/build/reports/2026-12-16-gap-dx1-egress-allowlist-freeze-epoch-6.json",
-          "scripts/gce-backend/gap-dx1-setup.sh"]
+          "scripts/gce-backend/gap-dx1-setup.sh", "rust-toolchain.toml"]
 T0 = 1797000000
 sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
 
@@ -125,6 +125,7 @@ class Setup(unittest.TestCase):
         images = self.staged("images.json")
         self.assertTrue(all("@sha256:" in images[t]["image"] for t in TASKS))
         self.assertEqual(self.log.count("podman run --rm --network none"), len(TASKS))
+        self.assertIn("rustup toolchain install 1.94 --profile minimal", self.log)
         epochs = json.loads(read(f"{self.pre}/var/lib/hh/runs/run-root-dx1/wiring/epochs.json"))
         self.assertEqual(epochs, {"t0": T0, **dict.fromkeys(
             ("dead_man_epoch", "compute_ceiling_epoch", "calendar_end_epoch"), T0 + 43200)})
