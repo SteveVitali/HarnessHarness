@@ -7,7 +7,7 @@
 //! gap_dx1 select  <repo> <instruction-dir>
 //! gap_dx1 quote   <repo>
 //! gap_dx1 prereg  <repo>
-//! gap_dx1 results <repo> <window> <answer-scan> <readout|-> <frozen-at|-> <out>
+//! gap_dx1 results <repo> <window> <answer-scan> <readout|-> <frozen-at|-> <out> [disclosures]
 //! gap_dx1 scan    <repo> <run-root> <out>
 //! gap_dx1 prior   <repo> <store-root> <run-id>
 //! gap_dx1 pack    <repo> <run-root> <stage> <prefix> <dataset> <index-out> [roles]
@@ -17,7 +17,8 @@
 //! given: its id, `Status: DONE`, the operator Signature and a mass ruling
 //! over the flag list the readout names by sha256, which must be the flag
 //! list given and that list the window's (`review_gate`). The freeze records
-//! the readout's id as its gate.
+//! the readout's id as its gate. An `hh-gap-dx-disclosures/1` record, when
+//! given, is copied verbatim into `disclosures` and pinned.
 //!
 //! `pack` (R8.37, contract 394 note "Packing") packs a harvested run root
 //! for the public archive act: per task cell (`gdx1-<arm>-<task>`) one tar
@@ -137,8 +138,12 @@ fn prereg(x: &Inputs) -> Out {
 }
 
 fn fold(x: &Inputs, args: &[String]) -> Out {
+    let (args, disclosed) = match args {
+        [head @ .., d] if args.len() == 6 => (head, Some(d)),
+        _ => (args, None),
+    };
     let [window, scan, review, frozen_at, out] = args else {
-        return Err("results: window, answer-scan, review, frozen-at and out".into());
+        return Err("results: window, answer-scan, review, frozen-at, out [disclosures]".into());
     };
     // Only the operator's recorded integrity review freezes a result
     // (REQ-LB-308): the readout given names the gate (R8.37).
@@ -167,6 +172,24 @@ fn fold(x: &Inputs, args: &[String]) -> Out {
         "-" => obj! { "state": "unfrozen" },
         when => obj! { "state": "frozen", "frozen_at": when, "gate": gate },
     };
+    // Disclosures (R8.37) ride verbatim from a committed record, pinned;
+    // they are facts about the window and the archive, never analysis.
+    let mut rec = rec;
+    if let Some(rel) = disclosed {
+        let doc = x.doc_at(rel)?;
+        let items = list(&doc, "items");
+        let well = |i: &Json| !text(i, "id").is_empty() && !text(i, "text").is_empty();
+        if text(&doc, "schema") != "hh-gap-dx-disclosures/1"
+            || items.is_empty()
+            || !items.iter().all(well)
+        {
+            return Err(format!(
+                "{rel}: not hh-gap-dx-disclosures/1 with items[{{id, text}}]"
+            ));
+        }
+        rec = with(&rec, "disclosures", items.to_vec());
+        pins = with(&pins, "disclosures", x.pin(rel)?);
+    }
     write(x, out, &with(&with(&rec, "pins", pins), "freeze", freeze))
 }
 

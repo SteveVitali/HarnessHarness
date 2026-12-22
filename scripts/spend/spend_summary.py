@@ -15,8 +15,8 @@ no clock read (``RECORDED_AT`` is the landing date), canonical bytes +
 ``<sha>  <repo-path>`` sidecar, its own ``{path, sha256}``, inputs pinned
 by byte prefix with a recompute class — ``--check`` recomputes over the
 pinned prefixes, so a dated append to an input stays green and a
-rewrite refuses. A v2 (R8.37) changes OUT/RECORDED_AT and names v1 in
-``supersedes``.
+rewrite refuses. v2 (R8.37) changed OUT/RECORDED_AT, added Round 8's
+GAP-DX1 lines and names v1 in ``supersedes``; v1 stays committed.
 
   python3 scripts/spend/spend_summary.py --emit | --check
 
@@ -37,8 +37,10 @@ from hhsite import records  # noqa: E402
 from hhsite.values import Refusal  # noqa: E402
 
 PRODUCER = "scripts/spend/spend_summary.py"
-OUT = "docs/build/reports/spend/2026-11-30-spend-summary.json"
-RECORDED_AT = "2026-11-30"  # date -u at authoring (R8.2); never re-read
+# v2 (R8.37): Round 8's GAP-DX1 windows added; v1 is named in supersedes.
+V1 = "docs/build/reports/spend/2026-11-30-spend-summary.json"
+OUT = "docs/build/reports/spend/2026-12-22-spend-summary.json"
+RECORDED_AT = "2026-12-22"  # date -u at authoring (R8.37); never re-read
 
 PS = "docs/build/reports/live/PHASE_SPEND.jsonl"
 COST_LIB = "scripts/gce-backend/cost_lib.py"
@@ -61,6 +63,11 @@ X0_COST = CDIR + "2026-11-21-p4-p4x-cost.json"
 X1_COST = CDIR + "2026-11-24-p4-p4x1-cost.json"
 C1_COST = CDIR + "2026-11-26-p4-p4c-cost.json"
 C2_COST = CDIR + "2026-11-26-p4-p4c-r2-cost.json"
+G46 = "docs/build/readouts/GATE-G46.md"
+G49 = "docs/build/readouts/GATE-G49.md"
+DX1_COST = CDIR + "2026-12-21-dx1-dx1-cost.json"
+DX1B_COST = CDIR + "2026-12-22-dx1-dx1-cost.json"
+DX1B_SET = "docs/build/reports/2026-12-22-gap-dx1-g49-settlement.json"
 
 
 def P(path, pointer, unit):
@@ -132,6 +139,33 @@ ENV_G39 = {"id": "GATE-G39 completion ceiling $2.00",
            "cap": "$2.00",
            "source": Q(G39, "GATE-G39.md l.28", "**Declared ceiling: $2.00**",
                        ["$2.00"])}
+
+ENV_G46_MODEL = {"id": "GATE-G46 model ≤ $14.00 (GAP-DX1, proxy root cap)",
+                 "cap": "$14.00",
+                 "source": Q(G46, "GATE-G46.md l.46",
+                             "model ≤ $14.00 (proxy root cap)", ["$14.00"])}
+ENV_G46_COMPUTE = {"id": "GATE-G46 compute ≤ $6.00 (GAP-DX1 window 1)",
+                   "cap": "$6.00",
+                   "source": Q(G46, "GATE-G46.md l.46",
+                               "compute ≤ $6.00 (quote ceiling, 12 h "
+                               "dead-man)", ["$6.00"])}
+ENV_G49 = {"id": "GATE-G49 second GAP-DX1 window: model ≤ $14.00 less "
+                 "R8.36's metered $0.00, compute ≤ $5.18; GAP-DX1 total "
+                 "≤ $25.00 across both windows",
+           "cap": "$25.00",
+           "source": Q(G49, "GATE-G49.md l.55",
+                       "GAP-DX1 total ≤ $25.00 across both windows",
+                       ["$25.00"])}
+ENV_G49_MODEL = dict(ENV_G49, id="GATE-G49 model ≤ $14.00 (window 2)",
+                     cap="$14.00",
+                     source=Q(G49, "GATE-G49.md l.55",
+                              "model ≤ $14.00 (proxy root cap, less R8.36's "
+                              "metered $0.00)", ["$14.00"]))
+ENV_G49_COMPUTE = dict(ENV_G49, id="GATE-G49 compute ≤ $5.18 (window 2)",
+                       cap="$5.18",
+                       source=Q(G49, "GATE-G49.md l.55",
+                                "compute ≤ $5.18 (quote ceiling $5.05, 12 h "
+                                "dead-man)", ["$5.18"]))
 
 ROUNDS = [
     {"round": "6",
@@ -249,6 +283,32 @@ ROUNDS = [
           "envelope": ENV_G39, "amount": [PSROW(130)],
           "note": "the R7.10 run ledger's \"~USD $1.34\" is unreconciled "
                   "with this cost row (disposition D-5)"},
+     ]},
+    {"round": "8",
+     "scope": "Round 8: the GAP-DX1 diagnostic — window 1 (R8.36, GATE-G46; "
+              "stopped at the lane probe, 0 attempts) and window 2 (R8.36b, "
+              "GATE-G49; 84 slots)",
+     "lines": [
+         {"id": "r8-dx1-compute", "component": "compute",
+          "window_set": ["dx1"], "basis": "rate_card_estimate",
+          "envelope": ENV_G46_COMPUTE,
+          "amount": [P(DX1_COST, "/estimate/total_micros", "micros")],
+          "note": "window 1 stopped at the lane probe before any subject; "
+                  "its proxy metered 0 µ$ (no model line)"},
+         {"id": "r8-dx1b-model", "component": "model",
+          "window_set": ["dx1-gate-g49"], "basis": "hh_metered",
+          "envelope": ENV_G49_MODEL,
+          "amount": [P(DX1B_SET, "/model/metered_micros", "micros")],
+          "lo": [P(DX1B_SET, "/model/metered_micros", "micros")],
+          "hi": [P(DX1B_SET, "/model/provider/balance_drawn_usd", "usd")],
+          "note": "HH-metered from the proxy WAL; the provider balance drawn "
+                  "as the upper end; settlement pending{clock} and "
+                  "boundary_ambiguous at the window's record"},
+         {"id": "r8-dx1b-compute", "component": "compute",
+          "window_set": ["dx1-gate-g49"], "basis": "rate_card_estimate",
+          "envelope": ENV_G49_COMPUTE,
+          "amount": [P(DX1B_COST, "/estimate/total_micros", "micros")],
+          "note": "GCP billing read pending (HUMAN-H28)"},
      ]},
 ]
 
@@ -410,7 +470,10 @@ def dispositions(rd):
         ("D-4", spend[62]["cumulative_usd"] < spend[56]["cumulative_usd"]),
         ("D-6", fp == 27361929),
         ("D-7", Decimal(str(spend[129]["cumulative_usd"]))
-         == Decimal("68.828421"))]
+         == Decimal("68.828421")),
+        ("D-8", spend[131]["window"] == spend[137]["window"] == "dx1"
+         and spend[131]["record"] == DX1_COST.rsplit("/", 1)[1]
+         and spend[137]["record"] == DX1B_COST.rsplit("/", 1)[1])]
     for did, held in checks:
         if not held:
             raise Refusal("%s: the recorded anomaly does not hold in the "
@@ -454,7 +517,14 @@ def dispositions(rd):
         d("D-7", [129], "GATE-G37's \"phase cumulative $68.828421\" is this "
           "row's compute-only running cumulative across Rounds 6 and 7",
           "never a round or program total; no line or total of this "
-          "record uses it", _ptr_entry(rd, PS, "/129/cumulative_usd"))]
+          "record uses it", _ptr_entry(rd, PS, "/129/cumulative_usd")),
+        d("D-8", [131, 137], "window dx1 has two compute rows; spend-validate: "
+          "\"row 137: window counted twice ('dx1', 'dx1', 'compute')\"; row "
+          "137 is a manual append after spend-append refused it",
+          "two distinct GAP-DX1 windows (R8.36 under GATE-G46, R8.36b under "
+          "GATE-G49) with two cost records — each counted once (lines "
+          "r8-dx1-compute and r8-dx1b-compute)",
+          _ptr_entry(rd, PS, "/137/note"))]
     covered = {x for o in out for x in o["rows"]}
     missing = sorted(err_rows - covered)
     if missing:
@@ -531,6 +601,8 @@ def build(pins=None):
             "PHASE_SPEND.jsonl is not edited; its anomalies are "
             "dispositioned here and in the dated correction note"],
         "inputs": inputs,
+        "supersedes": {"path": V1,
+                       "sha256": records.file_sha256(ROOT, V1)},
     }
     return record
 

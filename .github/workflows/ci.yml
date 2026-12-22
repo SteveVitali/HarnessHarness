@@ -301,6 +301,7 @@ jobs:
           bash scripts/ci/lib-temp-hygiene.sh run hf_reference_v2-check-offline python3 scripts/external/hf_reference_v2.py --check-offline
           bash scripts/ci/lib-temp-hygiene.sh run gap_extract-check-manifests python3 scripts/external/gap_extract.py --check-manifests
           bash scripts/ci/lib-temp-hygiene.sh run gap_analysis-check python3 scripts/external/gap_analysis.py --check
+          bash scripts/ci/lib-temp-hygiene.sh run gap_analysis_v2-check python3 scripts/external/gap_analysis_v2.py --check
           bash scripts/ci/lib-temp-hygiene.sh run dataset-scan-check python3 scripts/dataset-scan.py --check
 
       # ci-mode: both — reads committed docs/launch, docs/results and README

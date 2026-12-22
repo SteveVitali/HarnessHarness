@@ -534,11 +534,7 @@ def external_body(sd, pkts, commit, prefix):
             "<li>%s — %s</li>" % (_tok(a["id"]), _span(a["facts"]))
             for a in x["gap"]["absences"]),
         "<h2>HF reliability context</h2>", context_table(x),
-        "<h2>Diagnostic (GAP-DX1)</h2>",
-        absence_line(x["diagnostic"], "diagnostic"),
-        '<p class="small">Only the gap analysis above, which needed no '
-        'spend, is shown; the diagnostic renders from its own record once '
-        'a publication record pins it.</p>',
+        "<h2>Diagnostic (GAP-DX1)</h2>", diagnostic_html(x["diagnostic"]),
         "<h2>Pins and attribution</h2>",
         # R8.22b (REQ-LB-209; ADR-0481): A2's label (the record's span)
         # follows the attribution, which names the HF board
@@ -548,6 +544,44 @@ def external_body(sd, pkts, commit, prefix):
         'recorded %s</p>' % (_span(ref["attribution"]), _span(ref["label"]),
                              _span(ref["licence_data"]),
                              _span(x["extract"]["recorded_at"]))))
+
+
+def diagnostic_html(d):
+    """REQ-LA-227/229 (R8.37): the diagnostic from its frozen record — the
+    K11 headline, then the class verbatim with the freeze, the all-planned
+    bounds, the manipulation check and the integrity counts, each cited;
+    before the record is pinned, its typed absence."""
+    if not live(d):
+        return "".join((absence_line(d, "diagnostic"),
+                        '<p class="small">Only the gap analysis above, which '
+                        'needed no spend, is shown; the diagnostic renders '
+                        'from its own record once a publication record pins '
+                        'it.</p>'))
+    head = d["headline"]["value"]
+
+    def holds(o):  # the record's flag, cited, in words
+        if "src" not in o:
+            return _span(o)
+        return _span(dict(o, text="holds" if o.get("v") else "does not hold"))
+
+    def pts(o):  # a ppm difference as points, the registered pts@0 form
+        if "src" not in o:
+            return _span(o)
+        return '<span class="num"%s data-fmt="pts@0">%s</span>' % (
+            prov_attrs(o["src"]), ESC(sitekeys.PRESENTATIONS["pts@0"](o)))
+    return "".join((
+        '<p class="prose" data-tpl="%s">%s</p>' % (ESC(head["tpl"]),
+                                                   ESC(head["text"])),
+        '<p class="small">Outcome class %s · frozen %s under %s · '
+        'all-planned bounds on Δ_E (arm B minus arm A, each unresolved '
+        'slot counted both ways) %s to %s points · manipulation check: arm A %s, '
+        'arm B %s · integrity flags %s, confirmed %s (%s)</p>' % (
+            _tok(d["outcome"]), _span(d["frozen_at"]), _span(d["gate"]),
+            pts(d["bounds"]["lo"]), pts(d["bounds"]["hi"]),
+            holds(d["manipulation"]["A"]), holds(d["manipulation"]["B"]),
+            _span(d["integrity"]["flagged"]),
+            _span(d["integrity"]["confirmed"]),
+            _span(d["integrity"]["label"]))))
 
 
 def external_panel_body(sd, which):

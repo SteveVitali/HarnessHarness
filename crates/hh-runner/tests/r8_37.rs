@@ -20,9 +20,14 @@ use hharness_wire::json::{parse, Json};
 use hharness_wire::sha256::sha256_hex;
 
 const REPO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-const READOUT: &str = "docs/build/readouts/HUMAN-H34.md";
-const FLAGS: &str = "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json";
-const WINDOW: &str = "docs/build/reports/2026-12-22-gap-dx1-g49-window.json";
+// The committed review inputs by their names in scripts/gap-dx1-inputs.txt.
+const READOUT: &str = "h34_readout";
+const FLAGS: &str = "g49_flags";
+const WINDOW: &str = "g49_window";
+
+fn named(name: &str) -> String {
+    read(inputs().rel(name).unwrap())
+}
 
 fn read(rel: &str) -> String {
     std::fs::read_to_string(format!("{REPO}/{rel}")).unwrap()
@@ -43,7 +48,7 @@ fn stderr(out: &Output) -> String {
 
 #[test]
 fn the_review_gate_reads_the_committed_human_h34_readout() {
-    let (readout, flags, window) = (read(READOUT), read(FLAGS), read(WINDOW));
+    let (readout, flags, window) = (named(READOUT), named(FLAGS), named(WINDOW));
     let scan = parse(&flags).unwrap();
     let gate = |r: &str, s: &Json, ss: &str, ws: &str| review_gate(r, s, ss, ws);
     let (id, ruled) = gate(&readout, &scan, &sha(&flags), &sha(&window)).unwrap();
@@ -207,6 +212,49 @@ fn the_freeze_records_the_gate_of_the_readout_it_is_given() {
         Some(1)
     );
     assert_eq!(text(&rec, "pins/review/path"), r);
+
+    // Disclosures ride verbatim and pinned; a malformed record refuses.
+    let dir = w.rsplit_once('/').unwrap().0.to_string();
+    let item = obj! { "id": "request_fingerprint_not_supplied", "text": "t" };
+    let good = obj! { "schema": "hh-gap-dx-disclosures/1", "items": vec![item.clone()] };
+    let bad = obj! { "schema": "hh-gap-dx-disclosures/1", "items": Vec::<Json>::new() };
+    for (name, doc) in [("good.json", &good), ("bad.json", &bad)] {
+        std::fs::write(format!("{REPO}/{dir}/{name}"), doc.to_canonical_string()).unwrap();
+    }
+    let with_d = gdx1(&[
+        "results",
+        REPO,
+        &w,
+        &s,
+        &r,
+        when,
+        &out,
+        &format!("{dir}/good.json"),
+    ]);
+    assert!(with_d.status.success(), "{}", stderr(&with_d));
+    let disclosed = parse(&read(&out)).unwrap();
+    assert_eq!(list(&disclosed, "disclosures"), [item]);
+    assert_eq!(
+        text(&disclosed, "pins/disclosures/path"),
+        format!("{dir}/good.json")
+    );
+    let analysis = |r: &Json| with(&with(r, "disclosures", Json::Null), "pins", Json::Null);
+    assert_eq!(
+        analysis(&disclosed),
+        analysis(&with(&rec, "disclosures", Json::Null))
+    );
+    let refused = gdx1(&[
+        "results",
+        REPO,
+        &w,
+        &s,
+        &r,
+        when,
+        &out,
+        &format!("{dir}/bad.json"),
+    ]);
+    assert_eq!(refused.status.code(), Some(2));
+    assert!(stderr(&refused).contains("hh-gap-dx-disclosures/1"));
 
     // No readout, no freeze; a readout of another flag list refuses.
     let bare = gdx1(&["results", REPO, &w, &s, "-", when, &out]);

@@ -1,0 +1,57 @@
+{
+ "batch": "LP2 (batch 2)",
+ "dataset": {
+  "card": "docs/results/dataset/2026-12-07-dataset-card.md",
+  "revision": "e76a2a77895b32fd154cd3c53b7e24506ff81bfc",
+  "scan": "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json",
+  "scan_refs": [
+   "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+   "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+   "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json"
+  ]
+ },
+ "gate": "GATE-G47",
+ "gate_row": "395 GATE-G47 (395_GATE-G47__lp2-publication.md)",
+ "labels": {
+  "evidence_class": "recorded execution",
+  "outside_verified": false
+ },
+ "overlay": "scripts/site/fixtures/overlay-lp2.json",
+ "readout": "docs/build/readouts/GATE-G47.md",
+ "recorded_at": "2026-12-22",
+ "retire": [],
+ "schema": "hh-site-mint-plan/1",
+ "ticket": "R8.37",
+ "units": {
+  "external": {
+   "pages": [
+    "/external/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json",
+    "docs/build/reports/2026-12-22-gap-dx1-g49-flag-analysis.json"
+   ],
+   "supersedes": "external-2026-12-07.json",
+   "supersession": {
+    "reason": "GATE-G47 (LP2) batch-2 supersession (REQ-LB-323): the external input set replaces gap-analysis with its 2026-12-22 version (the GAP-DX1 diagnostic member and one dated note added; every other member recomputed unchanged) and adds the frozen GAP-DX1 results record (hh-gap-dx-results/1, frozen under the HUMAN-H34 integrity review), whose outcome class publishes verbatim (REQ-LA-227); the dataset pin moves to the revision after DS-2 (24 egress_log tars; native_log withheld privately), whose DS-2b delta scan is both scan references; scan_refs add the second window's integrity flag list and its flag analysis",
+    "review": {
+     "readout": "docs/build/readouts/HUMAN-H34.md",
+     "record": "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json"
+    }
+   }
+  },
+  "spend": {
+   "pages": [
+    "/spend/"
+   ],
+   "supersedes": "spend-2026-12-07.json",
+   "supersession": {
+    "reason": "GATE-G47 (LP2) batch-2 supersession (REQ-LB-323): the spend input set replaces spend-summary with its 2026-12-22 version, which adds Round 8's two GAP-DX1 windows (R8.36's compute estimate; R8.36b's metered model spend with the provider draw as its upper end, and its compute estimate) and one dispositioned PHASE_SPEND row; the dataset pin moves to the revision after DS-2, whose DS-2b delta scan is both scan references"
+   }
+  }
+ }
+}

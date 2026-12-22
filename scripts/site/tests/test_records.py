@@ -260,6 +260,24 @@ def _resolve(path, ptr):
     return node
 
 
+def leg_v2(mod):
+    """R8.37: spend-summary v2 names v1 in supersedes and carries Round 8's
+    two GAP-DX1 windows (R8.36's compute; R8.36b's model and compute)."""
+    rec = json.loads((ROOT / mod.OUT).read_text())
+    v1 = ROOT / mod.V1
+    sup = rec.get("supersedes") or {}
+    expect("v2", sup.get("path") == mod.V1 and sup.get("sha256") ==
+           records.sha256_hex(v1.read_bytes()) and mod.OUT != mod.V1,
+           "v2 supersedes the committed v1 by path and sha256")
+    r8 = [r for r in rec["rounds"] if r["round"] == "8"]
+    ids = [ln["id"] for r in r8 for ln in r["lines"]]
+    expect("v2", ids == ["r8-dx1-compute", "r8-dx1b-model",
+                         "r8-dx1b-compute"], "Round 8 lines %s" % ids)
+    d8 = [d for d in rec["dispositions"] if d["id"] == "D-8"]
+    expect("v2", d8 and d8[0]["rows"] == [131, 137],
+           "PHASE_SPEND row 137 (dx1 counted twice) is dispositioned")
+
+
 def leg_recompute(mod):
     r = subprocess.run([sys.executable, "-I", str(PRODUCER), "--check"],
                        capture_output=True, text=True)
@@ -679,6 +697,7 @@ def run_legs(tmp):
     leg_load_hook(tmp)
     leg_producer(tmp)
     leg_recompute(mod)
+    leg_v2(mod)
     leg_semantics(mod)
     leg_locator(mod)
     leg_dispositions(mod)

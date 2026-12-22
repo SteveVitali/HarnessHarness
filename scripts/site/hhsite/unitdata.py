@@ -19,7 +19,7 @@ import json
 import re
 
 from .packets import field
-from .values import Refusal, absent, text, value
+from .values import Refusal, absent, derived, text, value
 
 LP1 = "GATE-G43"
 DX1 = "GATE-G46"
@@ -175,19 +175,56 @@ def hh_effort(ref, hh_pkts):
                 direction=leaf(pkt, CONTRAST + "/direction"))
 
 
+DX_ID = "dx1-results"
+DX_TEMPLATES = ("dx.positive@1", "dx.negative@1", "dx.inconclusive@1",
+                "dx.pending@1", "dx.declined@1")
+
+
+def diagnostic(i):
+    """REQ-LA-229 (R8.37): the diagnostic renders only from the frozen
+    ``hh-gap-dx-results/1`` input — its class verbatim (REQ-LA-227), the
+    K11 headline the class selects, the freeze, the all-planned bounds,
+    the manipulation check and the integrity counts, each cited. Without
+    that input it stays its typed absence."""
+    if DX_ID not in i:
+        return absent("not_yet_available", awaits="hh-gap-dx-results/1",
+                      gate=DX1, reason="pending{operator_spend_gate}")
+    from . import sentences
+    dx = i[DX_ID]
+    docs = {"main": {"doc": dx.doc, "path": dx.path, "sha256": dx.sha256,
+                     "fixture": dx.fixture, "schema": dx.schema}}
+    reg = sentences.load(dx.repo_root)
+    tid = sentences.select(reg, list(DX_TEMPLATES), docs)
+    if tid is None:
+        raise Refusal("diagnostic: no K11 headline holds for %r"
+                      % dx.doc.get("outcome"))
+    s = sentences.render_template(reg, tid, docs)
+    m = lambda ptr: leaf(dx, ptr)  # noqa: E731
+    return {"outcome": m("/outcome"),
+            "headline": derived("D-12", s.srcs(), s.plain_object()),
+            "frozen_at": m("/freeze/frozen_at"), "gate": m("/freeze/gate"),
+            "bounds": {"lo": m("/all_planned_bounds/lo_ppm"),
+                       "hi": m("/all_planned_bounds/hi_ppm")},
+            "manipulation": {a: m("/manipulation_check/%s/holds" % a)
+                             for a in ("A", "B")},
+            "integrity": {"flagged": leaf(dx, "/integrity/flagged", "count"),
+                          "confirmed": leaf(dx, "/integrity/confirmed",
+                                            "count"),
+                          "label": m("/integrity/label")}}
+
+
 def external(inputs):
     """``external.json`` — the reference header, chart (a′) rows, the
     per-task counts, chart (k)'s paired differences, the gap ledger, the
     method-differences matrix, the HF reliability context and the
-    diagnostic's absence. Absent until the unit's three inputs are
+    diagnostic (``diagnostic``: its record, or its typed absence). Absent until the unit's three inputs are
     declared (REQ-LB-322: not_yet_available · awaits · GATE-G43)."""
     i = _by(inputs)
-    diagnostic = absent("not_yet_available", awaits="hh-gap-dx-results/1",
-                        gate=DX1, reason="pending{operator_spend_gate}")
+    dx = diagnostic(i)
     if not all(k in i for k in EXT_IDS):
         return {"reference": pending("hh-external-reference/1"),
                 "gap": pending("hh-gap-analysis/1"),
-                "diagnostic": diagnostic}
+                "diagnostic": dx}
     ref, gap, ext = i["ext-hf-ref"], i["gap-analysis"], i["gap-extract"]
     hh = {p.path: p for p in inputs if p.id in ("p2-fp",
                                                 "p4c-confirm-completion")}
@@ -278,7 +315,7 @@ def external(inputs):
         "extract": dict(recorded_at=leaf(ext, "/recorded_at"),
                         labels=[leaf(ext, "/labels/%d" % n)
                                 for n in range(len(ext.doc["labels"]))]),
-        "diagnostic": diagnostic,
+        "diagnostic": dx,
     }
 
 

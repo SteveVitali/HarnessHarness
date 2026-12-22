@@ -283,6 +283,26 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         ok("write-once")
 
+# ── LP2 (R8.37; REQ-LB-323) ────────────────────────────────────────────
+# the GATE-G47 plan mints exactly external and spend, each superseding its
+# head, pinned to the dataset revision after DS-2; its drafts re-mint
+LP2 = ROOT / "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json"
+LP2_DRAFTS = ROOT / "docs/build/reports/lp2/drafts"
+lp2 = json.loads(LP2.read_text())
+rc, _o, err = run([LP2, "--check", LP2_DRAFTS])
+names = sorted(p.name for p in LP2_DRAFTS.iterdir())
+heads = {u: json.loads((LP2_DRAFTS / ("%s-2026-12-22.json" % u))
+                       .read_text()).get("supersedes") for u in lp2["units"]}
+if rc != 0 or sorted(lp2["units"]) != ["external", "spend"] or \
+        names != ["external-2026-12-22.json", "spend-2026-12-22.json"] or \
+        heads != {"external": "external-2026-12-07.json",
+                  "spend": "spend-2026-12-07.json"}:
+    fail("lp2", "rc %d units %s drafts %s heads %s %s"
+         % (rc, sorted(lp2["units"]), names, heads, err.strip()[-160:]))
+else:
+    ok("lp2", "external and spend only, each superseding its head; drafts "
+       "re-mint byte-equal at %s" % lp2["dataset"]["revision"][:8])
+
 if fails:
     print("test_mint: %d leg(s) failed" % fails, file=sys.stderr)
 sys.exit(1 if fails else 0)

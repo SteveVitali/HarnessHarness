@@ -19,3 +19,7 @@ selection=docs/build/reports/2026-12-16-gap-dx1-selection.json
 quote=docs/build/reports/2026-12-16-gap-dx1-quote.json
 quote_inputs=docs/build/reports/2026-12-16-gap-dx1-quote-inputs.json
 prereg=docs/build/reports/2026-12-16-gap-dx1-prereg.json
+# R8.37: the second window's integrity review inputs, as the fold reads them.
+h34_readout=docs/build/readouts/HUMAN-H34.md
+g49_flags=docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json
+g49_window=docs/build/reports/2026-12-22-gap-dx1-g49-window.json
