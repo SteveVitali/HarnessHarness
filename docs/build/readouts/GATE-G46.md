@@ -137,3 +137,5 @@ Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session
 
 - **act-confirmation** acts: DS-2, DS-2R · utc: 2026-12-21T17:57:37Z · operator: the operator · channel: Claude Code orchestrator session structured-question dialog · verbatim: "Approve DS-2 as templated (Recommended)" · verbatim_sha256: e1a965d140cd6853f10a6672dd2dbec40e1b052bfb001215b55223063341515d
 
+- **act-frozen** act: DS-2 · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh upload docs/build/reports/dataset-acts/2026-12-22-ds2-decl.json`
+- **act-frozen** act: DS-2R · command: `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh delete docs/build/reports/dataset-acts/2026-12-22-ds2r-decl.json`
