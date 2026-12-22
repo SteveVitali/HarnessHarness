@@ -231,7 +231,6 @@ LANDING_PLANS = (
     "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json",
 )
 INPUTS_REL = "scripts/site/config/inputs.json"
-LP1_PLAN_REL = LANDING_PLANS[0]  # TEMP: retired with the battery conversions
 
 
 def batch_overlay(overlay, retire):
@@ -381,7 +380,7 @@ def committed_config(repo_root):
         encoding="utf-8"))
 
 
-def plan_state(repo_root, plan_rel=LP1_PLAN_REL, plan_rels=LANDING_PLANS):
+def plan_state(repo_root, plan_rel, plan_rels=LANDING_PLANS):
     """``LANDED`` or ``PRE_LANDING`` for a committed batch, read
     plan-agnostically over every committed batch in landing order (R8.37a:
     a later batch's replace of this batch's entry does not make this one
