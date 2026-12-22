@@ -1,0 +1,139 @@
+{
+ "dataset": {
+  "public_release": "docs/build/readouts/GATE-G46.md#DS-2",
+  "repo": "SteveVitali/harnessharness-archive",
+  "revision": "8803d5ef8b261931673f4dcb6ec2159ef4af6603",
+  "visibility": "public"
+ },
+ "files": [
+  {
+   "path": "dx1/gdx1-A-build-cython-ext-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-build-cython-ext-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-count-dataset-tokens-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-count-dataset-tokens-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-fix-code-vulnerability-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-fix-code-vulnerability-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-gcode-to-text-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-gcode-to-text-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-headless-terminal-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-headless-terminal-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-hf-model-inference-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-hf-model-inference-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-largest-eigenval-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-largest-eigenval-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-multi-source-data-merger-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-multi-source-data-merger-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-overfull-hbox-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-overfull-hbox-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-regex-log-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-regex-log-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-sanitize-git-repo-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-sanitize-git-repo-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-A-write-compressor-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-A-write-compressor-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-build-cython-ext-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-build-cython-ext-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-count-dataset-tokens-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-count-dataset-tokens-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-fix-code-vulnerability-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-fix-code-vulnerability-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-gcode-to-text-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-gcode-to-text-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-headless-terminal-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-headless-terminal-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-hf-model-inference-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-hf-model-inference-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-largest-eigenval-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-largest-eigenval-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-multi-source-data-merger-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-multi-source-data-merger-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-overfull-hbox-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-overfull-hbox-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-regex-log-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-regex-log-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-sanitize-git-repo-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-sanitize-git-repo-egress_log.tar"
+  },
+  {
+   "path": "dx1/gdx1-B-write-compressor-egress_log.tar",
+   "role": "egress_log",
+   "src": "/private/tmp/hh-ds2/stage/dx1/gdx1-B-write-compressor-egress_log.tar"
+  }
+ ],
+ "harvest": {
+  "manifest": "/private/tmp/hh-ds2/harvest/MANIFEST.sha256",
+  "root": "/private/tmp/hh-ds2/root"
+ },
+ "index": "docs/build/reports/dataset-acts/2026-12-22-ds2-index.json",
+ "phase": "dx1",
+ "schema": "hh-archive-upload-decl/1",
+ "ticket": "R8.37",
+ "window": "dx1"
+}

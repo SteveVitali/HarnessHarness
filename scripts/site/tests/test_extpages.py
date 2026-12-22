@@ -627,6 +627,38 @@ GOLDENS = (("external/index.html", "fig-ext-p2-10"),
 # one golden per state where the expected render differs (R8.22b): the live
 # pipeline figure cites each unit's head publication record, which the
 # landing commit replaces with the LP1 records
+LP2 = SITE / "fixtures" / "overlay-lp2.json"
+DX = "docs/build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json"
+
+
+def leg_lp2(tmp):
+    """R8.37 (REQ-LA-227/229): under the LP2 overlay the diagnostic renders
+    only from the frozen results record — the K11 headline its class
+    selects and the class verbatim, cited to the record — and the spend
+    page carries Round 8; without the overlay it stays its typed absence."""
+    bad = []
+    t = build(Path(tmp) / "lp2", "--inputs-overlay", str(LP2))
+    sd = Path(tmp) / "lp2-sd"
+    subprocess.run([sys.executable, str(SITE / "build.py"), "--inputs-overlay",
+                    str(LP2), "--emit", "--site-data", str(sd)], check=True,
+                   capture_output=True)
+    rec = json.loads((ROOT / DX).read_text())
+    d = body(sd, "external.json")["diagnostic"]
+    h = t["external/index.html"]
+    if 'data-absent-inline="diagnostic"' in h:
+        bad.append("the diagnostic still renders its absence")
+    if 'data-tpl="dx.inconclusive@1"' not in h or \
+            d["headline"]["value"]["tpl"] != "dx.inconclusive@1":
+        bad.append("the K11 headline is not the one the class selects")
+    if d["outcome"].get("text") != rec["outcome"] or \
+            d["outcome"]["src"]["path"] != DX or rec["outcome"] not in text(h):
+        bad.append("the class is not the record's, verbatim and cited")
+    if "R8" not in text(t["spend/index.html"]):
+        bad.append("the spend page does not carry Round 8")
+    report("lp2", bad, "diagnostic from its record (%s), Round 8 spend"
+           % rec["outcome"])
+
+
 PER_STATE = {"fig-pipeline"}
 
 
@@ -705,6 +737,7 @@ def main(argv):
         leg_pipeline(live)
         leg_hf_rule(live)
         leg_markup(stage0["internal"])
+        leg_lp2(tmp)
     if fails:
         print("test_extpages: FAIL — %s" % ", ".join(fails), file=sys.stderr)
         return 1

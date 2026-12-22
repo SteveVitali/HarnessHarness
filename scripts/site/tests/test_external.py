@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "external"))
 import build  # noqa: E402
 import extlib as X  # noqa: E402
 import gap_analysis as GA  # noqa: E402
+import gap_analysis_v2 as GA2  # noqa: E402
 import gap_extract as GE  # noqa: E402
 import hf_reference as HF  # noqa: E402
 import hf_reference_v2 as HF2  # noqa: E402
@@ -165,6 +166,48 @@ def leg_recompute():
             mutated(EXT2, "/ticket", "other"))  # write-once, the new version
     ok("recompute", "four records recompute; %d input pins refuse a change"
        % (len(GA.PINS) + 2))
+
+
+def leg_v2():
+    """R8.37 (REQ-LA-227/229, REQ-LB-323): gap-analysis v2 recomputes
+    byte-equal; it equals v1 except version metadata, the diagnostic and
+    one dated note; the diagnostic's class is the frozen record's verbatim;
+    the codec refuses an unfrozen or classless diagnostic."""
+    r = subprocess.run([sys.executable, "-I", str(
+        ROOT / "scripts/external/gap_analysis_v2.py"), "--check"],
+        capture_output=True, text=True)
+    expect("v2", r.returncode == 0, "gap_analysis_v2 --check" + r.stderr[-200:])
+    v2 = json.loads((ROOT / GA2.OUT).read_text())
+    dx = json.loads((ROOT / GA2.DX1).read_text())
+    keep = ("diagnostic", "supersedes", "recorded_at", "ticket", "producer",
+            "inputs", "dated_notes")
+    expect("v2", {k: v for k, v in v2.items() if k not in keep}
+           == {k: v for k, v in GAP.items() if k not in keep},
+           "v2 differs from v1 beyond its declared members")
+    expect("v2", v2["dated_notes"][:-1] == GAP["dated_notes"],
+           "v1's dated notes kept, one appended")
+    d = v2["diagnostic"]
+    expect("v2", (d["outcome"], d["reasons"], d["freeze"]) ==
+           (dx["outcome"], dx["reasons"], dx["freeze"])
+           and d["record"]["sha256"] == records.sha256_hex(
+               (ROOT / GA2.DX1).read_bytes()), "diagnostic not verbatim")
+    expect("v2", v2["supersedes"]["sha256"] == records.sha256_hex(
+        (ROOT / GA.OUT).read_bytes()), "supersedes v1 by sha256")
+    expect("v2", [c for c in v2["causes"]] == GAP["causes"],
+           "a diagnostic class never promotes a cause")
+    expect("v2", records.validate_gap_analysis(v2) == [], "codec")
+    for ptr, val in (("/diagnostic/freeze/state", "unfrozen"),
+                     ("/diagnostic/outcome", ""),
+                     ("/diagnostic/cause", "network"),
+                     ("/supersedes/sha256", "x")):
+        expect("v2", records.validate_gap_analysis(mutated(v2, ptr, val)),
+               "codec admits %s = %r" % (ptr, val))
+    refuses("v2", "refused{dx1_results_not_frozen", GA2.diagnostic,
+            mutated(dx, "/freeze/state", "unfrozen"), {"finals": []})
+    refuses("v2", "refused{record_exists", X.emit, GA2.OUT,
+            mutated(v2, "/ticket", "other"))
+    ok("v2", "gap-analysis v2: recompute, declared delta only, verbatim "
+       "class, 4 codec mutations refuse, write-once")
 
 
 def leg_version():
@@ -609,6 +652,7 @@ def main():
         leg_codec()
         leg_load_hook(tmp)
         leg_recompute()
+        leg_v2()
         leg_version()
         leg_golden()
         leg_tamper(tmp)

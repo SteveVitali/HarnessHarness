@@ -1,0 +1,143 @@
+{
+ "dataset": {
+  "public_release": "docs/build/readouts/GATE-G46.md#DS-2R",
+  "repo": "SteveVitali/harnessharness-archive",
+  "revision": "main",
+  "visibility": "public"
+ },
+ "delete": {
+  "act": "docs/build/readouts/GATE-G46.md#DS-2R",
+  "path_list_sha256": "3e4b9899d7b5425170b8313130acd36b10688500613b6f1fe4b9ecab7f2908fd",
+  "paths": [
+   {
+    "bytes": 656896,
+    "path": "dx1/gdx1-A-build-cython-ext-egress_log.tar",
+    "sha256": "f7b4e2a15bceb5b4837f8966b5d0224d0d3a23050cb331d848b35220c4c04974"
+   },
+   {
+    "bytes": 4846592,
+    "path": "dx1/gdx1-A-count-dataset-tokens-egress_log.tar",
+    "sha256": "66c6da790e1a2e57696173c2f06ac45aaa1a90a5896c9839ab627ee782f2af61"
+   },
+   {
+    "bytes": 15360,
+    "path": "dx1/gdx1-A-fix-code-vulnerability-egress_log.tar",
+    "sha256": "8214547f9e36708d94fec3ea4f0c45d409e4d148768cd5a0b47f6a7657feecb6"
+   },
+   {
+    "bytes": 71680,
+    "path": "dx1/gdx1-A-gcode-to-text-egress_log.tar",
+    "sha256": "e1085541409ae979256cb79879e66a8592f85e92b928d7115cc2f5d166a75ab0"
+   },
+   {
+    "bytes": 59392,
+    "path": "dx1/gdx1-A-headless-terminal-egress_log.tar",
+    "sha256": "400e738919cd90497f94d17edd5bca79d68c6a82ef3ebb6d744182ce6bac1b83"
+   },
+   {
+    "bytes": 1352192,
+    "path": "dx1/gdx1-A-hf-model-inference-egress_log.tar",
+    "sha256": "7fda9a18e7774111c3c3bb59786eaed3740efd26caa1d52bc36ceb9f41c1d618"
+   },
+   {
+    "bytes": 387584,
+    "path": "dx1/gdx1-A-largest-eigenval-egress_log.tar",
+    "sha256": "6eb0a6ec2347b085c3da3ac06c1121bb7ab1abce5b89896cc01a0cec1e0f4777"
+   },
+   {
+    "bytes": 116736,
+    "path": "dx1/gdx1-A-multi-source-data-merger-egress_log.tar",
+    "sha256": "0a3748fe9ea7bb36485e823b732c2bbede0f74288954ba044d1e7d8708dd7ef8"
+   },
+   {
+    "bytes": 134144,
+    "path": "dx1/gdx1-A-overfull-hbox-egress_log.tar",
+    "sha256": "10287eb18a642fc19e7148e81e0ce1627f5d5911b4bd14691d4f7e134345c4e0"
+   },
+   {
+    "bytes": 128512,
+    "path": "dx1/gdx1-A-regex-log-egress_log.tar",
+    "sha256": "9ce3bb6175fc949dcff3149d80451380f18e229cd1f424b842dfce1d01b06bb8"
+   },
+   {
+    "bytes": 87040,
+    "path": "dx1/gdx1-A-sanitize-git-repo-egress_log.tar",
+    "sha256": "1b314d2ce7a1920be4e124c899077033134c65d0a4e9f2306936df9d31951e2b"
+   },
+   {
+    "bytes": 134144,
+    "path": "dx1/gdx1-A-write-compressor-egress_log.tar",
+    "sha256": "924ea74222519420cb54307441b518ed84ae425ef1ccee8ff29bfe3df44f81fc"
+   },
+   {
+    "bytes": 328192,
+    "path": "dx1/gdx1-B-build-cython-ext-egress_log.tar",
+    "sha256": "91c7bad1f152e47c4f4d51224e227c9bc8164e8baa7fcf2153d648d71a987ed9"
+   },
+   {
+    "bytes": 685056,
+    "path": "dx1/gdx1-B-count-dataset-tokens-egress_log.tar",
+    "sha256": "016870b02a4d60d84167b3eb736a3114947bccce65a1b4466dc68219362d2386"
+   },
+   {
+    "bytes": 15360,
+    "path": "dx1/gdx1-B-fix-code-vulnerability-egress_log.tar",
+    "sha256": "e8b9f5809adaf75465d7921421ed7450fa26fc5b0fef4a4ad411cbe060cfa5d6"
+   },
+   {
+    "bytes": 69632,
+    "path": "dx1/gdx1-B-gcode-to-text-egress_log.tar",
+    "sha256": "83e749a9f48b0cd6c5c196e45ba4583ac593be9f9a193bec8b4c66f199d23f4b"
+   },
+   {
+    "bytes": 72704,
+    "path": "dx1/gdx1-B-headless-terminal-egress_log.tar",
+    "sha256": "45dcfabd3e669475db9fe4c32e3a8d633abf722a771be919ad895275a80bdcc8"
+   },
+   {
+    "bytes": 198656,
+    "path": "dx1/gdx1-B-hf-model-inference-egress_log.tar",
+    "sha256": "fbf26b3b9d11ee85cad7f8f117a3be6702c7a5bd0f96ae2aefe037687061c872"
+   },
+   {
+    "bytes": 510976,
+    "path": "dx1/gdx1-B-largest-eigenval-egress_log.tar",
+    "sha256": "1349b5b83e67cab64d32cc0ded9b2a71747ba8a6226d1be59063e815272acbb3"
+   },
+   {
+    "bytes": 113664,
+    "path": "dx1/gdx1-B-multi-source-data-merger-egress_log.tar",
+    "sha256": "d4305b10271c56d53e12aeaddaf203dcffb968f5decbaaf2e70c84e8f20ca861"
+   },
+   {
+    "bytes": 203776,
+    "path": "dx1/gdx1-B-overfull-hbox-egress_log.tar",
+    "sha256": "be2c384e1bf3e541149a9280840a2e14722d9768c8a78aa3d4f907654a61ac7e"
+   },
+   {
+    "bytes": 130048,
+    "path": "dx1/gdx1-B-regex-log-egress_log.tar",
+    "sha256": "fb4e49063abf2a7c8b60f7c94f53ab164f04f966decbc0d790cd2d4cca3017fc"
+   },
+   {
+    "bytes": 93184,
+    "path": "dx1/gdx1-B-sanitize-git-repo-egress_log.tar",
+    "sha256": "d44c4421ec16a8402264083393680839516bc48109c6183c796ecc93dcc6fffc"
+   },
+   {
+    "bytes": 132096,
+    "path": "dx1/gdx1-B-write-compressor-egress_log.tar",
+    "sha256": "1f7a2ef6422991f29187eed433cb2a278a6814c2754cac0b09aac2c539c32414"
+   }
+  ]
+ },
+ "files": [],
+ "harvest": {
+  "manifest": "/private/tmp/hh-ds2/harvest/MANIFEST.sha256",
+  "root": "/private/tmp/hh-ds2/root"
+ },
+ "phase": "dx1",
+ "schema": "hh-archive-upload-decl/1",
+ "ticket": "R8.37",
+ "window": "dx1r"
+}

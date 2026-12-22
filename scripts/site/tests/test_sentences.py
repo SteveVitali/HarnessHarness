@@ -134,7 +134,10 @@ RECORD_GOLDENS = [("ext.p2@1", EXT_REC, "hh-external-reference/1", {"i": i})
     for i in (3, 4)] + [
     ("gap.summary@1", GAP_REC, "hh-gap-analysis/1", None)] + [
     ("gap.cause.candidate@1", GAP_REC, "hh-gap-analysis/1", {"i": i})
-    for i in range(7)]
+    for i in range(7)] + [
+    # R8.37 (DF-R8.10-3): K11 over the frozen GAP-DX1 results record
+    ("dx.inconclusive@1", "f:%s2026-12-22-gap-dx1-g49-results-disclosed.json" % R,
+     "hh-gap-dx-results/1", None)]
 VARIANTS = {
     "l2": lambda: dict(INPUTS["p3-l2"].doc, kl_report=dict(
         INPUTS["p3-l2"].doc["kl_report"], h_scored_n=12)),

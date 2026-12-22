@@ -1212,16 +1212,48 @@ def _net_errs(cause):
     return errs
 
 
+def _gap_v2_errs(doc):
+    """R8.37: a later version names the version it supersedes and may carry
+    the GAP-DX1 ``diagnostic``: the frozen results record by sha256 with
+    its outcome class verbatim (REQ-LA-227); the cause keeps its status."""
+    errs = []
+    if "supersedes" in doc:
+        sup = doc["supersedes"]
+        errs.extend(_keys(sup, "$.supersedes", ("path", "sha256")) or
+                    _hex_errs(sup, "$.supersedes", "sha256"))
+    if "diagnostic" not in doc:
+        return errs
+    d = doc["diagnostic"]
+    e = _keys(d, "$.diagnostic", (
+        "all_planned_bounds", "cause", "disclosures", "freeze", "id",
+        "label", "manipulation_check", "outcome", "reasons", "record",
+        "unresolved"))
+    errs.extend(e)
+    if e:
+        return errs
+    errs.extend(_ref_errs(d["record"], "$.diagnostic.record", False))
+    if not (_text(d["outcome"]) and isinstance(d["reasons"], list)):
+        errs.append("$.diagnostic: the outcome class is not verbatim text")
+    if (d["freeze"] or {}).get("state") != "frozen":
+        errs.append("$.diagnostic.freeze: not a frozen results record")
+    if d["cause"] not in GAP_CAUSES:
+        errs.append("$.diagnostic.cause: %r" % d["cause"])
+    if not _text(d["label"]):
+        errs.append("$.diagnostic.label: empty")
+    return errs
+
+
 @register(GAP_ANALYSIS_SCHEMA)
 def validate_gap_analysis(doc):
     errs = _keys(doc, "$", (
         "absences", "causes", "classification_rules", "dated_notes",
         "disclosures", "gap", "inputs", "label", "labels", "per_task",
         "producer", "recorded_at", "schema", "sets", "ticket",
-        "time_limits"))
+        "time_limits"), ("diagnostic", "supersedes"))
     if errs:
         return errs
-    errs = [*_floats(doc), *_pins_errs(doc)]
+    errs = _gap_v2_errs(doc)
+    errs.extend([*_floats(doc), *_pins_errs(doc)])
     if doc["label"] != GAP_LABELS[0]:
         errs.append("$.label: not %r" % GAP_LABELS[0])
     errs.extend("$.labels: %r missing" % x for x in GAP_LABELS

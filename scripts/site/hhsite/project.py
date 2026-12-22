@@ -1749,7 +1749,7 @@ FILES = {
     # R8.17 (note 49 F19): the GATE-G43 inputs' keys behind absent states
     "external.json": (unitdata.external, ("p2-fp", "p4c-confirm-completion",
                                           "ext-hf-ref?", "gap-extract?",
-                                          "gap-analysis?")),
+                                          "gap-analysis?", "dx1-results?")),
     "phase2.json": (unitdata.phase2, ("p2-fp", "p2-w4-outcomes?",
                                       "p2-w4x-outcomes?")),
 }

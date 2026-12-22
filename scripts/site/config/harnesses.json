@@ -38,6 +38,7 @@
   "spend": {
     "6": {"monogram": "R6", "name": "Round 6"},
     "7": {"monogram": "R7", "name": "Round 7"},
+    "8": {"monogram": "R8", "name": "Round 8"},
     "program": {"monogram": "PT", "name": "program total"},
     "envelope": {"monogram": "EN", "name": "authorized envelope"},
     "parity-t3": {"monogram": "T3", "name": "parity tranche 3"},

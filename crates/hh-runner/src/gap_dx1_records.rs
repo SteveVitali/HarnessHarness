@@ -423,6 +423,72 @@ fn interval(kind: &str, level: i64, i: Interval) -> Json {
     obj! { "kind": kind, "level_ppm": level, "lo_ppm": i.lo, "hi_ppm": i.hi }
 }
 
+/// The review gate an integrity readout carries (R8.37; contract 394, note
+/// 2026-12-22T02:04:13Z): the readout's id from its heading, `Status: DONE`,
+/// an operator Signature, and a mass ruling over the flag list it names by
+/// sha256. `scan_sha256` and `window_sha256` are the file digests of the flag
+/// list and the window given to the fold: a readout that reviewed another flag
+/// list, or a flag list of another window, refuses. Returns the gate id and
+/// the `records[{slot_ref, disposition}]` the fold reads, one per flag.
+pub fn review_gate(
+    readout: &str,
+    scan: &Json,
+    scan_sha256: &str,
+    window_sha256: &str,
+) -> Result<(String, Json), String> {
+    let head = readout.lines().next().and_then(|l| l.strip_prefix("# "));
+    let id = head
+        .and_then(|h| h.split_once(" readout"))
+        .map(|(id, _)| id.trim());
+    let id = id.filter(|id| !id.is_empty() && !id.contains(' '));
+    let id = id.ok_or("the readout names no gate id in its heading")?;
+    let status = readout.lines().find_map(|l| l.strip_prefix("Status:"));
+    if status.and_then(|s| s.split_whitespace().next()) != Some("DONE") {
+        return Err(format!("{id} does not read Status: DONE"));
+    }
+    let signature = readout.split_once("\n## Signature").map_or("", |(_, s)| s);
+    let line = |key: &str| signature.lines().find_map(|l| l.strip_prefix(key));
+    if line("Operator decision (verbatim").is_none() || line("Signed by: the operator").is_none() {
+        return Err(format!("{id} carries no operator Signature"));
+    }
+    let form = line("Form of the ruling: ").ok_or(format!("{id} names no form of ruling"))?;
+    let after = |key: &str| form.split_once(key).map(|(_, rest)| rest);
+    let ruled = after("Disposition `")
+        .and_then(|r| r.split_once('`'))
+        .map(|(d, _)| d);
+    let count = after("for all ").and_then(|r| r.split_whitespace().next());
+    let cited = after("sha256 `").and_then(|r| r.get(..64));
+    let (Some(ruled), Some(count), Some(cited), true) =
+        (ruled, count, cited, form.starts_with("mass ruling."))
+    else {
+        return Err(format!(
+            "{id}: only a mass ruling over a named flag list folds here"
+        ));
+    };
+    if cited != scan_sha256 {
+        return Err(format!("{id} reviewed another flag list (sha256 {cited})"));
+    }
+    if text(scan, "schema") != "hh-gap-dx-integrity-flags/1" {
+        return Err("the flag list is not hh-gap-dx-integrity-flags/1".into());
+    }
+    if text(scan, "window/sha256") != window_sha256 {
+        return Err("the flag list is not the sealed window's".into());
+    }
+    let flags = list(scan, "flags");
+    if count != flags.len().to_string() || !["cleared", "confirmed"].contains(&ruled) {
+        let n = flags.len();
+        return Err(format!(
+            "{id} rules `{ruled}` for {count}; the flag list has {n}"
+        ));
+    }
+    let row = |f: &Json| obj! { "slot_ref": text(f, "slot_ref"), "disposition": ruled };
+    let records: Vec<Json> = flags.iter().map(row).collect();
+    Ok((
+        id.to_string(),
+        obj! { "gate": id, "form": "mass ruling", "records": records },
+    ))
+}
+
 /// The committed records [`results`] reads beside the window's own.
 pub const FOLD_INPUTS: &str = "prereg epoch_5 w4_outcomes external";
 
@@ -445,8 +511,10 @@ pub fn results(x: &Json) -> Result<Json, String> {
     // Observed vetoes (REQ-XD-070): a flag stands unless the recorded review
     // cleared it, and a slot nobody scanned is unresolved.
     let slots = |path| list(x, path).iter().map(|r| text(r, "slot_ref"));
+    // The flagged set is the one `hh-gap-dx-integrity-flags/1` carries
+    // (`flags[]`), never an absent member read as none (R8.37).
     let scanned: BTreeSet<&str> = slots("scan/records").collect();
-    let mut flagged: BTreeSet<&str> = slots("scan/flagged_pass_list/rows").collect();
+    let mut flagged: BTreeSet<&str> = slots("scan/flags").collect();
     let listed = list(x, "window/review_required").iter();
     flagged.extend(listed.filter_map(Json::as_str));
     let finals = list(x, "window/finals").iter().map(|f| text(f, "slot"));
@@ -484,7 +552,8 @@ pub fn results(x: &Json) -> Result<Json, String> {
             let row = table.entry(t).or_default();
             *row.entry(key.to_string()).or_default() += n;
         };
-        add("totals", "flagged_passes", flagged.contains(slot).into());
+        let flagged_pass = flagged.contains(slot) && pass == Some(true);
+        add("totals", "flagged_passes", flagged_pass.into());
         let Some(doc) = at(f, "doc").filter(|d| d.as_obj().is_some()) else {
             continue;
         };
