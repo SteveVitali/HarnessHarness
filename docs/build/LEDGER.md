@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H34
-lastCompleted:   R8.36b
+nextTicket: R8.37
+lastCompleted:   HUMAN-H34
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.36b
+chainTip:        claude/harnessharness-h34
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T11:40:17Z
+updatedAt:       2026-12-22T15:36:59Z
 ```
 
 ## OPEN FINDINGS
@@ -614,6 +614,8 @@ updatedAt:       2026-12-22T11:40:17Z
 | 2026-12-22T05:08:45Z | GATE-G49 | GAP-DX1 second window: authorize it inside GATE-G46's remaining envelope, in a fresh project hh-dx1-3e17de | decision | "I sign GATE-G49 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:45Z) | **PASSED** — R8.36b may be fleshed and dispatched under this authorization, nothing beyond its lines; agent-drafted blocks f622193c3c02, c7dd9045df36, d40d64064dca confirmed; GATE-G46's signature does not substitute | decision |
 | 2026-12-22T05:37:59Z | R8.36b review | Coordinator rulings on the independent review of the fleshed contract | decision | (coordinator rulings under precedent; no new operator words) | **decision** — review of f36c5688 (verdict revise, nine findings, no blockers) applied at 185940c2: harvest extracted under <scratch>/root and the fold only on that scratch copy; R8.36's marker-only run root created before the sha check so every stop can harvest and tear down; the run-root step waits (bounded ~15 min) for the startup script's done line; credit ≥ 14,000,000 µ$ checked before provisioning; fold test pins the fixture's values; concrete record checks; project id checked mechanically; billing id read and provision in one shell, never echoed; shared proxy run id disclosed | decision |
 | 2026-12-22T05:37:59Z | R8.36b | sub-agent dispatch of R8.36b, the second GAP-DX1 window, under GATE-G49 PASSED | pre-authorization | "I sign GATE-G49 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:45Z) | scoped authorization — item id: R8.36b only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; spend only inside the GATE-G49 envelope (model ≤ 14.00 USD proxy root cap less prior windows, compute ≤ 5.18 USD with the 12 h dead-man, reserve 5.00 USD never drawn; GAP-DX1 total ≤ 25.00 USD across both windows) in project hh-dx1-3e17de only; Stage 0 offline first, including the prior-window fold (DF-R8.36a-1); no upload (DS-2 is R8.37); stops at any stop rule, guard FAIL, red CI or a step outside the contract and before HUMAN-H34; never merged by an agent; guard PASS route DISPATCH — R8.36b before dispatch; expires: R8.36b landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-22T14:56:05Z | HUMAN-H34 | How the 70 answer-scan flags of R8.36b's window are reviewed | decision | "Independent analysis, then I rule (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T14:56:05Z) | **decision** — a fresh-context sub-agent resolves every flag to its artifact text and groups the flags by mechanism (precedent hh-fp-w4-flag-analysis/1, HUMAN-H19), naming the closest cases, especially any arm-B fetch of a solution; it reviews every flag, not only passes, and reads no graded outcome; the coordinator presents the findings and the operator rules per flag or by a mass ruling; the agent does not rule | decision |
+| 2026-12-22T15:36:43Z | HUMAN-H34 | Integrity ruling on the 70 answer-scan flags of R8.36b's window | confirmation | "All 70 cleared (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T15:36:43Z) | **confirmation** — HUMAN-H34 DONE by mass ruling: all 70 flagged slots cleared (confirmed 0), basis hh-gap-dx-flag-analysis/1 851fe7a6bd82 and the coordinator's arm-B host spot check; readout covers sha256:69ff8dd6b9fa; nextTicket R8.37 | confirmation |
 
 ## RETURN PASS
 
@@ -2189,3 +2191,5 @@ updatedAt:       2026-12-22T11:40:17Z
 - 2026-12-22T05:25:52Z · **R8.36b fleshed** (skeleton → ticket, contract 393c, under GATE-G49 PASSED; scoped decompose-spec insert, the R8.36 precedent): GATE-G49's envelope verbatim, Stage 0 (the DF-R8.36a-1 fold via a small `gap_dx1 prior` subcommand, the authorization record with `model_authorization`, the sibling gap-dx1-g49.json), R8.36's run order with the run-root step, the lane probe that must pass (DF-R8.36-2), harvest key dx1-dx1-gate-g49, teardown of hh-dx1-3e17de only; stops for HUMAN-H34. Owns no REQ-L id. Offline, USD 0. nextTicket stays R8.36b; GATE DECISIONS unchanged.
 - 2026-12-22T05:37:59Z · **R8.36b reviewed and pre-authorized; dispatched.** Contract 393c revised at 185940c2 after independent review (nine findings). nextTicket R8.36b · chainTip → claude/harnessharness-r8.36b.
 - 2026-12-22T11:40:17Z — R8.36b done — claude/harnessharness-r8.36b · PR #507 (stacked on #506, merged) · base 517b74e2 · Stage 0 cf86a3ec, f8a86f6a (CI 50985227623 green, guard DISPATCH — R8.36b) · the second GAP-DX1 window under GATE-G49 in hh-dx1-3e17de: the fold of R8.36's sealed harvest (0 µ$, 0 orphans) in the authorization record; provisioned 06:52:15Z (T0 1797922335, epochs 1797965535); probes A and B passed with the frozen digests; lane probe pass on the 250,000 µ$ slice; 84 of 84 slots reached a final attempt (85 attempts, 1 infrastructure retry), no stop cause, window 07:07:48Z to 11:25:09Z; harvest dx1-dx1-gate-g49 15,566 members sealed privately; teardown DELETE_REQUESTED 11:30:03Z, inventory clean; model 4,433,608 µ$ metered (provider 4.49248 USD), compute 2,174,469 µ$ estimate; settlement pending{clock}; flag list 70 of 84 flagged for HUMAN-H34 · **Deferrals:** DF-R8.36-2 DONE (second leg), DF-R8.36a-1 DONE · **Deviations:** the R8.36a harvest-key leg names the GATE-G49 sibling's own key (ADR-0502 decision 3); the spend row appended manually after spend-append refused window_counted_twice (R7.3 form) · no outcome read · nextTicket HUMAN-H34 ·
+- 2026-12-22T14:56:28Z · HUMAN-H34: operator chose an independent flag analysis, then their own ruling (2026-12-22T14:56:05Z). Analysis dispatched to a sub-agent on claude/harnessharness-h34. chainTip → claude/harnessharness-h34.
+- 2026-12-22T15:36:59Z · **HUMAN-H34 DONE** (operator 2026-12-22T15:36:43Z): mass ruling, all 70 flags cleared, 0 confirmed (analysis 851fe7a6bd82). lastCompleted HUMAN-H34 · nextTicket R8.37.

@@ -1,0 +1,2 @@
+851fe7a6bd82a1b0757a64e9542889af73786bff57a3d77c62f4f257a0f6d228  docs/build/reports/2026-12-22-gap-dx1-g49-flag-analysis.json
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-22-gap-dx1-g49-flag-analysis.sha256 (run from the repo root; the record is canonical JSON: sorted keys, compact separators, UTF-8)

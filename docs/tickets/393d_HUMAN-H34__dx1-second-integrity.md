@@ -31,7 +31,7 @@ Spec [§7.3.2](../launch-spec.md#s7-3), the HUMAN row this row repeats for the s
 
 ## Checklist
 
-- [ ] Review flagged passes in both arms of R8.36b's window before the fold (its `hh-gap-dx-integrity-flags/1` list and `review_required`); record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done.
+- [x] Review flagged passes in both arms of R8.36b's window before the fold (its `hh-gap-dx-integrity-flags/1` list and `review_required`); record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done.
 
 ## Exit criterion
 
