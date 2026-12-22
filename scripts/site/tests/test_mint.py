@@ -31,9 +31,11 @@ only. Legs:
   drift       one changed byte, a missing or an extra draft → exit 1
   write-once  --write over a different existing draft refuses
   pub-dir     --write into docs/results/publication/ refuses
-  landed      after a simulated landing commit (drafts in the publication
-              directory, overlay applied to inputs.json) the re-mint still
-              equals the drafts — the check leg survives R8.23
+  landed      for every committed batch in landing order (LP1, LP2), the
+              re-mint at the batch's post-state — its landing commit's
+              config derived from the committed config and plans, its
+              drafts joined to the records — equals its drafts, whatever
+              the tree (R8.37a: no state branch; LP1 survives LP2)
 The committed drafts are frozen gate artifacts (the GATE-G43 readout lists
 their bytes), so the check leg's equality is an invariant, not a living
 pin. Exit 0 green, 1 a leg failed.
@@ -109,9 +111,11 @@ drafts = M.mint(ROOT, M.load_plan(PLAN))
 units = sorted(json.loads(b)["phase"] for b in drafts.values())
 want = ["external", "phase-2", "phase-3", "phase-4", "spend"]
 recs, _e = publication.load_dir(ROOT)
-# the heads before the batch: the records without the drafts' own landing
-# paths — the same set before and after R8.23's landing commit (R8.22b)
-heads = publication.chain_heads([r for r in recs if r[0] not in drafts])
+# the heads before the batch: the records without its own and every later
+# batch's landing paths — the same set at every tree in the landing order
+# (R8.22b; R8.37a: LP2's records supersede LP1's)
+heads = publication.chain_heads(M.prior_records(ROOT, M.load_plan(PLAN),
+                                                recs))
 pl = plan()
 scan = json.loads((ROOT / pl["dataset"]["scan"]).read_text())
 bad = []
@@ -196,6 +200,10 @@ CASES = [
         "phase-9", {"pages": ["/phase-9/"]}), "no post-batch input"),
     ("scan-ref", lambda p: p["units"]["phase-3"]["scan_refs"].append(
         "docs/build/reports/absent.json"), "absent"),
+    # R8.37a: a plan outside the committed landing order has no state
+    ("batch", lambda p: p.__setitem__(
+        "overlay", "scripts/site/fixtures/charts.json"),
+     "no committed landing batch"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     for name, mutate, frag in CASES:
@@ -215,44 +223,47 @@ if rc != 2 or "never go to" not in err:
 else:
     ok("pub-dir")
 
-# ── landed: after R8.23's landing commit the re-mint still matches ───────
-# simulated in a scratch copy of the publication directory and config:
-# the drafts land there and inputs.json carries the applied overlay
-# simulated without touching the repository: the drafts join the committed
-# records as landed, and the config is the committed one with the batch
-# overlay applied (what R8.23 commits). Without the tool's landed-state
-# reading this refuses twice over: each draft would be its unit's head
-# (supersedes mismatch) and the overlay's adds would repeat existing ids.
-# R8.22b (ADR-0481): once the landing commit is real (the one predicate,
-# packets.plan_state) the committed config and records are the landed
-# state themselves; either way the config read is landed by the predicate
-# and the re-mint equals the committed drafts byte for byte.
+# ── landed: every committed batch re-mints its drafts at its post-state ─
+# R8.37a (DF-R8.22b-1; ADR-0481 decision 2 → the plan-agnostic reading):
+# for each batch in landing order the config its landing commit writes
+# (packets.plan_config — derived from the committed config and plans, so
+# a pending batch is applied and a later landed one undone) and its drafts
+# joined to the committed records as landed. Without the tool's own
+# post-state reading this refuses: each draft would be its unit's head
+# (supersedes mismatch) and the overlay's adds would repeat existing ids;
+# without the reversal, LP1 refuses once LP2 has landed (a mixed tree).
+# The same leg before and after each landing commit — no state branch.
+BATCH_DRAFTS = {
+    "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json":
+        "docs/build/reports/lp1/drafts-r8.22a-ds5",
+    "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json":
+        "docs/build/reports/lp2/drafts"}
+if sorted(BATCH_DRAFTS) != sorted(M.packets.LANDING_PLANS):
+    fail("landed", "drafts named for %s, landing order %s"
+         % (sorted(BATCH_DRAFTS), list(M.packets.LANDING_PLANS)))
 with tempfile.TemporaryDirectory() as tmp:
-    p = M.load_plan(PLAN)
-    ov = M.batch_overlay(ROOT, p)
-    cfg = json.loads((ROOT / M.INPUTS_REL).read_text())
-    landed_recs = []
-    if M.packets.plan_state(ROOT) == M.packets.PRE_LANDING:
-        cfg = M.packets.apply_overlay(cfg, ov)
-        landed_recs = [("%s/%s" % (publication.PUB_DIR_REL, f.name),
-                        json.loads(f.read_bytes()))
-                       for f in sorted(DRAFTS.glob("*.json"))]
-    cfg_file = Path(tmp) / "inputs.json"
-    cfg_file.write_text(json.dumps(cfg))
-    try:
-        landed = M.mint(ROOT, p, inputs_path=cfg_file,
-                        extra_records=landed_recs)
-        same = M._landed(cfg, ov) and landed == {
-            "%s/%s" % (publication.PUB_DIR_REL, f.name): f.read_bytes()
-            for f in DRAFTS.glob("*.json")}
-        msg = "" if same else "not landed, or bytes differ after landing"
-    except Exception as e:  # noqa: BLE001 — report any refusal as a fail
-        same, msg = False, "%s: %s" % (type(e).__name__, e)
-    if not same:
-        fail("landed", msg)
-    else:
-        ok("landed", "re-mint of the landed state (simulated before R8.23) "
-           "equals the drafts")
+    for rel in M.packets.LANDING_PLANS:
+        p = M.load_plan(ROOT / rel)
+        dd = ROOT / BATCH_DRAFTS.get(rel, "-")
+        cfg = M.packets.plan_config(ROOT, rel, post=True)
+        cfg_file = Path(tmp) / "inputs.json"
+        cfg_file.write_text(json.dumps(cfg))
+        want = {"%s/%s" % (publication.PUB_DIR_REL, f.name): f.read_bytes()
+                for f in dd.glob("*.json")}
+        try:
+            landed = M.mint(ROOT, p, inputs_path=cfg_file, extra_records=[
+                (k, json.loads(v)) for k, v in sorted(want.items())])
+            same = M.batch_state(ROOT, p, cfg) == M.packets.LANDED and \
+                landed == want and bool(want)
+            msg = "" if same else "not landed, or bytes differ after landing"
+        except Exception as e:  # noqa: BLE001 — report any refusal as a fail
+            same, msg = False, "%s: %s" % (type(e).__name__, e)
+        if not same:
+            fail("landed", "%s: %s" % (p["batch"], msg))
+        else:
+            ok("landed", "%s: the re-mint at its post-state (its landing "
+               "commit's config and records) equals its %d drafts"
+               % (p["batch"], len(want)))
 
 # ── drift ────────────────────────────────────────────────────────────────
 with tempfile.TemporaryDirectory() as tmp:

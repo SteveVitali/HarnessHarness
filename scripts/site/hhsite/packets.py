@@ -185,16 +185,9 @@ def apply_overlay(cfg, overlay):
 LANDED, PRE_LANDING = "landed", "pre-landing"
 
 
-def overlay_state(cfg, overlay):
-    """The one landing-state predicate (R8.22b, ADR-0481; CC1): where the
-    committed ``hh-site-inputs/1`` config stands against an
-    ``hh-site-inputs-overlay/1`` batch. ``LANDED`` when every ``add`` and
-    ``replace`` entry is present as given and every ``remove`` id is gone
-    (the state after the landing commit); ``PRE_LANDING`` when the overlay
-    would still apply in full (no ``add`` id present, every ``replace``
-    and ``remove`` id present, no entry already applied). A tree that is
-    neither — part of the batch applied — refuses: it is never guessed
-    (honest refusal). Reads the config only; pins no living value."""
+def _overlay_split(cfg, overlay):
+    """(applied, pending, conflicting) entries of ``overlay`` against
+    ``cfg`` — the reading ``overlay_state`` and ``landed_count`` share."""
     have = {e.get("id"): e for e in cfg.get("inputs", [])}
     done, todo, bad = [], [], []
     for e in overlay.get("add", ()):
@@ -207,6 +200,20 @@ def overlay_state(cfg, overlay):
          todo if rid in have else bad).append("replace %r" % rid)
     for rid in overlay.get("remove", ()):
         (todo if rid in have else done).append("remove %r" % rid)
+    return done, todo, bad
+
+
+def overlay_state(cfg, overlay):
+    """The one landing-state predicate (R8.22b, ADR-0481; CC1): where the
+    committed ``hh-site-inputs/1`` config stands against an
+    ``hh-site-inputs-overlay/1`` batch. ``LANDED`` when every ``add`` and
+    ``replace`` entry is present as given and every ``remove`` id is gone
+    (the state after the landing commit); ``PRE_LANDING`` when the overlay
+    would still apply in full (no ``add`` id present, every ``replace``
+    and ``remove`` id present, no entry already applied). A tree that is
+    neither — part of the batch applied — refuses: it is never guessed
+    (honest refusal). Reads the config only; pins no living value."""
+    done, todo, bad = _overlay_split(cfg, overlay)
     if bad or (done and todo):
         raise Refusal("inputs overlay: a mixed tree — neither landed nor "
                       "pre-landing (applied: %s; pending: %s; conflicting: "
@@ -214,10 +221,17 @@ def overlay_state(cfg, overlay):
     return PRE_LANDING if todo else LANDED
 
 
-# The launch batch the batteries' two-state legs are bound to (R8.22b,
-# ADR-0481; retired with the pre-landing branches — DEFERRALS DF-R8.22b-1)
-LP1_PLAN_REL = "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json"
+# The committed launch batches in landing order (R8.37a; DEFERRALS
+# DF-R8.22b-1): one mint plan per batch. The row that mints a new batch's
+# plan appends it here (as R8.22a and R8.37 minted LP1 and LP2), never a
+# landing commit; ``landing_batches`` refuses an order its plans'
+# ``recorded_at`` dates do not strictly increase along.
+LANDING_PLANS = (
+    "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json",
+    "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json",
+)
 INPUTS_REL = "scripts/site/config/inputs.json"
+LP1_PLAN_REL = LANDING_PLANS[0]  # TEMP: retired with the battery conversions
 
 
 def batch_overlay(overlay, retire):
@@ -230,14 +244,166 @@ def batch_overlay(overlay, retire):
     return out
 
 
-def plan_state(repo_root, plan_rel=LP1_PLAN_REL):
-    """``overlay_state`` of the committed config against a mint plan's
-    composed overlay: LANDED or PRE_LANDING (a mixed tree refuses)."""
+def landing_batches(repo_root, plan_rels=LANDING_PLANS):
+    """``[(plan_rel, plan, composed overlay)]`` for the committed batches
+    in landing order. Refuses a plan or overlay that is unreadable, an
+    overlay two plans name, and an order along which the plans'
+    ``recorded_at`` does not strictly increase (an ambiguous order)."""
     root = Path(repo_root)
-    plan = json.loads((root / plan_rel).read_text(encoding="utf-8"))
-    ov = json.loads((root / plan["overlay"]).read_text(encoding="utf-8"))
-    cfg = json.loads((root / INPUTS_REL).read_text(encoding="utf-8"))
-    return overlay_state(cfg, batch_overlay(ov, plan["retire"]))
+    out, seen = [], set()
+    for rel in plan_rels:
+        try:
+            plan = json.loads((root / rel).read_text(encoding="utf-8"))
+            ov = json.loads((root / plan["overlay"]).read_text(
+                encoding="utf-8"))
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise Refusal("landing batch %s unreadable: %s" % (rel, e))
+        if plan["overlay"] in seen:
+            raise Refusal("landing batches: overlay %s named twice"
+                          % plan["overlay"])
+        seen.add(plan["overlay"])
+        if out and not str(out[-1][1].get("recorded_at")) < \
+                str(plan.get("recorded_at")):
+            raise Refusal("landing batches: %s (recorded_at %r) does not "
+                          "follow %s (%r) — an ambiguous landing order"
+                          % (rel, plan.get("recorded_at"), out[-1][0],
+                             out[-1][1].get("recorded_at")))
+        out.append((rel, plan, batch_overlay(ov, plan.get("retire"))))
+    return out
+
+
+def compose_overlays(overlays):
+    """The cumulative overlay of batches landed in order: a later batch's
+    ``replace`` (or ``add``) of an id an earlier batch added supersedes
+    that entry — it is the entry the tree then holds, not a missing one;
+    a later ``remove`` drops it."""
+    adds, repl, rem = {}, {}, []
+    for ov in overlays:
+        for rid in ov.get("remove", ()):
+            if rid in adds:
+                del adds[rid]
+            else:
+                repl.pop(rid, None)
+                rem.append(rid)
+        for e in ov.get("replace", ()):
+            (adds if e.get("id") in adds else repl)[e.get("id")] = e
+        for e in ov.get("add", ()):
+            adds[e.get("id")] = e
+    return {"schema": OVERLAY_SCHEMA, "add": list(adds.values()),
+            "replace": list(repl.values()), "remove": rem}
+
+
+def landed_count(cfg, overlays):
+    """How many of the batches (their composed overlays, in landing
+    order) the config has landed — the plan-agnostic reading (R8.37a): k
+    when the first k batches, composed, read ``LANDED`` and batch k + 1
+    would still apply in full. A tree no k fits (a batch part-applied, or
+    one landed out of order) refuses; it is never guessed."""
+    fits = []
+    for k in range(len(overlays) + 1):
+        if k:
+            done, todo, bad = _overlay_split(cfg, compose_overlays(
+                overlays[:k]))
+            if bad or todo:
+                continue
+        if k < len(overlays):
+            done, todo, bad = _overlay_split(cfg, overlays[k])
+            if bad or done or not todo:
+                continue
+        fits.append(k)
+    if len(fits) != 1:
+        raise Refusal("inputs overlay: a mixed tree — the committed config "
+                      "is not the post-state of any prefix of the %d landing "
+                      "batch(es) (fits: %s)" % (len(overlays), fits or "none"))
+    return fits[0]
+
+
+def _reverse(ov, prior):
+    """The overlay that undoes batch ``ov`` given ``prior``, the composed
+    overlay of the batches before it: its adds removed, each replaced or
+    removed entry restored to the entry an earlier batch gave it. An entry
+    no earlier batch names is not reconstructable from the committed plans
+    and refuses."""
+    known = {e.get("id"): e for e in list(prior.get("add", ())) +
+             list(prior.get("replace", ()))}
+
+    def was(rid):
+        if rid not in known:
+            raise Refusal("inputs overlay: %r before this batch is not "
+                          "reconstructable from the committed plans" % rid)
+        return known[rid]
+    return {"schema": OVERLAY_SCHEMA,
+            "remove": [e.get("id") for e in ov.get("add", ())],
+            "replace": [was(e.get("id")) for e in ov.get("replace", ())],
+            "add": [was(rid) for rid in ov.get("remove", ())]}
+
+
+def state_config(cfg, overlays, j):
+    """The config with exactly the first ``j`` batches landed, derived from
+    ``cfg`` and the batches' committed overlays (forward: each pending
+    batch applied; back: each later batch undone) — never from git
+    history, so a shallow clone derives it too."""
+    k = landed_count(cfg, overlays)
+    if not 0 <= j <= len(overlays):
+        raise Refusal("landing state %d outside 0..%d" % (j, len(overlays)))
+    for m in range(k, j):
+        cfg = apply_overlay(cfg, overlays[m])
+    for m in range(k - 1, j - 1, -1):
+        cfg = apply_overlay(cfg, _reverse(overlays[m],
+                                          compose_overlays(overlays[:m])))
+    return cfg
+
+
+def config_overlay(cfg_from, cfg_to):
+    """The ``hh-site-inputs-overlay/1`` that takes ``cfg_from`` to
+    ``cfg_to`` (None when their entries already agree) — the form the
+    generator's preview load takes (``load_inputs(overlay=…)``,
+    ``build.py --inputs-overlay``)."""
+    a = {e["id"]: e for e in cfg_from["inputs"]}
+    b = {e["id"]: e for e in cfg_to["inputs"]}
+    ov = {"schema": OVERLAY_SCHEMA,
+          "remove": [i for i in a if i not in b],
+          "replace": [b[i] for i in a if i in b and a[i] != b[i]],
+          "add": [b[i] for i in b if i not in a]}
+    return ov if (ov["remove"] or ov["replace"] or ov["add"]) else None
+
+
+def plan_index(batches, plan_rel):
+    rels = [b[0] for b in batches]
+    if plan_rel not in rels:
+        raise Refusal("plan %s is not a committed landing batch (%s)"
+                      % (plan_rel, ", ".join(rels)))
+    return rels.index(plan_rel)
+
+
+def committed_config(repo_root):
+    return json.loads((Path(repo_root) / INPUTS_REL).read_text(
+        encoding="utf-8"))
+
+
+def plan_state(repo_root, plan_rel=LP1_PLAN_REL, plan_rels=LANDING_PLANS):
+    """``LANDED`` or ``PRE_LANDING`` for a committed batch, read
+    plan-agnostically over every committed batch in landing order (R8.37a:
+    a later batch's replace of this batch's entry does not make this one
+    read mixed). Refuses a mixed tree, and a batch an earlier batch has
+    not landed before."""
+    batches = landing_batches(repo_root, plan_rels)
+    i = plan_index(batches, plan_rel)
+    k = landed_count(committed_config(repo_root), [b[2] for b in batches])
+    if k < i:
+        raise Refusal("plan %s: the batch before it (%s) has not landed"
+                      % (plan_rel, batches[k][0]))
+    return LANDED if k > i else PRE_LANDING
+
+
+def plan_config(repo_root, plan_rel, post=True, plan_rels=LANDING_PLANS):
+    """The committed config as it stands at a committed batch's post-state
+    (``post``) or pre-state, derived by ``state_config`` — what a battery
+    reads to check one batch's state at every tree in the landing order."""
+    batches = landing_batches(repo_root, plan_rels)
+    i = plan_index(batches, plan_rel)
+    return state_config(committed_config(repo_root),
+                        [b[2] for b in batches], i + 1 if post else i)
 
 
 def load_inputs(inputs_path, repo_root, overlay=None):

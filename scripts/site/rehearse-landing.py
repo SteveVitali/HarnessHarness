@@ -37,8 +37,11 @@ The change set (``land``):
 * the drafts copied byte-equal to ``docs/results/publication/`` and each
   sidecar written by ``records.sidecar_text``.
 
-A HEAD that the state predicate (``packets.overlay_state``) reads as landed
-is ``n/a{landed}`` (exit 3); a mixed tree refuses (exit 2). The tool writes
+A HEAD that the state predicate (``mint-publication.batch_state``: the
+plan-agnostic reading over the committed batches in landing order,
+``packets.landed_count``; R8.37a) reads as landed is ``n/a{landed}`` (exit
+3); a mixed tree, or a batch whose predecessor has not landed, refuses
+(exit 2). The tool writes
 nothing outside its scratch clone (and ``--log-dir``, when given). Exit 0
 every step green, 1 a step failed, 2 refusal or usage, 3 ``n/a{landed}``.
 ``--only`` runs the named steps alone (a diagnostic; the proof runs all).
@@ -147,7 +150,8 @@ def landed_inputs(root, plan, mint=None):
         raise Refusal("%s does not round-trip byte-equal through "
                       "json.dumps(indent=2, sort_keys=True)" % INPUTS_REL)
     ov = mint.batch_overlay(Path(root), plan)
-    if packets.overlay_state(cfg, ov) == packets.LANDED:
+    # the plan-agnostic reading over the batches in landing order (R8.37a)
+    if mint.batch_state(Path(root), plan, cfg) == packets.LANDED:
         raise Landed("n/a{landed}: %s already is the batch's post-state"
                      % INPUTS_REL)
     return committed_form(packets.apply_overlay(cfg, ov))
