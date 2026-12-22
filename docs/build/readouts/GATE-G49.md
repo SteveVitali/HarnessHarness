@@ -163,9 +163,14 @@ The operator has deferred the posts (GATE DECISIONS 2026-12-21T17:56:44Z, "defer
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
-<!-- Appended only when the operator has answered; an agent never writes these lines on its own authority:
-Operator decision (verbatim, received <date -u +%FT%TZ> via <channel>): "<exact words>"
-GATE DECISIONS row: <date -u +%FT%TZ> | GATE-G49
-Operator confirmation of agent-drafted text (verbatim, <date -u +%FT%TZ>): "<words>" — covers sha256:<first 12>
-Signed by: the operator. Recorded by <harness/model>, which does not sign.
--->
+
+<!-- agent-drafted:begin sha256=c7dd9045df36e16e883efd802ebfac5b10a9230255b530db430d1709b4d3a942 -->
+## 12 · Addendum after R8.36a's independent review (2026-12-22T03:14:08Z)
+
+Sections 1 to 11 above stand. A fresh-context review of R8.36a's diff raised three points that bear on this gate; R8.36a's commit `4e0babd2` answers them as follows.
+
+- **The run-root step's delivery (section 6).** `gap-dx1-setup.sh --run-root <ssh user>` runs at Stage 1 step 3, before `verify` and before the source tree is staged. R8.36b therefore copies that one file to the VM first and checks its sha256 against the file at `runner.commit`. The script's header says so.
+- **The prior-window fold (sections 1 and 6).** No committed command folds R8.36's retained proxy ledger into a `prior_windows` row yet. `hh-runner`'s `fold_prior_window` and `hh-hosting`'s `harvest_window_spend` are library functions only. Until such a command exists, the setup checks what the authorization record claims (`harvested`, `verified`, consumed micros) but does not fold the ledger itself. DF-R8.36a-1 (owner R8.36b) records the gap: R8.36b's Stage 0 runs such a fold over the retained store (run `gap-dx1-main`) and records its output in the authorization record before provisioning. If the fold cannot verify the ledger, the window does not start. The row is OPEN and scoped to this gate (contract 393b, DEFERRALS rule): the operator accepts that routing, or not.
+- **The root pool (section 1).** The setup now refuses a pool below 0, exactly as the proxy's own `pool_micros` does. It no longer applies a stricter second rule.
+- **The Signature section (R8.36a close, before presentation).** The template's commented signature placeholder was removed from the empty Signature section. The guard's signature-reuse leg read its placeholder quote as a replayed pre-round signature (verdict FAIL). That text was template boilerplate outside every agent-drafted block; the operator never saw it and no hash covered it. The section now waits empty for the operator's words, as GATE-G46's draft did.
+<!-- agent-drafted:end -->

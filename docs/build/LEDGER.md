@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.36a
-lastCompleted:   HUMAN-H27
+nextTicket: GATE-G49
+lastCompleted:   R8.36a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T02:07:27Z
+updatedAt:       2026-12-22T04:12:37Z
 ```
 
 ## OPEN FINDINGS
@@ -2178,3 +2178,5 @@ updatedAt:       2026-12-22T02:07:27Z
 - 2026-12-22T01:39:55Z · **HUMAN-H27 DONE** (operator 2026-12-22T01:39:06Z): zero flags for the R8.36 window. **New GAP-DX1 window chosen** (DF-R8.36-2): an insert (offline fix, new spend gate, window skeleton, its own integrity review) is planned and reviewed before anything runs. nextTicket stays R8.37 until the insert lands ahead of it.
 
 - 2026-12-22T02:07:27Z · **Second-window insert recorded; R8.36a pre-authorized and dispatched.** nextTicket R8.36a · chainTip → claude/harnessharness-r8.36a.
+
+- 2026-12-22T04:12:37Z — R8.36a done — claude/harnessharness-r8.36a · PR #505 (carries c5efa986 and the insert c9c2f853, 30eeee23, 75636025) · base 75636025 · content 9a13afad, 655f6ca3, 4e0babd2 · GAP-DX1 lane-probe fix, offline, USD 0: one 250,000 µ$ probe slice for grant and record (the proxy reserved 65,873 µ$ against W4's 50,000); the authorization from the window's record with prior windows; the scripted socket repair; a per-window harvest key with a WINDOW_ID binding; the GATE-G49 sibling leg; GATE-G49 in SPEND_GATES; GATE-G49 readout drafted PENDING; fixture battery repaired (11 pre-existing failures) · **Verify:** the lane-probe test fails at c5efa986 and passes; check-gce-backend 136/0; check-gap-dx1 ok; run-fixtures 111/0; mutants M1-M8 caught (M5 after a sharpened leg); CI cargo test 4,962 and 4,956 passed, 0 failed · **Deferrals:** DF-R8.36a-1 opened (owner R8.36b); DF-R8.36-2 progress, OPEN · **Deviations:** the gated harvest legs use a stand-in (ADR-0362), R8.36's bytes are held by check-gap-dx1; the readout's template signature placeholder removed at close (guard signature-reuse; range history clean, --staged flags those 6 lines) · chainTip unchanged (coordinator) · next → GATE-G49 · ci: pass #505@4e0babd · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
