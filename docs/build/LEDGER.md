@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G49
-lastCompleted:   R8.36a
+nextTicket: R8.36b
+lastCompleted:   GATE-G49
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.36a
+chainTip:        claude/harnessharness-g49
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T04:12:37Z
+updatedAt:       2026-12-22T05:09:42Z
 ```
 
 ## OPEN FINDINGS
@@ -610,6 +610,8 @@ updatedAt:       2026-12-22T04:12:37Z
 | 2026-12-22T01:39:06Z | GAP-DX1 new window (DF-R8.36-2) | The R8.36 window stopped at the lane probe before any subject; the contract forbids a restart | decision | "Fix it and run a new window (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T01:39:06Z) | **decision** — insert an offline fix (a test that runs the staged lane file and the probe slice through the proxy reservation and fails when the reservation exceeds the slice, plus the lane file fix), a new spend gate for a second window inside what remains of GATE-G46 (model ≤ 14.00 USD, compute ≤ 6.00 USD less the R8.36 compute, total ≤ 25.00 USD), the window as a skeleton until that gate passes, and its own integrity review; a fresh project; nothing is spent before the operator signs the new gate; the insert is reviewed by a fresh-context agent before dispatch | decision |
 | 2026-12-22T02:07:27Z | GAP-DX1 second-window insert | Rows 393a R8.36a, 393b GATE-G49, 393c R8.36b, 393d HUMAN-H34 between HUMAN-H27 and R8.37 | decision | "Fix it and run a new window (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T01:39:06Z) | **decision** — insert landed on claude/harnessharness-dx1-insert (30eeee23) after a fresh-context review (verdict revise: two major, five minor) and ten coordinator rulings applied in place; Round 8 is 80 rows; R8.37 depends on HUMAN-H34; nothing is spent before the operator signs GATE-G49 | decision |
 | 2026-12-22T02:07:27Z | R8.36a | sub-agent dispatch of R8.36a (the offline lane-probe fix, its tests, the harvest separation, the guard line, the ADR and the GATE-G49 readout drafted PENDING) | pre-authorization | "Fix it and run a new window (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T01:39:06Z) | scoped authorization — item id: R8.36a only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, USD 0, no gcloud, hf or ollama call, no project act; network limited to git, gh and its own branch push and PR; stops at any blocking failure, guard FAIL or red CI and before GATE-G49; never merged by an agent; guard PASS route DISPATCH — R8.36a before dispatch; expires: R8.36a landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-22T05:08:25Z | GATE-G49 items | Items 1 to 9 of contract 393b | decision | "Authorize as written (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:25Z); "Accept (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:25Z); "Fresh project hh-dx1-3e17de (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:25Z); "Accept all three (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:25Z) | **decision** — the section 1 authorization as written (model ≤ 14.00 USD proxy root cap less R8.36's metered 0.00, compute ≤ 5.18 USD with the 12 h dead-man, reserve 5.00 USD not pre-authorized, GAP-DX1 total ≤ 25.00 USD across both windows); quote pq-fd4bb9071ee3c815 and pre-registration 58302b90 re-used unchanged; the R8.36a fix, probe plan and stop rules; DF-R8.36-2 (second leg) and DF-R8.36a-1 routed to R8.36b; fresh project hh-dx1-3e17de; credentials and balance as re-read (readout section 13); DS-2 covers the second window's sealed harvest after HUMAN-H34; posts stay deferred | decision |
+| 2026-12-22T05:08:45Z | GATE-G49 | GAP-DX1 second window: authorize it inside GATE-G46's remaining envelope, in a fresh project hh-dx1-3e17de | decision | "I sign GATE-G49 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:45Z) | **PASSED** — R8.36b may be fleshed and dispatched under this authorization, nothing beyond its lines; agent-drafted blocks f622193c3c02, c7dd9045df36, d40d64064dca confirmed; GATE-G46's signature does not substitute | decision |
 
 ## RETURN PASS
 
@@ -2180,3 +2182,4 @@ updatedAt:       2026-12-22T04:12:37Z
 - 2026-12-22T02:07:27Z · **Second-window insert recorded; R8.36a pre-authorized and dispatched.** nextTicket R8.36a · chainTip → claude/harnessharness-r8.36a.
 
 - 2026-12-22T04:12:37Z — R8.36a done — claude/harnessharness-r8.36a · PR #505 (carries c5efa986 and the insert c9c2f853, 30eeee23, 75636025) · base 75636025 · content 9a13afad, 655f6ca3, 4e0babd2 · GAP-DX1 lane-probe fix, offline, USD 0: one 250,000 µ$ probe slice for grant and record (the proxy reserved 65,873 µ$ against W4's 50,000); the authorization from the window's record with prior windows; the scripted socket repair; a per-window harvest key with a WINDOW_ID binding; the GATE-G49 sibling leg; GATE-G49 in SPEND_GATES; GATE-G49 readout drafted PENDING; fixture battery repaired (11 pre-existing failures) · **Verify:** the lane-probe test fails at c5efa986 and passes; check-gce-backend 136/0; check-gap-dx1 ok; run-fixtures 111/0; mutants M1-M8 caught (M5 after a sharpened leg); CI cargo test 4,962 and 4,956 passed, 0 failed · **Deferrals:** DF-R8.36a-1 opened (owner R8.36b); DF-R8.36-2 progress, OPEN · **Deviations:** the gated harvest legs use a stand-in (ADR-0362), R8.36's bytes are held by check-gap-dx1; the readout's template signature placeholder removed at close (guard signature-reuse; range history clean, --staged flags those 6 lines) · chainTip unchanged (coordinator) · next → GATE-G49 · ci: pass #505@4e0babd · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-22T05:09:42Z · **GATE-G49 PASSED** (operator 2026-12-22T05:08:45Z): second GAP-DX1 window authorized inside GATE-G46's remaining envelope (model ≤ 14.00, compute ≤ 5.18, reserve 5.00 not pre-authorized; total ≤ 25.00 across both windows) in a fresh project hh-dx1-3e17de; R8.36's posted bill 0.001077 USD (partial). lastCompleted GATE-G49 · nextTicket R8.36b (skeleton; flesh before dispatch).

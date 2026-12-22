@@ -5,7 +5,7 @@
   never edits or deletes anything above it. An agent never signs, ticks or pre-answers this readout.
 -->
 # GATE-G49 readout — authorize, or decline, a second GAP-DX1 window inside GATE-G46's remaining envelope
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -164,6 +164,13 @@ The operator has deferred the posts (GATE DECISIONS 2026-12-21T17:56:44Z, "defer
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
 
+Operator decision (verbatim, received 2026-12-22T05:08:45Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G49 as PASSED (Recommended)" — verbatim_sha256 `a257d10d33ae95f44ee9373325553dc2bcdd3d58da34d6ccabb4fcee9d662da9`
+Item answers (verbatim, received 2026-12-22T05:08:25Z, same channel): items 1 and 2 "Authorize as written (Recommended)" (the section 1 text as presented: "Operator authorizes, verbatim: a second GAP-DX1 window, model ≤ $14.00 (proxy root cap, less R8.36's metered $0.00), compute ≤ $5.18 (quote ceiling $5.05, 12 h dead-man), reserve $5.00 not pre-authorized; GAP-DX1 total ≤ $25.00 across both windows"); items 3 to 5 "Accept (Recommended)" (quote and pre-registration re-used; the R8.36a fix, probe plan and stop rules; DF-R8.36-2's second leg and DF-R8.36a-1 routed to R8.36b); item 6 "Fresh project hh-dx1-3e17de (Recommended)"; items 7 to 9 "Accept all three (Recommended)" (credentials and balance as re-read in section 13; DS-2 covers this window's sealed harvest after HUMAN-H34; posts stay deferred, with the REQ-LE-017 terms re-read owed after 2026-12-25T21:29:30Z).
+Main at signing: `7043449d07a3c60142b2347a4505dc998f38a3fb`
+GATE DECISIONS row: 2026-12-22T05:08:45Z — GATE-G49 (item row: 2026-12-22T05:08:25Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-22T05:08:45Z): "I sign GATE-G49 as PASSED (Recommended)" — covers sha256:f622193c3c02, sha256:c7dd9045df36, sha256:d40d64064dca — verbatim_sha256 `a257d10d33ae95f44ee9373325553dc2bcdd3d58da34d6ccabb4fcee9d662da9`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
+
 <!-- agent-drafted:begin sha256=c7dd9045df36e16e883efd802ebfac5b10a9230255b530db430d1709b4d3a942 -->
 ## 12 · Addendum after R8.36a's independent review (2026-12-22T03:14:08Z)
 
@@ -184,4 +191,14 @@ Section 2's billing read and section 8's re-read, made when this gate was presen
 - **R8.36's project.** `DELETE_REQUESTED`, billing unlinked (`billingEnabled: False`).
 - **Credentials.** `OLLAMA_API_KEY` provided: yes; `HF_WRITE_TOKEN` provided: yes; `gcloud_auth` provided: yes (an access token minted).
 - **Ollama.** The usage dashboard reads 0.00 USD spent this month and 0 requests since 2026-12-01, so no model spend has drawn the balance the operator reported at HUMAN-H26 (22.88 USD). The dashboard does not show the balance itself; the operator confirms it at this gate. Auto-reload is on (section 8).
+<!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=aeb109f8d2e04b32c7f3ce2c8e97e0c93ab3f3e2e043b4b171ac1d5e7d5204ef -->
+## 14 · The project act (coordinator, after the operator's item 6 answer, 2026-12-22T05:13:04Z)
+
+Item 6 was answered "Fresh project hh-dx1-3e17de (Recommended)" at 2026-12-22T05:08:25Z and the gate signed at 05:08:45Z; the act followed both.
+
+- **Project `hh-dx1-3e17de`.** Created in the organization's `shared` folder (the folder holding `elabs-tools`), labels `program=harnessharness`, `purpose=gap-dx1`; `ACTIVE`; billing linked: provided: yes (`billingEnabled: True`; no account id recorded). 0 instances; the compute API is not enabled yet (the recipe enables it at provisioning). USD 0.
+- **Budget alert.** The 25 USD alert set at HUMAN-H26, last scoped to the deleted `hh-dx1-5e7a09`, is re-scoped to `hh-dx1-3e17de` only and renamed "hh-dx1 GAP-DX1 window 2 — 25 USD (GATE-G49)". Read back: 25 USD, thresholds 50 / 90 / 100 % of current spend, default billing recipients. It notifies; it does not stop spend. The organization-wide `elabs-portfolio` alert also covers the project.
+- **Not used.** `hh-dx1-5e7a09` stays `DELETE_REQUESTED` and is not restored.
 <!-- agent-drafted:end -->
