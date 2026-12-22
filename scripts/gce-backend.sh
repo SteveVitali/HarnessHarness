@@ -395,7 +395,7 @@ cmd_provision() {
   # --metadata-from-file=KEY=LOCAL_FILE_PATH,[KEY=LOCAL_FILE_PATH,…].
   gdo compute instances create "$INSTANCE" \
     --project "$PROJECT" --zone "$ZONE" \
-    --machine-type "$MACHINE" \
+    --machine-type "$MACHINE" --network "$NETWORK" \
     --provisioning-model STANDARD \
     --image-project "$IMG_PROJECT" --image "$IMG_NAME" \
     --boot-disk-type pd-balanced --boot-disk-size "${DISK_GIB}GB" \
@@ -512,6 +512,11 @@ import json, sys
 d = json.load(open(sys.argv[1]))
 if d.get("service_accounts"):
     print("Unsupported{backend.service_account}", file=sys.stderr)
+    sys.exit(4)
+# R8.36: the instance sits on the declared network only — without --network
+# gcloud attaches `default`, whose default-allow-ssh admits 0.0.0.0/0.
+if d.get("networks") != ["hh-net"]:
+    print(f"Unsupported{{backend.network:{d.get('networks')}}}", file=sys.stderr)
     sys.exit(4)
 want = int(float(sys.argv[2]) * 3600)
 if d["max_run_seconds"] != want:

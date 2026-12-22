@@ -284,8 +284,10 @@ def repo_member(p, repo):
     """Resolve a committed record's path member: verbatim when it
     exists, else as the repo-relative member it denotes — a record
     minted with the dev checkout root (`/…/MetaHarness-…/docs/…`)
-    still validates in a clean checkout. Only an existing repo member
-    substitutes; an unresolvable path keeps its verbatim failure."""
+    still validates in a clean checkout, and a receipt staged outside the
+    repository resolves by name in `docs/build/reports/compute/`. Only an
+    existing repo member substitutes; an unresolvable path keeps its
+    verbatim failure."""
     if not p or os.path.exists(p):
         return p
     for anchor in ("docs/", "scripts/"):
@@ -294,6 +296,11 @@ def repo_member(p, repo):
             cand = os.path.join(repo, p[i + 1:])
             if os.path.exists(cand):
                 return cand
+    # A receipt written to an out-of-repo reports stage (R8.36: written and
+    # leak-scanned there before the copy) resolves by name in the compute dir.
+    cand = os.path.join(repo, "docs/build/reports/compute", os.path.basename(p))
+    if os.path.basename(p).endswith(".json") and os.path.exists(cand):
+        return cand
     return p
 
 

@@ -5,6 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 Q=docs/build/reports/2026-12-16-gap-dx1-quote.json D=scripts/gce-backend/declarations/gap-dx1.json
 diff <(python3 -I scripts/gce-backend/receipt_lib.py quote $D .) "${Q/quote/compute-quote}"
+# GATE-G46's stamped sibling (R8.36 review, coordinator ruling 2026-12-21): the frozen
+# declaration stays byte-for-byte; the sibling must price the same quote and validate.
+G=scripts/gce-backend/declarations/gap-dx1-g46.json
+if [ -f "$G" ]; then
+  python3 -I scripts/gce-backend/validate_decl.py "$G" >/dev/null
+  diff <(python3 -I scripts/gce-backend/receipt_lib.py quote "$G" .) "${Q/quote/compute-quote}"
+fi
 python3 -I - "$Q" <<'PY'
 import glob, hashlib, json, sys
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
@@ -32,5 +39,18 @@ assert not [i for i in load("scripts/site/config/inputs.json")["inputs"]
             if "gap-dx1" in i["path"] and "quote" in i["path"]]
 for p in glob.glob("docs/build/reports/*gap-dx1-authorization.json"):
     assert sha(quote) in open(p).read(), f"{p} does not pin the quote"
+# The sibling differs from the frozen declaration only in the GATE-G46 stamp, the
+# authorized model line and the runner commit the window stages.
+G = "scripts/gce-backend/declarations/gap-dx1-g46.json"
+if glob.glob(G):
+    frozen, sib = load("scripts/gce-backend/declarations/gap-dx1.json"), load(G)
+    signed = "908268c866e8505ca4b42dd4fe934219735b248c3573e675a6c23cb88036c2f5"
+    assert f"verbatim_sha256 `{signed}`" in open("docs/build/readouts/GATE-G46.md").read()
+    assert sib["authorization"]["verbatim_sha256"] == signed, "sibling: not the GATE-G46 stamp"
+    assert sib["model_line"] == sib["authorization"]["model_line"] == "authorized"
+    for d in (frozen, sib):
+        d["authorization"].pop("verbatim_sha256"); d["authorization"].pop("model_line")
+        d.pop("model_line"); d["runner"].pop("commit")
+    assert frozen == sib, "sibling differs from the frozen declaration beyond the stamp"
 print(f"check-gap-dx1: {len(pins)} pins, the quote and the selection hold")
 PY

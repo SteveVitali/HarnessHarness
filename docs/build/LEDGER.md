@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.36
-lastCompleted:   GATE-G46
+nextTicket: HUMAN-H27
+lastCompleted:   R8.36
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-h26
+chainTip:        claude/harnessharness-r8.36
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-21T17:58:14Z
+updatedAt:       2026-12-21T22:32:09Z
 ```
 
 ## OPEN FINDINGS
@@ -600,6 +600,12 @@ updatedAt:       2026-12-21T17:58:14Z
 | 2026-12-21T17:56:44Z | launch order | Post the launch before or after signing GATE-G46 | decision | "defer post and  ontinue" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:56:44Z) | **decision** — the posts are deferred past GATE-G46; before any post, the coordinator brings corrected texts (X thread, the two write-up passages, answer-notes A1, courtesy note) traced and for re-approval; if posting begins after 2026-12-25T21:29:30Z the REQ-LE-017 terms re-read is owed first | decision |
 | 2026-12-21T17:57:37Z | GATE-G46 items | Items 1 to 7 of contract 391 | decision | "Authorize as written (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Accept as committed (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Approve DS-2 as templated (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z); "Accept (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:37Z) | **decision** — the A3 F15 authorization as written (model ≤ 14.00 USD proxy root cap, compute ≤ 6.00 USD quote ceiling with the 12 h dead-man, reserve 5.00 USD not pre-authorized); the pre-registration 58302b90, the quote 744f17fa, ADR-0498, the probes, stop rules and B-arm posture as committed; DS-2 and DS-2R as templated; the freeze waiver and the HUMAN-H26 accounts accepted; not declined | decision |
 | 2026-12-21T17:57:46Z | GATE-G46 | GAP-DX1 spend: authorize the diagnostic window in hh-dx1-5e7a09 and its archive upload | decision | "I sign GATE-G46 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:46Z) | **PASSED** — R8.36 may be fleshed and dispatched under this authorization, nothing beyond its lines; agent-drafted blocks f0169938da7c, 10bf71f55ef9 confirmed; act DS-2 confirmed | decision |
+| 2026-12-21T19:50:09Z | R8.36 calendar end | The driver needs a calendar-end epoch; neither the pre-registration nor pay-as-you-go billing gives one | decision | "why do we need this? can we just set the end when it’s done" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T19:50:09Z) | **decision** (coordinator reading of the operator words, disclosed to the operator) — the run ends when its 84 trials finish; the calendar end equals the dead-man epoch (instance creation + 43,200 s), so it adds no limit beyond the 12 h dead-man | decision |
+| 2026-12-21T19:50:09Z | DS-2 timing | DS-2 and DS-2b ran before HUMAN-H27 as templated, so arm-B transcripts could publish answer-key content before the integrity review | decision | "After HUMAN-H27 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T19:50:09Z) | **decision** — DS-2 and DS-2b move from R8.36 to R8.37 and run only once HUMAN-H27 is DONE; R8.36 seals the harvest privately; narrower than the signed template, never broader | decision |
+| 2026-12-21T19:50:09Z | DS-2R form | The DS-2R template lacked the env-file prefix and the dataset-acts path and would refuse | confirmation | "Confirm the corrected DS-2R form (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T19:50:09Z) | **confirmation** — DS-2R is `HH_OPERATOR_ENV_FILE=<operator env file> bash scripts/hf-upload.sh delete docs/build/reports/dataset-acts/<date>-ds2r-decl.json`; the act-frozen lines for DS-2 and DS-2R are appended to the GATE-G46 readout with the date fixed when R8.37 runs the act | confirmation |
+| 2026-12-21T19:50:09Z | DF-R8.36-1 | A November compute receipt carries a billing-account id | decision | "Record a deferral and redact going forward (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T19:50:09Z) | **decision** — DF-R8.36-1 opened; R8.36 masks `--billing-account` in receipts with a failing-without test; the receipt itself is not edited because the cost record pins its sha256 (5a522b95…), so the id stays in the file and in history (disclosed to the operator) | decision |
+| 2026-12-21T19:59:41Z | R8.36 review | Coordinator rulings on the independent review of the fleshed contract | decision | (coordinator rulings under precedent; no new operator words) | **decision** — stamped sibling declaration `gap-dx1-g46.json` (precedent a1b6c90f; `gap-dx1.json` untouched); run root created right after provisioning so every stop can harvest and tear down; detached driver launch with liveness polling (R7.5); harvest and teardown with the env file set and scanned outside the repo; DS-2 packing tool written by R8.37; a provider bill above 14.00 USD is the disclosed metering gap reported at HUMAN-H28; `gap-dx1-setup.sh` is Stage 0 work tested offline | decision |
+| 2026-12-21T19:59:41Z | R8.36 | sub-agent dispatch of R8.36, the GAP-DX1 window, under GATE-G46 PASSED | pre-authorization | "I sign GATE-G46 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-21T17:57:46Z) | scoped authorization — item id: R8.36 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; spend only inside the GATE-G46 envelope (model ≤ 14.00 USD proxy root cap, compute ≤ 6.00 USD with the 12 h dead-man, reserve 5.00 USD never drawn) in project hh-dx1-5e7a09 only; Stage 0 offline first; no upload (DS-2 is R8.37); stops at any stop rule, guard FAIL, red CI or a step outside the contract and before HUMAN-H27; never merged by an agent; guard PASS route DISPATCH — R8.36 before dispatch; expires: R8.36 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 
 ## RETURN PASS
 
@@ -2158,3 +2164,9 @@ updatedAt:       2026-12-21T17:58:14Z
 - 2026-12-21T17:53:54Z · **HUMAN-H26 correction:** experiment project hh-dx1-5e7a09 (the id R8.35 froze in the declaration), billing linked, 25 USD alert moved onto it; the empty hh-dx1-5e5cee deleted. GATE-G46 section 8 filled from HUMAN-H26.
 
 - 2026-12-21T17:58:14Z · **GATE-G46 PASSED** (operator 2026-12-21T17:57:46Z): GAP-DX1 window authorized at ≤ 25.00 USD (model ≤ 14.00, compute ≤ 6.00, reserve 5.00 not pre-authorized) in hh-dx1-5e7a09; DS-2 confirmed; launch posts deferred past the signature. lastCompleted GATE-G46 · nextTicket R8.36 (skeleton; flesh before dispatch).
+
+- 2026-12-21T18:08:43Z · **R8.36 fleshed** (skeleton → ticket, contract 392, under GATE-G46 PASSED; scoped decompose-spec insert, REQ-LH-043): the envelope verbatim, the run order and stop rules, the operator facts, records and evidence classes; coverage primary_kind for REQ-LH-043 now ticket. Owed before provisioning (contract Stage 0): the declaration ruling (gap-dx1.json unstamped, model_line none, bytes pinned) and the DS-2 act-frozen lines. Offline, USD 0. nextTicket stays R8.36; GATE DECISIONS unchanged.
+
+- 2026-12-21T19:59:41Z · **R8.36 fleshed, reviewed and pre-authorized.** Contract 392 fleshed in place under GATE-G46 PASSED (head 3e89a761), revised after an independent review (verdict revise: four major, four minor, one nit) and the operator rulings of 2026-12-21T19:50:09Z. DS-2 and DS-2b move to R8.37, after HUMAN-H27. R8.36 dispatched as a sub-agent. chainTip → claude/harnessharness-r8.36.
+
+- 2026-12-21T22:32:09Z · **R8.36 closed (DONE, typed early stop).** GAP-DX1 window under GATE-G46 in hh-dx1-5e7a09: Stage 0 green (PR #504, CI 50899369497 at b3dbea43, guard DISPATCH — R8.36); provisioned 22:06:57Z, probes A and B passed with the frozen digests, the lane probe refused_budget (65,873 µ$ reservation over the 50,000 µ$ probe slice), window stopped withheld{infra} for all 84 slots before any subject; model 0 µ$, compute 815,989 µ$ estimate; teardown DELETE_REQUESTED 22:25:17Z, inventory clean; harvest sealed privately; flag list empty; DF-R8.36-2 opened, DF-R8.36-1 DONE going forward, ADR-0501. lastCompleted → R8.36 · next → HUMAN-H27.

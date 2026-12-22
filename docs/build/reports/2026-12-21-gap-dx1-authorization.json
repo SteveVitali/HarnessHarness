@@ -1,0 +1,17 @@
+{
+ "ceiling_micros": 5050420,
+ "comparative_quote": {
+  "path": "docs/build/reports/2026-12-16-gap-dx1-quote.json",
+  "quote_id": "744f17fa2923688f8667da3f16f0fdaf712a97391cab370ec689c2d04f6ca0ca",
+  "sha256": "2253654b4cb41b6cbd1cdbb224e03f8132301e01c21e5a203bb88e4bd07868da"
+ },
+ "gate": "GATE-G46",
+ "model_line": "authorized",
+ "note": "GATE-G46 PASSED (operator verbatim \"I sign GATE-G46 as PASSED (Recommended)\", 2026-12-21T17:57:46Z; item answer \"Authorize as written (Recommended)\", 2026-12-21T17:57:37Z, for: \"Operator authorizes, verbatim: model \u2264 $14.00 (proxy root cap), compute \u2264 $6.00 (quote ceiling, 12 h dead-man), reserve $5.00 not pre-authorized\"): the GAP-DX1 window, 84 trials, arms A (epoch 5) and B (epoch 6), in hh-dx1-5e7a09 only",
+ "quote_id": "pq-fd4bb9071ee3c815",
+ "readout_path": "docs/build/readouts/GATE-G46.md",
+ "recorded_at": "2026-12-21T20:27:26Z",
+ "schema": "hh-fp-authorization/1",
+ "verbatim_sha256": "908268c866e8505ca4b42dd4fe934219735b248c3573e675a6c23cb88036c2f5",
+ "window": "dx1"
+}

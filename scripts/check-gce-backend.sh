@@ -242,7 +242,8 @@ cat > "$STATE/new_instance_describe.json" <<'EOF'
  "lastStopTimestamp":"2026-11-07T20:00:00.000Z",
  "scheduling":{"maxRunDuration":{"seconds":"43200"}},
  "serviceAccounts":[],
- "networkInterfaces":[{"accessConfigs":[{"natIP":"34.0.0.1"}]}]}
+ "networkInterfaces":[{"network":"https://www.googleapis.com/compute/v1/projects/hh-p1-a1b2c3/global/networks/hh-net",
+   "accessConfigs":[{"natIP":"34.0.0.1"}]}]}
 EOF
 printf 'serial-line-1 serial-line-2\n' > "$STATE/serial.txt"
 printf '{"lifecycleState":"ACTIVE"}\n' > "$LIVE/projects_describe.json"
@@ -394,12 +395,28 @@ printf '%s\n' "$MFF_ARG" | tr ',' '\n' | grep -q '^startup-script=' \
   || bad "file-backed metadata keys split or missing: '$MFF_ARG'"
 has '[--metadata] [hh_deadman_minutes=735]' \
   'argv: dead-man minutes under inline --metadata'
+printf '%s' "$CREATE_LN" | grep -qF '[--network] [hh-net]' \
+  && ok "create attaches the declared network (R8.36)" \
+  || bad "create names no network: gcloud would attach default"
 PR="$REPORTS/$(date -u +%F)-p1-w1x-provision.json"
 [ -f "$PR" ] && ok "provision receipt written" || bad "no provision receipt"
 python3 -I scripts/gce-backend/validate_receipt.py "$PR" \
   && ok "provision receipt validates" || bad "provision receipt invalid"
 grep -q '"firewall_rules"' "$PR" \
   && ok "provision receipt lists the rule set" || bad "receipt lacks rule set"
+# DF-R8.36-1 — a billing-account id never enters a receipt: the link
+# call's `--billing-account <id>` and the joined `=<id>` form are masked.
+has "[--billing-account] [$HH_BILLING_ACCOUNT]" 'argv: billing link call carries the account'
+grep -rqF "$HH_BILLING_ACCOUNT" "$REPORTS" \
+  && bad "billing account id in a receipt (DF-R8.36-1)" \
+  || ok "billing account id masked in every receipt"
+: > "$T/bill.jsonl"; : > "$T/bill.out"; : > "$T/bill.err"
+python3 -I scripts/gce-backend/receipt_lib.py command "$T/bill.jsonl" t0 t1 0 \
+  "$T/bill.out" "$T/bill.err" -- beta billing projects link p \
+  "--billing-account=$HH_BILLING_ACCOUNT" --billing-account "$HH_BILLING_ACCOUNT"
+grep -qF "$HH_BILLING_ACCOUNT" "$T/bill.jsonl" \
+  && bad "billing account id in commands[] (DF-R8.36-1)" \
+  || ok "billing account id masked in commands[] (both forms)"
 
 # authorization mismatch (AC-7)
 python3 -c "
@@ -449,6 +466,14 @@ d = json.load(open('$LIVE/instance_describe.json'))
 d['scheduling']['maxRunDuration']['seconds'] = '9999'
 json.dump(d, open('$LIVE/instance_describe.json', 'w'))"
 expect_rc 4 "max_run_duration mismatch" G verify "$DECLS/base.json"
+cp "$STATE/new_instance_describe.json" "$LIVE/instance_describe.json"
+# R8.36 — an instance on the project's `default` network refuses
+python3 -c "
+import json
+d = json.load(open('$LIVE/instance_describe.json'))
+d['networkInterfaces'][0]['network'] = 'projects/p/global/networks/default'
+json.dump(d, open('$LIVE/instance_describe.json', 'w'))"
+expect_rc 4 "instance off the declared network refuses" G verify "$DECLS/base.json"
 cp "$STATE/new_instance_describe.json" "$LIVE/instance_describe.json"
 
 # ── 6 · prepull (AC-11) ──────────────────────────────────────────────────
@@ -833,6 +858,7 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
 # cloud API, container or the driver's main.
 for t in scripts/gce-backend/tests/test_w4_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_driver.py \
+         scripts/gce-backend/tests/test_gap_dx1_setup.py \
          scripts/gce-backend/tests/test_ws1_proxy_session_end.py; do
   if PYTHONDONTWRITEBYTECODE=1 python3 "$t" >"$T/$(basename "$t").log" 2>&1; then
     ok "$(basename "$t") ($(grep -Eo '^Ran [0-9]+ tests' "$T/$(basename "$t").log"))"
