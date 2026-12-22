@@ -875,14 +875,18 @@ json.dump(d, open(sys.argv[2] + "/dx1-other.json", "w"))
 d["authorization"]["verbatim_sha256"] = "7" * 64  # key dx1-dx1: the first window
 json.dump(d, open(sys.argv[2] + "/dx1-first.json", "w"))
 PY
+# R8.36b: the committed GATE-G49 sibling (Stage 0 item 3) is the one re-authorized
+# declaration, and its key is dx1-dx1-gate-g49 (ADR-0502 decision 3); every other
+# committed declaration keeps <phase>-<window>.
 python3 -I - <<'PY' && ok "every committed declaration keeps the harvest key <phase>-<window>" \
   || bad "a committed declaration's harvest key changed"
 import glob, json, subprocess
+own = {"scripts/gce-backend/declarations/gap-dx1-g49.json": "dx1-dx1-gate-g49"}
 for p in glob.glob("scripts/gce-backend/declarations/*.json"):
     d, out = json.load(open(p)), subprocess.run(
         ["python3", "-I", "scripts/gce-backend/receipt_lib.py", "harvestkey", p],
         capture_output=True, text=True, check=True).stdout
-    assert out.splitlines()[0] == f"{d['phase']}-{d['window']}", (p, out)
+    assert out.splitlines()[0] == own.get(p, f"{d['phase']}-{d['window']}"), (p, out)
 PY
 r36sum() { (cd "$1" && { sha256sum MANIFEST.sha256 journald.log serial.log usage.txt 2>/dev/null \
   || shasum -a 256 MANIFEST.sha256 journald.log serial.log usage.txt; }); }
