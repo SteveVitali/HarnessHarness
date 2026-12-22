@@ -12,7 +12,7 @@
 - **base_branch:** current checkout
 - **Depends on:** R8.36a
 - **Blocks:** the scoped insert that fleshes R8.36b
-- **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
+- **Gate status:** PASSED 2026-12-22 (readout `docs/build/readouts/GATE-G49.md`) — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
 - **Readout:** `docs/build/readouts/GATE-G49.md` (drafted `Status: PENDING` by R8.36a, deliverable 4; never pre-signed)
 - **Spend:** none by itself. It authorizes, or declines, a second GAP-DX1 window inside what remains of GATE-G46's envelope: model ≤ 14.00 USD at the proxy root cap, compute ≤ about 5.18 USD (6.00 USD less R8.36's estimate), reserve 5.00 USD not pre-authorized, GAP-DX1 total ≤ 25.00 USD across both windows (spec §7.5)
 
