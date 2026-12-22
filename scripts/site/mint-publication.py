@@ -187,21 +187,13 @@ def post_inputs(root, plan, inputs_path=None):
     return inputs
 
 
-def landing_rels(plan):
-    """The publication paths a batch's landing commit writes."""
-    return {"%s/%s-%s.json" % (publication.PUB_DIR_REL, u,
-                               plan["recorded_at"]) for u in plan["units"]}
-
-
 def prior_records(root, plan, records_now):
     """The records as they stood before this batch: without its own
     landing paths and those of every batch after it in landing order (a
     re-mint after its landing, or a later one, reproduces the bytes)."""
     batches, i = landing_order(root, plan)
-    later = set()
-    for b in batches[i:]:
-        later |= landing_rels(b[1])
-    return [r for r in records_now if r[0] not in later]
+    return publication.records_without(records_now,
+                                       [b[1] for b in batches[i:]])
 
 
 def _check_dataset(root, ds):
