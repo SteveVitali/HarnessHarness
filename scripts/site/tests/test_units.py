@@ -211,18 +211,16 @@ def run_build(*args):
 def leg_overlay(tmp):
     ov = Path(tmp) / "overlay.json"
     spend_rel = "docs/build/reports/spend/2026-11-30-spend-summary.json"
-    # R8.22b (ADR-0481): before the landing commit the overlay previews the
-    # spend input added; once LP1 has declared it (packets.plan_state) the
-    # preview starts from the derived pre-state — the input removed, then
-    # added — so the previewed change is the same either way
-    from hhsite import packets
-    pre = {"remove": ["spend-summary"]} \
-        if packets.plan_state(ROOT) == packets.LANDED else {}
-    ov.write_text(json.dumps(dict({
+    # R8.22b (ADR-0481): the preview starts from the derived pre-state —
+    # the spend input removed, then added — so the previewed change is the
+    # same whatever spend summary the committed config declares. R8.37a
+    # (DF-R8.22b-1): LP1 declared the input at every tree a later commit
+    # can produce, so the pre-LP1 branch (no remove) is retired
+    ov.write_text(json.dumps({
         "schema": "hh-site-inputs-overlay/1",
+        "remove": ["spend-summary"],
         "add": [{"id": "spend-summary", "path": spend_rel,
-                 "phase": "spend", "schema": "hh-spend-summary/1"}]},
-        **pre)))
+                 "phase": "spend", "schema": "hh-spend-summary/1"}]}))
     rc, err = run_build("--inputs-overlay", str(ov), "--out",
                         str(Path(tmp) / "ov-pub"), "--profile", "public")
     expect("overlay", rc == 2 and "--profile public" in err,
