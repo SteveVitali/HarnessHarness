@@ -190,7 +190,8 @@ fn la220_la221_the_fold_recomputes_a_fixture_window() {
     let out = emit
         .args(["results", &inputs().repo, "w", "s", "-", "2026-12-17", "o"])
         .output();
-    assert!(String::from_utf8_lossy(&out.unwrap().stderr).contains("HUMAN-H27"));
+    let said = String::from_utf8_lossy(&out.unwrap().stderr).into_owned();
+    assert!(said.contains("integrity review readout"), "{said}");
     let typed = |stop: &str, rec: Json| {
         let disposition = text(&rec, "disposition").to_string();
         says(&cleared(&with(&strong, stop, rec)), "outcome", &disposition);

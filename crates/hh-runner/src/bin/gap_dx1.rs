@@ -7,15 +7,35 @@
 //! gap_dx1 select  <repo> <instruction-dir>
 //! gap_dx1 quote   <repo>
 //! gap_dx1 prereg  <repo>
-//! gap_dx1 results <repo> <window> <answer-scan> <review|-> <frozen-at|-> <out>
+//! gap_dx1 results <repo> <window> <answer-scan> <readout|-> <frozen-at|-> <out>
 //! gap_dx1 scan    <repo> <run-root> <out>
 //! gap_dx1 prior   <repo> <store-root> <run-id>
+//! gap_dx1 pack    <repo> <run-root> <stage> <prefix> <dataset> <index-out> [roles]
 //! ```
+//!
+//! `results` (R8.37) takes the integrity review from the readout it is
+//! given: its id, `Status: DONE`, the operator Signature and a mass ruling
+//! over the flag list the readout names by sha256, which must be the flag
+//! list given and that list the window's (`review_gate`). The freeze records
+//! the readout's id as its gate.
+//!
+//! `pack` (R8.37, contract 394 note "Packing") packs a harvested run root
+//! for the public archive act: per task cell (`gdx1-<arm>-<task>`) one tar
+//! per role, `native_log` (each attempt's `native-log/` files) and
+//! `egress_log` (each attempt's `security.egress.*` events, one canonical
+//! line each, read through the ledger from a copy of its mediator store),
+//! members `<attempt>/…`. Cells, not attempts, bound the file count under
+//! the dataset host's commit cap (one commit per uploaded file). It writes
+//! `<stage>/<prefix>/<cell>-<role>.tar`, deterministic ustar (mode 0644,
+//! uid, gid and mtime 0), and the `hh-receipt-index/1` naming, per
+//! attempt, the tars that hold it; it prints the staged files as one
+//! canonical line. `roles` (comma-separated, default both) narrows the pack. No `raw_receipts` or `store_segment` member is packed.
 //!
 //! `scan` (R8.36, contract 392 Stage 1 step 13) runs `answer-scan/1` over the
 //! harvested run root: every graded slot's final attempt, both arms, with the
 //! task's solution and test fingerprints. It writes the integrity flag list
-//! HUMAN-H27 reviews. No graded outcome is read or written: the flag list
+//! the integrity review (HUMAN-H27, then HUMAN-H34 for the second window)
+//! reviews. No graded outcome is read or written: the flag list
 //! names slots and signals, never a pass, so it cannot be summarized as rates.
 //!
 //! `prior` (R8.36b, DF-R8.36a-1) folds a retained proxy ledger into the
@@ -120,22 +140,32 @@ fn fold(x: &Inputs, args: &[String]) -> Out {
     let [window, scan, review, frozen_at, out] = args else {
         return Err("results: window, answer-scan, review, frozen-at and out".into());
     };
-    // Only the operator's recorded review freezes a result (REQ-LB-308).
+    // Only the operator's recorded integrity review freezes a result
+    // (REQ-LB-308): the readout given names the gate (R8.37).
     if frozen_at != "-" && review == "-" {
-        return Err("only HUMAN-H27's recorded review freezes a result".into());
+        return Err("only a DONE integrity review readout freezes a result".into());
     }
     let (mut docs, mut pins) = x.docs(FOLD_INPUTS)?;
-    for (name, rel) in [("window", window), ("scan", scan), ("review", review)] {
+    for (name, rel) in [("window", window), ("scan", scan)] {
         if rel != "-" {
             docs = with(&docs, name, x.doc_at(rel)?);
             pins = with(&pins, name, x.pin(rel)?);
         }
     }
+    let mut gate = None;
+    if review != "-" {
+        let sha = |name: &str| text(&pins, &format!("{name}/sha256")).to_string();
+        let flags = at(&docs, "scan").ok_or("a review readout needs the flag list")?;
+        let (id, ruled) = review_gate(&x.read(review)?, flags, &sha("scan"), &sha("window"))?;
+        docs = with(&docs, "review", ruled);
+        pins = with(&pins, "review", x.pin(review)?);
+        gate = Some(id);
+    }
     let prereg = at(&pins, "prereg/sha256").cloned();
     let rec = results(&with(&docs, "prereg_sha256", prereg))?;
     let freeze = match frozen_at.as_str() {
         "-" => obj! { "state": "unfrozen" },
-        when => obj! { "state": "frozen", "frozen_at": when, "gate": "HUMAN-H27" },
+        when => obj! { "state": "frozen", "frozen_at": when, "gate": gate },
     };
     write(x, out, &with(&with(&rec, "pins", pins), "freeze", freeze))
 }
@@ -304,10 +334,183 @@ fn prior(store_root: &str, run_id: &str) -> Out {
     Ok(())
 }
 
+/// Tar members, `(name, bytes)`.
+type Members = Vec<(String, Vec<u8>)>;
+
+/// A deterministic ustar archive of `(name, bytes)` members.
+fn ustar(members: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    for (name, body) in members {
+        if name.len() > 100 {
+            return Err(format!("tar member name over 100 bytes: {name}"));
+        }
+        let mut h = [0u8; 512];
+        let mut put = |at: usize, field: &[u8]| h[at..at + field.len()].copy_from_slice(field);
+        put(0, name.as_bytes());
+        put(100, b"0000644\0");
+        put(108, b"0000000\0");
+        put(116, b"0000000\0");
+        put(124, format!("{:011o}\0", body.len()).as_bytes());
+        put(136, b"00000000000\0");
+        put(148, b"        ");
+        put(156, b"0");
+        put(257, b"ustar\0");
+        put(263, b"00");
+        let sum: u32 = h.iter().map(|b| u32::from(*b)).sum();
+        h[148..156].copy_from_slice(format!("{sum:06o}\0 ").as_bytes());
+        out.extend_from_slice(&h);
+        out.extend_from_slice(body);
+        out.resize(out.len().div_ceil(512) * 512, 0);
+    }
+    out.resize(out.len() + 1024, 0);
+    Ok(out)
+}
+
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let dest = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &dest)?;
+        } else {
+            std::fs::copy(entry.path(), dest)?;
+        }
+    }
+    Ok(())
+}
+
+/// One attempt's members by role: its native log files and its egress events.
+fn attempt_members(root: &Path, scratch: &Path, attempt: &str) -> Result<[Members; 2], String> {
+    let dir = root.join("slots").join(attempt);
+    let mut native: Vec<_> = std::fs::read_dir(dir.join("native-log"))
+        .map_err(|e| format!("{attempt}: native-log: {e}"))?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file())
+        .collect();
+    native.sort();
+    let mut logs = Vec::new();
+    for p in native {
+        let name = p
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let body = std::fs::read(&p).map_err(|e| format!("{attempt}/{name}: {e}"))?;
+        logs.push((format!("{attempt}/native-log/{name}"), body));
+    }
+    // Store::open creates what is absent, so it opens a copy, never the harvest.
+    let copy = scratch.join(attempt);
+    copy_tree(&dir.join("mediator-store"), &copy).map_err(|e| format!("{attempt}: {e}"))?;
+    let store =
+        hharness_ledger::store::Store::open(&copy).map_err(|e| format!("{attempt}: {e}"))?;
+    let events = store
+        .events(&format!("ws1-{attempt}"))
+        .map_err(|e| format!("{attempt}: {e}"))?;
+    let mut egress = String::new();
+    for e in events
+        .iter()
+        .filter(|e| e.class.starts_with("security.egress."))
+    {
+        let row = obj! { "class": e.class.as_str(), "event_id": e.event_id.as_str(), "payload": e.payload.clone() };
+        egress += &(row.to_canonical_string() + "\n");
+    }
+    std::fs::remove_dir_all(&copy).map_err(|e| format!("{attempt}: {e}"))?;
+    Ok([
+        logs,
+        vec![(format!("{attempt}/egress.jsonl"), egress.into_bytes())],
+    ])
+}
+
+fn pack(x: &Inputs, args: &[String]) -> Out {
+    use hharness_runner::receipt_index::{file_entry, validate_index, RECEIPT_INDEX_SCHEMA};
+    let (args, pick) = match args {
+        [head @ .., pick] if args.len() == 6 => (head, pick.as_str()),
+        _ => (args, "native_log,egress_log"),
+    };
+    let [root, stage, prefix, dataset, index_out] = args else {
+        return Err("pack: run-root, stage, prefix, dataset, index-out [roles]".into());
+    };
+    let picked: Vec<&str> = pick.split(',').collect();
+    if let Some(role) = picked
+        .iter()
+        .find(|r| !["native_log", "egress_log"].contains(r))
+    {
+        return Err(format!(
+            "pack: role {role} is not packed (native_log, egress_log)"
+        ));
+    }
+    let (root, stage) = (Path::new(root), Path::new(stage));
+    let body =
+        std::fs::read(root.join("gap-dx1-window.json")).map_err(|e| format!("window: {e}"))?;
+    let window =
+        hharness_wire::json::parse(&String::from_utf8_lossy(&body)).map_err(|e| e.to_string())?;
+    let scratch = stage.join(".pack-scratch");
+    let roles = ["native_log", "egress_log"];
+    let (mut cells, mut order) = (BTreeMap::new(), Vec::new());
+    for a in list(&window, "attempts") {
+        let (attempt, slot) = (text(a, "attempt_id"), text(a, "slot"));
+        let n = attempt
+            .strip_prefix(slot)
+            .and_then(|t| t.strip_prefix("-a"));
+        let n: i64 = n
+            .and_then(|n| n.parse().ok())
+            .ok_or(format!("attempt id: {attempt}"))?;
+        let cell = slot.rsplit_once("-r").map_or(slot, |(c, _)| c);
+        let members = attempt_members(root, &scratch, attempt)?;
+        let by_role: &mut [Members; 2] = cells.entry(cell.to_string()).or_default();
+        for (i, m) in members.into_iter().enumerate() {
+            by_role[i].extend(m);
+        }
+        order.push((slot.to_string(), n, cell.to_string()));
+    }
+    let _ = std::fs::remove_dir_all(&scratch);
+    std::fs::create_dir_all(stage.join(prefix)).map_err(|e| e.to_string())?;
+    let (mut entries, mut staged) = (BTreeMap::new(), Vec::new());
+    for (cell, by_role) in &cells {
+        for (role, members) in roles.iter().zip(by_role) {
+            if !picked.contains(role) {
+                continue;
+            }
+            let path = format!("{prefix}/{cell}-{role}.tar");
+            let tar = ustar(members)?;
+            let src = stage.join(&path);
+            std::fs::write(&src, &tar).map_err(|e| format!("{path}: {e}"))?;
+            let entry = file_entry(role, &path, &tar).map_err(|e| e.to_string())?;
+            let src = src.to_string_lossy().into_owned();
+            staged.push(with(
+                &with(&entry, "src", src),
+                "members",
+                members.len() as i64,
+            ));
+            entries
+                .entry(cell.clone())
+                .or_insert_with(Vec::new)
+                .push(entry);
+        }
+    }
+    let attempts: Vec<Json> = order
+        .iter()
+        .map(|(slot, n, cell)| obj! { "slot_id": slot.as_str(), "attempt": *n, "files": entries[cell].clone() })
+        .collect();
+    let index = obj! {
+        "schema": RECEIPT_INDEX_SCHEMA,
+        "dataset": obj! { "repo": dataset.as_str(), "revision": Json::Null, "visibility": "public" },
+        "attempts": attempts,
+        "scans": obj! { "secret_scan_ref": Json::Null, "contamination_scan_ref": Json::Null },
+    };
+    validate_index(&index).map_err(|e| e.to_string())?;
+    write(x, index_out, &index)?;
+    let summary = obj! { "attempts": order.len() as i64, "files": staged, "window_sha256": sha256_hex(&body) };
+    println!("{}", summary.to_canonical_string());
+    Ok(())
+}
+
 fn run() -> Out {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [cmd, repo, rest @ ..] = &args[..] else {
-        return Err("usage: gap_dx1 select|quote|prereg|results|scan|prior <repo> …".into());
+        return Err("usage: gap_dx1 select|quote|prereg|results|scan|prior|pack <repo> …".into());
     };
     let x = Inputs::load(repo)?;
     match (cmd.as_str(), rest) {
@@ -317,6 +520,7 @@ fn run() -> Out {
         ("results", _) => fold(&x, rest),
         ("scan", [root, out]) => scan(&x, root, out),
         ("prior", [store_root, run_id]) => prior(store_root, run_id),
+        ("pack", _) => pack(&x, rest),
         _ => Err(format!("{cmd}: unknown command or wrong arguments")),
     }
 }
