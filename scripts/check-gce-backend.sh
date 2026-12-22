@@ -851,6 +851,92 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
   python3 -I "$SLIB" fpcheck "$REPO" "$DECLS/w1.json" "$DECLS/wc.json" \
   --export-measured-gib 300
 
+# ── R8.36a: a second GAP-DX1 window's harvest never meets R8.36's ────────
+# (ADR-0502). Every committed declaration keeps the key <phase>-<window>; the
+# GATE-G49 sibling of gap-dx1-g46.json (same quote, here the same project:
+# option b) gets its own. R8.36's committed harvest is copied in as if the
+# reports dir were the repository's, and must keep its bytes throughout.
+DX1="scripts/gce-backend/declarations/gap-dx1-g46.json"
+R36="docs/build/reports/compute/harvest/dx1-dx1"
+python3 -I - "$DX1" "$DECLS" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["authorization"].update(gate="GATE-G49", readout_path="docs/build/readouts/GATE-G49.md",
+                          verbatim_sha256="4" * 64)
+json.dump(d, open(sys.argv[2] + "/dx1-g49.json", "w"))
+d["authorization"].update(gate="GATE-G46", verbatim_sha256="5" * 64)  # key dx1-dx1, another window
+json.dump(d, open(sys.argv[2] + "/dx1-other.json", "w"))
+PY
+python3 -I - <<'PY' && ok "every committed declaration keeps the harvest key <phase>-<window>" \
+  || bad "a committed declaration's harvest key changed"
+import glob, json, subprocess
+for p in glob.glob("scripts/gce-backend/declarations/*.json"):
+    d, out = json.load(open(p)), subprocess.run(
+        ["python3", "-I", "scripts/gce-backend/receipt_lib.py", "harvestkey", p],
+        capture_output=True, text=True, check=True).stdout
+    assert out.splitlines()[0] == f"{d['phase']}-{d['window']}", (p, out)
+PY
+r36sum() { (cd "$1" && { sha256sum MANIFEST.sha256 journald.log serial.log usage.txt 2>/dev/null \
+  || shasum -a 256 MANIFEST.sha256 journald.log serial.log usage.txt; }); }
+r36_kept() { [ "$(r36sum "$REPORTS/harvest/dx1-dx1")" = "$(r36sum "$R36")" ] \
+  && ok "$1: R8.36's harvest bytes unchanged" || bad "$1: R8.36's harvest bytes changed"; }
+dx1_live() {
+  prep_live; mkdir -p "$REPORTS/harvest/dx1-dx1"; cp "$R36"/* "$REPORTS/harvest/dx1-dx1/"
+  python3 - "$REPORTS" <<'PY'
+import json, sys
+json.dump({"schema": "hh-compute-receipt/1", "kind": "provision", "phase": "dx1", "window": "dx1",
+           "ticket": "GATE-G46", "resources": {"creation_timestamp": "2026-11-07T10:00:00.000Z"}},
+          open(sys.argv[1] + "/2026-11-07-dx1-dx1-provision.json", "w"))
+PY
+}
+sshf 'cat /var/lib/hh/runs/last-run-root-dx1 2>/dev/null' '/var/lib/hh/runs/run-root-dx1'
+sshf "hh-runner drain --window 'dx1' --inconclusive teardown" ''
+sshf "${HREMOTE//run-root-w1x/run-root-dx1}" "$(cd "$STATE/scp_src" && { sha256sum hh-manifest.sha256 hh-harvest.tar.gz 2>/dev/null || shasum -a 256 hh-manifest.sha256 hh-harvest.tar.gz; })"
+dx1_live
+expect_rc 2 "a harvest into a directory holding R8.36's refuses" G harvest "$DX1"
+r36_kept "refused harvest"
+dx1_live; : > "$LOG"
+G harvest "$DECLS/dx1-g49.json" >/dev/null && G teardown "$DECLS/dx1-g49.json" >/dev/null \
+  && [ -s "$REPORTS/harvest/dx1-dx1-gate-g49/MANIFEST.sha256" ] \
+  && grep -q '"gate":"GATE-G49"' "$REPORTS/harvest/dx1-dx1-gate-g49/WINDOW_ID" \
+  && ok "the second window's harvest and teardown land in dx1-dx1-gate-g49" \
+  || bad "second window harvest/teardown"
+r36_kept "second harvest and teardown"
+: > "$LOG"
+G harvest "$DECLS/dx1-g49.json" >/dev/null && lacks 'compute scp' \
+  "re-entry with no instance re-verifies the window's own bound harvest"
+# Another window's complete, self-consistent harvest under the same key: the
+# re-entry shortcut must not take it as this window's.
+O="$REPORTS/harvest/dx1-dx1"; rm -f "$O"/*
+cp "$STATE/scp_src/hh-manifest.sha256" "$O/MANIFEST.sha256"
+cp "$STATE/scp_src/hh-harvest.tar.gz" "$O/run-root.tar.gz"
+printf 'j\n' > "$O/journald.log"; printf 's\n' > "$O/serial.log"
+python3 -I scripts/gce-backend/receipt_lib.py harvestkey "$DX1" | sed -n 2p > "$O/WINDOW_ID"
+G harvest "$DX1" >/dev/null || bad "a window's own bound harvest re-verifies at re-entry"
+OUT2="$(G teardown "$DECLS/dx1-other.json" 2>&1)" && RC2=0 || RC2=$?
+[ "$RC2" = 2 ] && grep -q 'Refused{teardown.harvest_required}' <<< "$OUT2" \
+  && ok "teardown re-entry refuses another window's manifest" \
+  || bad "teardown re-entry took another window's manifest (rc=$RC2)"
+# check-gap-dx1.sh's GATE-G49 sibling leg over stand-ins (R8.36b's Stage 0 writes the real one).
+S49="$T/g49"; mkdir -p "$S49"
+python3 -I - "$S49" <<'PY'
+import json, sys
+d, s = json.load(open("scripts/gce-backend/declarations/gap-dx1.json")), sys.argv[1]
+d["authorization"].update(gate="GATE-G49", readout_path=s + "/GATE-G49.md", verbatim_sha256="6" * 64,
+                          model_line="authorized")
+d.update(model_line="authorized", project_id="hh-dx1-0a1b2c")
+d["runner"]["commit"] = "b" * 40
+json.dump(d, open(s + "/ok.json", "w"))
+json.dump(dict(d, last_model_call_utc="2026-12-22T03:00:00Z"), open(s + "/wide.json", "w"))
+open(s + "/GATE-G49.md", "w").write("Status: PASSED\n## Signature\nverbatim_sha256 `" + "6" * 64 + "`\n")
+PY
+g49() { HH_GAP_DX1_G49_DECL="$S49/$1" HH_GAP_DX1_G49_READOUT="$S49/GATE-G49.md" bash scripts/check-gap-dx1.sh; }
+g49 ok.json >/dev/null 2>&1 && ok "check-gap-dx1: a GATE-G49 sibling stamped as planned passes" \
+  || bad "check-gap-dx1: the planned GATE-G49 sibling"
+expect_rc 1 "check-gap-dx1: a GATE-G49 sibling changed beyond its stamp refuses" g49 wide.json
+sed -i.bak 's/^Status: PASSED/Status: PENDING/' "$S49/GATE-G49.md"
+expect_rc 1 "check-gap-dx1: a sibling of an unpassed GATE-G49 refuses" g49 ok.json
+
 # ── R6.52: the W4 driver + session-shim offline batteries ───────────────
 # test_w4_driver.py drives the driver's Scheduler/probe through the real
 # `fp_continuation` adapter binary (built by the workspace Build step; an
@@ -859,6 +945,7 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
 for t in scripts/gce-backend/tests/test_w4_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_setup.py \
+         scripts/gce-backend/tests/test_gap_dx1_lane_probe.py \
          scripts/gce-backend/tests/test_ws1_proxy_session_end.py; do
   if PYTHONDONTWRITEBYTECODE=1 python3 "$t" >"$T/$(basename "$t").log" 2>&1; then
     ok "$(basename "$t") ($(grep -Eo '^Ran [0-9]+ tests' "$T/$(basename "$t").log"))"

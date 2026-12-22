@@ -214,6 +214,23 @@ class GapDx1(unittest.TestCase):
         self.assertEqual(rec["prereg_sha256"], hashlib.sha256(
             json.dumps({"design": DESIGN}).encode()).hexdigest())
 
+    def test_the_probe_grant_and_its_record_carry_one_slice(self):
+        """R8.36a (DF-R8.36-2): the GAP-DX1 value, never W4's, on both."""
+        with tempfile.TemporaryDirectory() as d:
+            rc, rec, _log = drive(d)
+            with open(f"{d}/out/proxy-session.json") as f:
+                grant = json.load(f)["grants"]["w4-lane-probe"]["slice_micros"]
+        self.assertEqual((rc, grant, rec["lane_probe"]["slot"]["slice_micros"]),
+                         (0, D.PROBE_SLICE_MICROS, D.PROBE_SLICE_MICROS))
+        self.assertNotEqual(D.PROBE_SLICE_MICROS, D.W4.PROBE_SLICE_MICROS)
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(D, "probe_record_slice", lambda q: q):
+            rc, rec, log = drive(d)
+        self.assertEqual((rc, rec["lane_probe"]["disposition"], rec["stop"]),
+                         (3, "failed{probe_slice_mismatch}",
+                          {"cause": "probe", "disposition": "withheld{infra}"}))
+        self.assertNotIn("arm-run", " ".join(log))
+
     def test_a_slot_grant_and_its_receipts_go_through_the_open_session(self):
         with tempfile.TemporaryDirectory() as d:
             for name, text in (("proxy", SHIM.FAKE), ("json", "{}")):

@@ -19,6 +19,7 @@
 import hashlib
 import json
 import os
+import re
 import sys
 from fractions import Fraction
 
@@ -450,6 +451,29 @@ def cmd_images(argv):
         print("\t".join((im["task"], im["ref"], im["digest"])))
 
 
+def window_ids(decl):
+    """(harvest key, window identity) of a declaration (R8.36a, ADR-0502).
+    The key is `<phase>-<window>`; a declaration a later gate re-authorizes
+    under the quote of its ticket's gate (a second window of one quote) adds
+    `-<that gate>`, so its harvest, committed copy and mirror never meet the
+    first window's. The identity binds a harvest to its window."""
+    a = decl.get("authorization") or {}
+    key = f"{decl['phase']}-{decl['window']}"
+    gate, ticket = a.get("gate", ""), decl.get("ticket", "")
+    if gate != ticket and all(re.fullmatch(r"GATE-G\d+", g) for g in (gate, ticket)):
+        key += "-" + gate.lower()
+    ident = {"schema": "hh-harvest-window/1", "project_id": decl["project_id"],
+             "phase": decl["phase"], "window": decl["window"], "gate": gate,
+             "verbatim_sha256": a.get("verbatim_sha256", "")}
+    return key, canon(ident)
+
+
+def cmd_harvestkey(argv):
+    # harvestkey <decl> — the harvest key, then the window identity line
+    with open(argv[2], "r", encoding="utf-8") as f:
+        print("\n".join(window_ids(json.load(f))))
+
+
 OPS = {
     "command": cmd_append,
     "build": cmd_build,
@@ -462,6 +486,7 @@ OPS = {
     "fwrule": cmd_fwrule,
     "pkgs": cmd_pkgs,
     "images": cmd_images,
+    "harvestkey": cmd_harvestkey,
 }
 
 

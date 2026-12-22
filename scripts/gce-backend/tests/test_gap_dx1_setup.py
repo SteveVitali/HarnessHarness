@@ -16,6 +16,14 @@ COPIED = [PREREG, "crates/hh-runner/tests/fixtures/r6_22/mini-swe-agent.json",
           "docs/build/reports/2026-12-16-gap-dx1-egress-allowlist-freeze-epoch-6.json",
           "scripts/gce-backend/gap-dx1-setup.sh", "rust-toolchain.toml"]
 T0 = 1797000000
+# A second window's authorization record (R8.36a): the gate, the words and the
+# R8.36 window's harvested consumption as a prior window (REQ-XH-120).
+AUTH = "docs/build/reports/fixture-gap-dx1-authorization.json"
+PRIOR = {"window_id": "gap-dx1-main", "consumed_micros": 0, "orphan_calls": 0,
+         "orphan_bounded_hi_micros": 0, "harvested": True, "verified": True}
+AUTH_DOC = {"schema": "hh-fp-authorization/1", "gate": "GATE-G49", "window": "dx1",
+            "model_authorization": {"verbatim": "fixture words", "authorized_micros": 14000000,
+                                    "prior_windows": [PRIOR]}}
 sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
 
 
@@ -53,7 +61,8 @@ class Setup(unittest.TestCase):
         os.makedirs(f"{self.pre}/var/lib/hh/runs/run-root-dx1")
         self.bin = os.path.join(self.d, "bin")
         os.makedirs(self.bin)
-        for n in ("apt-get", "curl", "git", "cargo", "rustup", "podman"):
+        for n in ("apt-get", "curl", "git", "cargo", "rustup", "podman",
+                  "getent", "id", "usermod", "systemctl", "chgrp", "stat"):
             os.symlink(FAKES, f"{self.bin}/{n}")
         arts = []
         for n in ["mini-swe-agent"] + [f"mini-swe-agent-{t}" for t in CARRIED]:
@@ -72,6 +81,7 @@ class Setup(unittest.TestCase):
         self.write(SEL, {"source": "o/tb@c0ffee: tasks/<task>/instruction.md",
                          "tasks": [{"task": t, "instruction_sha256": sha(f"do {t}\n".encode())}
                                    for t in DESIGN["e_tasks"]]})
+        self.write(AUTH, AUTH_DOC)
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -80,14 +90,14 @@ class Setup(unittest.TestCase):
         os.makedirs(os.path.dirname(f"{self.src}/{path}"), exist_ok=True)
         put(f"{self.src}/{path}", json.dumps(doc))
 
-    def run_setup(self, credit=22880000, **switches):
+    def run_setup(self, credit=22880000, args=None, **switches):
         for k, v in switches.items():
             put(f"{self.st}/{k}", v)
         env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"],
                    FAKE_STATE=self.st, FAKE_TASKS=" ".join(TASKS), HH_DX1_PREFIX=self.pre,
                    CARGO_TARGET_DIR=os.path.join(self.d, "target"))
-        p = subprocess.run(["bash", f"{self.src}/scripts/gce-backend/gap-dx1-setup.sh",
-                            "--t0", str(T0), "--credit-micros", str(credit)],
+        args = args or ["--t0", str(T0), "--credit-micros", str(credit), "--authorization", AUTH]
+        p = subprocess.run(["bash", f"{self.src}/scripts/gce-backend/gap-dx1-setup.sh", *args],
                            capture_output=True, text=True, env=env)
         self.log = ""
         if os.path.exists(f"{self.st}/log"):
@@ -109,7 +119,8 @@ class Setup(unittest.TestCase):
         self.assertEqual(self.staged("lane.json")["upstream_concurrency"], DESIGN["upstream_bound"])
         auth = self.staged("auth.json")
         self.assertEqual((auth["authorized_micros"], auth["available_credit_micros"], auth["m_ppm"],
-                          auth["gate_record_ref"]), (14000000, 22880000, 0, "GATE-G46"))
+                          auth["gate_record_ref"], auth["verbatim"], auth["prior_windows"]),
+                         (14000000, 22880000, 0, "GATE-G49", "fixture words", [PRIOR]))
         layers = self.staged("layers.json")["mini-swe-agent"]
         self.assertEqual(sorted(layers), sorted(TASKS))
         for t in CARRIED:
@@ -152,6 +163,36 @@ class Setup(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn("Refused{setup.root_cap:13999999}", p.stderr)
         self.assertEqual(self.log, "")
+
+    def test_the_authorization_comes_from_the_windows_record(self):
+        """R8.36a: GATE-G46's record names no model authorization, so it cannot
+        stage a second window; an unharvested prior window refuses too."""
+        for doc, why in ((json.loads(read(f"{REPO}/docs/build/reports/2026-12-21-gap-dx1-authorization.json")),
+                          "Refused{setup.authorization:KeyError}"),
+                         ({**AUTH_DOC, "model_authorization": {**AUTH_DOC["model_authorization"],
+                           "prior_windows": [dict(PRIOR, harvested=False)]}},
+                          "Refused{setup.authorization.prior_window_unharvested}")):
+            self.write(AUTH, doc)
+            p = self.run_setup()
+            self.assertEqual((p.returncode, self.log), (2, ""))
+            self.assertIn(why, p.stderr)
+
+    def test_the_run_root_step_repairs_the_socket_group(self):
+        """R8.36a (the R6.32b anomaly, R8.36 step 3a): run root and marker,
+        then the ssh user in `hh`, a socket restart and `chgrp hh`, checked."""
+        rr = f"{self.pre}/var/lib/hh/runs/run-root-dx1"
+        os.rmdir(rr)
+        p = self.run_setup(args=["--run-root", "dxuser"])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(os.path.isfile(f"{rr}/provisioned.utc"))
+        self.assertEqual(json.loads(read(f"{rr}/wiring/socket.json")), {
+            "before": "660:root:root", "after": "660:root:hh", "ping": "OK", "user_in_hh_before": "no"})
+        self.assertIn("usermod -aG hh dxuser\nsystemctl restart podman.socket\nchgrp hh ", self.log)
+        os.remove(f"{self.st}/sock_group")
+        p = self.run_setup(args=["--run-root", "dxuser"], chgrp_noop="1")
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("podman socket 660:root:root, ping OK", p.stderr)
+        self.assertIn("Refused{setup.ssh_user}", self.run_setup(args=["--run-root", "root"]).stderr)
 
     def test_a_changed_pre_registration_refuses(self):
         with open(f"{self.src}/{PREREG}", "a") as f:

@@ -26,6 +26,12 @@ MAX_RETRIES_PER_SLOT = 2
 INFRA_MIN_ATTEMPTS = 10
 CLOSE_RESERVE_S = 900  # settling the last slots and closing the session
 GRANT_WAIT_S = 900     # the proxy answers between calls; one may run 300 s
+# The lane probe's slot slice (R8.36a, DF-R8.36-2; ADR-0502), one value for the
+# session grant and the hh-lane-probe/1 record (the R6.52 rule, bbf71808). The
+# proxy reserves a call's worst case over the lane (output bound = the model
+# cap): 65,873 µ$ for the probe body, 95,844 µ$ at the declared body bound.
+# 250,000 µ$ is the P4-C and P4-X probe slice; W4 keeps its own 50,000 µ$.
+PROBE_SLICE_MICROS = 250_000
 
 class SessionLost(BaseException):
     """The proxy session stopped answering: it ends the window, never a slot."""
@@ -184,6 +190,20 @@ def w1(a, *args):
     if p.returncode != 0:
         raise RuntimeError(p.stderr.strip()[-300:])
     return json.loads(p.stdout)
+
+def probe_record_slice(q):
+    """The adapter request with the GAP-DX1 probe slice on its slot.
+    W4.run_lane_probe writes W4's constant there; W4's module is unchanged."""
+    if q.get("op") == "lane_probe_record":
+        q = dict(q, slot=dict(q["slot"], slice_micros=PROBE_SLICE_MICROS))
+    return q
+
+def probe_slice_holds(rec, sess):
+    """The record's slice is the slice the session granted, and both are
+    PROBE_SLICE_MICROS."""
+    grant = ((sess.get("grants") or {}).get(W4.PROBE_SLOT_ID) or {}).get("slice_micros")
+    return grant == PROBE_SLICE_MICROS and (rec.get("slot") or {}).get(
+        "slice_micros", grant) == grant
 
 def run_probes(a):
     """Both arms' probes, B first; `(records, None)` or the typed stop."""
@@ -361,7 +381,7 @@ def main():
     a.model_upstream = int(a.listen.rsplit(":", 1)[1])
     a.grant_dir = os.path.join(a.out, "grants")
     os.makedirs(a.grant_dir, mode=0o700)
-    adapter = lambda q: W4.call_adapter(a.fp_continuation_bin, q)  # noqa: E731
+    adapter = lambda q: W4.call_adapter(a.fp_continuation_bin, probe_record_slice(q))  # noqa: E731
     pricing = W4.load_probe_pricing(a.pricing, a.model)
     lane_plan = W4.lane_probe_plan(adapter, pricing, a.effort)
     window = {"schema": "hh-gap-dx-window/1", "run_id": a.run_id, "seed": a.seed,
@@ -380,15 +400,18 @@ def main():
                 "--store-root", a.store_root, "--run-id", a.run_id,
                 "--listen", a.listen, "--lane-file", a.lane_file,
                 "--authorization-file", a.authorization_file, "--mode", "live",
-                "--slots", f"{W4.PROBE_SLOT_ID}:{W4.PROBE_SLICE_MICROS}:{a.effort}",
+                "--slots", f"{W4.PROBE_SLOT_ID}:{PROBE_SLICE_MICROS}:{a.effort}",
                 "--grant-dir", a.grant_dir, "--session-out", sess_file,
                 "--sentinel", sentinel, "--poll-seconds", "1",
                 "--max-wait-seconds", "86400"], stdout=subprocess.DEVNULL)
             while not os.path.exists(sess_file) and shim.poll() is None:
                 time.sleep(0.5)
             time.sleep(1)  # the shim writes the file in one call, after its grants
+            sess = W4.read_json(sess_file)
             window["lane_probe"], ok = W4.run_lane_probe(
-                a, W4.read_json(sess_file), a.out, adapter, pricing, lane_plan)
+                a, sess, a.out, adapter, pricing, lane_plan)
+            if ok and not probe_slice_holds(window["lane_probe"], sess):
+                window["lane_probe"]["disposition"], ok = "failed{probe_slice_mismatch}", False
             bad = None if ok else "withheld{infra}"
         if bad:
             win.stop = ("probe", bad)

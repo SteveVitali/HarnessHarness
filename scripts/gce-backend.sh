@@ -670,7 +670,12 @@ harvest_manifest_nonempty() {
 }
 
 harvest_impl() { # returns rc; fills $HARV_DIR; records gdo/vm calls
-  HARV_DIR="$REPORTS/harvest/${PHASE}-${WINDOW}"
+  # R8.36a: the directory is the declaration's harvest key, and WINDOW_ID
+  # binds what is in it to one window (project, gate, signature).
+  local ids wid
+  ids="$(python3 -I "$LIB" harvestkey "$DECL")" || return 1
+  HARV_DIR="$REPORTS/harvest/$(printf '%s\n' "$ids" | sed -n 1p)"
+  wid="$(printf '%s\n' "$ids" | sed -n 2p)"
   mkdir -p "$HARV_DIR"
   # DF-R7.3-4(a) — the run-root dir is the driver's recorded --out,
   # which can diverge from `run-root-$WINDOW` (X1: window p4x1 drove
@@ -693,6 +698,7 @@ harvest_impl() { # returns rc; fills $HARV_DIR; records gdo/vm calls
     --format json | python3 -c \
     'import json,sys;print(len(json.load(sys.stdin)))' 2>/dev/null || echo X)"
   if [ "$nin" = "0" ] \
+     && [ "$(cat "$HARV_DIR/WINDOW_ID" 2>/dev/null)" = "$wid" ] \
      && [ -f "$HARV_DIR/MANIFEST.sha256" ] \
      && [ -f "$HARV_DIR/run-root.tar.gz" ] \
      && [ -f "$HARV_DIR/journald.log" ] \
@@ -711,6 +717,14 @@ harvest_impl() { # returns rc; fills $HARV_DIR; records gdo/vm calls
     fi
     return 0
   fi
+  # Another window's harvest (or an unbound one) in this directory is never
+  # overwritten or re-verified as this window's.
+  if { [ -e "$HARV_DIR/MANIFEST.sha256" ] || [ -e "$HARV_DIR/run-root.tar.gz" ]; } \
+     && [ "$(cat "$HARV_DIR/WINDOW_ID" 2>/dev/null)" != "$wid" ]; then
+    fail "$HARV_DIR holds another window's harvest"
+    return 1
+  fi
+  printf '%s\n' "$wid" > "$HARV_DIR/WINDOW_ID"
   # 2a: remote sha256 manifest + tar over the run root
   # run-roots carry root-owned evidence (0600 slot tokens, container-
   # bind native-log dirs) — the manifest+tar step must read as root or

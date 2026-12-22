@@ -2,7 +2,9 @@
 """Every tool gap-dx1-setup.sh calls, by the name it is linked to. State lives in
 $FAKE_STATE: `log` (one line per call), `loaded` (image ids podman holds), and
 switches the test sets: `bad_iid` (a loaded OCI image reports another id),
-`probe_fail` (the harness probe fails on that image). No network, no podman."""
+`probe_fail` (the harness probe fails on that image), `chgrp_noop` (the socket
+keeps its group). The run-root step's tools keep the socket group in `sock_group`
+and the ssh user's membership in `in_hh`. No network, no podman."""
 import hashlib, io, json, os, sys, tarfile
 S = os.environ["FAKE_STATE"]
 name, args = os.path.basename(sys.argv[0]), sys.argv[1:]
@@ -25,6 +27,18 @@ if name == "git" and args[0] == "clone":
         open(f"{d}/instruction.md", "w").write(f"do {t}\n")
         open(f"{d}/task.toml", "w").write(f'[environment]\ndocker_image = "docker.io/x/{t}:1"\n')
     os.makedirs(os.path.join(args[-1], ".git"))
+elif name == "curl" and "--unix-socket" in args:
+    print("OK")
+elif name in ("getent", "systemctl"):
+    pass
+elif name == "id":
+    print(args[-1] + (" hh" if os.path.exists(f"{S}/in_hh") else ""))
+elif name == "usermod":
+    open(f"{S}/in_hh", "w").close()
+elif name == "chgrp" and not switch("chgrp_noop"):
+    open(f"{S}/sock_group", "w").write(args[0])
+elif name == "stat":
+    print("660:root:" + (open(f"{S}/sock_group").read() if os.path.exists(f"{S}/sock_group") else "root"))
 elif name == "curl":
     out = args[args.index("-o") + 1]
     open(out, "wb").write(open(f"{S}/tars/{os.path.basename(out)}", "rb").read())

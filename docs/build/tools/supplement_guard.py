@@ -162,7 +162,7 @@ EXPECTED8_CROSS_OWNED = 15
 # Rounds whose marker/skeleton/window/spend legs run when active (Round 7
 # registered no guard legs; its rows keep the chain/routing checks only).
 MARKER_ROUNDS = (ROUND6, ROUND8)
-SPEND_GATES = SPEND_GATES6 | {"GATE-G46"}
+SPEND_GATES = SPEND_GATES6 | {"GATE-G46", "GATE-G49"}
 # A later-round row may appear in the active round only as a skeleton:
 # Round 6 refuses Round-7/8 ids, Round 8 refuses Round-9+ ids.
 LATER_ROUND_ID8 = re.compile(r"^(?:R|CAP|REC|DOC)(?:9|[1-9]\d)\.")
