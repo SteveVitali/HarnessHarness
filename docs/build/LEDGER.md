@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.38
+nextTicket: R8.37a
 lastCompleted:   GATE-G47
 blockedOn:       (none)
 pauseRequested:  false
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T21:53:08Z
+updatedAt:       2026-12-22T22:01:55Z
 ```
 
 ## OPEN FINDINGS
@@ -2205,3 +2205,4 @@ updatedAt:       2026-12-22T21:53:08Z
 - 2026-12-22T19:27:23Z · **GATE-G47 PASSED** (operator 2026-12-22T19:26:53Z): LP2 authorized — external and spend records only; GAP-DX1 publishes verbatim as inconclusive{unresolved_cell}; DF-R8.37-1 closed by the accepted disclosure. lastCompleted GATE-G47 · nextTicket R8.38.
 - 2026-12-22T19:29:55Z · **R8.38 pre-authorized and dispatched** (stacked on PR #510). chainTip → claude/harnessharness-r8.38.
 - 2026-12-22T21:53:08Z · Operator 2026-12-22T21:52:32Z: R8.38 stopped before commit C (rehearsal red, 9 of 30); a scoped readiness insert R8.37a goes first (R8.22b precedent); README rows and the NR-04 re-pin allowed in commit C. R8.38 pre-authorization voided by the insert. chainTip → claude/harnessharness-r8.37a.
+- 2026-12-22T22:01:55Z — R8.37a inserted — branch claude/harnessharness-r8.37a (on 51d70b1a) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 395a between GATE-G47 (395, PASSED) and R8.38 (396), the R8.22b precedent: six site batteries and the landing predicate off the LP1 plan (DF-R8.22b-1), the GAP-DX1 bounds re-emitted in the estimate shape (emitter bug; check-site leg 3 unchanged; no page byte may change, probe: unchanged), the reader-docs and claims-trace legs and commit C's two listed paths in rehearse-landing, the r831b-b pin. Proposed M. Authorization: GATE DECISIONS 2026-12-22T21:52:32Z (both rows). Planning record and independent review: docs/build/planning/2026-12-22_R8.37a-insert-review.md. Dated note on contract 396. CURRENT STATE nextTicket R8.38 → R8.37a. No gate decision changed; nothing dispatched; no signed draft or pinned input touched. harness: claude-code/claude-opus-5-5/subagent
