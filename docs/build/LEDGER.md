@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.37
+nextTicket: R8.36a
 lastCompleted:   HUMAN-H27
 blockedOn:       (none)
 pauseRequested:  false
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T01:39:55Z
+updatedAt:       2026-12-22T01:48:08Z
 ```
 
 ## OPEN FINDINGS
