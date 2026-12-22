@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.37
-lastCompleted:   HUMAN-H34
+nextTicket: GATE-G47
+lastCompleted:   R8.37
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T15:39:16Z
+updatedAt:       2026-12-22T16:55:18Z
 ```
 
 ## OPEN FINDINGS
@@ -2196,3 +2196,4 @@ updatedAt:       2026-12-22T15:39:16Z
 - 2026-12-22T14:56:28Z · HUMAN-H34: operator chose an independent flag analysis, then their own ruling (2026-12-22T14:56:05Z). Analysis dispatched to a sub-agent on claude/harnessharness-h34. chainTip → claude/harnessharness-h34.
 - 2026-12-22T15:36:59Z · **HUMAN-H34 DONE** (operator 2026-12-22T15:36:43Z): mass ruling, all 70 flags cleared, 0 confirmed (analysis 851fe7a6bd82). lastCompleted HUMAN-H34 · nextTicket R8.37.
 - 2026-12-22T15:39:16Z · **R8.37 pre-authorized and dispatched** (stacked on PR #508). chainTip → claude/harnessharness-r8.37.
+- 2026-12-22T16:55:18Z — R8.37 done — claude/harnessharness-r8.37 · PR #509 (stacks on #508, merged) · base 6f2c1dd5 · the fold reads the flag list's `flags[]` and takes its gate from the HUMAN-H34 readout (id, DONE, Signature, flag list and window by sha256); `gap_dx1 pack`; DS-2 under GATE-G46 as frozen, scope egress logs only (operator 16:25:48Z): 24 egress_log tars, 8803d5ef → e76a2a77, archive_verified, DS-2R not run; native_log withheld privately (secret-scan hits); DS-2b 610becdd; results frozen 16:29:38Z under HUMAN-H34: **inconclusive{unresolved_cell}** as emitted (arm A hf-model-inference 8 oracle_failure), disclosed emission c125122e; gap-analysis v2 dd140994, spend-summary v2 2372dc01 (Round 8 hi 7,482,938 µ$); the External-reference panel renders the diagnostic from its record; LP2 drafts external dacf3cc4 and spend fb33eb2c at e76a2a77; GATE-G47 readout PENDING · **Deferrals:** DF-R8.10-3 DONE; DF-R8.37-1 OPEN (scan without the request fingerprint; GATE-G47) · USD 0 · lastCompleted R8.37 · nextTicket GATE-G47 · run docs/build/runs/R8.37.md
