@@ -1,0 +1,47 @@
+{
+ "ceiling_micros": 5050420,
+ "comparative_quote": {
+  "path": "docs/build/reports/2026-12-16-gap-dx1-quote.json",
+  "quote_id": "744f17fa2923688f8667da3f16f0fdaf712a97391cab370ec689c2d04f6ca0ca",
+  "sha256": "2253654b4cb41b6cbd1cdbb224e03f8132301e01c21e5a203bb88e4bd07868da"
+ },
+ "gate": "GATE-G49",
+ "model_authorization": {
+  "authorized_micros": 14000000,
+  "prior_windows": [
+   {
+    "consumed_micros": 0,
+    "harvested": true,
+    "orphan_bounded_hi_micros": 0,
+    "orphan_calls": 0,
+    "verified": true,
+    "window_id": "gap-dx1-main"
+   }
+  ],
+  "verbatim": "Operator authorizes, verbatim: a second GAP-DX1 window, model \u2264 $14.00 (proxy root cap, less R8.36's metered $0.00), compute \u2264 $5.18 (quote ceiling $5.05, 12 h dead-man), reserve $5.00 not pre-authorized; GAP-DX1 total \u2264 $25.00 across both windows"
+ },
+ "model_line": "authorized",
+ "note": "GATE-G49 PASSED (operator verbatim \"I sign GATE-G49 as PASSED (Recommended)\", 2026-12-22T05:08:45Z; items 1 and 2 \"Authorize as written (Recommended)\", 2026-12-22T05:08:25Z, for the words in model_authorization.verbatim): the second GAP-DX1 window, 84 trials, arms A (epoch 5) and B (epoch 6), in hh-dx1-3e17de only. Both GAP-DX1 windows use the proxy run id gap-dx1-main (gap-dx1-setup.sh's launch fixes it), so the prior window's window_id equals this window's run id; the two proxy stores stay separate (R8.36's is sealed in its harvest; this window's is fresh on a new VM).",
+ "prior_window_fold": {
+  "command": "cargo run -q -p hharness-runner --bin gap_dx1 -- prior . <scratch>/root/proxy-store gap-dx1-main",
+  "exit_code": 0,
+  "folded_at": "2026-12-22T05:44:19Z",
+  "matches_r8_36_settlement": "0 \u00b5$ metered, 0 orphaned calls (docs/build/reports/2026-12-21-gap-dx1-settlement.json)",
+  "output": "{\"consumed_micros\":0,\"harvested\":true,\"orphan_bounded_hi_micros\":0,\"orphan_calls\":0,\"verified\":true,\"window_id\":\"gap-dx1-main\"}",
+  "retained_store": {
+   "committed_manifest": "docs/build/reports/compute/harvest/dx1-dx1/MANIFEST.sha256",
+   "harvest_receipt": "docs/build/reports/compute/2026-12-21-dx1-dx1-harvest.json",
+   "manifest_sha256": "89186403b2ce31e47ea609cea79db615212674eaf59395167033cd7bc209051c",
+   "members_verified": "36 of 36",
+   "run_root_tar_sha256": "2a28c9a4ffa560b4899d098f2627f0a8bbb357a6d02c11634b7eacfcaa7fce01",
+   "what": "R8.36's sealed harvest (private mirror), extracted into a scratch directory outside the repository and deleted after"
+  },
+  "run_id": "gap-dx1-main"
+ },
+ "quote_id": "pq-fd4bb9071ee3c815",
+ "readout_path": "docs/build/readouts/GATE-G49.md",
+ "recorded_at": "2026-12-22T05:44:50Z",
+ "schema": "hh-fp-authorization/1",
+ "verbatim_sha256": "a257d10d33ae95f44ee9373325553dc2bcdd3d58da34d6ccabb4fcee9d662da9",
+ "window": "dx1"
+}

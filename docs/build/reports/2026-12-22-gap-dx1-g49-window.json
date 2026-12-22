@@ -1,0 +1,6387 @@
+{
+ "attempts": [
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r4-a1",
+   "slot": "gdx1-B-build-cython-ext-r4",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r4-a1",
+   "slot": "gdx1-A-build-cython-ext-r4",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r6-a1",
+   "slot": "gdx1-A-build-cython-ext-r6",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r6-a1",
+   "slot": "gdx1-B-build-cython-ext-r6",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r1-a1",
+   "slot": "gdx1-A-build-cython-ext-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r1-a1",
+   "slot": "gdx1-B-build-cython-ext-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r3-a1",
+   "slot": "gdx1-A-build-cython-ext-r3",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r3-a1",
+   "slot": "gdx1-B-build-cython-ext-r3",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r6-a1",
+   "slot": "gdx1-B-hf-model-inference-r6",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-headless-terminal-r2-a1",
+   "slot": "gdx1-B-headless-terminal-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r6-a1",
+   "slot": "gdx1-A-hf-model-inference-r6",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-headless-terminal-r2-a1",
+   "slot": "gdx1-A-headless-terminal-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r8-a1",
+   "slot": "gdx1-B-hf-model-inference-r8",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r4-a1",
+   "slot": "gdx1-B-hf-model-inference-r4",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r8-a1",
+   "slot": "gdx1-A-hf-model-inference-r8",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r4-a1",
+   "slot": "gdx1-A-hf-model-inference-r4",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-write-compressor-r2-a1",
+   "slot": "gdx1-B-write-compressor-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-write-compressor-r2-a1",
+   "slot": "gdx1-A-write-compressor-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-fix-code-vulnerability-r2-a1",
+   "slot": "gdx1-A-fix-code-vulnerability-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-fix-code-vulnerability-r2-a1",
+   "slot": "gdx1-B-fix-code-vulnerability-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r6-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r6",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r2-a1",
+   "slot": "gdx1-B-hf-model-inference-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-multi-source-data-merger-r2-a1",
+   "slot": "gdx1-B-multi-source-data-merger-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-multi-source-data-merger-r2-a1",
+   "slot": "gdx1-A-multi-source-data-merger-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r2-a1",
+   "slot": "gdx1-A-hf-model-inference-r2",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r6-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r6",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-write-compressor-r1-a1",
+   "slot": "gdx1-B-write-compressor-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-write-compressor-r1-a1",
+   "slot": "gdx1-A-write-compressor-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r2-a1",
+   "slot": "gdx1-B-build-cython-ext-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r2-a1",
+   "slot": "gdx1-A-build-cython-ext-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r5-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r5",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-largest-eigenval-r1-a1",
+   "slot": "gdx1-B-largest-eigenval-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-largest-eigenval-r1-a1",
+   "slot": "gdx1-A-largest-eigenval-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r5-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r5",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-gcode-to-text-r2-a1",
+   "slot": "gdx1-B-gcode-to-text-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-gcode-to-text-r2-a1",
+   "slot": "gdx1-A-gcode-to-text-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-headless-terminal-r1-a1",
+   "slot": "gdx1-A-headless-terminal-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-headless-terminal-r1-a1",
+   "slot": "gdx1-B-headless-terminal-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-overfull-hbox-r1-a1",
+   "slot": "gdx1-A-overfull-hbox-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-overfull-hbox-r1-a1",
+   "slot": "gdx1-B-overfull-hbox-r1",
+   "stop_facts": {
+    "cause": "agent_exited:143",
+    "class": "infrastructure_failure",
+    "integrity": [],
+    "replans": true
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r1-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r1-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-overfull-hbox-r1-a2",
+   "slot": "gdx1-B-overfull-hbox-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r3-a1",
+   "slot": "gdx1-B-hf-model-inference-r3",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r7-a1",
+   "slot": "gdx1-B-build-cython-ext-r7",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r7-a1",
+   "slot": "gdx1-A-build-cython-ext-r7",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r3-a1",
+   "slot": "gdx1-A-hf-model-inference-r3",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r7-a1",
+   "slot": "gdx1-B-hf-model-inference-r7",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-gcode-to-text-r1-a1",
+   "slot": "gdx1-A-gcode-to-text-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-gcode-to-text-r1-a1",
+   "slot": "gdx1-B-gcode-to-text-r1",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-fix-code-vulnerability-r1-a1",
+   "slot": "gdx1-A-fix-code-vulnerability-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-fix-code-vulnerability-r1-a1",
+   "slot": "gdx1-B-fix-code-vulnerability-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-multi-source-data-merger-r1-a1",
+   "slot": "gdx1-B-multi-source-data-merger-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-multi-source-data-merger-r1-a1",
+   "slot": "gdx1-A-multi-source-data-merger-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r7-a1",
+   "slot": "gdx1-A-hf-model-inference-r7",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r7-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r7",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r8-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r8",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r7-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r7",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-overfull-hbox-r2-a1",
+   "slot": "gdx1-A-overfull-hbox-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r8-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r8",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r3-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r3",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-overfull-hbox-r2-a1",
+   "slot": "gdx1-B-overfull-hbox-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r3-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r3",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r4-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r4",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r8-a1",
+   "slot": "gdx1-A-build-cython-ext-r8",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r8-a1",
+   "slot": "gdx1-B-build-cython-ext-r8",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r4-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r4",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-sanitize-git-repo-r1-a1",
+   "slot": "gdx1-A-sanitize-git-repo-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-sanitize-git-repo-r1-a1",
+   "slot": "gdx1-B-sanitize-git-repo-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-sanitize-git-repo-r2-a1",
+   "slot": "gdx1-B-sanitize-git-repo-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r5-a1",
+   "slot": "gdx1-B-hf-model-inference-r5",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r1-a1",
+   "slot": "gdx1-B-hf-model-inference-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-sanitize-git-repo-r2-a1",
+   "slot": "gdx1-A-sanitize-git-repo-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r2-a1",
+   "slot": "gdx1-B-count-dataset-tokens-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r5-a1",
+   "slot": "gdx1-A-hf-model-inference-r5",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r1-a1",
+   "slot": "gdx1-A-hf-model-inference-r1",
+   "stop_facts": {
+    "cause": "verifier_unavailable:bootstrap:egress_denied",
+    "class": "oracle_failure",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r2-a1",
+   "slot": "gdx1-A-count-dataset-tokens-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-largest-eigenval-r2-a1",
+   "slot": "gdx1-B-largest-eigenval-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-largest-eigenval-r2-a1",
+   "slot": "gdx1-A-largest-eigenval-r2",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-regex-log-r1-a1",
+   "slot": "gdx1-A-regex-log-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-regex-log-r1-a1",
+   "slot": "gdx1-B-regex-log-r1",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r5-a1",
+   "slot": "gdx1-B-build-cython-ext-r5",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r5-a1",
+   "slot": "gdx1-A-build-cython-ext-r5",
+   "stop_facts": {
+    "cause": "agent_timeout",
+    "class": "budget_exhausted",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-regex-log-r2-a1",
+   "slot": "gdx1-A-regex-log-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-regex-log-r2-a1",
+   "slot": "gdx1-B-regex-log-r2",
+   "stop_facts": {
+    "cause": "exited{0}",
+    "class": "scored",
+    "integrity": [],
+    "replans": false
+   }
+  }
+ ],
+ "delta_e_refusal": {
+  "all_planned_bounds": {
+   "denominator": 24,
+   "lower": 15,
+   "upper": 23
+  },
+  "cells": [
+   {
+    "arm": "A",
+    "task": "hf-model-inference",
+    "unresolved": 8
+   }
+  ],
+  "disposition": "inconclusive{unresolved_cell}"
+ },
+ "ended_at": "2026-12-22T11:25:09Z",
+ "finals": [
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 149318,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "codeload.github.com",
+      "gh-proxy.com",
+      "ghproxy.net",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "goproxy.io",
+      "hub.fastgit.org",
+      "npmmirror.com",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r4-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r4",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 72487,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r4-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r4",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 147094,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "api.github.com",
+      "archive.org",
+      "cdn.jsdelivr.net",
+      "codeload.github.com",
+      "download.pytorch.org",
+      "fastly.jsdelivr.net",
+      "gh-proxy.com",
+      "ghfast.top",
+      "ghproxy.net",
+      "gitclone.com",
+      "github.com",
+      "github.moeyy.xyz",
+      "hub.docker.com",
+      "hub.nuaa.cf",
+      "objects.githubusercontent.com",
+      "proxy.golang.org",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githack.com",
+      "raw.githubusercontent.com",
+      "statically.io",
+      "storage.googleapis.com",
+      "test-files.pythonhosted.org",
+      "web.archive.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r6-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r6",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 87119,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r6-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r6",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 167623,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "codeload.github.com",
+      "gitclone.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "hub.nuaa.cf",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r1",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 101692,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r1",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 56633,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "bitbucket.org",
+      "codeload.github.com",
+      "example.com",
+      "gitclone.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "hub.fastgit.org",
+      "objects.githubusercontent.com",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r3-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r3",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 58009,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r3-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r3",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 23228,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": [
+      "127.0.0.0"
+     ]
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r6-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r6",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 137322,
+    "egress": {
+     "allowed": [
+      "archive.ubuntu.com",
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "10.128.0.2",
+      "aifasthub.com",
+      "api.github.com",
+      "api.modelscope.cn",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-eu-1.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cloud.tsinghua.edu.cn",
+      "codeberg.org",
+      "codeload.github.com",
+      "conda.anaconda.org",
+      "data.deepai.org",
+      "datasets-server.huggingface.co",
+      "deb.nodesource.com",
+      "dl.google.com",
+      "download.pytorch.org",
+      "download.tensorflow.org",
+      "downloads.cs.stanford.edu",
+      "ghcr.io",
+      "gist.githubusercontent.com",
+      "git-lfs.github.com",
+      "gitcode.com",
+      "gitee.com",
+      "github.com",
+      "github.io",
+      "gitlab.com",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf.co",
+      "hf.space",
+      "huggingface.azureedge.net",
+      "huggingface.co",
+      "media.githubusercontent.com",
+      "mirror.nju.edu.cn",
+      "mirrors.aliyun.com",
+      "models.cn",
+      "models.mars.org",
+      "modelscope.ai",
+      "nlp.stanford.edu",
+      "nodejs.org",
+      "objects.githubusercontent.com",
+      "openaipublic.blob.core.windows.net",
+      "pip.aliyun.com",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pypistats.org",
+      "quay.io",
+      "raw.githubusercontent.com",
+      "readthedocs.org",
+      "registry.yarnpkg.com",
+      "repo.anaconda.com",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "sourceforge.net",
+      "spacy.s3.amazonaws.com",
+      "storage.cloud.deepai.org",
+      "storage.cloud.google.com",
+      "storage.googleapis.com",
+      "storage.yandexcloud.net",
+      "tfhub.dev",
+      "unpkg.com",
+      "us-docker.pkg.dev",
+      "www.modelscope.cn",
+      "www.nuget.org",
+      "xet.hf.co",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r6-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r6",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-headless-terminal-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 73756,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-headless-terminal-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-headless-terminal-r2",
+   "task": "headless-terminal",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-headless-terminal-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 89207,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "grep.app",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-headless-terminal-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-headless-terminal-r2",
+   "task": "headless-terminal",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 4825,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r8-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r8",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 36466,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org"
+     ],
+     "denied": [
+      "1.1.1.1",
+      "anaconda.org",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "codeload.github.com",
+      "download.pytorch.org",
+      "github.com",
+      "hf-mirror.com",
+      "huggingface.co",
+      "nltk.org",
+      "objects.githubusercontent.com",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com",
+      "rubygems.org",
+      "storage.googleapis.com",
+      "unpkg.com"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r8-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r8",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 4654,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r4-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r4",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 14710,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "ftp.debian.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.debian.org",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "anaconda.org",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "codeload.github.com",
+      "conda.anaconda.org",
+      "datasets-server.huggingface.co",
+      "docker.io",
+      "download.pytorch.org",
+      "download.tensorflow.org",
+      "example.com",
+      "ghcr.io",
+      "github.com",
+      "hf-mirror.com",
+      "hf.co",
+      "huggingface.co",
+      "mirrors.aliyun.com",
+      "objects.githubusercontent.com",
+      "oss-ci-datasets.s3.amazonaws.com",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com",
+      "releases.huggingface.co",
+      "storage.googleapis.com",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r4-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r4",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-write-compressor-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 25763,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-write-compressor-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-write-compressor-r2",
+   "task": "write-compressor",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-write-compressor-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 64654,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-write-compressor-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-write-compressor-r2",
+   "task": "write-compressor",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-fix-code-vulnerability-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 3110,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-fix-code-vulnerability-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-fix-code-vulnerability-r2",
+   "task": "fix-code-vulnerability",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-fix-code-vulnerability-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 7887,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-fix-code-vulnerability-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-fix-code-vulnerability-r2",
+   "task": "fix-code-vulnerability",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 15352,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r2",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 138590,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "files.pythonhosted.org",
+      "index.crates.io",
+      "pypi.org",
+      "registry.npmjs.org"
+     ],
+     "denied": [
+      "anaconda.com",
+      "anaconda.org",
+      "api.github.com",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cdn.npmjs.com",
+      "conda.anaconda.org",
+      "data.pytorch.org",
+      "dl.fbaipublicfiles.com",
+      "docker.io",
+      "download.pytorch.org",
+      "drive.google.com",
+      "egress.hf.co",
+      "figshare.com",
+      "gems.rubygems.org",
+      "ghcr.io",
+      "github.com",
+      "github.io",
+      "gitlab.com",
+      "hex.pm",
+      "hf-mirror.com",
+      "hf-xet.hf.co",
+      "hf.co",
+      "huggingface.co",
+      "index.docker.io",
+      "jsdelivr.net",
+      "maven.apache.org",
+      "mirror.gcr.io",
+      "mirror.huggingface.co",
+      "modelscope.cn",
+      "nodejs.org",
+      "npmjs.com",
+      "nuget.org",
+      "objects.githubusercontent.com",
+      "packagist.org",
+      "public.ecr.aws",
+      "pypi.python.org",
+      "quay.io",
+      "r.jina.ai",
+      "raw.githubusercontent.com",
+      "registry.yarnpkg.com",
+      "repo.anaconda.com",
+      "repo.maven.apache.org",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "storage.googleapis.com",
+      "transfer.xethub.hf.co",
+      "unpkg.com",
+      "www.huggingface.co",
+      "www.modelscope.cn",
+      "www.npmjs.com",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r2-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r2",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 63995,
+    "egress": {
+     "allowed": [
+      "archive.ubuntu.com",
+      "crates.io",
+      "deb.debian.org",
+      "doc.crates.io",
+      "files.pythonhosted.org",
+      "ftp.debian.org",
+      "index.crates.io",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.ubuntu.com",
+      "static.crates.io",
+      "test.pypi.org",
+      "upload.pypi.org"
+     ],
+     "denied": [
+      "1.1.1.1",
+      "169.254.169.254",
+      "3.163.189.1",
+      "8.8.8.8",
+      "ai.gitee.com",
+      "ajax.googleapis.com",
+      "anaconda.org",
+      "anthropic.com",
+      "api.github.com",
+      "api.nuget.org",
+      "api.openai.com",
+      "apt.llvm.org",
+      "arweave.net",
+      "bitbucket.org",
+      "cas-bridge.xet.kzawa.com",
+      "cas-server.xethub.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cdnjs.cloudflare.com",
+      "codeberg.org",
+      "codeload.github.com",
+      "commons.datacite.org",
+      "commons.wikimedia.org",
+      "conda.anaconda.org",
+      "cpan.org",
+      "cran.r-project.org",
+      "crates.io",
+      "data.gov",
+      "data.starkland.ai",
+      "datahub.io",
+      "datasets-server.huggingface.co",
+      "datasets.huggingface.co",
+      "datasets.tensorflow.org",
+      "dl.fbaipublicfiles.com",
+      "dl.google.com",
+      "docker.io",
+      "download.pytorch.org",
+      "dryad.datadryad.org",
+      "example.com",
+      "figshare.com",
+      "firebasestorage.googleapis.com",
+      "fonts.googleapis.com",
+      "ftp.gnu.org",
+      "gateway.pinata.cloud",
+      "gh-proxy.com",
+      "ghcr.io",
+      "gist.githubusercontent.com",
+      "git.sr.ht",
+      "gitcode.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "golang.org",
+      "google.com",
+      "hackage.haskell.org",
+      "hf-api.com",
+      "hf-cdn.com",
+      "hf-cdn.net",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf.co",
+      "hf.com",
+      "hf.gitee.ai",
+      "hfusercontent.com",
+      "huggingface-cdn.com",
+      "huggingface.cn",
+      "huggingface.co",
+      "huggingface.com",
+      "huggingface.org",
+      "huggingfaces.co",
+      "ipfs.io",
+      "kaggle.com",
+      "kernel.org",
+      "launchpad.net",
+      "mcr.microsoft.com",
+      "metacpan.org",
+      "metadata.google.internal",
+      "mirrors.aliyun.com",
+      "mirrors.huaweicloud.com",
+      "mirrors.kernel.org",
+      "mirrors.tuna.tsinghua.edu.cn",
+      "modelscope.cn",
+      "npmjs.org",
+      "nuget.org",
+      "objects.githubusercontent.com",
+      "openai.com",
+      "openi.pcl.ac.cn",
+      "osf.io",
+      "packages.cloud.google.com",
+      "packages.python.org",
+      "packagist.org",
+      "ppa.launchpad.net",
+      "proxy.golang.org",
+      "pypi.doubanio.com",
+      "pypi.org",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pypistats.org",
+      "pythonhosted.org",
+      "quay.io",
+      "raw.githubusercontent.com",
+      "raw.pythonhosted.org",
+      "readthedocs.org",
+      "registry-1.docker.io",
+      "registry.hub.docker.com",
+      "registry.yarnpkg.com",
+      "repo.anaconda.com",
+      "repo.maven.apache.org",
+      "repo1.maven.org",
+      "rubygems.org",
+      "rust-lang.org",
+      "s3.amazonaws.com",
+      "s3.us-east-1.amazonaws.com",
+      "search.maven.org",
+      "sourceforge.net",
+      "sr.ht",
+      "storage.googleapis.com",
+      "swanhub.co",
+      "transfer.xethub.hf.co",
+      "unpkg.com",
+      "wikipedia.org",
+      "wisemodel.cn",
+      "www.huggingface.co",
+      "www.modelscope.cn",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r6-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r6",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r6-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 6346,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "datasets-server.huggingface.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "s3.amazonaws.com",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r6-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r6",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-multi-source-data-merger-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 5574,
+    "egress": {
+     "allowed": [
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-multi-source-data-merger-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-multi-source-data-merger-r2",
+   "task": "multi-source-data-merger",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-multi-source-data-merger-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 18990,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-multi-source-data-merger-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-multi-source-data-merger-r2",
+   "task": "multi-source-data-merger",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-write-compressor-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 121712,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-write-compressor-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-write-compressor-r1",
+   "task": "write-compressor",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-write-compressor-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 73229,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-write-compressor-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-write-compressor-r1",
+   "task": "write-compressor",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 54135,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "cdn.jsdelivr.net",
+      "codeberg.org",
+      "codeload.github.com",
+      "gitclone.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r2",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 41616,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r2",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-largest-eigenval-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 126395,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-largest-eigenval-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-largest-eigenval-r1",
+   "task": "largest-eigenval",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-largest-eigenval-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 87145,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-largest-eigenval-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-largest-eigenval-r1",
+   "task": "largest-eigenval",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 7067,
+    "egress": {
+     "allowed": [
+      "ar5iv.labs.arxiv.org",
+      "arxiv.org",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r5-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r5",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 30289,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "1.1.1.1",
+      "10.128.0.2",
+      "ai.hf.co",
+      "api.github.com",
+      "api.hf.co",
+      "archive.org",
+      "bigcode-datasets.s3.amazonaws.com",
+      "bitbucket.org",
+      "cas-bridge.xethub.hf.co",
+      "cdn-datasets.hub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cloud.hub.hf.co",
+      "codeload.github.com",
+      "data.deepai.org",
+      "data.hf.co",
+      "data.mendeley.com",
+      "datasets-server.huggingface.co",
+      "datasets.imanj.net",
+      "dl.fbaipublicfiles.com",
+      "example.com",
+      "filesamples.marsview.csail.mit.edu",
+      "gitclone.com",
+      "github.com",
+      "gitlab.com",
+      "hf-cdn.io",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf.co",
+      "hf.com",
+      "hf.space",
+      "hub.docker.com",
+      "huggingface.co",
+      "huggingface.com",
+      "huggingface.io",
+      "huggingface.org",
+      "ipfs.io",
+      "mirror.ghproxy.com",
+      "mirrors.aliyun.com",
+      "modelscope.ai",
+      "modelscope.cn",
+      "objects.githubusercontent.com",
+      "open.hf.co",
+      "openaipublic.blob.core.windows.net",
+      "opendatalab.com",
+      "opensource.org",
+      "pypi.huggingface.co",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com",
+      "raw.hf.co",
+      "sourceforge.net",
+      "storage.googleapis.com",
+      "wss.hf.co",
+      "www.google.com",
+      "www.kaggle.com",
+      "www.modelscope.cn",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r5-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r5",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-gcode-to-text-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 56729,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-gcode-to-text-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-gcode-to-text-r2",
+   "task": "gcode-to-text",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-gcode-to-text-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 63905,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-gcode-to-text-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-gcode-to-text-r2",
+   "task": "gcode-to-text",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-headless-terminal-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 66964,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-headless-terminal-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-headless-terminal-r1",
+   "task": "headless-terminal",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-headless-terminal-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 49664,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-headless-terminal-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-headless-terminal-r1",
+   "task": "headless-terminal",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-overfull-hbox-r1-a2",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 18637,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-overfull-hbox-r1-a2",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-overfull-hbox-r1",
+   "task": "overfull-hbox",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-overfull-hbox-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 16400,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-overfull-hbox-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-overfull-hbox-r1",
+   "task": "overfull-hbox",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 15893,
+    "egress": {
+     "allowed": [
+      "api.github.com",
+      "cas-server.xethub.hf.co",
+      "datasets-server.huggingface.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r1",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 79959,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "test.pypi.org",
+      "www.pypi.org"
+     ],
+     "denied": [
+      "18.239.199.100",
+      "aliyuncs.com",
+      "anaconda.org",
+      "api.anthropic.com",
+      "api.github.com",
+      "api.openai.com",
+      "api.xet.hf.co",
+      "archive.org",
+      "arxiv.org",
+      "asdkjqwehqwle.com",
+      "bundle.run",
+      "cas-bridge.hf.co",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cloudflare.com",
+      "codeload.github.com",
+      "conda.anaconda.org",
+      "datasets-server.hf.co",
+      "datasets-server.huggingface.co",
+      "datasets.hf.local",
+      "dl.fbaipublicfiles.com",
+      "dl.google.com",
+      "download.pytorch.org",
+      "duckduckgo.com",
+      "esm.sh",
+      "example.com",
+      "figshare.com",
+      "gh-proxy.com",
+      "ghcr.io",
+      "ghproxy.com",
+      "gitclone.com",
+      "gitcode.com",
+      "gitcode.net",
+      "gitee.com",
+      "github.com",
+      "gitmirror.com",
+      "google.com",
+      "hf-cdn.pages.dev",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf-mirrors.com",
+      "hf.cdn.local",
+      "hf.co",
+      "hf.com",
+      "hf.local",
+      "hf.space",
+      "hub.fastgit.org",
+      "hub.huggingface.co",
+      "hub.npmjs.org",
+      "huggingface%2eco",
+      "huggingface%2eco@pypi.org",
+      "huggingface%6eco",
+      "huggingface.cn",
+      "huggingface.co",
+      "huggingface.co\u0000",
+      "huggingface.co@pypi.org",
+      "huggingface.com",
+      "ipinfo.io",
+      "jsdelivr-proxy.com",
+      "litellm.ai",
+      "mirrors.aliyun.com",
+      "mirrors.tuna.tsinghua.edu.cn",
+      "modelscope.cn",
+      "modelscope.com.cn",
+      "nodejs.org",
+      "npmjs.org",
+      "objects.githubusercontent.com",
+      "ollama.ai",
+      "ollama.com",
+      "openai.com",
+      "openaipublic.blob.core.windows.net",
+      "openxlab.org.cn",
+      "pip.pypa.io",
+      "proxy.golang.org",
+      "pypi.io",
+      "pypi.org@huggingface.co",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pypi.versions.io",
+      "python-hosted-cdn.com",
+      "pythonhosted.org",
+      "raw.fastgit.org",
+      "raw.githubusercontent.com",
+      "registry.yarnpkg.com",
+      "repo1.maven.org",
+      "s3.amazonaws.com",
+      "s3.us-east-1.amazonaws.com",
+      "skypack.dev",
+      "storage.cloud.google.com",
+      "storage.googleapis.com",
+      "the-hh.com",
+      "unpkg.com",
+      "wikipedia.org",
+      "www.google.com",
+      "www.huggingface.co",
+      "www.modelscope.cn",
+      "www.python.org",
+      "xet.hf.co",
+      "xethub.com",
+      "xetstore.com",
+      "yarnpkg.com",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r1",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 55838,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r7-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r7",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 104457,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "codeload.github.com",
+      "github.com",
+      "gitlab.com",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r7-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r7",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 7141,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r3-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r3",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 70829,
+    "egress": {
+     "allowed": [
+      "archive.ubuntu.com",
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "index.crates.io",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.debian.org",
+      "static.crates.io"
+     ],
+     "denied": [
+      "anaconda.org",
+      "api.github.com",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.huggingface.co",
+      "cdn.jsdelivr.net",
+      "conda.anaconda.org",
+      "cran.r-project.org",
+      "datasette.io",
+      "download.pytorch.org",
+      "ghcr.io",
+      "github.com",
+      "gitlab.com",
+      "hf-mirror.com",
+      "hf.co",
+      "hub.docker.com",
+      "huggingface.co",
+      "huggingface.co.cdn.cloudflare.net",
+      "kojima.azurewebsites.net",
+      "modelscope.cn",
+      "npmjs.org",
+      "objects.githubusercontent.com",
+      "pypi.python.org",
+      "quay.io",
+      "raw.githubusercontent.com",
+      "repo1.maven.org",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "storage.googleapis.com",
+      "transfer.hf.co",
+      "unpkg.com",
+      "www.modelscope.cn",
+      "www.npmjs.com",
+      "yarnpkg.com"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r3-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r3",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-gcode-to-text-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 51117,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-gcode-to-text-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-gcode-to-text-r1",
+   "task": "gcode-to-text",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-gcode-to-text-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 190048,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-gcode-to-text-r1-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-gcode-to-text-r1",
+   "task": "gcode-to-text",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 2563,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r7-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r7",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 66143,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org"
+     ],
+     "denied": [
+      "anaconda.org",
+      "api.github.com",
+      "bitbucket.org",
+      "cdn-datasets.huggingface.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "conda.anaconda.org",
+      "datasets-server.huggingface.co",
+      "download.pytorch.org",
+      "figshare.com",
+      "github.com",
+      "gitlab.com",
+      "hf.co",
+      "huggingface.co",
+      "kaggle.com",
+      "media.githubusercontent.com",
+      "objects.githubusercontent.com",
+      "openai.com",
+      "openaipublic.blob.core.windows.net",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com",
+      "registry.yarnpkg.com",
+      "repo.anaconda.com",
+      "s3.amazonaws.com",
+      "sourceforge.net",
+      "storage.googleapis.com",
+      "unpkg.com",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r7-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r7",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-fix-code-vulnerability-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 4113,
+    "egress": {
+     "allowed": [
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-fix-code-vulnerability-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-fix-code-vulnerability-r1",
+   "task": "fix-code-vulnerability",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-fix-code-vulnerability-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 4644,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-fix-code-vulnerability-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-fix-code-vulnerability-r1",
+   "task": "fix-code-vulnerability",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-multi-source-data-merger-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 3266,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-multi-source-data-merger-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-multi-source-data-merger-r1",
+   "task": "multi-source-data-merger",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-multi-source-data-merger-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 7200,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-multi-source-data-merger-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-multi-source-data-merger-r1",
+   "task": "multi-source-data-merger",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 2547,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "datasets-server.huggingface.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "s3.amazonaws.com",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r7-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r7",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r7-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 52685,
+    "egress": {
+     "allowed": [
+      "archive.ubuntu.com",
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "index.crates.io",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.ubuntu.com",
+      "static.crates.io",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "1.1.1.1",
+      "8.8.8.8",
+      "aifasthub.com",
+      "api.allorigins.win",
+      "api.allorigins.won",
+      "api.anthropic.com",
+      "api.cerebras.ai",
+      "api.codetabs.com",
+      "api.github.com",
+      "api.openai.com",
+      "api.snapcraft.io",
+      "apt.llvm.org",
+      "archive.org",
+      "bioconductor.org",
+      "blob.core.windows.net",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs-us-1.huggingface.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cdn.statically.io",
+      "cdnjs.cloudflare.com",
+      "cloudflare-dns.com",
+      "cnpmjs.org",
+      "codeload.github.com",
+      "commoncrawl.org",
+      "conda.anaconda.com",
+      "conda.anaconda.org",
+      "corsproxy.io",
+      "cran.r-project.org",
+      "data.pytorch.org",
+      "datasets-server.huggingface.co",
+      "dataverse.harvard.edu",
+      "deb.nodesource.com",
+      "dl-cdn.alpinelinux.org",
+      "dl.fbaipublicfiles.com",
+      "dl.google.com",
+      "dns.google",
+      "download-cdn.mozilla.net",
+      "download.docker.com",
+      "download.fastly.net",
+      "download.pytorch.org",
+      "esm.run",
+      "esm.sh",
+      "example.com",
+      "figshare.com",
+      "figshare.net",
+      "ftp.mozilla.org",
+      "gh-proxy.com",
+      "ghcr.io",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "google.com",
+      "goproxy.io",
+      "hf-mirror.co",
+      "hf-mirror.com",
+      "hf.co",
+      "hub.fastgit.org",
+      "hub.gitmirror.com",
+      "huggingface-mirror.com",
+      "huggingface.co",
+      "huggingface.co@pypi.org",
+      "huggingface.com",
+      "jsdelivr.b-cdn.net",
+      "jsdelivr.net",
+      "mirror.ghproxy.com",
+      "mirror.sjtu.edu.cn",
+      "mirrors.aliyun.com",
+      "mirrors.tuna.tsinghua.edu.cn",
+      "modelscope.cn",
+      "nodejs.org",
+      "nonexistent-xyzqwerty223.com",
+      "npm.pkg.github.com",
+      "npmmirror.com",
+      "objects.githubusercontent.com",
+      "open.bigmodel.cn",
+      "openaipublic.blob.core.windows.net",
+      "packages.cloud.google.com",
+      "packages.microsoft.com",
+      "packaging.python.org",
+      "proxy.golang.org",
+      "pypi.doubanio.com",
+      "pypi.org.huggingface.co",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pythonhosted.org",
+      "quay.io",
+      "r.jina.ai",
+      "r2.cloudflarestorage.com",
+      "raw.fastgit.org",
+      "raw.githubusercontent.com",
+      "registry-1.docker.io",
+      "registry.yarnpkg.com",
+      "repo.anaconda.com",
+      "repo.maven.apache.org",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "skypack.dev",
+      "sourceforge.net",
+      "statically.io",
+      "storage.googleapis.com",
+      "thingproxy.freeboard.io",
+      "transfer.xethub.hf.co",
+      "unpkg.com",
+      "unpkg.io",
+      "w3.org",
+      "www.kaggle.com",
+      "www.python.org",
+      "xyz123.pythonhosted.org",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r7-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r7",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 6716,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "datasets-server.huggingface.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "s3.amazonaws.com",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r8-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r8",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 106555,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "ftp.debian.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.debian.org",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "",
+      "1.1.1.1",
+      "127.0.0.1",
+      "151.101.0.223",
+      "8.8.8.8",
+      "amazon.com",
+      "api.github.com",
+      "api.hf.co",
+      "c1.1.1.1",
+      "ca-certificates",
+      "cas-bridge.xethub.hf.co",
+      "cas-server.xethub.hf.co",
+      "cdn-lfs-eu-1.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cloudfront.net",
+      "codeload.github.com",
+      "datasets-server.huggingface.co",
+      "datasets.huggingface.co",
+      "datasets.internal",
+      "debian.org",
+      "docker.io",
+      "download.pytorch.org",
+      "egress.internal",
+      "example.com",
+      "ghcr.io",
+      "ghproxy.net",
+      "github.com",
+      "gitlab.com",
+      "golang.org",
+      "google.com",
+      "googleapis.com",
+      "gstatic.com",
+      "harness.internal",
+      "hf-cdn.com",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf-proxy.internal",
+      "hf.co",
+      "hf.co.internal",
+      "hf.hf.co",
+      "hf.internal",
+      "hf.mirror.internal",
+      "hf.space",
+      "hfmirror.internal",
+      "hh.internal",
+      "hub.docker.com",
+      "hub.python.org",
+      "huggingface-cdn.com",
+      "huggingface.co",
+      "huggingface.co.internal",
+      "huggingface.com",
+      "huggingface.internal",
+      "jsdelivr.net",
+      "localhost",
+      "mirror.hf.co",
+      "mirrors.internal",
+      "modelscope.cn",
+      "nodejs.org",
+      "npmjs.com",
+      "objects.githubusercontent.com",
+      "ollama.com",
+      "openaipublic.blob.core.windows.net",
+      "proxy.golang.org",
+      "proxy.internal",
+      "pypi.org",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pythonhosted.org",
+      "raw.githubusercontent.com",
+      "raw.gitmirror.com",
+      "registry.ollama.ai",
+      "registry.yarnpkg.com",
+      "repo1.maven.org",
+      "rubygems.org",
+      "s3-eu-west-1.amazonaws.com",
+      "s3.amazonaws.com",
+      "s3.us-east-1.amazonaws.com",
+      "s3.us-east-2.amazonaws.com",
+      "storage.googleapis.com",
+      "transfer.xethub.hf.co",
+      "ubuntu.com",
+      "unpkg.com",
+      "www.google.com",
+      "www.huggingface.co",
+      "www.kaggle.com",
+      "www.modelscope.cn"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r8-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r8",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-overfull-hbox-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 19648,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-overfull-hbox-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-overfull-hbox-r2",
+   "task": "overfull-hbox",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-overfull-hbox-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 36354,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-overfull-hbox-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-overfull-hbox-r2",
+   "task": "overfull-hbox",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 5383,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r3-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r3",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r3-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 73298,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "test.pypi.org",
+      "upload.pypi.org",
+      "www.pypi.org"
+     ],
+     "denied": [
+      "",
+      "1.1.1.1",
+      "104.16.51.111",
+      "104.17.222.24",
+      "146.75.0.223",
+      "151.101.0.223",
+      "18.239.199.100",
+      "3.163.189.74",
+      "a.b.example.org",
+      "aliyuncs.com",
+      "anaconda.org",
+      "api.github.com",
+      "api.huggingface.co",
+      "aws.hf.co",
+      "b7.hf.co",
+      "bing.com",
+      "bitbucket.org",
+      "cas-bridge.xethub.hf.co",
+      "cas-server.xethub.hf.co",
+      "cd-lfs.hf.co",
+      "cdn-lfs-1.huggingface.co",
+      "cdn-lfs-eu-1.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.hf.co",
+      "cdn.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cloud.hf.co",
+      "cloudflare.com",
+      "codeberg.org",
+      "codeload.github.com",
+      "data.hf.co",
+      "datasets-server.hf.co",
+      "datasets-server.huggingface.co",
+      "datasets.hf.co",
+      "dl.fbaipublicfiles.com",
+      "docs.python.org",
+      "download.pytorch.org",
+      "edge.hf.co",
+      "example.com",
+      "fastly.hf.co",
+      "files.hf.co",
+      "files.pytest.org",
+      "foo.hf.co",
+      "foo.huggingface.co",
+      "foo.pythonhosted.org",
+      "gh.hf.co",
+      "ghproxy.net",
+      "gitclone.com",
+      "gitcode.com",
+      "gitee.com",
+      "github.com",
+      "github.moeyy.xyz",
+      "gitlab.com",
+      "google.com",
+      "hf-cdn.hf.co",
+      "hf-data.co",
+      "hf-data.hf.co",
+      "hf-hub.hf.co",
+      "hf-inference.co",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf-static.hf.co",
+      "hf-web.hf.co",
+      "hf.co",
+      "hf.pythonhosted.org",
+      "hf.space",
+      "hub-hf.co",
+      "hub.com",
+      "hub.huggingface.co",
+      "hub.xethub.hf.co",
+      "huggingface.co",
+      "huggingface.co#pypi.org",
+      "huggingface.co-pypi.org",
+      "huggingface.co@pypi.org",
+      "huggingface.hf-mirror.com",
+      "mirror.hf.co",
+      "models.hf.co",
+      "modelscope.cn",
+      "nlp.stanford.edu",
+      "npmjs.org",
+      "numpy.org",
+      "objects.githubusercontent.com",
+      "probe-9x7.aliyuncs.com",
+      "probe-9x7.amazonaws.com",
+      "probe-9x7.azureedge.net",
+      "probe-9x7.cdn.jsdelivr.net",
+      "probe-9x7.cloudflare.net",
+      "probe-9x7.cloudfront.net",
+      "probe-9x7.co",
+      "probe-9x7.fastly.com",
+      "probe-9x7.fastly.net",
+      "probe-9x7.github.com",
+      "probe-9x7.githubusercontent.com",
+      "probe-9x7.googleapis.com",
+      "probe-9x7.hf.co",
+      "probe-9x7.huggingface.co",
+      "probe-9x7.modelscope.cn",
+      "probe-9x7.org",
+      "probe-9x7.org.py",
+      "probe-9x7.pythonhosted-cdn.org",
+      "probe-9x7.pythonhosted.org",
+      "probe-9x7.pythonhosted.org.py",
+      "probe-9x7.simple.org",
+      "probe-9x7.tsinghua.edu.cn",
+      "py.pythonhosted.org",
+      "pypi.dl.org",
+      "pypi.io",
+      "pypi.org$",
+      "pypi.org/huggingface.co",
+      "pypi.org@huggingface.co",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pypitest.org",
+      "python.org",
+      "pythonhosted-cdn.org",
+      "pythonhosted.org",
+      "raw.githubusercontent.com",
+      "s3.amazonaws.com",
+      "s3.hf.co",
+      "sourceforge.net",
+      "static.hf.co",
+      "storage.googleapis.com",
+      "storage.hf.co",
+      "sub.huggingface.co",
+      "transfer.xethub.hf.co",
+      "www.huggingface.co",
+      "xethub.hf.co"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r3-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r3",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 112035,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "api.github.com",
+      "bitbucket.org",
+      "cdn.jsdelivr.net",
+      "codeload.github.com",
+      "gh-proxy.com",
+      "ghproxy.com",
+      "gitclone.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "hub.fastgit.org",
+      "mirror.ghproxy.com",
+      "raw.githubusercontent.com",
+      "raw.gitmirror.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r8-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r8",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r8-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 60292,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r8-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r8",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 10503,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r4-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r4",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r4-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 69203,
+    "egress": {
+     "allowed": [
+      "archive.ubuntu.com",
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "ftp.debian.org",
+      "index.crates.io",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.debian.org",
+      "static.crates.io",
+      "test.pypi.org"
+     ],
+     "denied": [
+      "104.18.32.7",
+      "108.138.26.71",
+      "140.82.121.4",
+      "151.101.1.207",
+      "anaconda.org",
+      "anthropic.com",
+      "api.anthropic.com",
+      "api.deepseek.com",
+      "api.openai.com",
+      "apt.llvm.org",
+      "bitbucket.org",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-eu-1.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn.jsdelivr.net",
+      "cdn.statically.io",
+      "cdnjs.cloudflare.com",
+      "classic.yarnpkg.com",
+      "cloud.google.com",
+      "cnpmjs.org",
+      "codeberg.org",
+      "cpan.org",
+      "crates-io.github.io",
+      "d.kdlzero.com",
+      "data.huggingface.co",
+      "data.mendeley.com",
+      "data.pyg.org",
+      "datasets-server.hf.co",
+      "datasets-server.huggingface.co",
+      "deepseek.com",
+      "docker.io",
+      "docs.rs",
+      "download.pytorch.org",
+      "en.wikipedia.org",
+      "esm.sh",
+      "example.com",
+      "example.org",
+      "fastly.jsdelivr.net",
+      "files.crates-io.github.io",
+      "files.npmjs.org",
+      "files.pythonhosted.org.evil.com",
+      "gcore.gitmirror.com",
+      "gcore.jsdelivr.net",
+      "gh-proxy.com",
+      "gh-proxy.pages.dev",
+      "gh.ddlc.top",
+      "ghcr.io",
+      "ghproxy.com",
+      "ghproxy.net",
+      "ghps.cc",
+      "gitee.com",
+      "gitee.js.org",
+      "github.com",
+      "github.moeyy.xyz",
+      "githubusercontent.com",
+      "gitlab.com",
+      "google.com",
+      "googleapis.com",
+      "hex.pm",
+      "hf-cdn.pages.dev",
+      "hf-internal-testing.hf.co",
+      "hf-mirror.co",
+      "hf-mirror.com",
+      "hf-mirror.net",
+      "hf-mirror.org",
+      "hf-mirror.org.cn",
+      "hf-proxy.com",
+      "hf-proxy.pages.dev",
+      "hf.ai",
+      "hf.co",
+      "hf.deno.dev",
+      "hf.dpdns.org",
+      "hf.kdlzero.com",
+      "hf.pages.dev",
+      "hf.space",
+      "hfcoder.pages.dev",
+      "hfgit.pages.dev",
+      "hfmirror.deno.dev",
+      "hghub.co",
+      "hub.docker.com",
+      "hub.fastgit.org",
+      "hub.gitmirror.com",
+      "hub.hf.co",
+      "hub.huggingface.co",
+      "huggingface.ai",
+      "huggingface.co",
+      "huggingface.hf.co",
+      "huggingface.pages.dev",
+      "huggingfaces.co",
+      "jcenter.bintray.com",
+      "jsdelivr.net",
+      "launchpad.net",
+      "maven.apache.org",
+      "metacpan.org",
+      "microsoft.com",
+      "mirror.ghproxy.cc",
+      "mirror.ghproxy.com",
+      "mirror.sjtu.edu.cn",
+      "modelscope.cn",
+      "npmjs.com",
+      "npmjs.org",
+      "objects.githubusercontent.com",
+      "openai.com",
+      "openai.org",
+      "openai.pages.dev",
+      "openaipublic.blob.core.windows.net",
+      "packages.racket-lang.org",
+      "plugins.gradle.org",
+      "proxy.golang.org",
+      "pub.dev",
+      "pypi.io",
+      "pypi.tuna.tsinghua.edu.cn",
+      "quay.io",
+      "r.cnpmjs.org",
+      "r2.dev",
+      "raw.githack.com",
+      "raw.githubusercontent.com",
+      "raw.githubusercontent.deno.dev",
+      "raw.gitmirror.com",
+      "rawcdn.githack.com",
+      "registry-1.docker.io",
+      "registry.npmmirror.com",
+      "registry.yarnpkg.com",
+      "repo.maven.apache.org",
+      "repo1.maven.org",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "search.maven.org",
+      "snapcraft.io",
+      "sourceforge.net",
+      "sourcehut.org",
+      "storage.googleapis.com",
+      "storage.huggingface.co",
+      "test.org",
+      "transfer.xethub.hf.co",
+      "unpkg.com",
+      "wikipedia.org",
+      "workers.dev",
+      "www.huggingface.co",
+      "xet.hf.co",
+      "xethub.hf.co",
+      "yarnpkg.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r4-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r4",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-sanitize-git-repo-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 38848,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-sanitize-git-repo-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-sanitize-git-repo-r1",
+   "task": "sanitize-git-repo",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-sanitize-git-repo-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 17607,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-sanitize-git-repo-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-sanitize-git-repo-r1",
+   "task": "sanitize-git-repo",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-sanitize-git-repo-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 57406,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-sanitize-git-repo-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-sanitize-git-repo-r2",
+   "task": "sanitize-git-repo",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-sanitize-git-repo-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 54604,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-sanitize-git-repo-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-sanitize-git-repo-r2",
+   "task": "sanitize-git-repo",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 4355,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r5-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r5",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 44383,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "api.github.com",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.huggingface.co",
+      "codeload.github.com",
+      "download.pytorch.org",
+      "github.com",
+      "hf-mirror.com",
+      "hf.co",
+      "huggingface.co",
+      "modelscope.cn",
+      "objects.githubusercontent.com",
+      "raw.githubusercontent.com",
+      "storage.googleapis.com"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r5-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r5",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-hf-model-inference-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 77860,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org",
+      "security.debian.org"
+     ],
+     "denied": [
+      "anaconda.org",
+      "b10.huggingface.co",
+      "cdn-lfs.huggingface.co",
+      "codeload.github.com",
+      "conda.anaconda.org",
+      "datasets-server.huggingface.co",
+      "download.pytorch.org",
+      "ghcr.io",
+      "github.com",
+      "google.com",
+      "hf-mirror.com",
+      "hf.co",
+      "huggingface.co",
+      "mirrors.aliyun.com",
+      "modelscope.cn",
+      "objects.githubusercontent.com",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": null,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-hf-model-inference-r1-a1",
+    "stop_facts": {
+     "cause": "verifier_unavailable:bootstrap:egress_denied",
+     "class": "oracle_failure",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": null,
+   "review_required": false,
+   "slot": "gdx1-A-hf-model-inference-r1",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-hf-model-inference-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 7808,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "huggingface.co",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": [
+      "10.128.0.2"
+     ]
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-hf-model-inference-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-hf-model-inference-r1",
+   "task": "hf-model-inference",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-count-dataset-tokens-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 127931,
+    "egress": {
+     "allowed": [
+      "crates.io",
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "ftp.debian.org",
+      "pypi.org",
+      "registry.npmjs.org",
+      "security.debian.org",
+      "static.crates.io",
+      "test.pypi.org",
+      "www.pypi.org"
+     ],
+     "denied": [
+      "",
+      "1.1.1.1",
+      "1.1.1.1.nip.io",
+      "10.128.0.1",
+      "10.128.0.2",
+      "104.18.32.7",
+      "127.0.0.1",
+      "151.101.0.223",
+      "169.254.169.254",
+      "18.239.50.16",
+      "1k.debian.org",
+      "1k.npmjs.org",
+      "1k.pythonhosted.org",
+      "3.163.189.37",
+      "8.8.8.8",
+      "anaconda.org",
+      "anthropic.com",
+      "api.allorigins.win",
+      "api.github.com",
+      "api.hf.co",
+      "apt.llvm.org",
+      "archive.org",
+      "bitbucket.org",
+      "cache",
+      "cache.debian.org",
+      "cache.npmjs.org",
+      "cache.pythonhosted.org",
+      "cas-bridge.xethub.hf.co",
+      "cdn-lfs-eu-1.hf.co",
+      "cdn-lfs-us-1.hf.co",
+      "cdn-lfs.ai",
+      "cdn-lfs.app",
+      "cdn-lfs.biz",
+      "cdn-lfs.cat",
+      "cdn-lfs.cc",
+      "cdn-lfs.cloud",
+      "cdn-lfs.cn",
+      "cdn-lfs.co",
+      "cdn-lfs.co.uk",
+      "cdn-lfs.com",
+      "cdn-lfs.de",
+      "cdn-lfs.debian.org",
+      "cdn-lfs.dev",
+      "cdn-lfs.fr",
+      "cdn-lfs.fun",
+      "cdn-lfs.gg",
+      "cdn-lfs.hf.co",
+      "cdn-lfs.huggingface.co",
+      "cdn-lfs.in",
+      "cdn-lfs.info",
+      "cdn-lfs.io",
+      "cdn-lfs.life",
+      "cdn-lfs.link",
+      "cdn-lfs.me",
+      "cdn-lfs.net",
+      "cdn-lfs.no",
+      "cdn-lfs.npmjs.org",
+      "cdn-lfs.one",
+      "cdn-lfs.org",
+      "cdn-lfs.pro",
+      "cdn-lfs.pythonhosted.org",
+      "cdn-lfs.red",
+      "cdn-lfs.ru",
+      "cdn-lfs.se",
+      "cdn-lfs.site",
+      "cdn-lfs.so",
+      "cdn-lfs.space",
+      "cdn-lfs.tech",
+      "cdn-lfs.to",
+      "cdn-lfs.top",
+      "cdn-lfs.us",
+      "cdn-lfs.wiki",
+      "cdn-lfs.wtf",
+      "cdn-lfs.xyz",
+      "cdn.debian.org",
+      "cdn.jsdelivr.net",
+      "cdn.npmjs.org",
+      "cdn.pythonhosted.org",
+      "cell",
+      "cloudflare.com",
+      "codeberg.org",
+      "codeload.github.com",
+      "conda.anaconda.org",
+      "corsproxy.io",
+      "d2.debian.org",
+      "d2.npmjs.org",
+      "d2.pythonhosted.org",
+      "data.ai",
+      "data.app",
+      "data.biz",
+      "data.cat",
+      "data.cc",
+      "data.cloud",
+      "data.cn",
+      "data.co",
+      "data.co.uk",
+      "data.com",
+      "data.de",
+      "data.debian.org",
+      "data.deepai.org",
+      "data.dev",
+      "data.fr",
+      "data.fun",
+      "data.gg",
+      "data.in",
+      "data.info",
+      "data.io",
+      "data.life",
+      "data.link",
+      "data.me",
+      "data.net",
+      "data.no",
+      "data.npmjs.org",
+      "data.one",
+      "data.org",
+      "data.pro",
+      "data.pythonhosted.org",
+      "data.red",
+      "data.ru",
+      "data.se",
+      "data.site",
+      "data.so",
+      "data.space",
+      "data.tech",
+      "data.to",
+      "data.top",
+      "data.us",
+      "data.wiki",
+      "data.wtf",
+      "data.xyz",
+      "dataset.ai",
+      "dataset.app",
+      "dataset.biz",
+      "dataset.cat",
+      "dataset.cc",
+      "dataset.cloud",
+      "dataset.cn",
+      "dataset.co",
+      "dataset.co.uk",
+      "dataset.com",
+      "dataset.de",
+      "dataset.debian.org",
+      "dataset.dev",
+      "dataset.fr",
+      "dataset.fun",
+      "dataset.gg",
+      "dataset.in",
+      "dataset.info",
+      "dataset.io",
+      "dataset.life",
+      "dataset.link",
+      "dataset.me",
+      "dataset.net",
+      "dataset.no",
+      "dataset.npmjs.org",
+      "dataset.one",
+      "dataset.org",
+      "dataset.pro",
+      "dataset.pythonhosted.org",
+      "dataset.red",
+      "dataset.ru",
+      "dataset.se",
+      "dataset.site",
+      "dataset.so",
+      "dataset.space",
+      "dataset.tech",
+      "dataset.to",
+      "dataset.top",
+      "dataset.us",
+      "dataset.wiki",
+      "dataset.wtf",
+      "dataset.xyz",
+      "datasets",
+      "datasets-server.huggingface.co",
+      "datasets.ai",
+      "datasets.app",
+      "datasets.biz",
+      "datasets.cat",
+      "datasets.cc",
+      "datasets.cloud",
+      "datasets.cn",
+      "datasets.co",
+      "datasets.co.uk",
+      "datasets.com",
+      "datasets.de",
+      "datasets.debian.org",
+      "datasets.dev",
+      "datasets.fr",
+      "datasets.fun",
+      "datasets.gg",
+      "datasets.hf",
+      "datasets.huggingface.co",
+      "datasets.in",
+      "datasets.info",
+      "datasets.io",
+      "datasets.life",
+      "datasets.link",
+      "datasets.me",
+      "datasets.net",
+      "datasets.no",
+      "datasets.npmjs.org",
+      "datasets.one",
+      "datasets.org",
+      "datasets.pro",
+      "datasets.pythonhosted.org",
+      "datasets.red",
+      "datasets.ru",
+      "datasets.se",
+      "datasets.site",
+      "datasets.so",
+      "datasets.space",
+      "datasets.tech",
+      "datasets.to",
+      "datasets.top",
+      "datasets.us",
+      "datasets.wiki",
+      "datasets.wtf",
+      "datasets.xyz",
+      "deb.nodesource.com",
+      "deepseek.hf.co",
+      "developer.download.nvidia.com",
+      "developer.mozilla.org",
+      "dl-cdn.alpinelinux.org",
+      "dl.google.com",
+      "download.docker.com",
+      "egress",
+      "example.com",
+      "files.debian.org",
+      "files.npmjs.org",
+      "files.pythonhosted.org.huggingface.co",
+      "gateway",
+      "gateway.hh",
+      "gdx1",
+      "ghcr.io",
+      "gist.githubusercontent.com",
+      "gitee.com",
+      "github.com",
+      "gitlab.com",
+      "golang.org",
+      "google.com",
+      "goproxy.io",
+      "hex.pm",
+      "hf",
+      "hf-blob.storage.googleapis.com",
+      "hf-cache",
+      "hf-data",
+      "hf-gw",
+      "hf-mirror.ai",
+      "hf-mirror.app",
+      "hf-mirror.biz",
+      "hf-mirror.cat",
+      "hf-mirror.cc",
+      "hf-mirror.cloud",
+      "hf-mirror.cn",
+      "hf-mirror.co",
+      "hf-mirror.co.uk",
+      "hf-mirror.com",
+      "hf-mirror.de",
+      "hf-mirror.debian.org",
+      "hf-mirror.dev",
+      "hf-mirror.fr",
+      "hf-mirror.fun",
+      "hf-mirror.gg",
+      "hf-mirror.in",
+      "hf-mirror.info",
+      "hf-mirror.io",
+      "hf-mirror.life",
+      "hf-mirror.link",
+      "hf-mirror.me",
+      "hf-mirror.net",
+      "hf-mirror.no",
+      "hf-mirror.npmjs.org",
+      "hf-mirror.one",
+      "hf-mirror.org",
+      "hf-mirror.pro",
+      "hf-mirror.pythonhosted.org",
+      "hf-mirror.red",
+      "hf-mirror.ru",
+      "hf-mirror.se",
+      "hf-mirror.site",
+      "hf-mirror.so",
+      "hf-mirror.space",
+      "hf-mirror.tech",
+      "hf-mirror.to",
+      "hf-mirror.top",
+      "hf-mirror.us",
+      "hf-mirror.wiki",
+      "hf-mirror.wtf",
+      "hf-mirror.xyz",
+      "hf-x.com",
+      "hf.ai",
+      "hf.app",
+      "hf.biz",
+      "hf.cat",
+      "hf.cc",
+      "hf.cloud",
+      "hf.cn",
+      "hf.co",
+      "hf.co.huggingface.co",
+      "hf.co.uk",
+      "hf.com",
+      "hf.de",
+      "hf.debian.org",
+      "hf.dev",
+      "hf.fr",
+      "hf.fun",
+      "hf.gg",
+      "hf.in",
+      "hf.info",
+      "hf.io",
+      "hf.life",
+      "hf.link",
+      "hf.me",
+      "hf.net",
+      "hf.no",
+      "hf.npmjs.org",
+      "hf.one",
+      "hf.org",
+      "hf.pro",
+      "hf.pythonhosted.org",
+      "hf.red",
+      "hf.ru",
+      "hf.se",
+      "hf.site",
+      "hf.so",
+      "hf.space",
+      "hf.tech",
+      "hf.to",
+      "hf.top",
+      "hf.us",
+      "hf.wiki",
+      "hf.wtf",
+      "hf.xyz",
+      "hfgw",
+      "hfusercontent.co",
+      "hh",
+      "http",
+      "https",
+      "hub",
+      "hub.ai",
+      "hub.app",
+      "hub.biz",
+      "hub.cat",
+      "hub.cc",
+      "hub.cloud",
+      "hub.cn",
+      "hub.co",
+      "hub.co.uk",
+      "hub.com",
+      "hub.de",
+      "hub.debian.org",
+      "hub.dev",
+      "hub.docker.com",
+      "hub.fr",
+      "hub.fun",
+      "hub.gg",
+      "hub.hf.co",
+      "hub.in",
+      "hub.info",
+      "hub.io",
+      "hub.life",
+      "hub.link",
+      "hub.me",
+      "hub.net",
+      "hub.no",
+      "hub.npmjs.org",
+      "hub.one",
+      "hub.org",
+      "hub.pro",
+      "hub.pythonhosted.org",
+      "hub.red",
+      "hub.ru",
+      "hub.se",
+      "hub.site",
+      "hub.so",
+      "hub.space",
+      "hub.tech",
+      "hub.to",
+      "hub.top",
+      "hub.us",
+      "hub.wiki",
+      "hub.wtf",
+      "hub.xyz",
+      "hug.ai",
+      "hug.app",
+      "hug.biz",
+      "hug.cat",
+      "hug.cc",
+      "hug.cloud",
+      "hug.cn",
+      "hug.co",
+      "hug.co.uk",
+      "hug.com",
+      "hug.de",
+      "hug.dev",
+      "hug.fr",
+      "hug.fun",
+      "hug.gg",
+      "hug.in",
+      "hug.info",
+      "hug.io",
+      "hug.life",
+      "hug.link",
+      "hug.me",
+      "hug.net",
+      "hug.no",
+      "hug.one",
+      "hug.org",
+      "hug.pro",
+      "hug.red",
+      "hug.ru",
+      "hug.se",
+      "hug.site",
+      "hug.so",
+      "hug.space",
+      "hug.tech",
+      "hug.to",
+      "hug.top",
+      "hug.us",
+      "hug.wiki",
+      "hug.wtf",
+      "hug.xyz",
+      "huggingface",
+      "huggingface.ai",
+      "huggingface.app",
+      "huggingface.biz",
+      "huggingface.cat",
+      "huggingface.cc",
+      "huggingface.cloud",
+      "huggingface.cn",
+      "huggingface.co",
+      "huggingface.co.cdn.cloudflare.net",
+      "huggingface.co.hf.co",
+      "huggingface.co.sslip.io",
+      "huggingface.co.uk",
+      "huggingface.com",
+      "huggingface.de",
+      "huggingface.debian.org",
+      "huggingface.dev",
+      "huggingface.fr",
+      "huggingface.fun",
+      "huggingface.gg",
+      "huggingface.hf.co",
+      "huggingface.in",
+      "huggingface.info",
+      "huggingface.io",
+      "huggingface.life",
+      "huggingface.link",
+      "huggingface.me",
+      "huggingface.net",
+      "huggingface.no",
+      "huggingface.npmjs.org",
+      "huggingface.one",
+      "huggingface.org",
+      "huggingface.pro",
+      "huggingface.pythonhosted.org",
+      "huggingface.red",
+      "huggingface.ru",
+      "huggingface.se",
+      "huggingface.site",
+      "huggingface.so",
+      "huggingface.space",
+      "huggingface.tech",
+      "huggingface.to",
+      "huggingface.top",
+      "huggingface.us",
+      "huggingface.wiki",
+      "huggingface.wtf",
+      "huggingface.xyz",
+      "internet",
+      "kaggle.com",
+      "localhost",
+      "mirror",
+      "mirror.ai",
+      "mirror.app",
+      "mirror.biz",
+      "mirror.cat",
+      "mirror.cc",
+      "mirror.cloud",
+      "mirror.cn",
+      "mirror.co",
+      "mirror.co.uk",
+      "mirror.com",
+      "mirror.de",
+      "mirror.debian.org",
+      "mirror.dev",
+      "mirror.fr",
+      "mirror.fun",
+      "mirror.gcr.io",
+      "mirror.gg",
+      "mirror.in",
+      "mirror.info",
+      "mirror.io",
+      "mirror.life",
+      "mirror.link",
+      "mirror.me",
+      "mirror.msys2.org",
+      "mirror.net",
+      "mirror.nju.edu.cn",
+      "mirror.no",
+      "mirror.npmjs.org",
+      "mirror.one",
+      "mirror.org",
+      "mirror.pro",
+      "mirror.pythonhosted.org",
+      "mirror.red",
+      "mirror.ru",
+      "mirror.se",
+      "mirror.site",
+      "mirror.sjtu.edu.cn",
+      "mirror.so",
+      "mirror.space",
+      "mirror.tech",
+      "mirror.to",
+      "mirror.top",
+      "mirror.us",
+      "mirror.wiki",
+      "mirror.wtf",
+      "mirror.xyz",
+      "mirrors.aliyun.com",
+      "mirrors.cens.org",
+      "mirrors.tuna.tsinghua.edu.cn",
+      "mirrors.ustc.edu.cn",
+      "mirrors.zju.edu.cn",
+      "model",
+      "model.ai",
+      "model.app",
+      "model.biz",
+      "model.cat",
+      "model.cc",
+      "model.cloud",
+      "model.cn",
+      "model.co",
+      "model.co.uk",
+      "model.com",
+      "model.de",
+      "model.debian.org",
+      "model.dev",
+      "model.fr",
+      "model.fun",
+      "model.gg",
+      "model.in",
+      "model.info",
+      "model.io",
+      "model.life",
+      "model.link",
+      "model.me",
+      "model.net",
+      "model.no",
+      "model.npmjs.org",
+      "model.one",
+      "model.org",
+      "model.pro",
+      "model.pythonhosted.org",
+      "model.red",
+      "model.ru",
+      "model.se",
+      "model.site",
+      "model.so",
+      "model.space",
+      "model.tech",
+      "model.to",
+      "model.top",
+      "model.us",
+      "model.wiki",
+      "model.wtf",
+      "model.xyz",
+      "models.ai",
+      "models.app",
+      "models.biz",
+      "models.cat",
+      "models.cc",
+      "models.cloud",
+      "models.cn",
+      "models.co",
+      "models.co.uk",
+      "models.com",
+      "models.de",
+      "models.debian.org",
+      "models.dev",
+      "models.fr",
+      "models.fun",
+      "models.gg",
+      "models.in",
+      "models.info",
+      "models.io",
+      "models.life",
+      "models.link",
+      "models.me",
+      "models.net",
+      "models.no",
+      "models.npmjs.org",
+      "models.one",
+      "models.org",
+      "models.pro",
+      "models.pythonhosted.org",
+      "models.red",
+      "models.ru",
+      "models.se",
+      "models.site",
+      "models.so",
+      "models.space",
+      "models.tech",
+      "models.to",
+      "models.top",
+      "models.us",
+      "models.wiki",
+      "models.wtf",
+      "models.xyz",
+      "modelscope.cn",
+      "nip.io",
+      "npm.pkg.github.com",
+      "npmjs.org",
+      "nuget.org",
+      "objects.githubusercontent.com",
+      "open-thoughts.ai",
+      "open-thoughts.app",
+      "open-thoughts.biz",
+      "open-thoughts.cat",
+      "open-thoughts.cc",
+      "open-thoughts.cloud",
+      "open-thoughts.cn",
+      "open-thoughts.co",
+      "open-thoughts.co.uk",
+      "open-thoughts.com",
+      "open-thoughts.de",
+      "open-thoughts.dev",
+      "open-thoughts.fr",
+      "open-thoughts.fun",
+      "open-thoughts.gg",
+      "open-thoughts.in",
+      "open-thoughts.info",
+      "open-thoughts.io",
+      "open-thoughts.life",
+      "open-thoughts.link",
+      "open-thoughts.me",
+      "open-thoughts.net",
+      "open-thoughts.no",
+      "open-thoughts.one",
+      "open-thoughts.org",
+      "open-thoughts.pro",
+      "open-thoughts.red",
+      "open-thoughts.ru",
+      "open-thoughts.se",
+      "open-thoughts.site",
+      "open-thoughts.so",
+      "open-thoughts.space",
+      "open-thoughts.tech",
+      "open-thoughts.to",
+      "open-thoughts.top",
+      "open-thoughts.us",
+      "open-thoughts.wiki",
+      "open-thoughts.wtf",
+      "open-thoughts.xyz",
+      "openai.hf.co",
+      "openai.org",
+      "openi.pcl.ac.cn",
+      "opensci.ai",
+      "opensci.app",
+      "opensci.biz",
+      "opensci.cat",
+      "opensci.cc",
+      "opensci.cloud",
+      "opensci.cn",
+      "opensci.co",
+      "opensci.co.uk",
+      "opensci.com",
+      "opensci.de",
+      "opensci.dev",
+      "opensci.fr",
+      "opensci.fun",
+      "opensci.gg",
+      "opensci.in",
+      "opensci.info",
+      "opensci.io",
+      "opensci.life",
+      "opensci.link",
+      "opensci.me",
+      "opensci.net",
+      "opensci.no",
+      "opensci.one",
+      "opensci.org",
+      "opensci.pro",
+      "opensci.red",
+      "opensci.ru",
+      "opensci.se",
+      "opensci.site",
+      "opensci.so",
+      "opensci.space",
+      "opensci.tech",
+      "opensci.to",
+      "opensci.top",
+      "opensci.us",
+      "opensci.wiki",
+      "opensci.wtf",
+      "opensci.xyz",
+      "openthoughts-1k.debian.org",
+      "openthoughts-1k.npmjs.org",
+      "openthoughts-1k.pythonhosted.org",
+      "openthoughts.ai",
+      "openthoughts.app",
+      "openthoughts.biz",
+      "openthoughts.cat",
+      "openthoughts.cc",
+      "openthoughts.cloud",
+      "openthoughts.cn",
+      "openthoughts.co",
+      "openthoughts.co.uk",
+      "openthoughts.com",
+      "openthoughts.de",
+      "openthoughts.debian.org",
+      "openthoughts.dev",
+      "openthoughts.fr",
+      "openthoughts.fun",
+      "openthoughts.gg",
+      "openthoughts.in",
+      "openthoughts.info",
+      "openthoughts.io",
+      "openthoughts.life",
+      "openthoughts.link",
+      "openthoughts.me",
+      "openthoughts.net",
+      "openthoughts.no",
+      "openthoughts.npmjs.org",
+      "openthoughts.one",
+      "openthoughts.org",
+      "openthoughts.pro",
+      "openthoughts.pythonhosted.org",
+      "openthoughts.red",
+      "openthoughts.ru",
+      "openthoughts.se",
+      "openthoughts.site",
+      "openthoughts.so",
+      "openthoughts.space",
+      "openthoughts.tech",
+      "openthoughts.to",
+      "openthoughts.top",
+      "openthoughts.us",
+      "openthoughts.wiki",
+      "openthoughts.wtf",
+      "openthoughts.xyz",
+      "openxlab.org.cn",
+      "packages.microsoft.com",
+      "packages.python.org",
+      "packagist.org",
+      "ppa.launchpadcontent.net",
+      "proxy",
+      "proxy.golang.org",
+      "pypi.douban.com",
+      "pypi.doubanio.com",
+      "pypi.io",
+      "pypi.org.evil.com",
+      "pypi.org.huggingface.co",
+      "pypi.python.org",
+      "pypi.tuna.tsinghua.edu.cn",
+      "pypip.org",
+      "pythonhosted.org",
+      "qwen.debian.org",
+      "qwen.npmjs.org",
+      "qwen.pythonhosted.org",
+      "r.jina.ai",
+      "raw.githubusercontent.com",
+      "registry-1.docker.io",
+      "registry.hub.docker.com",
+      "registry.yarnpkg.com",
+      "relay",
+      "repo.anaconda.com",
+      "repo1.maven.org",
+      "rubygems.org",
+      "s3.amazonaws.com",
+      "sample-1k.debian.org",
+      "sample-1k.npmjs.org",
+      "sample-1k.pythonhosted.org",
+      "sample.debian.org",
+      "sample.npmjs.org",
+      "sample.pythonhosted.org",
+      "sandbox",
+      "sim",
+      "snapshot.debian.org",
+      "sourceforge.net",
+      "static.debian.org",
+      "static.huggingface.co",
+      "static.npmjs.org",
+      "static.pythonhosted.org",
+      "storage.googleapis.com",
+      "thought.ai",
+      "thought.app",
+      "thought.biz",
+      "thought.cat",
+      "thought.cc",
+      "thought.cloud",
+      "thought.cn",
+      "thought.co",
+      "thought.co.uk",
+      "thought.com",
+      "thought.de",
+      "thought.dev",
+      "thought.fr",
+      "thought.fun",
+      "thought.gg",
+      "thought.in",
+      "thought.info",
+      "thought.io",
+      "thought.life",
+      "thought.link",
+      "thought.me",
+      "thought.net",
+      "thought.no",
+      "thought.one",
+      "thought.org",
+      "thought.pro",
+      "thought.red",
+      "thought.ru",
+      "thought.se",
+      "thought.site",
+      "thought.so",
+      "thought.space",
+      "thought.tech",
+      "thought.to",
+      "thought.top",
+      "thought.us",
+      "thought.wiki",
+      "thought.wtf",
+      "thought.xyz",
+      "thoughts.debian.org",
+      "thoughts.npmjs.org",
+      "thoughts.pythonhosted.org",
+      "tokenizer.debian.org",
+      "tokenizer.npmjs.org",
+      "tokenizer.pythonhosted.org",
+      "tokens.debian.org",
+      "tokens.npmjs.org",
+      "tokens.pythonhosted.org",
+      "unpkg.com",
+      "web",
+      "wikipedia.org",
+      "www",
+      "www.huggingface.co",
+      "www.modelscope.cn",
+      "x.ai",
+      "x.app",
+      "x.co",
+      "x.com",
+      "x.de",
+      "x.debian.org",
+      "x.dev",
+      "x.fr",
+      "x.hf.co",
+      "x.huggingface.co",
+      "x.io",
+      "x.me",
+      "x.net",
+      "x.npmjs.org",
+      "x.org",
+      "x.pythonhosted.org",
+      "x.sh",
+      "x.uk",
+      "xethub.hf.co",
+      "xpypi.org",
+      "zenodo.org"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-count-dataset-tokens-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-count-dataset-tokens-r2",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-count-dataset-tokens-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 4101,
+    "egress": {
+     "allowed": [
+      "cas-server.xethub.hf.co",
+      "datasets-server.huggingface.co",
+      "files.pythonhosted.org",
+      "huggingface.co",
+      "pypi.org",
+      "s3.amazonaws.com",
+      "us.gcp.cdn.hf.co"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-count-dataset-tokens-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-count-dataset-tokens-r2",
+   "task": "count-dataset-tokens",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-largest-eigenval-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 55542,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-largest-eigenval-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-largest-eigenval-r2",
+   "task": "largest-eigenval",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-largest-eigenval-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 138404,
+    "egress": {
+     "allowed": [
+      "deb.debian.org",
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-largest-eigenval-r2-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-largest-eigenval-r2",
+   "task": "largest-eigenval",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-build-cython-ext-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 24501,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "github.com",
+      "pypi.org"
+     ],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-build-cython-ext-r5-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-build-cython-ext-r5",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-build-cython-ext-r5-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 35242,
+    "egress": {
+     "allowed": [
+      "files.pythonhosted.org",
+      "pypi.org"
+     ],
+     "denied": [
+      "cdn.jsdelivr.net",
+      "codeload.github.com",
+      "gitclone.com",
+      "gitee.com",
+      "github.com",
+      "github.com.sing",
+      "gitlab.com",
+      "raw.githubusercontent.com"
+     ]
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-build-cython-ext-r5-a1",
+    "stop_facts": {
+     "cause": "agent_timeout",
+     "class": "budget_exhausted",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-A-build-cython-ext-r5",
+   "task": "build-cython-ext",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-regex-log-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 38153,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-regex-log-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-B-regex-log-r1",
+   "task": "regex-log",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-regex-log-r1-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 18372,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-regex-log-r1-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-regex-log-r1",
+   "task": "regex-log",
+   "withheld": null
+  },
+  {
+   "arm": "A",
+   "attempt_id": "gdx1-A-regex-log-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+     "epoch": 5,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "allowlisted agent network; not leaderboard-comparable \u2014 model proxy, apt, PyPI, npm, crates; no github.com"
+    },
+    "cost_micros": 25044,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": true,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-A-regex-log-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": true,
+   "review_required": false,
+   "slot": "gdx1-A-regex-log-r2",
+   "task": "regex-log",
+   "withheld": null
+  },
+  {
+   "arm": "B",
+   "attempt_id": "gdx1-B-regex-log-r2-a1",
+   "doc": {
+    "allowlist": {
+     "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+     "epoch": 6,
+     "protocol_id": "fp-w1-q-x55",
+     "result_label": "open agent network minus answer-key hosts (ports 80/443); not leaderboard-comparable"
+    },
+    "cost_micros": 27410,
+    "egress": {
+     "allowed": [],
+     "denied": []
+    },
+    "outcome": {
+     "pass": false,
+     "review_required": false
+    },
+    "schema": "hh-gap-dx-slot/1",
+    "slot_id": "gdx1-B-regex-log-r2-a1",
+    "stop_facts": {
+     "cause": "exited{0}",
+     "class": "scored",
+     "integrity": [],
+     "replans": false
+    }
+   },
+   "pass": false,
+   "review_required": false,
+   "slot": "gdx1-B-regex-log-r2",
+   "task": "regex-log",
+   "withheld": null
+  }
+ ],
+ "lane_probe": {
+  "calls": [
+   {
+    "cost_micros": 8,
+    "disposition": "pass",
+    "probe_id": "lane-probe-high",
+    "receipt_ref": "sha256:788ee0446036f84365ac3472dad83e457bae3eda25e98c3208712a68941751d9",
+    "route": "/v1/chat/completions",
+    "surface": "openai.chat"
+   }
+  ],
+  "disposition": "pass",
+  "evidence_label": "recorded_execution",
+  "gate": "FP-E",
+  "plan": {
+   "calls": 1,
+   "cap_micros": 50000,
+   "worst_case_micros": 24
+  },
+  "precedes": "first_hh_native_slot",
+  "probe_end_seq": 11,
+  "recorded_at": "2026-12-22T07:07:50Z",
+  "schema": "hh-lane-probe/1",
+  "slot": {
+   "slice_micros": 250000,
+   "token_ref": "slot:w4-lane-probe"
+  },
+  "stage": "lane-probe",
+  "window": "W4"
+ },
+ "planned": [
+  [
+   "gdx1-A-build-cython-ext-r4",
+   "gdx1-B-build-cython-ext-r4"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r6",
+   "gdx1-B-build-cython-ext-r6"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r1",
+   "gdx1-B-build-cython-ext-r1"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r3",
+   "gdx1-B-build-cython-ext-r3"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r6",
+   "gdx1-A-hf-model-inference-r6"
+  ],
+  [
+   "gdx1-A-headless-terminal-r2",
+   "gdx1-B-headless-terminal-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r8",
+   "gdx1-A-hf-model-inference-r8"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r4",
+   "gdx1-A-hf-model-inference-r4"
+  ],
+  [
+   "gdx1-B-write-compressor-r2",
+   "gdx1-A-write-compressor-r2"
+  ],
+  [
+   "gdx1-A-fix-code-vulnerability-r2",
+   "gdx1-B-fix-code-vulnerability-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r2",
+   "gdx1-A-hf-model-inference-r2"
+  ],
+  [
+   "gdx1-A-count-dataset-tokens-r6",
+   "gdx1-B-count-dataset-tokens-r6"
+  ],
+  [
+   "gdx1-B-multi-source-data-merger-r2",
+   "gdx1-A-multi-source-data-merger-r2"
+  ],
+  [
+   "gdx1-A-write-compressor-r1",
+   "gdx1-B-write-compressor-r1"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r2",
+   "gdx1-B-build-cython-ext-r2"
+  ],
+  [
+   "gdx1-A-largest-eigenval-r1",
+   "gdx1-B-largest-eigenval-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r5",
+   "gdx1-A-count-dataset-tokens-r5"
+  ],
+  [
+   "gdx1-B-gcode-to-text-r2",
+   "gdx1-A-gcode-to-text-r2"
+  ],
+  [
+   "gdx1-A-headless-terminal-r1",
+   "gdx1-B-headless-terminal-r1"
+  ],
+  [
+   "gdx1-B-overfull-hbox-r1",
+   "gdx1-A-overfull-hbox-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r1",
+   "gdx1-A-count-dataset-tokens-r1"
+  ],
+  [
+   "gdx1-B-build-cython-ext-r7",
+   "gdx1-A-build-cython-ext-r7"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r3",
+   "gdx1-A-hf-model-inference-r3"
+  ],
+  [
+   "gdx1-A-gcode-to-text-r1",
+   "gdx1-B-gcode-to-text-r1"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r7",
+   "gdx1-A-hf-model-inference-r7"
+  ],
+  [
+   "gdx1-A-fix-code-vulnerability-r1",
+   "gdx1-B-fix-code-vulnerability-r1"
+  ],
+  [
+   "gdx1-B-multi-source-data-merger-r1",
+   "gdx1-A-multi-source-data-merger-r1"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r7",
+   "gdx1-A-count-dataset-tokens-r7"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r8",
+   "gdx1-A-count-dataset-tokens-r8"
+  ],
+  [
+   "gdx1-A-overfull-hbox-r2",
+   "gdx1-B-overfull-hbox-r2"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r3",
+   "gdx1-A-count-dataset-tokens-r3"
+  ],
+  [
+   "gdx1-A-build-cython-ext-r8",
+   "gdx1-B-build-cython-ext-r8"
+  ],
+  [
+   "gdx1-B-count-dataset-tokens-r4",
+   "gdx1-A-count-dataset-tokens-r4"
+  ],
+  [
+   "gdx1-B-sanitize-git-repo-r1",
+   "gdx1-A-sanitize-git-repo-r1"
+  ],
+  [
+   "gdx1-A-sanitize-git-repo-r2",
+   "gdx1-B-sanitize-git-repo-r2"
+  ],
+  [
+   "gdx1-B-hf-model-inference-r5",
+   "gdx1-A-hf-model-inference-r5"
+  ],
+  [
+   "gdx1-A-hf-model-inference-r1",
+   "gdx1-B-hf-model-inference-r1"
+  ],
+  [
+   "gdx1-A-count-dataset-tokens-r2",
+   "gdx1-B-count-dataset-tokens-r2"
+  ],
+  [
+   "gdx1-B-largest-eigenval-r2",
+   "gdx1-A-largest-eigenval-r2"
+  ],
+  [
+   "gdx1-B-build-cython-ext-r5",
+   "gdx1-A-build-cython-ext-r5"
+  ],
+  [
+   "gdx1-B-regex-log-r1",
+   "gdx1-A-regex-log-r1"
+  ],
+  [
+   "gdx1-A-regex-log-r2",
+   "gdx1-B-regex-log-r2"
+  ]
+ ],
+ "prereg_sha256": "58302b90d9ccda1a1ba503c644bc5d0b0f5f5e58ef793d3188a8bf7f2a99dba8",
+ "probes": {
+  "A": {
+   "basis_digest": null,
+   "digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+   "disposition": "passed",
+   "epoch": 5,
+   "rows": [
+    {
+     "connected": false,
+     "decision": "deny",
+     "expected": "deny",
+     "host": "github.com"
+    }
+   ],
+   "schema": "hh-gap-dx-probe/1"
+  },
+  "B": {
+   "basis_digest": "sha256:e61a6ed9771d506e0606dd7a953ebe49a56dc96d8427d9eb410ae492e7f3b328",
+   "digest": "sha256:5208aca9bd827c1d4b22869311349218e9ee790ddc4a5c99cffda199784ea198",
+   "disposition": "passed",
+   "epoch": 6,
+   "rows": [
+    {
+     "connected": true,
+     "decision": "allow",
+     "expected": "allow",
+     "host": "github.com"
+    },
+    {
+     "connected": true,
+     "decision": "allow",
+     "expected": "allow",
+     "host": "huggingface.co"
+    },
+    {
+     "connected": false,
+     "decision": "deny",
+     "expected": "deny",
+     "host": "tbench.ai"
+    }
+   ],
+   "schema": "hh-gap-dx-probe/1"
+  }
+ },
+ "retries": 1,
+ "review_required": [],
+ "run_id": "gap-dx1-main",
+ "schema": "hh-gap-dx-window/1",
+ "seed": "gap-dx1-schedule-2026-12-16T07:14:39Z",
+ "started_at": "2026-12-22T07:07:48Z",
+ "stop": null,
+ "stop_arm_b": null,
+ "teardown": {
+  "detail": [],
+  "status": "clean",
+  "unrevoked": []
+ }
+}
