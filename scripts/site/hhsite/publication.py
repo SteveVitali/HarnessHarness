@@ -385,9 +385,7 @@ def records_without(records, plans):
     """``records`` less every path the given batches' landing commits write
     — the records as they stood before the first of them landed (one
     reading: the mint's heads, the batteries' per-state builds)."""
-    gone = set()
-    for plan in plans:
-        gone |= landing_rels(plan)
+    gone = set().union(*(landing_rels(plan) for plan in plans))
     return [r for r in records if r[0] not in gone]
 
 

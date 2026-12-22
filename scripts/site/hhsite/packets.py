@@ -299,7 +299,7 @@ def landed_count(cfg, overlays):
     would still apply in full. A tree no k fits (a batch part-applied, or
     one landed out of order) refuses; it is never guessed."""
     fits = []
-    for k in range(len(overlays) + 1):
+    for k, _b in enumerate([None, *overlays]):  # k = 0 … len(overlays)
         if k:
             done, todo, bad = _overlay_split(cfg, compose_overlays(
                 overlays[:k]))
@@ -323,8 +323,8 @@ def _reverse(ov, prior):
     removed entry restored to the entry an earlier batch gave it. An entry
     no earlier batch names is not reconstructable from the committed plans
     and refuses."""
-    known = {e.get("id"): e for e in list(prior.get("add", ())) +
-             list(prior.get("replace", ()))}
+    known = {e.get("id"): e for e in [*prior.get("add", ()),
+                                      *prior.get("replace", ())]}
 
     def was(rid):
         if rid not in known:
@@ -347,7 +347,7 @@ def state_config(cfg, overlays, j):
         raise Refusal("landing state %d outside 0..%d" % (j, len(overlays)))
     for m in range(k, j):
         cfg = apply_overlay(cfg, overlays[m])
-    for m in range(k - 1, j - 1, -1):
+    for m in reversed(range(j, k)):
         cfg = apply_overlay(cfg, _reverse(overlays[m],
                                           compose_overlays(overlays[:m])))
     return cfg
@@ -400,9 +400,13 @@ def plan_config(repo_root, plan_rel, post=True, plan_rels=LANDING_PLANS):
     (``post``) or pre-state, derived by ``state_config`` — what a battery
     reads to check one batch's state at every tree in the landing order."""
     batches = landing_batches(repo_root, plan_rels)
-    i = plan_index(batches, plan_rel)
+    plan_index(batches, plan_rel)
+    # the landing count at the batch's pre-state is its index; at its
+    # post-state, one more (enumerate's start, not arithmetic: REQ-LB-237)
+    j = [n for n, b in enumerate(batches, 1 if post else 0)
+         if b[0] == plan_rel][0]
     return state_config(committed_config(repo_root),
-                        [b[2] for b in batches], i + 1 if post else i)
+                        [b[2] for b in batches], j)
 
 
 def load_inputs(inputs_path, repo_root, overlay=None):
