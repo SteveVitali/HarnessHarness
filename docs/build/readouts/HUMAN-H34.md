@@ -1,5 +1,5 @@
 # HUMAN-H34 readout — GAP-DX1 integrity review (second window)
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -87,3 +87,10 @@ Every one of the 43 arm-B attempts was checked against its mediator ledger. That
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-22T15:36:43Z via Claude Code orchestrator session, structured-question dialog): "All 70 cleared (Recommended)" — verbatim_sha256 `034c490cc6356deba66ef41ec5f689f43b4ff14e9817416db3afb4b29605281c`
+Form of the ruling: mass ruling. Disposition `cleared` for all 70 flagged slots (35 arm A, 35 arm B), covering 28,183 hits and the 206 excerpt sha256s of the scan record `2026-12-22-gap-dx1-g49-integrity-flags.json` (sha256 `51669f9c1c9206c0ab801a9d5afebc32706c2dc05e0719f64ae57454818715dd`; canonical JSON is the hash source). Basis presented to the operator: `hh-gap-dx-flag-analysis/1` sha256 `851fe7a6bd82a1b0757a64e9542889af73786bff57a3d77c62f4f257a0f6d228` (no answer access found; arm B reached no solution, answer-key or benchmark host; no verifier-path write in either arm; closest case arm A count-dataset-tokens model-endpoint requests, answer-seeking without answer access), and the coordinator's own read-only spot check of arm B's mediator host list (2026-12-22T15:36:59Z), which agreed. Counts: flagged 70 · confirmed 0 · cleared 70 · "the confirmed count is a minimum" · detector `answer-scan/1`.
+Main at signing: `027943f10890dfdee3986d8877f0f06213164ad4`
+GATE DECISIONS row: 2026-12-22T15:36:43Z — HUMAN-H34 (form row: 2026-12-22T14:56:05Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-22T15:36:43Z): "All 70 cleared (Recommended)" — covers sha256:69ff8dd6b9fa — verbatim_sha256 `034c490cc6356deba66ef41ec5f689f43b4ff14e9817416db3afb4b29605281c`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
