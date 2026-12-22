@@ -79,3 +79,26 @@ for key, h in latest.items():
         assert not os.path.exists(c) or sha(c) == h[m]["sha256"], f"{c}: not the bytes its receipt pins"
 print(f"check-gap-dx1: {len(pins)} pins, the quote and the selection hold")
 PY
+# R8.36a self-test of the GATE-G49 sibling leg over stand-ins (R8.36b's Stage 0 writes
+# the real sibling): the planned one passes; one wider than its stamp, or one whose gate
+# is not recorded PASSED, refuses.
+[ -n "${HH_GAP_DX1_SELFTEST:-}" ] && exit 0
+S="$(mktemp -d)"; trap 'rm -rf "$S"' EXIT
+python3 -I - "$S" <<'PY'
+import json, sys
+d, s = json.load(open("scripts/gce-backend/declarations/gap-dx1.json")), sys.argv[1]
+d["authorization"].update(gate="GATE-G49", readout_path=s + "/GATE-G49.md", verbatim_sha256="6" * 64,
+                          model_line="authorized")
+d.update(model_line="authorized", project_id="hh-dx1-0a1b2c")
+d["runner"]["commit"] = "b" * 40
+json.dump(d, open(s + "/ok.json", "w"))
+json.dump(dict(d, last_model_call_utc="2026-12-22T03:00:00Z"), open(s + "/wide.json", "w"))
+open(s + "/GATE-G49.md", "w").write("Status: PASSED\n## Signature\nverbatim_sha256 `" + "6" * 64 + "`\n")
+PY
+g49() { HH_GAP_DX1_SELFTEST=1 HH_GAP_DX1_G49_DECL="$S/$1" HH_GAP_DX1_G49_READOUT="$S/GATE-G49.md" \
+  bash scripts/check-gap-dx1.sh >/dev/null 2>&1; }
+g49 ok.json || { echo "check-gap-dx1: self-test: the planned GATE-G49 sibling refused" >&2; exit 1; }
+! g49 wide.json || { echo "check-gap-dx1: self-test: a sibling wider than its stamp passed" >&2; exit 1; }
+sed 's/^Status: PASSED/Status: PENDING/' "$S/GATE-G49.md" > "$S/p" && mv "$S/p" "$S/GATE-G49.md"
+! g49 ok.json || { echo "check-gap-dx1: self-test: a sibling of an unpassed gate passed" >&2; exit 1; }
+echo "check-gap-dx1: the GATE-G49 sibling leg holds over 3 stand-ins"
