@@ -167,7 +167,8 @@ class Setup(unittest.TestCase):
     def test_the_authorization_comes_from_the_windows_record(self):
         """R8.36a: GATE-G46's record names no model authorization, so it cannot
         stage a second window; an unharvested prior window refuses too."""
-        for doc, why in ((json.loads(read(f"{REPO}/docs/build/reports/2026-12-21-gap-dx1-authorization.json")),
+        g46 = {k: v for k, v in AUTH_DOC.items() if k != "model_authorization"}  # as R8.36's record is
+        for doc, why in ((dict(g46, gate="GATE-G46"),
                           "Refused{setup.authorization:KeyError}"),
                          ({**AUTH_DOC, "model_authorization": {**AUTH_DOC["model_authorization"],
                            "prior_windows": [dict(PRIOR, harvested=False)]}},

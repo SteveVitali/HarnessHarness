@@ -10,9 +10,11 @@
 # The proxy authorization (auth.json) comes from that record's
 # `model_authorization` member: the gate, the operator's verbatim words, the
 # authorized model micros and the prior windows' harvested consumption
-# (REQ-XH-120 carry-over; R8.36a, ADR-0502). Before the source tree reaches
-# the VM, `--run-root <ssh user>` alone creates the run root and its marker
-# and repairs the podman socket group (the R6.32b anomaly; R8.36 step 3a).
+# (REQ-XH-120 carry-over; R8.36a, ADR-0502). At Stage 1 step 3, before
+# `verify` and before the source tree is staged, this one file is copied to
+# the VM (sha256 checked against runner.commit's blob) and run as
+# `--run-root <ssh user>`: it creates the run root and its marker and repairs
+# the podman socket group (the R6.32b anomaly; R8.36 step 3a).
 #
 # Everything the design needs is read from the frozen records in this
 # tree, never retyped: the tasks, k, caps and arms from the
@@ -50,12 +52,12 @@ if [ -n "$RUNROOT" ]; then
   install -d -m 0755 "$W"
   date -u +%FT%TZ > "$RR/provisioned.utc"
   getent group hh >/dev/null || fail "group hh absent"
-  before="$(stat -c %a:%U:%G "$SOCK")"
+  before="$(stat -c %a:%U:%G "$SOCK")" || fail "stat $SOCK"
   in_hh=no; id -nG "$RUNROOT" | tr ' ' '\n' | grep -qx hh && in_hh=yes
   [ "$in_hh" = yes ] || usermod -aG hh "$RUNROOT" || fail "usermod"
   systemctl restart podman.socket || fail "podman.socket restart"
   chgrp hh "$SOCK" || fail "chgrp $SOCK"
-  after="$(stat -c %a:%U:%G "$SOCK")"
+  after="$(stat -c %a:%U:%G "$SOCK")" || fail "stat $SOCK"
   ping="$(curl -fs --unix-socket "$SOCK" http://d/_ping || true)"
   printf '{"after":"%s","before":"%s","ping":"%s","user_in_hh_before":"%s"}\n' \
     "$after" "$before" "$ping" "$in_hh" > "$W/socket.json"
@@ -103,7 +105,7 @@ except (OSError, ValueError, KeyError, TypeError) as e:
 cap = min(auth["authorized_micros"], credit)  # m = 0: min(authorized, credit) x (1 - m)
 if cap != json.load(open(p))["design"]["root_cap_micros"]:
     refuse(f"root_cap:{cap}")
-if pool <= 0:  # the proxy's root pool: the cap less the prior windows' consumption
+if pool < 0:  # the proxy's root pool (budget.rs pool_micros): cap less prior consumption
     refuse("root_pool")
 json.dump(auth, open(out, "w"), indent=1, sort_keys=True)
 PY

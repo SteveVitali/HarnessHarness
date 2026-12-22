@@ -202,8 +202,7 @@ def probe_slice_holds(rec, sess):
     """The record's slice is the slice the session granted, and both are
     PROBE_SLICE_MICROS."""
     grant = ((sess.get("grants") or {}).get(W4.PROBE_SLOT_ID) or {}).get("slice_micros")
-    return grant == PROBE_SLICE_MICROS and (rec.get("slot") or {}).get(
-        "slice_micros", grant) == grant
+    return grant == PROBE_SLICE_MICROS == (rec.get("slot") or {}).get("slice_micros")
 
 def run_probes(a):
     """Both arms' probes, B first; `(records, None)` or the typed stop."""

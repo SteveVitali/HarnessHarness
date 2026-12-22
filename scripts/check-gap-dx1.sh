@@ -76,7 +76,8 @@ for p in sorted(glob.glob("docs/build/reports/compute/*-dx1-*-harvest.json")):
 for key, h in latest.items():
     for m, f in (("manifest", "MANIFEST.sha256"), ("journald", "journald.log"), ("serial", "serial.log")):
         c = f"docs/build/reports/compute/harvest/{key}/{f}"
-        assert not os.path.exists(c) or sha(c) == h[m]["sha256"], f"{c}: not the bytes its receipt pins"
+        if os.path.isdir(os.path.dirname(c)):  # a committed copy keeps every pinned member
+            assert os.path.exists(c) and sha(c) == h[m]["sha256"], f"{c}: not the bytes its receipt pins"
 print(f"check-gap-dx1: {len(pins)} pins, the quote and the selection hold")
 PY
 # R8.36a self-test of the GATE-G49 sibling leg over stand-ins (R8.36b's Stage 0 writes
