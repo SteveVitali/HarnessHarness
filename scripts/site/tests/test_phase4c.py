@@ -36,12 +36,14 @@ generator/test level):
              provenance leg; a bare-'leader' label (dropping the
              packet's exact explanatory wording) trips the banned
              lexicon leg                                         (AC-2)
-  metadata   R8.17 REQ-LB-304: the LP1 register (fixtures/overlay-lp1.json)
-             names the six phase-4 inputs and the Q-L32 P4-C window record
-             with id, path, schema, unit and codec home; the completion's
-             gate, date, window and quote render from the authorization
-             record (provenance resolves there), never from the packet;
-             absent until GATE-G43 pins it
+  metadata   R8.17 REQ-LB-304: the committed register (inputs.json, since
+             LP1's landing) names the six phase-4 inputs and the Q-L32 P4-C
+             window record with id, path, schema, unit and codec home; the
+             completion's gate, date, window and quote render from the
+             authorization record (provenance resolves there), never from
+             the packet; the public page cites it; without the record
+             declared the line is its typed absence (R8.37a: both from the
+             committed config — no state branch)
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
@@ -56,11 +58,7 @@ ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
 import build  # noqa: E402
-from hhsite import packets, publication, sitepages  # noqa: E402
-
-# R8.22b (ADR-0481): the one landing-state predicate selects the legs whose
-# expected value differs before and after R8.23's landing commit
-LANDED = packets.plan_state(ROOT) == packets.LANDED
+from hhsite import publication, sitepages  # noqa: E402
 
 fails = 0
 PKT = json.loads(
@@ -221,11 +219,10 @@ def leg_public(tmp):
     ok("public", "second pass live under GATE-G38 in the public build")
 
 
-# one golden per state (R8.22b): once LP1 lands the lead header carries the
-# declared authorization line instead of its typed absence
-GOLDEN_HEAD = SITE / "tests" / "golden" / (
-    "phase4-completion-head-landed.html" if LANDED
-    else "phase4-completion-head.html")
+# the lead header carries the declared authorization line (R8.37a: LP1 has
+# landed at every tree a later commit can produce — its pre-landing golden,
+# the typed absence, is retired; leg_metadata checks that absence directly)
+GOLDEN_HEAD = SITE / "tests" / "golden" / "phase4-completion-head.html"
 UPDATE = False
 
 
@@ -329,8 +326,8 @@ def leg_mutations(tmp):
 
 def leg_metadata(tmp):
     import re
-    reg = json.loads((SITE / "fixtures" / "overlay-lp1.json").read_text())
-    ent = {e["id"]: e for e in reg["add"]}
+    cfg = json.loads((SITE / "config" / "inputs.json").read_text())
+    ent = {e["id"]: e for e in cfg["inputs"]}
     need = {"p4c-prereg", "p4-levels-gen3", "p4x-selection",
             "p4x-exploration", "p4-activation-refold", "p4c-completion-auth",
             "p4c-window-r5c"}
@@ -345,17 +342,11 @@ def leg_metadata(tmp):
         if (doc.get("schema") or doc.get("version")) != e["schema"]:
             fail("metadata", "%s: schema %r is not the record's" % (
                 i, e["schema"]))
+    if fails != n0:
+        return
     auth = ent["p4c-completion-auth"]["path"]
     comp = "docs/build/reports/2026-11-28-fp-p4c-confirmation-completion.json"
-    # the LP1 set: previewed through the overlay before the landing
-    # commit, the committed config once landed
-    r = subprocess.run([sys.executable, str(SITE / "build.py"),
-                        "--out", str(Path(tmp) / "ov")] + ([] if LANDED else [
-                            "--inputs-overlay", str(SITE / "fixtures" /
-                                                    "overlay-lp1.json")]),
-                       capture_output=True, text=True)
-    h = (Path(tmp) / "ov" / "phase-4" / "index.html").read_text() \
-        if r.returncode == 0 else ""
+    h = _page(tmp, "internal").get("phase-4/index.html", "")
     m = re.search(r'<span data-auth="completion">(.*?)</span>(?=</p>)', h,
                   re.S)
     span = m.group(1) if m else ""
@@ -365,23 +356,31 @@ def leg_metadata(tmp):
             adoc[ptr[1:]] not in span for _p, ptr in cited):
         fail("metadata", "the completion's gate/date/window/quote do not "
              "all cite the authorization record: %r" % cited)
-    stage0 = _page(tmp, "public").get("phase-4/index.html", "")
-    if LANDED:  # the published page: the declared authorization line
-        if 'data-auth="completion">authorization record: <code' in stage0 \
-                or 'data-src="%s#' % auth not in stage0:
-            fail("metadata", "landed: the public authorization line does "
-                 "not cite %s" % auth)
-    elif 'data-auth="completion">authorization record: <code' not in \
-            stage0 or "hh-fp-authorization/1" not in stage0 or \
-            auth in stage0:
-        fail("metadata", "stage 0: the authorization line is not its typed "
-             "absence")
+    pub = _page(tmp, "public").get("phase-4/index.html", "")
+    if 'data-auth="completion">authorization record: <code' in pub \
+            or 'data-src="%s#' % auth not in pub:
+        fail("metadata", "the public authorization line does not cite %s"
+             % auth)
+    # the record undeclared (the committed config less its entry): the
+    # line is its typed absence, never the packet's own fields
+    cp = Path(tmp) / "inputs-no-auth.json"
+    cp.write_text(json.dumps(dict(cfg, inputs=[
+        e for e in cfg["inputs"] if e["id"] != "p4c-completion-auth"])))
+    out = Path(tmp) / "site-no-auth"
+    inputs, digest, bodies = build.emit_bodies(cfg_path=cp)
+    sitepages.build(out, inputs, digest, bodies, profile="internal",
+                    publications=[])
+    bare = (out / "phase-4" / "index.html").read_text()
+    if 'data-auth="completion">authorization record: <code' not in bare \
+            or "hh-fp-authorization/1" not in bare or auth in bare:
+        fail("metadata", "undeclared: the authorization line is not its "
+             "typed absence")
     if fails == n0:
         ok("metadata", "register: 7 phase-4 entries with schema and codec "
-           "home; the completion line cites %s four times (%s); %s"
+           "home; the completion line cites %s four times (%s); the public "
+           "page cites it; undeclared, it renders its typed absence"
            % (auth.rsplit("/", 1)[-1], ", ".join(
-               ptr for _p, ptr in cited), "landed: the public page cites it"
-            if LANDED else "stage 0 renders its typed absence"))
+               ptr for _p, ptr in cited)))
 
 
 def main():
