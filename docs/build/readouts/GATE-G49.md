@@ -174,3 +174,14 @@ Sections 1 to 11 above stand. A fresh-context review of R8.36a's diff raised thr
 - **The root pool (section 1).** The setup now refuses a pool below 0, exactly as the proxy's own `pool_micros` does. It no longer applies a stricter second rule.
 - **The Signature section (R8.36a close, before presentation).** The template's commented signature placeholder was removed from the empty Signature section. The guard's signature-reuse leg read its placeholder quote as a replayed pre-round signature (verdict FAIL). That text was template boilerplate outside every agent-drafted block; the operator never saw it and no hash covered it. The section now waits empty for the operator's words, as GATE-G46's draft did.
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=d40d64064dca3db2e11cab77f17a9ffac7f8f07b9d642bbff988c2a754cbbc34 -->
+## 13 · Presentation reads (coordinator, read-only, 2026-12-22T05:07:44Z)
+
+Section 2's billing read and section 8's re-read, made when this gate was presented. Nothing here changes sections 1 to 12.
+
+- **R8.36's posted bill.** Read from the billing export (BigQuery `billing_export` in `elabs-tools`; export last written 2026-12-22T04:49:53Z) for project `hh-dx1-5e7a09`: Compute Engine 0.001077 USD, Cloud Logging 0.00 USD, credits 0, usage hours 2026-12-21T22:00Z to 23:00Z. Billing lags, so this is a partial posting. It is far below the 949,580 µ$ stop line and no other charge appears, so the window is not stopped by section 2's rule. The recorded estimate (815,989 µ$) stays the upper bound used in the envelope; the remaining envelope stays 24,184,011 µ$.
+- **R8.36's project.** `DELETE_REQUESTED`, billing unlinked (`billingEnabled: False`).
+- **Credentials.** `OLLAMA_API_KEY` provided: yes; `HF_WRITE_TOKEN` provided: yes; `gcloud_auth` provided: yes (an access token minted).
+- **Ollama.** The usage dashboard reads 0.00 USD spent this month and 0 requests since 2026-12-01, so no model spend has drawn the balance the operator reported at HUMAN-H26 (22.88 USD). The dashboard does not show the balance itself; the operator confirms it at this gate. Auto-reload is on (section 8).
+<!-- agent-drafted:end -->
