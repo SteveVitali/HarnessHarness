@@ -9,6 +9,7 @@
 //! gap_dx1 prereg  <repo>
 //! gap_dx1 results <repo> <window> <answer-scan> <review|-> <frozen-at|-> <out>
 //! gap_dx1 scan    <repo> <run-root> <out>
+//! gap_dx1 prior   <repo> <store-root> <run-id>
 //! ```
 //!
 //! `scan` (R8.36, contract 392 Stage 1 step 13) runs `answer-scan/1` over the
@@ -16,6 +17,13 @@
 //! task's solution and test fingerprints. It writes the integrity flag list
 //! HUMAN-H27 reviews. No graded outcome is read or written: the flag list
 //! names slots and signals, never a pass, so it cannot be summarized as rates.
+//!
+//! `prior` (R8.36b, DF-R8.36a-1) folds a retained proxy ledger into the
+//! `prior_windows[]` row a later window's authorization record carries: it
+//! calls `fold_prior_window`, the fold `Supervision::open` uses, and prints
+//! `PriorSpend::to_json()` as one canonical line. `Store::open` writes
+//! `runs/`, `blobs/` and `store.tag` when absent, so it runs on a scratch copy
+//! only. An absent run or a WAL that does not replay byte-exact refuses (exit 2).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -24,6 +32,7 @@ use hharness_runner::answer_scan::{scan as answer_scan, ScanInput, ANSWER_SCAN_V
 use hharness_runner::fp_results::{fingerprint_corpus, CorpusFile};
 use hharness_runner::gap_dx1_records::*;
 use hharness_runner::obj;
+use hharness_runner::supervision::fold_prior_window;
 use hharness_wire::json::Json;
 use hharness_wire::sha256::sha256_hex;
 
@@ -289,10 +298,16 @@ fn scan(x: &Inputs, root: &str, out: &str) -> Out {
     write(x, out, &rec)
 }
 
+fn prior(store_root: &str, run_id: &str) -> Out {
+    let spend = fold_prior_window(Path::new(store_root), run_id).map_err(|e| e.detail)?;
+    println!("{}", spend.to_json().to_canonical_string());
+    Ok(())
+}
+
 fn run() -> Out {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [cmd, repo, rest @ ..] = &args[..] else {
-        return Err("usage: gap_dx1 select|quote|prereg|results|scan <repo> …".into());
+        return Err("usage: gap_dx1 select|quote|prereg|results|scan|prior <repo> …".into());
     };
     let x = Inputs::load(repo)?;
     match (cmd.as_str(), rest) {
@@ -301,6 +316,7 @@ fn run() -> Out {
         ("prereg", []) => prereg(&x),
         ("results", _) => fold(&x, rest),
         ("scan", [root, out]) => scan(&x, root, out),
+        ("prior", [store_root, run_id]) => prior(store_root, run_id),
         _ => Err(format!("{cmd}: unknown command or wrong arguments")),
     }
 }
