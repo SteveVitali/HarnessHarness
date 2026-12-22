@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.36b
-lastCompleted:   GATE-G49
+nextTicket: HUMAN-H34
+lastCompleted:   R8.36b
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T05:37:59Z
+updatedAt:       2026-12-22T11:40:17Z
 ```
 
 ## OPEN FINDINGS
@@ -2188,3 +2188,4 @@ updatedAt:       2026-12-22T05:37:59Z
 
 - 2026-12-22T05:25:52Z · **R8.36b fleshed** (skeleton → ticket, contract 393c, under GATE-G49 PASSED; scoped decompose-spec insert, the R8.36 precedent): GATE-G49's envelope verbatim, Stage 0 (the DF-R8.36a-1 fold via a small `gap_dx1 prior` subcommand, the authorization record with `model_authorization`, the sibling gap-dx1-g49.json), R8.36's run order with the run-root step, the lane probe that must pass (DF-R8.36-2), harvest key dx1-dx1-gate-g49, teardown of hh-dx1-3e17de only; stops for HUMAN-H34. Owns no REQ-L id. Offline, USD 0. nextTicket stays R8.36b; GATE DECISIONS unchanged.
 - 2026-12-22T05:37:59Z · **R8.36b reviewed and pre-authorized; dispatched.** Contract 393c revised at 185940c2 after independent review (nine findings). nextTicket R8.36b · chainTip → claude/harnessharness-r8.36b.
+- 2026-12-22T11:40:17Z — R8.36b done — claude/harnessharness-r8.36b · PR #507 (stacked on #506, merged) · base 517b74e2 · Stage 0 cf86a3ec, f8a86f6a (CI 50985227623 green, guard DISPATCH — R8.36b) · the second GAP-DX1 window under GATE-G49 in hh-dx1-3e17de: the fold of R8.36's sealed harvest (0 µ$, 0 orphans) in the authorization record; provisioned 06:52:15Z (T0 1797922335, epochs 1797965535); probes A and B passed with the frozen digests; lane probe pass on the 250,000 µ$ slice; 84 of 84 slots reached a final attempt (85 attempts, 1 infrastructure retry), no stop cause, window 07:07:48Z to 11:25:09Z; harvest dx1-dx1-gate-g49 15,566 members sealed privately; teardown DELETE_REQUESTED 11:30:03Z, inventory clean; model 4,433,608 µ$ metered (provider 4.49248 USD), compute 2,174,469 µ$ estimate; settlement pending{clock}; flag list 70 of 84 flagged for HUMAN-H34 · **Deferrals:** DF-R8.36-2 DONE (second leg), DF-R8.36a-1 DONE · **Deviations:** the R8.36a harvest-key leg names the GATE-G49 sibling's own key (ADR-0502 decision 3); the spend row appended manually after spend-append refused window_counted_twice (R7.3 form) · no outcome read · nextTicket HUMAN-H34 ·
