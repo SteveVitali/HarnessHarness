@@ -32,7 +32,7 @@ Spec [§7.3.2](../launch-spec.md#s7-3) HUMAN row (verbatim):
 
 ## Checklist
 
-- [ ] Review flagged passes in both arms before the fold; record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Review flagged passes in both arms before the fold; record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done. — 2026-12-22, readout `docs/build/readouts/HUMAN-H27.md`
 
 ## Exit criterion
 
