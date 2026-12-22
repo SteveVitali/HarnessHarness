@@ -14,7 +14,7 @@
 - **base_branch:** current checkout
 - **Depends on:** R8.37
 - **Blocks:** R8.38
-- **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
+- **Gate status:** PASSED 2026-12-22 (readout `docs/build/readouts/GATE-G47.md`) — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
 - **Readout:** `docs/build/readouts/GATE-G47.md` (create from `docs/build/readouts/_TEMPLATE.md` at presentation; no pre-signed readout)
 - **Spend:** none — this gate authorizes no spend (spec §7.5)
 

@@ -1,5 +1,5 @@
 # GATE-G47 — LP2 publication: `external`, `spend` · readout
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -85,3 +85,10 @@ Decision form: verbatim decision. Credentials: none. Open DEFERRALS rows scoped 
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-22T19:26:53Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G47 as PASSED (Recommended)" — verbatim_sha256 `04320d257fa41b495172f02dd13e508c21571124bd854026133dfd0441684ee1`
+Item answers (verbatim, received 2026-12-22T19:20:31Z, same channel): item 3 "Publish verbatim (Recommended)" (the class `inconclusive{unresolved_cell}` publishes verbatim with the K11 headline, the all-planned bounds and the three disclosures); items 1 and 2 "Authorize both, accept readout (Recommended)" (only `external-2026-12-22.json` and `spend-2026-12-22.json`, no phase record; the readout accepted as presented, the public tree at R8.38's landing commit); item 4 "Accept the disclosure (Recommended)" (DF-R8.37-1: the disclosure `request_fingerprint_not_supplied` is the compensating control; no re-scan).
+Main at signing: `4fba1feeff3b41ef02d0179b27ec8db7747b5975`
+GATE DECISIONS row: 2026-12-22T19:26:53Z — GATE-G47 (item row: 2026-12-22T19:20:31Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-22T19:26:53Z): "I sign GATE-G47 as PASSED (Recommended)" — covers sha256:b268c296475b — verbatim_sha256 `04320d257fa41b495172f02dd13e508c21571124bd854026133dfd0441684ee1`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
