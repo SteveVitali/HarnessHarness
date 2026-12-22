@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-g47
+chainTip:        claude/harnessharness-r8.38
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T19:27:23Z
+updatedAt:       2026-12-22T19:29:55Z
 ```
 
 ## OPEN FINDINGS
@@ -620,6 +620,7 @@ updatedAt:       2026-12-22T19:27:23Z
 | 2026-12-22T16:25:48Z | DS-2 scope | What DS-2 uploads from R8.36b's sealed harvest after the secret scan | decision | "Egress logs only (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T16:25:48Z) | **decision** — DS-2 uploads only the 24 egress_log tars (10,543,616 bytes; manifest 4b80fb83) declared in 2026-12-22-ds2-decl.json; native_log withheld privately (439 gitleaks hits, 23 prescan hits); coordinator gitleaks re-scan of the 24 staged files clean; act-frozen DS-2 and DS-2R lines appended to GATE-G46.md | decision |
 | 2026-12-22T19:20:31Z | GATE-G47 items | Items 1 to 4 of contract 395 | decision | "Publish verbatim (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T19:20:31Z); "Authorize both, accept readout (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T19:20:31Z); "Accept the disclosure (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T19:20:31Z) | **decision** — the GAP-DX1 class inconclusive{unresolved_cell} publishes verbatim with its bounds and disclosures; only the external and spend records (gap-analysis v2, spend-summary v2, the GAP-DX1 results input), no phase record; readout accepted; DF-R8.37-1 dispositioned: the disclosure is the compensating control, no re-scan | decision |
 | 2026-12-22T19:26:53Z | GATE-G47 | LP2 publication: the external and spend records with the GAP-DX1 result | decision | "I sign GATE-G47 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T19:26:53Z) | **PASSED** — R8.38 may land the two drafted records (b268c296475b confirmed); nothing beyond them | decision |
+| 2026-12-22T19:29:55Z | R8.38 | sub-agent dispatch of R8.38 (the LP2 landing commit C: the external and spend records byte-equal to the signed drafts, their sidecars, inputs.json) | pre-authorization | "I sign GATE-G47 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-22T19:26:53Z) | scoped authorization — item id: R8.38 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, USD 0, no external write; only the two GATE-G47-signed records and what the contract lists; stops at any blocking failure, guard FAIL or red CI and before HUMAN-H28; never merged by an agent; guard PASS route DISPATCH — R8.38 before dispatch; expires: R8.38 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 
 ## RETURN PASS
 
@@ -2200,3 +2201,4 @@ updatedAt:       2026-12-22T19:27:23Z
 - 2026-12-22T15:39:16Z · **R8.37 pre-authorized and dispatched** (stacked on PR #508). chainTip → claude/harnessharness-r8.37.
 - 2026-12-22T16:55:18Z — R8.37 done — claude/harnessharness-r8.37 · PR #509 (stacks on #508, merged) · base 6f2c1dd5 · the fold reads the flag list's `flags[]` and takes its gate from the HUMAN-H34 readout (id, DONE, Signature, flag list and window by sha256); `gap_dx1 pack`; DS-2 under GATE-G46 as frozen, scope egress logs only (operator 16:25:48Z): 24 egress_log tars, 8803d5ef → e76a2a77, archive_verified, DS-2R not run; native_log withheld privately (secret-scan hits); DS-2b 610becdd; results frozen 16:29:38Z under HUMAN-H34: **inconclusive{unresolved_cell}** as emitted (arm A hf-model-inference 8 oracle_failure), disclosed emission c125122e; gap-analysis v2 dd140994, spend-summary v2 2372dc01 (Round 8 hi 7,482,938 µ$); the External-reference panel renders the diagnostic from its record; LP2 drafts external dacf3cc4 and spend fb33eb2c at e76a2a77; GATE-G47 readout PENDING · **Deferrals:** DF-R8.10-3 DONE; DF-R8.37-1 OPEN (scan without the request fingerprint; GATE-G47) · USD 0 · lastCompleted R8.37 · nextTicket GATE-G47 · run docs/build/runs/R8.37.md
 - 2026-12-22T19:27:23Z · **GATE-G47 PASSED** (operator 2026-12-22T19:26:53Z): LP2 authorized — external and spend records only; GAP-DX1 publishes verbatim as inconclusive{unresolved_cell}; DF-R8.37-1 closed by the accepted disclosure. lastCompleted GATE-G47 · nextTicket R8.38.
+- 2026-12-22T19:29:55Z · **R8.38 pre-authorized and dispatched** (stacked on PR #510). chainTip → claude/harnessharness-r8.38.
