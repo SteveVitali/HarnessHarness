@@ -19,7 +19,9 @@ rewritten; nothing here is a build record.
   8  the R8.2 dispatch boundary (Round-8 `l-*` cases): round 8, nextTicket
      R8.2, lastCompleted R8.1; BUILD_INDEX rows after seq 346 trimmed and an
      R8.1 row synthesized if absent; GATE DECISIONS rows and readouts of
-     Round-8 rows after R8.1 removed (recorded after the boundary).
+     Round-8 rows after R8.1 removed (recorded after the boundary); a row the
+     manifest records as **fleshed** after the boundary is its skeleton again
+     (manifest kind, contract Kind, no Run line; R8.36a, 2026-12-22).
 """
 import os
 import re
@@ -85,6 +87,22 @@ def main(root, era):
             ro = os.path.join(root, "docs/build/readouts", f"{rid}.md")
             if os.path.isfile(ro):
                 os.remove(ro)
+        for f, rid in re.findall(r"\*\*fleshed\*\* `(\d+[a-z]*_[^`]+\.md)` \(id `([^`]+)`", man):
+            if rid not in later:
+                continue
+            man, n = re.subn(rf"(?m)^(\| \S+ \| `{re.escape(f)}` \| Round 8 \| )ticket \|",
+                             r"\g<1>skeleton |", man, count=1)
+            assert n == 1, f"{f}: manifest row absent"
+            cp = os.path.join(root, "docs/tickets", f)
+            c = open(cp, encoding="utf-8").read()
+            c = re.sub(r"(?m)^- \*\*Run:\*\*.*\n", "", c.replace("**Kind:** ticket", "**Kind:** skeleton", 1))
+            open(cp, "w", encoding="utf-8").write(c)
+            jp = os.path.join(root, "docs/build/planning/2026-11-30_round8-coverage.json")
+            j = open(jp, encoding="utf-8").read()
+            j = re.sub(rf'("primary": "{re.escape(rid)}",\s*"primary_file": "[^"]*",\s*"primary_kind": )"ticket"',
+                       r'\1"skeleton"', j)
+            open(jp, "w", encoding="utf-8").write(j)
+        open(mp, "w", encoding="utf-8").write(man)
         ip = os.path.join(root, "docs/build/BUILD_INDEX.md")
         rows, has_r81 = [], False
         for ln in open(ip, encoding="utf-8"):

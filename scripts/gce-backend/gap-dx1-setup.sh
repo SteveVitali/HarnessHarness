@@ -4,7 +4,17 @@
 # from the source tree at the declaration's runner.commit:
 #
 #   sudo bash <src>/scripts/gce-backend/gap-dx1-setup.sh \
-#     --t0 <instance creation, epoch s> --credit-micros <pre-window balance>
+#     --t0 <instance creation, epoch s> --credit-micros <pre-window balance> \
+#     --authorization <the window's hh-fp-authorization/1 record, in this tree>
+#
+# The proxy authorization (auth.json) comes from that record's
+# `model_authorization` member: the gate, the operator's verbatim words, the
+# authorized model micros and the prior windows' harvested consumption
+# (REQ-XH-120 carry-over; R8.36a, ADR-0502). At Stage 1 step 3, before
+# `verify` and before the source tree is staged, this one file is copied to
+# the VM (sha256 checked against runner.commit's blob) and run as
+# `--run-root <ssh user>`: it creates the run root and its marker and repairs
+# the podman socket group (the R6.32b anomaly; R8.36 step 3a).
 #
 # Everything the design needs is read from the frozen records in this
 # tree, never retyped: the tasks, k, caps and arms from the
@@ -19,21 +29,45 @@
 set -euo pipefail
 set +x
 
-T0=""; CREDIT=""
+T0=""; CREDIT=""; AUTH=""; RUNROOT=""
 while [ $# -gt 0 ]; do case "$1" in
   --t0) T0="$2"; shift 2;;
   --credit-micros) CREDIT="$2"; shift 2;;
+  --authorization) AUTH="$2"; shift 2;;
+  --run-root) RUNROOT="$2"; shift 2;;
   *) echo "gap-dx1-setup: unknown arg $1" >&2; exit 1;;
 esac; done
 refuse() { printf 'Refused{%s}\n' "$1" >&2; exit 2; }
 fail() { echo "GAP-DX1-SETUP FAIL: $*" >&2; exit 3; }
-case "$T0" in ''|*[!0-9]*) refuse "setup.t0";; esac
-case "$CREDIT" in ''|*[!0-9]*) refuse "setup.credit_micros";; esac
 
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 P="${HH_DX1_PREFIX:-}"
 R="$P/var/lib/hh/dx1"; O="$P/opt/dx1"; RR="$P/var/lib/hh/runs/run-root-dx1"
 W="$RR/wiring"; L="$W/loads.jsonl"
+
+# ── Stage 1 step 3: the run root, then the socket group (R6.32b) ─────────
+if [ -n "$RUNROOT" ]; then
+  case "$RUNROOT" in root|*[!a-z0-9_.-]*) refuse "setup.ssh_user";; esac
+  SOCK="$P/run/podman/podman.sock"
+  install -d -m 0755 "$W"
+  date -u +%FT%TZ > "$RR/provisioned.utc"
+  getent group hh >/dev/null || fail "group hh absent"
+  before="$(stat -c %a:%U:%G "$SOCK")" || fail "stat $SOCK"
+  in_hh=no; id -nG "$RUNROOT" | tr ' ' '\n' | grep -qx hh && in_hh=yes
+  [ "$in_hh" = yes ] || usermod -aG hh "$RUNROOT" || fail "usermod"
+  systemctl restart podman.socket || fail "podman.socket restart"
+  chgrp hh "$SOCK" || fail "chgrp $SOCK"
+  after="$(stat -c %a:%U:%G "$SOCK")" || fail "stat $SOCK"
+  ping="$(curl -fs --unix-socket "$SOCK" http://d/_ping || true)"
+  printf '{"after":"%s","before":"%s","ping":"%s","user_in_hh_before":"%s"}\n' \
+    "$after" "$before" "$ping" "$in_hh" > "$W/socket.json"
+  [ "$after" = "660:root:hh" ] && [ "$ping" = "OK" ] \
+    || fail "podman socket $after, ping $ping"
+  echo "gap-dx1-setup: run root ready; socket $after, ping $ping"; exit 0
+fi
+case "$T0" in ''|*[!0-9]*) refuse "setup.t0";; esac
+case "$CREDIT" in ''|*[!0-9]*) refuse "setup.credit_micros";; esac
+[ -n "$AUTH" ] || refuse "setup.authorization"
 PREREG="docs/build/reports/2026-12-16-gap-dx1-prereg.json"
 PREREG_SHA="58302b90d9ccda1a1ba503c644bc5d0b0f5f5e58ef793d3188a8bf7f2a99dba8"
 SELECTION="docs/build/reports/2026-12-16-gap-dx1-selection.json"
@@ -41,22 +75,41 @@ INDEX="docs/build/reports/archive/2026-11-10-fp-w1-receipt-index.json"
 ADMISSION="crates/hh-runner/tests/fixtures/r6_22/mini-swe-agent.json"
 E5="docs/build/reports/2026-11-16-fp-egress-allowlist-freeze-epoch-5.json"
 E6="docs/build/reports/2026-12-16-gap-dx1-egress-allowlist-freeze-epoch-6.json"
-AUTHORIZED=14000000  # GATE-G46: model <= 14.00 USD at the proxy root cap
 PY() { python3 -I - "$@"; }
 cd "$SRC"
 
-# ── the frozen record, the root cap and the epochs: before any download ──
+# ── the frozen record, the authorization, the root cap: before any download ──
 [ -d "$RR" ] || refuse "setup.run_root_absent:$RR"
-PY "$PREREG" "$PREREG_SHA" "$AUTHORIZED" "$CREDIT" <<'PY' || exit $?
+mkdir -p "$O"
+PY "$PREREG" "$PREREG_SHA" "$AUTH" "$CREDIT" "$O/auth.json" <<'PY' || exit $?
 import hashlib, json, sys
-p, want, auth, credit = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+p, want, rec, credit, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+def refuse(why):
+    print(f"Refused{{setup.{why}}}", file=sys.stderr); sys.exit(2)
 if hashlib.sha256(open(p, "rb").read()).hexdigest() != want:
-    print("Refused{setup.prereg_sha256}", file=sys.stderr); sys.exit(2)
-cap = min(auth, credit)  # m = 0: root cap = min(authorized, credit) x (1 - m)
+    refuse("prereg_sha256")
+try:
+    r = json.load(open(rec))
+    m = r["model_authorization"]
+    auth = {"gate_record_ref": r["gate"], "verbatim": m["verbatim"],
+            "authorized_micros": m["authorized_micros"], "m_ppm": 0,
+            "available_credit_micros": credit, "prior_windows": m["prior_windows"]}
+    if r["schema"] != "hh-fp-authorization/1" or r["window"] != "dx1" or not m["verbatim"]:
+        refuse("authorization")
+    if not all(w["harvested"] is True and w["verified"] is True for w in auth["prior_windows"]):
+        refuse("authorization.prior_window_unharvested")
+    pool = min(auth["authorized_micros"], credit) - sum(
+        w["consumed_micros"] for w in auth["prior_windows"])
+except (OSError, ValueError, KeyError, TypeError) as e:
+    refuse(f"authorization:{type(e).__name__}")
+cap = min(auth["authorized_micros"], credit)  # m = 0: min(authorized, credit) x (1 - m)
 if cap != json.load(open(p))["design"]["root_cap_micros"]:
-    print(f"Refused{{setup.root_cap:{cap}}}", file=sys.stderr); sys.exit(2)
+    refuse(f"root_cap:{cap}")
+if pool < 0:  # the proxy's root pool (budget.rs pool_micros): cap less prior consumption
+    refuse("root_pool")
+json.dump(auth, open(out, "w"), indent=1, sort_keys=True)
 PY
-mkdir -p "$R/bin" "$R/oci" "$O" "$W"
+mkdir -p "$R/bin" "$R/oci" "$W"
 : > "$L"
 EPOCH=$((T0 + 43200))  # T0 + 12 h: dead-man = compute ceiling = calendar end
 printf '{"calendar_end_epoch":%s,"compute_ceiling_epoch":%s,"dead_man_epoch":%s,"t0":%s}\n' \
@@ -264,7 +317,7 @@ done
 
 # ── the driver's inputs ──────────────────────────────────────────────────
 cp "$E5" "$O/freeze-epoch-5.json"; cp "$E6" "$O/freeze-epoch-6.json"
-PY "$O" "$R" "$RR" "$PYD" "$PREREG" "$CREDIT" <<'PY'
+PY "$O" "$R" "$RR" "$PYD" "$PREREG" <<'PY'
 import json, sys
 O, R, RR, pyd, prereg = sys.argv[1:6]
 d = json.load(open(prereg))["design"]
@@ -286,10 +339,6 @@ put("lane.json", {"catalog_base": "https://ollama.com", "endpoint_ref": "https:/
                     "max_output_bound": 131072, "max_tokens_policy": "reserve_model_cap",
                     "template_overhead_tokens": 2048},
     "upstream_concurrency": d["upstream_bound"], "upstream_host": "ollama.com"})
-put("auth.json", {"authorized_micros": 14000000, "available_credit_micros": int(sys.argv[6]),
-    "gate_record_ref": "GATE-G46", "m_ppm": 0, "prior_windows": [],
-    "verbatim": "Operator authorizes, verbatim: model ≤ $14.00 (proxy root cap), "
-                "compute ≤ $6.00 (quote ceiling, 12 h dead-man), reserve $5.00 not pre-authorized"})
 # hh-w4-probe-pricing/1 from hh-budget's ollama_glm_5_3_flash table.
 put("pricing.json", {"schema": "hh-w4-probe-pricing/1",
     "model_ref": {"profile_ref": d["model"], "provider_model_id": d["model"],

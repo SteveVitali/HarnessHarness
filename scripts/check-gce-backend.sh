@@ -851,6 +851,81 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
   python3 -I "$SLIB" fpcheck "$REPO" "$DECLS/w1.json" "$DECLS/wc.json" \
   --export-measured-gib 300
 
+# ── R8.36a: a second GAP-DX1 window's harvest never meets R8.36's ────────
+# (ADR-0502). Every committed declaration keeps the key <phase>-<window>; the
+# GATE-G49 sibling of gap-dx1-g46.json (same quote, here the same project:
+# option b) gets its own. A first window's unbound harvest, as R8.36's
+# committed copy is, sits under dx1-dx1 as if the reports dir were the
+# repository's, and must keep its bytes throughout. (This battery is gated,
+# ADR-0362, so R8.36's real committed copy is held to its receipt by
+# check-gap-dx1.sh, which runs in both CI modes.)
+DX1="scripts/gce-backend/declarations/gap-dx1-g46.json"
+R36="$T/first-window"; mkdir -p "$R36"
+cp "$STATE/scp_src/hh-manifest.sha256" "$R36/MANIFEST.sha256"
+printf 'journal-1\n' > "$R36/journald.log"; printf 'serial-1\n' > "$R36/serial.log"
+printf 'uptime-1\n' > "$R36/usage.txt"
+python3 -I - "$DX1" "$DECLS" "$RATES" <<'PY'
+import hashlib, json, sys
+d = json.load(open(sys.argv[1]))
+d["rate_table"] = {"path": sys.argv[3], "sha256": hashlib.sha256(open(sys.argv[3], "rb").read()).hexdigest()}
+d["authorization"].update(gate="GATE-G49", verbatim_sha256="4" * 64)
+json.dump(d, open(sys.argv[2] + "/dx1-g49.json", "w"))
+d["authorization"].update(gate="GATE-G46", verbatim_sha256="5" * 64)  # key dx1-dx1, another window
+json.dump(d, open(sys.argv[2] + "/dx1-other.json", "w"))
+d["authorization"]["verbatim_sha256"] = "7" * 64  # key dx1-dx1: the first window
+json.dump(d, open(sys.argv[2] + "/dx1-first.json", "w"))
+PY
+python3 -I - <<'PY' && ok "every committed declaration keeps the harvest key <phase>-<window>" \
+  || bad "a committed declaration's harvest key changed"
+import glob, json, subprocess
+for p in glob.glob("scripts/gce-backend/declarations/*.json"):
+    d, out = json.load(open(p)), subprocess.run(
+        ["python3", "-I", "scripts/gce-backend/receipt_lib.py", "harvestkey", p],
+        capture_output=True, text=True, check=True).stdout
+    assert out.splitlines()[0] == f"{d['phase']}-{d['window']}", (p, out)
+PY
+r36sum() { (cd "$1" && { sha256sum MANIFEST.sha256 journald.log serial.log usage.txt 2>/dev/null \
+  || shasum -a 256 MANIFEST.sha256 journald.log serial.log usage.txt; }); }
+r36_kept() { [ "$(r36sum "$REPORTS/harvest/dx1-dx1")" = "$(r36sum "$R36")" ] \
+  && ok "$1: the first window's harvest bytes unchanged" || bad "$1: the first window's harvest bytes changed"; }
+dx1_live() {
+  prep_live; mkdir -p "$REPORTS/harvest/dx1-dx1"; cp "$R36"/* "$REPORTS/harvest/dx1-dx1/"  # unbound
+  python3 - "$REPORTS" <<'PY'
+import json, sys
+json.dump({"schema": "hh-compute-receipt/1", "kind": "provision", "phase": "dx1", "window": "dx1",
+           "ticket": "GATE-G46", "resources": {"creation_timestamp": "2026-11-07T10:00:00.000Z"}},
+          open(sys.argv[1] + "/2026-11-07-dx1-dx1-provision.json", "w"))
+PY
+}
+sshf 'cat /var/lib/hh/runs/last-run-root-dx1 2>/dev/null' '/var/lib/hh/runs/run-root-dx1'
+sshf "hh-runner drain --window 'dx1' --inconclusive teardown" ''
+sshf "${HREMOTE//run-root-w1x/run-root-dx1}" "$(cd "$STATE/scp_src" && { sha256sum hh-manifest.sha256 hh-harvest.tar.gz 2>/dev/null || shasum -a 256 hh-manifest.sha256 hh-harvest.tar.gz; })"
+dx1_live
+expect_rc 2 "a harvest into a directory holding the first window's refuses" G harvest "$DECLS/dx1-first.json"
+r36_kept "refused harvest"
+dx1_live; : > "$LOG"
+G harvest "$DECLS/dx1-g49.json" >/dev/null && G teardown "$DECLS/dx1-g49.json" >/dev/null \
+  && [ -s "$REPORTS/harvest/dx1-dx1-gate-g49/MANIFEST.sha256" ] \
+  && grep -q '"gate":"GATE-G49"' "$REPORTS/harvest/dx1-dx1-gate-g49/WINDOW_ID" \
+  && ok "the second window's harvest and teardown land in dx1-dx1-gate-g49" \
+  || bad "second window harvest/teardown"
+r36_kept "second harvest and teardown"
+: > "$LOG"
+G harvest "$DECLS/dx1-g49.json" >/dev/null && lacks 'compute scp' \
+  "re-entry with no instance re-verifies the window's own bound harvest"
+# Another window's complete, self-consistent harvest under the same key: the
+# re-entry shortcut must not take it as this window's.
+O="$REPORTS/harvest/dx1-dx1"; rm -f "$O"/*
+cp "$STATE/scp_src/hh-manifest.sha256" "$O/MANIFEST.sha256"
+cp "$STATE/scp_src/hh-harvest.tar.gz" "$O/run-root.tar.gz"
+printf 'j\n' > "$O/journald.log"; printf 's\n' > "$O/serial.log"
+python3 -I scripts/gce-backend/receipt_lib.py harvestkey "$DECLS/dx1-first.json" | sed -n 2p > "$O/WINDOW_ID"
+G harvest "$DECLS/dx1-first.json" >/dev/null || bad "a window's own bound harvest re-verifies at re-entry"
+OUT2="$(G teardown "$DECLS/dx1-other.json" 2>&1)" && RC2=0 || RC2=$?
+[ "$RC2" = 2 ] && grep -q 'Refused{teardown.harvest_required}' <<< "$OUT2" \
+  && ok "teardown re-entry refuses another window's manifest" \
+  || bad "teardown re-entry took another window's manifest (rc=$RC2)"
+
 # ── R6.52: the W4 driver + session-shim offline batteries ───────────────
 # test_w4_driver.py drives the driver's Scheduler/probe through the real
 # `fp_continuation` adapter binary (built by the workspace Build step; an
@@ -859,6 +934,7 @@ expect_rc 2 "overrun Wc cannot absorb refuses" \
 for t in scripts/gce-backend/tests/test_w4_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_driver.py \
          scripts/gce-backend/tests/test_gap_dx1_setup.py \
+         scripts/gce-backend/tests/test_gap_dx1_lane_probe.py \
          scripts/gce-backend/tests/test_ws1_proxy_session_end.py; do
   if PYTHONDONTWRITEBYTECODE=1 python3 "$t" >"$T/$(basename "$t").log" 2>&1; then
     ok "$(basename "$t") ($(grep -Eo '^Ran [0-9]+ tests' "$T/$(basename "$t").log"))"

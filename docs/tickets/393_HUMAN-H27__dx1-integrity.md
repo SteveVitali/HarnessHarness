@@ -32,7 +32,7 @@ Spec [§7.3.2](../launch-spec.md#s7-3) HUMAN row (verbatim):
 
 ## Checklist
 
-- [ ] Review flagged passes in both arms before the fold; record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] Review flagged passes in both arms before the fold; record the ruling verbatim with its form named (mass ruling vs per flag, A1 F3 lesson); zero flags recorded as trivially done. — 2026-12-22, readout `docs/build/readouts/HUMAN-H27.md`
 
 ## Exit criterion
 
@@ -45,3 +45,5 @@ The spec's exit cell above holds, recorded in the readout with the operator's ow
 ## DEFERRALS rule for tickets that run before this completes
 
 A ticket that depends on this row but runs before it is done opens a `DF-<TICKET>-<n>` row (kind `P`) in `DEFERRALS.md` — why deferred = "HUMAN-H27 pending · withholds: <claim>", unblocked by = "HUMAN-H27 · owner: operator or the operator-named reviewer · trigger: the window sealed", how to verify — and reports "gate pending": never a failure, never a fabricated pass, never a claim this row withholds (DEFERRALS rule 5). A second deferral stops the chain for the operator's explicit words. Follow the [manifest operating rules](00_MANIFEST.md#operating-rules) and RI-01…RI-16.
+
+> **Dated note 2026-12-22T01:48:08Z (coordinator insert; GATE DECISIONS 2026-12-22T01:39:06Z, "Fix it and run a new window (Recommended)").** This row is DONE for the R8.36 window and is not re-opened. `Blocks` read `R8.37`; R8.37 now depends on HUMAN-H34 (row 393d), which applies this row's exit cell to the second window (R8.36b). The chain after this row is R8.36a → GATE-G49 → R8.36b → HUMAN-H34 → R8.37.

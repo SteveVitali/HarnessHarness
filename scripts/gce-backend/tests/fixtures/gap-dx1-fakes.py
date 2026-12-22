@@ -30,7 +30,7 @@ elif name == "fp-continuation-bin":
         o = q["observations"][0]
         ok = o["http_status"] == 200 and o["receipt"] and o["terminal"]
         log("lane-probe", "pass" if ok else "fail")
-        out = {"stage": {"disposition": "pass" if ok else "failed"}}
+        out = {"stage": {"disposition": "pass" if ok else "failed", "slot": q["slot"]}}
     print(json.dumps({"op": q["op"], **out}))
 elif name == "w1-bin":
     arm = opt("--cfg")[-1].upper()

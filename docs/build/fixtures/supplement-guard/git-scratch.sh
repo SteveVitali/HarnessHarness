@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # git-scratch.sh <root> <subject> — fixture-only (R8.1, AC-13): turn a scratch
 # guard root into a git repository with three commits:
-#   1. pre-round history — the tree WITHOUT the active round's manifest banner,
+#   1. pre-round history — the tree WITHOUT the active round's manifest banner
+#      (banner lines dropped; a mid-line mention such as `### Round 8 scope`
+#      in a dated manifest line is masked, or `git log -S` would date the
+#      round from this commit — R8.36a, 2026-12-22),
 #      plus a scripts/site/config/inputs.json change by a pre-round row (it
 #      must fall outside the round's range: the guard ignores it);
 #   2. the banner commit — the manifest as copied (introduces `### Round 8 `);
@@ -16,7 +19,7 @@ export GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@local
 man="$root/docs/tickets/00_MANIFEST.md"
 round=$(sed -n 's/^round:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$root/docs/build/LEDGER.md" | head -1)
 cp "$man" "$root/.manifest.keep"
-grep -v "^### Round $round " "$root/.manifest.keep" > "$man"
+grep -v "^### Round $round " "$root/.manifest.keep" | sed "s/### Round $round /### Round-$round /g" > "$man"
 mkdir -p "$root/scripts/site/config"
 printf '{"fixture": "pre-round"}\n' > "$root/scripts/site/config/inputs.json"
 git -C "$root" init -q
