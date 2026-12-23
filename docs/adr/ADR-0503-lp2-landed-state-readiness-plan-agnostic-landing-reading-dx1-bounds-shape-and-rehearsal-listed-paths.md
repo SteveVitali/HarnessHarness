@@ -1,0 +1,52 @@
+# ADR-0503: LP2 landed-state readiness — a plan-agnostic landing reading, the GAP-DX1 bounds in the estimate shape, and the rehearsal's reader-docs, claims-trace and listed-path legs (R8.37a)
+
+- **Status:** Proposed — carries out the operator rulings of GATE DECISIONS 2026-12-22T21:52:32Z ("Insert a readiness ticket first (Recommended)"; "Allow both, as at LP1 (Recommended)") and 2026-12-22T22:35:07Z ("Dispatch R8.37a, size M (Recommended)"; "A dated read, not a pin (Recommended)"). The rest is agent-made engineering inside R8.37a's contract (run-time insert 395a).
+- **Date:** 2026-12-23
+- **Ticket:** R8.37a (manifest 395a)
+- **Requirement ids:** contributes REQ-LA-227, REQ-LA-229 (owner R8.37), REQ-LE-122 (R8.12); preserves experiments spec §9.4 leg 3 and REQ-XF-122; prepares REQ-LB-319 and REQ-LB-323 (owner R8.38 and GATE-G47). DEFERRALS DF-R8.22b-1.
+- **Spec:** `docs/program/launch/launch-spec.md` §3.4, §2.4, §7.6, §7.7, §7.10; ADR-0481 decisions 1–3, ADR-0478, ADR-0477
+- **Rung (ADR-0024 obligation):** an explicit non-contract note — site generator, checker-test and rehearsal tooling (Python and shell, stdlib); no `hh-embed/1`, kernel or Rust contract change.
+
+## Context
+
+R8.38 stopped before its landing commit C (`docs/build/runs/R8.38.md`): the LP2 landing rehearsal read 9 of 30 steps red. Six site batteries refused the landed tree as mixed, because `packets.plan_state` was bound to the LP1 plan (`LP1_PLAN_REL`) and LP2 replaces two entries LP1 added (DF-R8.22b-1). `check-site.sh` `[intervals]` refused `external.json`'s `body.diagnostic.bounds`, a container keyed `lo`/`hi` around two value objects. The reader-docs and claims-trace checks, which the rehearsal did not run, failed as they had at R8.23. Nothing GATE-G47 signed may change.
+
+## Decision
+
+1. **The landing state is read over every committed batch in landing order (form (a) of contract 395a § The three trees; CC1).**
+   - `packets.LANDING_PLANS` is the deterministic source: a fixed tuple of committed mint-plan paths (LP1 `2026-12-07-lp1-mint-plan-r8.22a-ds5.json`, LP2 `2026-12-22-lp2-mint-plan.json`). `landing_batches` loads them and refuses an order along which the plans' `recorded_at` does not strictly increase, and an overlay two plans name. The row that mints a new batch's plan appends it there (as R8.22a and R8.37 minted LP1 and LP2), never a landing commit.
+   - `compose_overlays` composes batches in order: a later batch's `replace` of an id an earlier batch added supersedes that entry instead of reading as a missing one. `landed_count` returns the one k for which the first k batches, composed, read landed and batch k + 1 would still apply in full, and refuses a tree no k fits (a part-applied batch). `overlay_state` is unchanged and shares one split with it.
+   - `state_config` derives the config at any landing count from the committed config and the committed overlays: it applies pending batches and undoes later ones, restoring each replaced or removed entry from the earlier batch that gave it. It never reads git history, so CI's shallow clone derives it too, and an entry no plan names (LP1's retired fixtures) refuses as not reconstructable. `plan_state` and `plan_config` answer for a named batch, and `config_overlay` turns two configs into the overlay the generator's preview load takes. `LP1_PLAN_REL` and the single-plan default are gone.
+   - `mint-publication.py` places a plan by its overlay in the landing order (`landing_order`; an overlay outside it refuses), takes the config to the batch's post-state (`post_inputs`) and computes heads from the records less its own and every later batch's landing paths (`prior_records` → `publication.records_without`, the one reading of a batch's landing paths). So `--check` of the LP1 plan holds once LP2 has landed, and the LP2 `--check` holds before and after R8.38. `rehearse-landing.py` reads `mint.batch_state`.
+2. **The batteries, invariants first (BM-TEST-01; ADR-0481 decision 2).** Every LP1 leg was either made an invariant or retired as dead. No battery reads a landing predicate to choose a branch, and none keeps an LP2 two-state branch, so CAP8.1 has none to retire after R8.38.
+   - `test_external [repository]`: the named external records equal the external unit's operative publication record's pins (invariant).
+   - `test_mint [check]` (LP1) and `[lp2]`: unchanged; both hold at every tree through decision 1. `[batch]` reads its heads through `prior_records`. `[landed]` runs per committed batch at its post-state from `packets.plan_config`, with its drafts joined to the records; it needs no state branch and now covers LP2 before R8.38. A plan outside the landing order is a new refusal case.
+   - `test_phase2 [per-task]` and `test_units [overlay]`: their LP1 pre-landing branches (the LP1 overlay preview, the preview without the derived remove) are retired as dead, because LP1 has landed at every tree a later commit can produce.
+   - `test_phase4c [order]`: its LP1 pre-landing golden `phase4-completion-head.html` (the typed absence) is retired. The generator rewrote that file with the declared line, byte-equal to the `-landed` twin it replaces. `[metadata]` reads the register from the committed config and checks the typed absence directly on a build of the committed config less the authorization record. The live property stays guarded.
+   - `test_extpages`: stage 0′ is the site without any launch batch. The live legs and goldens read the post-LP1 state and `[lp2]` reads the post-LP2 state. Each state is derived by `plan_config` and `records_without` and built in-process by the generator, so it is the same bytes before and after R8.38's landing. The LP1 overlay preview, `LANDED`/`LIVE` and `PER_STATE` are retired. `--update-goldens` now removes a golden no fragment produces, which retired `fig-pipeline-landed.html` (`fig-pipeline.html` carries its bytes; the pre-LP1 golden is retired). No LP2-landed golden twin is needed.
+   - Kept unchanged: the fixture seeds that leave out the LP1 overlay's ids (`test_phase2`/`test_phase34` `_fixture_cfg`, `test-check-site.sh`'s `fp-fixture` and `units` seeds). They are invariant legs without a branch, and they are green in both LP2 states.
+3. **The GAP-DX1 all-planned bounds (emitter bug; the checker is right).** `unitdata.diagnostic` emits `body.diagnostic.bounds` through `project._iv3`, the one estimate-triple helper, imported locally because `project` imports `unitdata`. The wrapper keys are `low`/`high`, the interval kind is `all_planned_bound` and `level_ppm` is the typed `not_computed` absent, as for P4-C's bound. `extpages.diagnostic_html` reads the new keys, and the provenance pointers stay `/all_planned_bounds/lo_ppm` and `/hi_ppm`. A rename without the `interval` member was rejected: it passes the checker but leaves an interval with no kind label. `check-site.sh` is unchanged. A same-commit A/B in an LP2-landed clone (no normalization, both profiles) showed `site-data/external.json` as the only differing file, so every HTML page is byte-identical (run ledger).
+4. **The rehearsal's new legs and listed-path step (ADR-0481 decision 3).**
+   - `steps` adds `check-reader-docs`, `check-reader-docs-head`, `test-check-reader-docs`, `register-check`, `test_claims`, `test-check-claims-trace` and `check-claims-trace`. No existing step is dropped.
+   - `land` applies commit C's two operator-ruled listed paths through one function (`listed_edits`, written by `apply_listed`):
+     - one `docs/results/README.md` publication-table row per landed record, appended to the table. The row is generated from the record's own members: the record linked, the superseded head, the dataset revision and `inputs_digest` prefixes, and the gate readout linked with its `Status:` word, which must be `PASSED`. It carries no `cl` marker, like the LP1 rows. Generating the row was chosen over a committed row file: the wording follows the record, and the bytes are fixed before R8.38.
+     - every register pin whose file the change set rewrote, re-pinned in place. The function refuses any such row outside `REPIN_ROWS` (`NR-04`), any listed edit outside the two files, a README that already lists a landed record, and a register re-pin that changes more than the sha256.
+   - The transcript quotes the rows, and the touched-path list carries both files with their sha256.
+5. **DF-R8.22b-1 disposition.** No LP1-bound branch or golden remains. No battery or tool binds the predicate to a single plan. Each battery is green at HEAD and in the LP2-landed rehearsal. The row's exit is met and it flips DONE at close, citing this row's head and its CI run.
+
+## Consequences
+
+- R8.38 lands commit C with `land` as rehearsed. Commit C carries the records, their sidecars, `inputs.json`, the re-emitted site-data, the two README rows and the NR-04 re-pin, and no code.
+- A later batch (LP3, or a correction batch) appends its plan to `LANDING_PLANS` in the row that mints it, and then reads correctly at every tree. A later batch that replaces an entry no earlier plan names can be applied, but cannot be undone by `state_config` (a typed refusal).
+- The served `site-data/external.json` member shape changes once LP2 lands, so GATE-G47's internal overlay-preview tree sha256 `415ed625…` (a dated read, not a pin: ruling 2026-12-22T22:35:07Z) will not reproduce. The run ledger records the new tree hash.
+
+## Alternatives considered
+
+- **Form (b): retire every branch that needs a predicate.** This covers the LP1 legs, but `test_extpages [lp2]` and `test_mint`'s LP2 legs still need the post-LP2 state before R8.38, and the overlay preview refuses once LP2 lands. Reading the post-state through `plan_config` met both without a branch.
+- **Re-binding the batteries to the LP2 plan.** Excluded by the contract: it leaves the same dead branches after R8.38.
+- **Narrowing check-site's intervals leg**, or a rename-only bounds fix. Rejected: either lets an interval display without its kind label.
+- **A committed README row file.** Kept as the fallback if the operator wants to reword the rows after R8.38's dispatch. Not chosen, because generation makes the bytes follow the records.
+
+## Revisit trigger
+
+Reopen when a new launch or correction batch's plan is minted (it must be appended to `packets.LANDING_PLANS`), when a batch replaces or retires an entry no committed plan names (the reversal refuses), or when a landing commit needs a listed path or register re-pin other than the README publication rows and `NR-04`.
