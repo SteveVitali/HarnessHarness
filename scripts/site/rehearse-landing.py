@@ -13,8 +13,13 @@ function), commits it locally inside the clone (never pushed; the clone's
 remote is removed) because several checks read the index or HEAD, then
 runs ``build.py --check``, ``check-publication.sh``, ``mint-publication.py
 PLAN --check DIR``, every ``scripts/site/tests/test_*.py``,
-``scripts/ci/test-check-site.sh`` and ``check-site.sh --profile
-internal|public`` inside the clone. It prints a transcript (UTC start,
+``scripts/ci/test-check-site.sh``, ``check-site.sh --profile
+internal|public`` and (R8.37a) the reader-docs and claims-trace checks —
+``check-reader-docs.sh`` and its ``--head`` pass,
+``scripts/ci/test-check-reader-docs.sh``, ``scripts/claims/register.py
+--check``, ``scripts/claims/tests/test_claims.py``,
+``scripts/ci/test-check-claims-trace.sh`` and ``check-claims-trace.sh`` —
+inside the clone. It prints a transcript (UTC start,
 exit code, command per step), the touched paths with their sha256 and
 each profile's rendered tree sha256 (sha256 over the sorted
 ``<file sha256>  <path>`` lines of ``build.py --out``).
@@ -35,7 +40,17 @@ The change set (``land``):
 * ``build.py --emit``, then the site-data files no ``FILES`` entry
   produces removed;
 * the drafts copied byte-equal to ``docs/results/publication/`` and each
-  sidecar written by ``records.sidecar_text``.
+  sidecar written by ``records.sidecar_text``;
+* the operator-ruled listed paths (R8.37a; GATE DECISIONS
+  2026-12-22T21:52:32Z "Allow both, as at LP1", as R8.23 carried them):
+  one ``docs/results/README.md`` publication-table row per landed record,
+  generated from the record's own members (its path, the superseded
+  head, the dataset revision and ``inputs_digest`` prefixes, the gate
+  readout and its ``Status:``; no ``cl`` marker), and the claims
+  register's ``NR-04`` sha256 re-pinned to the re-emitted file it pins
+  (``listed_edits``; ``apply_listed`` writes them). It refuses a second
+  register row whose pinned file the change set rewrote, and any listed
+  edit outside those two files.
 
 A HEAD that the state predicate (``mint-publication.batch_state``: the
 plan-agnostic reading over the committed batches in landing order,
@@ -51,6 +66,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -70,6 +86,14 @@ INPUTS_REL = "scripts/site/config/inputs.json"
 PROJECT_REL = "scripts/site/hhsite/project.py"
 SITE_DATA_REL = "docs/results/site-data"
 TABLE_HEADING = "## Card marker (DS-5)"
+README_REL = "docs/results/README.md"
+REGISTER_REL = "scripts/claims/register.json"
+# the operator-ruled listed paths of a landing commit (GATE DECISIONS
+# 2026-12-22T21:52:32Z "Allow both, as at LP1 (Recommended)"; R8.23's
+# 2026-12-08T06:17:55Z ruling) and the one register row they may re-pin
+LISTED_PATHS = (README_REL, REGISTER_REL)
+REPIN_ROWS = ("NR-04",)
+PUB_TABLE_HEADER = "| Date | Phase | Publication record | Gate |"
 # site-data files emit_bodies writes besides the FILES entries
 ALWAYS_EMITTED = ("changelog.json", "manifest.json")
 
@@ -199,6 +223,110 @@ def files_removal(text, retire):
             removed, sorted(set(names) - set(removed)))
 
 
+def _change_shas(root):
+    """{rel: sha256} of every file the change set may rewrite: the config,
+    project.py and the site-data directory."""
+    root = Path(root)
+    fs = [root / INPUTS_REL, root / PROJECT_REL] + sorted(
+        (root / SITE_DATA_REL).rglob("*"))
+    return {f.relative_to(root).as_posix(): sha256_hex(f.read_bytes())
+            for f in fs if f.is_file()}
+
+
+def readme_row(root, rel, doc):
+    """One publication-table row for a landed record, from its own members
+    (the LP1 rows' form; no ``cl`` marker): the record linked, the head it
+    supersedes, the dataset revision and ``inputs_digest`` prefixes, and
+    the gate readout linked with its ``Status:`` word, which must be
+    PASSED."""
+    ro = Path(root) / doc["readout"]
+    st = [ln.split()[1] for ln in ro.read_text(encoding="utf-8")
+          .splitlines() if ln.startswith("Status: ")] if ro.is_file() else []
+    if st != ["PASSED"]:
+        raise Refusal("%s: readout %s Status %s, not PASSED"
+                      % (rel, doc["readout"], st or "absent"))
+    name = rel.rsplit("/", 1)[1]
+    phase = doc["phase"]
+    sup = (" — supersedes `%s`;" % doc["supersedes"]) \
+        if doc.get("supersedes") else " —"
+    gate = Path(doc["readout"]).stem
+    link = os.path.relpath(doc["readout"], str(Path(README_REL).parent))
+    return ("| %s | %s | [%s](publication/%s)%s dataset revision `%s…` "
+            "(`inputs_digest` `%s…`) | [%s](%s) PASSED |"
+            % (doc["recorded_at"], phase[len("phase-"):]
+               if phase.startswith("phase-") else phase, name, name, sup,
+               doc["dataset"]["revision"][:8], doc["inputs_digest"][:23],
+               gate, link))
+
+
+def listed_edits(root, drafts, rewritten):
+    """{listed path: new text} — commit C's listed paths (one function, so
+    R8.38 commits these bytes): the README publication rows of the landed
+    records appended to the publication table, and the register rows that
+    pin a file the change set rewrote re-pinned to its new sha256. Refuses
+    a rewritten pin outside ``REPIN_ROWS``, a README that already lists a
+    landed record, and a table or register row it cannot find once."""
+    root = Path(root)
+    out = {}
+    text = (root / README_REL).read_text(encoding="utf-8")
+    lines = text.split("\n")
+    head = [n for n, ln in enumerate(lines) if ln == PUB_TABLE_HEADER]
+    if len(head) != 1:
+        raise Refusal("%s: the publication table header is found %d "
+                      "time(s), want 1" % (README_REL, len(head)))
+    end = head[0]
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    rows = []
+    for rel, data in sorted(drafts.items()):
+        name = rel.rsplit("/", 1)[1]
+        if "](publication/%s)" % name in text:
+            raise Refusal("%s already lists %s" % (README_REL, name))
+        rows.append(readme_row(root, rel, json.loads(data)))
+    out[README_REL] = "\n".join(lines[:end] + rows + lines[end:])
+    reg_text = (root / REGISTER_REL).read_text(encoding="utf-8")
+    reg = json.loads(reg_text)
+    pins = [(r["id"], r["record"], r["sha256"]) for r in reg.get("nr", [])]
+    pins += [(c["id"], s["path"], s["sha256"]) for c in reg.get("claims", [])
+             for s in c.get("sources", []) if "sha256" in s]
+    moved = sorted({rid for rid, path, _sha in pins if path in rewritten})
+    extra = [rid for rid in moved if rid not in REPIN_ROWS]
+    if extra:
+        raise Refusal("the change set rewrote the file register row(s) %s "
+                      "pin — only %s is a listed re-pin" % (extra,
+                                                           list(REPIN_ROWS)))
+    new = reg_text
+    for rid, path, sha in pins:
+        if rid not in moved or rewritten[path] == sha:
+            continue
+        hit = [ln for ln in new.split("\n") if '"id": "%s"' % rid in ln]
+        if len(hit) != 1 or hit[0].count(sha) != 1:
+            raise Refusal("%s: row %s is not one line pinning %s once"
+                          % (REGISTER_REL, rid, sha[:12]))
+        new = new.replace(hit[0], hit[0].replace(sha, rewritten[path]))
+    want = json.loads(reg_text)
+    for r in want.get("nr", []):
+        if r["id"] in moved and r["record"] in rewritten:
+            r["sha256"] = rewritten[r["record"]]
+    if json.loads(new) != want:
+        raise Refusal("%s: the re-pin changed more than the pinned sha256"
+                      % REGISTER_REL)
+    if new != reg_text:
+        out[REGISTER_REL] = new
+    return out
+
+
+def apply_listed(root, edits):
+    """Write the listed edits; refuses any path outside ``LISTED_PATHS``."""
+    bad = sorted(set(edits) - set(LISTED_PATHS))
+    if bad:
+        raise Refusal("listed-path edit outside %s: %s"
+                      % (list(LISTED_PATHS), bad))
+    for rel, text in sorted(edits.items()):
+        (Path(root) / rel).write_text(text, encoding="utf-8")
+    return sorted(edits)
+
+
 def _emit(root):
     r = subprocess.run([sys.executable, "scripts/site/build.py", "--emit"],
                        cwd=str(root), capture_output=True, text=True)
@@ -217,6 +345,7 @@ def land(root, plan, drafts_dir, heading=TABLE_HEADING, emit=_emit,
     pf = root / PROJECT_REL
     project_text, _removed, kept = files_removal(
         pf.read_text(encoding="utf-8"), plan["retire"])
+    before = _change_shas(root)
     (root / INPUTS_REL).write_text(inputs_text, encoding="utf-8")
     pf.write_text(project_text, encoding="utf-8")
     touched = [INPUTS_REL, PROJECT_REL]
@@ -234,6 +363,9 @@ def land(root, plan, drafts_dir, heading=TABLE_HEADING, emit=_emit,
         (root / (rel + ".sha256")).write_text(
             records.sidecar_text(sha256_hex(data), rel), encoding="utf-8")
         touched += [rel, rel + ".sha256"]
+    after = _change_shas(root)
+    rewritten = {k: v for k, v in after.items() if before.get(k) != v}
+    touched += apply_listed(root, listed_edits(root, drafts, rewritten))
     return touched
 
 
@@ -262,6 +394,18 @@ def steps(plan_rel, drafts_rel, clone):
                                      "--profile", "internal"]),
             ("check-site-public", ["bash", "scripts/check-site.sh",
                                    "--profile", "public"])]
+    # R8.37a: the reader-docs and claims-trace checks a landing turns red
+    # without its listed paths (R8.23's and R8.38's stops)
+    out += [("check-reader-docs", ["bash", "scripts/check-reader-docs.sh"]),
+            ("check-reader-docs-head", ["bash", "scripts/check-reader-docs.sh",
+                                        "--head"]),
+            ("test-check-reader-docs", ["bash",
+                                        "scripts/ci/test-check-reader-docs.sh"]),
+            ("register-check", [py, "scripts/claims/register.py", "--check"]),
+            ("test_claims", [py, "scripts/claims/tests/test_claims.py"]),
+            ("test-check-claims-trace", [
+                "bash", "scripts/ci/test-check-claims-trace.sh"]),
+            ("check-claims-trace", ["bash", "scripts/check-claims-trace.sh"])]
     return out
 
 
@@ -292,6 +436,14 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
         print("rehearse: %s clone of HEAD %s (full; remote removed)"
               % (now(), head[:12]))
         land(clone, plan, clone / drafts_rel, heading, mint=mint)
+        print("rehearse: listed README rows (agent-drafted, from the records' "
+              "members)")
+        for ln in (clone / README_REL).read_text(encoding="utf-8").split(
+                "\n"):
+            if any("](publication/%s)" % Path(r).name in ln
+                   for r in check_drafts(clone, plan, clone / drafts_rel,
+                                         heading)):
+                print("  " + ln)
         _git(clone, "add", "-A")
         _git(clone, "-c", "user.name=rehearse-landing",
              "-c", "user.email=rehearse-landing@invalid", "commit",
