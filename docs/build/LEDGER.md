@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-h25
+chainTip:        claude/harnessharness-cap8
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T16:54:44Z
+updatedAt:       2026-12-23T17:42:07Z
 ```
 
 ## OPEN FINDINGS
@@ -632,6 +632,8 @@ updatedAt:       2026-12-23T16:54:44Z
 | 2026-12-23T14:41:24Z | HUMAN-H28 | GAP-DX1 billing reads (both windows) and merge checkpoint 3 | confirmation | "About $18.39 (matches)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T14:40:15Z); merge: "Merge now (Recommended)" (same channel, received 2026-12-23T06:28:52Z) | **confirmation**: HUMAN-H28 DONE. Compute billed USD 0.086774 + 1.484755 (within); model provider USD 4.49248 vs metered 4,433,608 µ$ (settled_discrepant, not recomputed); after-window balance USD 18.38954. #512 and #513 merged and deployed. Record 2026-12-23-gap-dx1-billing-reads.json; readout covers sha256:21094f5a1d24; nextTicket HUMAN-H25 | confirmation |
 | 2026-12-23T14:41:24Z | HUMAN-H25 | day-0 X thread re-approved with post 5 corrected (outside the repo; thread.txt sha256 8b5c0439bc80…, 276 characters for post 5) | confirmation | "Approve as written (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T11:56:49Z) | **confirmation** of agent-drafted post text: post 5 now ends "A pre-registered test of that cause has since run; it was inconclusive."; claims trace OK at 82b80f15; the posting HOLD was cleared after the precheck read CLEAR at 82b80f15; the HN title and body are unchanged | confirmation |
 | 2026-12-23T15:57:16Z | HUMAN-H25 | Launch posts and first-week triage | decision | "Decline the posts; continue (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T15:56:47Z), after the typed instruction "skip posts stepp and just continue build" (received 2026-12-23T15:55:42Z) | **decision**: HUMAN-H25 DECLINED; the launch is not posted in this build; R8.33 records a no-launch outcome (REQ-LE-137/142/144 routed operator_declined); posting kit kept outside the repo under a posting hold; readout covers sha256:808e65753d18; nextTicket R8.33 | decision |
+| 2026-12-23T17:42:07Z | CAP8.1, CAP8.2 | landing form of the two Round-8 capstones | decision | "One PR for both (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T17:41:52Z) | CAP8.1 and CAP8.2 land on one branch (claude/harnessharness-cap8) as one PR, as in Round 7; each keeps its own run ledger and closeout record; CAP8.1 runs first with read-only checker sub-agents fanned out by requirement section (each starting fresh, no run ledgers before its verdicts) and one writer; GATE-G48 presented on that PR's green CI | decision |
+| 2026-12-23T17:42:07Z | R8.33 | the readings R8.33 applied | confirmation | "Confirm both (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T17:41:52Z) | **confirmation**: `not_run{operator_declined}` applies by analogy to the declined launch posts; day 7 is counted from the GATE-G45 signature (2026-12-23T00:22:55Z) per spec §6.5 | confirmation |
 
 ## RETURN PASS
 
@@ -2225,3 +2227,4 @@ updatedAt:       2026-12-23T16:54:44Z
 - 2026-12-23T14:41:24Z · **HUMAN-H28 DONE**: GAP-DX1 billed USD 6.06 in total, within the USD 25 envelope (model settled_discrepant +58,872 µ$, not recomputed); merge checkpoint 3 done (#512, #513 deployed). Day-0 X thread re-approved with post 5 corrected; precheck CLEAR at 82b80f15. nextTicket → HUMAN-H25.
 - 2026-12-23T15:57:16Z · **HUMAN-H25 DECLINED** (operator): launch not posted in this build; R8.33 next, on a no-launch outcome.
 - 2026-12-23T16:54:44Z — R8.33 done — claude/harnessharness-r8.33 · PR #516 (stacked on #515, bbd77745) · base 105451c8 · content b58c44b3 · day-7 closeout (387) on a no-launch outcome (HUMAN-H25 DECLINED 2026-12-23T15:56:47Z): record docs/build/reports/launch/2026-12-23-launch-outcome.md — counts by class, the five targets, as-posted texts, post-launch corrections, routed items and the post-day-7 schedule (days 14/21/28/30 and the day-14 Round-9 decision; owner operator, trigger a later first post, no date) all not_run{operator_declined}, never a pass; freeze in force 2026-12-16T00:22:55Z–03:10:57Z with one merge (#497, class none), waived from 03:10:57Z (ADR-0499) to day 7 (2026-12-23T00:22:55Z, counted from the signature), all 18 merges to 105451c8 listed with class and operator words, none called a violation; 385a/387a inserts none (DF-R8.32-1 the one 387a candidate, operator-scheduled); Round-9 decision prompt written, not owed; no public surface changed; independent review revise (2 major, 5 minor, 3 nits; applied); size 0 of S 600; no DF row opened or closed; no ADR. REQ-LE-140, REQ-LE-146, REQ-LE-147, REQ-LH-017, REQ-LH-031; verify legs REQ-LE-123, REQ-LE-143. ci: pass #516@b58c44b (run 51380882248, four jobs). nextTicket → CAP8.1. harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-23T17:42:07Z · **CAP8.1 + CAP8.2 as one PR** (operator); R8.33 readings confirmed. chainTip → claude/harnessharness-cap8.
