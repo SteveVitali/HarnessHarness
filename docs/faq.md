@@ -43,38 +43,29 @@ Our numbers are a separate measurement, not a re-run of that board.
 
 ## Why are your numbers lower than the HF board's?
 
-On the matched tasks our success rates are lower than the board's. The
-[gap-analysis record](build/reports/2026-12-02-gap-analysis.json) measures
-that difference and lists candidate causes in its own order — descriptive;
-not causal:
+On matched tasks our success rates are lower than the board's. The
+[gap analysis of 2026-12-22](build/reports/2026-12-22-gap-analysis.json)
+measures that difference and lists candidate causes in its own order —
+descriptive; not causal:
 
 1. our agents could reach only package registries, where the board's had
    the open internet;
 2. a harness process that ran out of memory, scored as a failure;
 3. small-sample uncertainty;
 4. reaching the agent time limit more often;
-5. for the phase 4 tasks, an HH-native port of mini-swe-agent whose agent
-   had no network;
+5. in phase 4, an HH-native mini-swe-agent port with no network;
 6. the serving route;
-7. the harness-version differences.
+7. harness-version differences.
 
-The record rules out verifier timeouts and the number of attempts per task.
-None of them is established as a cause. The record names a network
-diagnostic that would test the first, and as of 2026-12-23 that run has
-been made: the pre-registered network-access diagnostic (GAP-DX1) was
-inconclusive
-([`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive)). It
-compares agents on a restricted network with agents on a wider one. In
-the arm with the restricted network, none of the trials of one task could be
-graded, so the pre-registered rule refuses to compute the comparison
-between the two arms, and the diagnostic establishes no cause. The
-[external reference page](https://stevevitali.github.io/HarnessHarness/external/)
-shows each cause with its evidence class, and the diagnostic's result from
-its frozen
-[results record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json);
-the [gap analysis of 2026-12-22](build/reports/2026-12-22-gap-analysis.json),
-which supersedes the 2026-12-02 record named above, carries the same
-result.
+It rules out verifier timeouts and attempt counts; no candidate is
+established. The network diagnostic (GAP-DX1), pre-registered to test the
+first, compares restricted and wider network access. It was
+[`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive) and
+establishes no cause: no restricted-network trial of one task could be
+graded, so its pre-registered rule refuses the comparison
+([frozen record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json)).
+The [external reference page](https://stevevitali.github.io/HarnessHarness/external/)
+shows each cause's evidence class.
 
 ## The live leaderboard shows different numbers. Why?
 
@@ -112,9 +103,9 @@ model, an API key or a GPU.
 The experiments' recorded spend is published on the site's
 [spend page](https://stevevitali.github.io/HarnessHarness/spend/), generated
 from the committed
-[spend summary](build/reports/spend/2026-11-30-spend-summary.json). Model
-spend comes from the provider's billing; compute is a rate-card estimate,
-and the page says which is which. Pi and Claude Code were not metered, so
+[spend summary](build/reports/spend/2026-12-22-spend-summary.json). Model
+spend comes from the provider's billing or from HarnessHarness's own
+metering; compute is a rate-card estimate, and the page says which is which. Pi and Claude Code were not metered, so
 their model spend is unknown and never shown as zero. We do not quote
 spend figures outside the site's generated pages.
 

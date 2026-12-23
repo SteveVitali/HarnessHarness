@@ -28,9 +28,17 @@ tells the whole story in one place, and
 each number yourself. The comparison with the external Hugging Face board is on the
 site's [external reference page](https://stevevitali.github.io/HarnessHarness/external/),
 published from the external-reference record and the
-[gap-analysis record](../build/reports/2026-12-02-gap-analysis.json); it is
+[gap-analysis record of 2026-12-22](../build/reports/2026-12-22-gap-analysis.json),
+which supersedes the
+[2026-12-02 record](../build/reports/2026-12-02-gap-analysis.json); it is
 descriptive; not causal, and the board's figures are an external reference
 from a different serving setup, never a HarnessHarness measurement. The
+same page shows the pre-registered network-access diagnostic (GAP-DX1)
+from its frozen
+[results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json):
+the result is
+[`inconclusive{unresolved_cell}`](../glossary.md#g-inconclusive), so it
+establishes no cause of the gap. The
 recorded spend is on the site's
 [spend page](https://stevevitali.github.io/HarnessHarness/spend/). Every
 record is an internal record; not outside-verified, and none is
@@ -82,16 +90,21 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-12-22 | spend | [spend-2026-12-22.json](publication/spend-2026-12-22.json) — supersedes `spend-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:799c81e02af52f06…`) | [GATE-G47](../build/readouts/GATE-G47.md) PASSED |
 
 The [results site](https://stevevitali.github.io/HarnessHarness/)
-renders the pinned phase-1 to phase-4 pages — the phase-4 page with its
-second pass, the completion window and the held-out confirmation — and,
-from the 2026-12-07 records, the external reference page and the spend
-page — an internal record; not outside-verified. As of the 2026-12-07
-records, the dataset `SteveVitali/harnessharness-archive` is public at
-pinned revision `8803d5ef8b261931673f4dcb6ec2159ef4af6603` (re-pinned
-from `a11591e9…` through `9a3feaaa…` and `65d470e5…`; the
-[dataset card](dataset/2026-12-07-dataset-card.md) describes it) —
-sanitized derivatives only; transcripts link to it, with no in-site
-viewer. Deployment follows only the operator's merge of the record to
+renders the pinned phase-1 to phase-4 pages (the phase-4 page with its
+second pass, the completion window and the held-out confirmation), the
+external reference page and the spend page; it is an internal record;
+not outside-verified. The external and spend pages were first published
+from the 2026-12-07 records and now come from the 2026-12-22 records,
+which add the GAP-DX1 result and Round 8's spend. The dataset
+`SteveVitali/harnessharness-archive` is public. The 2026-12-07 phase
+records pin revision `8803d5ef8b261931673f4dcb6ec2159ef4af6603` (re-pinned
+from `a11591e9…` through `9a3feaaa…` and `65d470e5…`); the 2026-12-22
+external and spend records pin `e76a2a77895b32fd154cd3c53b7e24506ff81bfc`,
+the dataset revision after the GAP-DX1 egress logs were uploaded. Both
+reference the
+[dataset card](dataset/2026-12-07-dataset-card.md) of 2026-12-07. The
+dataset holds sanitized derivatives only; transcripts link to it, with no
+in-site viewer. Deployment follows only the operator's merge of the record to
 `main` through `pages.yml`.
 
 ### Phase-4 completion — published under GATE-G39
