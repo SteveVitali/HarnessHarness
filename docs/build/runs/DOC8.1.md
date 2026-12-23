@@ -215,3 +215,7 @@ The living-docs check has no `--head` mode; CI runs it on the committed tree.
   - The two temporary site worktrees and their builds are removed.
   - The session scratch (logs, scratch trace records, the review notes and the scratch `TMPDIR`s) is removed by exact path at the end.
   - The `--head` checks removed their own clones.
+
+ci: pass #518@46ad6b3 (build · test · fmt · drift (ubuntu-latest) 51452187799; build · test · fmt · drift (macos-latest) 51452187799; gitleaks (full history + PR diff) 51452187799; cargo-deny (licenses · advisories · bans · sources) 51452187799). Full mode: `AGENTS.md` is outside `docs/`. Read 2026-12-23T23:12:07Z. Stack: #517 head `35c64a3d` is an ancestor of this head.
+
+Closed: 2026-12-23T22:20:32Z (close records); CI read 2026-12-23T23:12:07Z.
