@@ -1357,8 +1357,22 @@ S=$(plain_site "$D" r831b-a)
 pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
 expect_leg "sentences" "(r831b-a) the home's Phase 2 card title without the caveat" "$D" "$S"
 S=$(plain_site "$D" r831b-b)
-pmut "$S/index.html" 'data-pfmt="usd">$129.66</span>' 'data-pfmt="usd">$119.66</span>'
-expect_leg "sentences" "(r831b-b) the home's spend total edited" "$D" "$S"
+# R8.37a (RI-06): the total the built home displays, read from the page —
+# it moves with each spend summary ($129.66 before LP2, $137.08 after) —
+# then edited down by $10.00: the pin moves only with its mutation
+TOT=$(python3 - "$S/index.html" <<'PY'
+import re, sys
+p = re.findall(r'<p class="prose spend-total".*?</p>', open(sys.argv[1]).read(),
+               re.S)
+assert len(p) == 1, p
+m = re.findall(r'data-pfmt="usd">\$(\d+)\.(\d\d)</span>', p[0])
+assert m, p[0][:200]
+d, c = m[0]
+print("%s.%s %d.%s" % (d, c, int(d) - 10, c))
+PY
+)
+pmut "$S/index.html" "data-pfmt=\"usd\">\$${TOT% *}</span>" "data-pfmt=\"usd\">\$${TOT#* }</span>"
+expect_leg "sentences" "(r831b-b) the home's spend total edited (\$${TOT% *} → \$${TOT#* })" "$D" "$S"
 S=$(plain_site "$D" r831b-c)
 pmut "$S/index.html" 'Compute is a rate-card estimate, and ' 'Compute is estimated, and '
 expect_leg "sentences" "(r831b-c) the home's spend total without CL-17's caveat" "$D" "$S"
