@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: CAP8.1
-lastCompleted:   R8.33
+nextTicket: CAP8.2
+lastCompleted:   CAP8.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T19:02:47Z
+updatedAt:       2026-12-23T19:15:18Z
 ```
 
 ## OPEN FINDINGS
@@ -2230,3 +2230,4 @@ updatedAt:       2026-12-23T19:02:47Z
 - 2026-12-23T17:42:07Z · **CAP8.1 + CAP8.2 as one PR** (operator); R8.33 readings confirmed. chainTip → claude/harnessharness-cap8.
 - 2026-12-23T18:31:32Z · **Build paused by the operator ("pause")** during CAP8.1: the hunter was generalised and the 11 read-only checkers had reported, uncommitted in the worktree; resume at CAP8.1 reconciliation.
 - 2026-12-23T19:02:47Z · **Build resumed by the operator ("resume")**; CAP8.1 continues at reconciliation.
+- 2026-12-23T19:15:18Z — CAP8.1 done — claude/harnessharness-cap8 · no PR yet (one PR with CAP8.2) · base e5941108 (+ coordinator ledger commits c46a6ce2, 480d8ac2) · content 83331473 · Round-8 gap analysis (398): cap6_gap_hunt.py generalised in place to a round-8 profile (CC1, SR-20; round 6 refuses in-place writes and reproduces round6/COVERAGE_MATRIX.csv byte for byte; 19 self-tests); 11 fresh-context read-only checkers (LA, LB1, LB2a, LB2b, LC1, LC2, LD, LE, LH, RI, SEAM), no run or PR ledger read before the verdicts; matrix reports/round8/COVERAGE_MATRIX.csv, 522 ids: MET 479, MET-DIFFERENTLY 2, MET-ENGINEERED 10, WAIVED 2, PARTIAL 27, AT-RISK-INTEGRATION 1, MISSING 1 (engineering closed 491, satisfied 481); posting-dependent ids MET-ENGINEERED(DF-CAP8.1-1), never passes; 50 verify legs passed or routed; RI-01…RI-16 none violated; re-checks REQ-LH-008/009/025/033/048 MET, REQ-LH-028 PARTIAL (3 run ledgers lack RI rows); seam hunt clean at the owners, consumer residuals rowed; DF-CAP8.1-1…7 opened; DF-R8.21c-1 reviewed (still reproduces, stays OPEN). No public surface changed; no ADR; USD 0. nextTicket → CAP8.2.
