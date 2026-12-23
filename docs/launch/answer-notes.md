@@ -38,3 +38,28 @@ The [write-up](../results/2026-12-16-first-results.md) and the
 [reproduce guide](../reproduce-results.md) are the longer reading the
 notes may link after the FAQ answer. Neither adds a claim that the claim
 table does not hold.
+
+## Addenda
+
+Corrections after the launch signature are dated addenda here; the text
+above them stays as it was.
+
+### 2026-12-23: row A1, the network diagnostic
+
+Row A1's sentence "The network diagnostic that would test the first cause
+has not been run." is out of date: the diagnostic has been run since. Read
+it as follows. The pre-registered network-access diagnostic (GAP-DX1) was
+run and was inconclusive
+([`inconclusive{unresolved_cell}`](../glossary.md#g-inconclusive)). It
+compares agents on a restricted network with agents on a wider one. In the
+arm with the restricted network, none of the trials of one task could be
+graded, so the pre-registered rule refuses to compute the comparison
+between the two arms, and the diagnostic establishes no cause. The result is on the
+[external reference page](https://stevevitali.github.io/HarnessHarness/external/)
+from its frozen
+[results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json),
+and the [FAQ answer](../faq.md#why-are-your-numbers-lower-than-the-hf-boards)
+carries the same facts. Add to A1's do-not-say list: that the diagnostic
+confirmed or ruled out the network restriction as a cause; and the
+all-planned bounds stated as an effect, or without the label the site
+gives them.

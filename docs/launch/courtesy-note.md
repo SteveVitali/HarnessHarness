@@ -84,3 +84,24 @@ in the upstream task, not anyone's secret.
 
 Before sending, the operator can run the claims trace over their text as a
 generic post (`bash scripts/check-claims-trace.sh --surface post=<file>`).
+
+## Addenda
+
+Corrections after the launch signature are dated addenda here; the text
+above them stays as it was.
+
+### 2026-12-23: the fourth item, the network diagnostic
+
+The note was not sent: the operator declined it at HUMAN-H24 on
+2026-12-15. The last clause of the fourth item, that the network
+diagnostic that would test the first cause has not been run, is out of
+date. If a note is ever sent, the fourth item ends instead as follows. The
+pre-registered network-access diagnostic (GAP-DX1) has been run and was
+inconclusive
+([`inconclusive{unresolved_cell}`](../glossary.md#g-inconclusive)): in the
+arm with the restricted network, none of the trials of one task could be
+graded, so the pre-registered rule refuses to compute the comparison
+between the two arms. It establishes no cause, and its result is on the
+[external reference page](https://stevevitali.github.io/HarnessHarness/external/),
+from its frozen
+[results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json).
