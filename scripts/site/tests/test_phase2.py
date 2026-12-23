@@ -320,20 +320,13 @@ def leg_goldens(tmp):
             ok("goldens-%s" % name, "byte-equal committed golden")
 
 
-OVERLAY = SITE / "fixtures" / "overlay-lp1.json"
-
-
 def leg_per_task(tmp):
     """R8.17: the P2 per-task grid's order proof on the committed
-    records (through the internal-only LP1 register overlay)."""
+    records. R8.37a (DF-R8.22b-1): LP1 has landed at every tree a later
+    commit can produce, so the committed config is the LP1 set — the
+    pre-landing overlay preview branch is retired (no state branch)."""
     from hhsite import unitdata
-    # R8.22b (ADR-0481): before the landing commit the overlay previews
-    # the LP1 set; once landed (packets.plan_state) the committed config
-    # is that set
-    ov = json.loads(OVERLAY.read_text()) \
-        if packets.plan_state(ROOT) == packets.PRE_LANDING else None
-    _cfg, ins = packets.load_inputs(SITE / "config" / "inputs.json", ROOT,
-                                    overlay=ov)
+    _cfg, ins = packets.load_inputs(SITE / "config" / "inputs.json", ROOT)
     by = {i.id: i for i in ins}
     rows = unitdata.phase2(ins)["per_task"]
     tasks = [r["task"]["text"] for r in rows]
@@ -369,9 +362,7 @@ def leg_per_task(tmp):
     import subprocess
     out = Path(tmp) / "pt"
     r = subprocess.run([sys.executable, str(SITE / "build.py"), "--out",
-                        str(out)] + (["--inputs-overlay", str(OVERLAY)]
-                                     if ov is not None else []),
-                       capture_output=True, text=True)
+                        str(out)], capture_output=True, text=True)
     h = (out / "phase-2" / "fp" / "tasks" / "index.html").read_text() \
         if r.returncode == 0 else ""
     grid = h.split('aria-label="phase 2 per-task grid"', 1)[-1]

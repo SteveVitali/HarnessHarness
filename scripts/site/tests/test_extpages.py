@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """test_extpages.py — R8.17 battery (launch spec §2.2 REQ-LA-110/112, §2.4
 REQ-LA-230, §3.1 REQ-LB-012, §3.3 REQ-LB-217/231/232/233/235/237/249/250/
-251, §3.4 REQ-LB-322/338/339; ADR-0471). Builds the committed inputs
-(stage 0) in both profiles and the internal-only LP1 register overlay
-(fixtures/overlay-lp1.json, the post-LP1 state), then:
+251, §3.4 REQ-LB-322/338/339; ADR-0471). Builds stage 0′ (the site without
+any launch batch) in both profiles, the post-LP1 state and the post-LP2
+state — each derived from the committed config and the committed plans
+(``packets.plan_config``; R8.37a, DF-R8.22b-1), so every leg reads the same
+tree before and after each landing commit — then:
 
   stage0      every F15 surface renders its typed absence; the public build
               cites no record outside its pinned inputs
@@ -32,9 +34,13 @@ REQ-LA-230, §3.1 REQ-LB-012, §3.3 REQ-LB-217/231/232/233/235/237/249/250/
               records or typed tokens
   markup      DF-R8.15-4: no escaped markup on any internal page; the
               kicker's lead words
-  goldens     the figure and absence fragments byte-equal golden/r817/
+  goldens     the figure and absence fragments (post-LP1 and stage 0′)
+              byte-equal golden/r817/
+  lp2         post-LP2: the diagnostic from its frozen record, the spend
+              page's Round 8
 
-`--update-goldens` rewrites golden/r817/ (review the diff). Exit 0 green.
+`--update-goldens` rewrites golden/r817/ and removes a golden no fragment
+produces (review the diff). Exit 0 green.
 """
 import json
 import re
@@ -52,7 +58,7 @@ from hhsite import (derive, extpages, packets, sitekeys,  # noqa: E402
 from hhsite.charts import audit  # noqa: E402
 from hhsite.components import ESC  # noqa: E402
 
-OVERLAY = SITE / "fixtures" / "overlay-lp1.json"
+LP1_REL, LP2_REL = packets.LANDING_PLANS[:2]
 GOLD = SITE / "golden" / "r817"
 # the overlay's external record (R8.21b: the 2026-12-05 version, low − high)
 EXT = "docs/build/reports/2026-12-05-hf-external-reference.json"
@@ -76,42 +82,60 @@ def report(name, bad, msg):
      ok(name, msg))
 
 
-# R8.22b (ADR-0481): the one landing-state predicate. The LP1 set is the
-# overlay preview before R8.23's landing commit and the committed config
-# after it — the live legs read the same pages either way
-LANDED = packets.plan_state(ROOT) == packets.LANDED
-LIVE = () if LANDED else ("--inputs-overlay", str(OVERLAY))
+BATCHES = packets.landing_batches(ROOT)
+
+
+def _plans(rels):
+    return [p for r, p, _o in BATCHES if r in rels]
+
+
+def site_build(out, cfg, records, profile):
+    """Pages and site-data bodies of ``cfg`` with ``records`` as the
+    publication set — the generator's own emit and render (no wall clock,
+    the same bytes from any tree that derives the same state)."""
+    import build as B
+    from hhsite import sitepages
+    out = Path(out)
+    cfg_path = out.parent / ("%s-inputs.json" % out.name)
+    cfg_path.write_text(json.dumps(cfg))
+    inputs, digest, bodies = B.emit_bodies(cfg_path=cfg_path)
+    sitepages.build(out, inputs, digest, bodies, profile=profile,
+                    publications=records)
+    return ({str(p.relative_to(out)): p.read_text()
+             for p in out.rglob("*.html")}, bodies)
+
+
+def state_build(out, plan_rel, profile="internal"):
+    """A committed batch's post-state (R8.37a): its landing commit's config
+    derived from the committed config and plans — applied while pending,
+    a later batch undone once landed — and the records less every later
+    batch's landing paths. The same tree before and after each landing."""
+    from hhsite import publication
+    rels = [r for r, _p, _o in BATCHES]
+    later = rels[rels.index(plan_rel) + 1:]
+    return site_build(out, packets.plan_config(ROOT, plan_rel, post=True),
+                      publication.records_without(
+                          publication.load_dir(ROOT)[0], _plans(later)),
+                      profile)
 
 
 def stage0_build(out, profile):
-    """Stage 0′ — the site without the LP1 batch, the same tree before
-    and after the landing commit: the committed config less the overlay's
-    adds, the committed records less the plan's landing paths."""
-    import build as B
-    from hhsite import publication, sitepages
-    plan = json.loads((ROOT / packets.LP1_PLAN_REL).read_text())
-    adds = {e["id"] for e in json.loads(OVERLAY.read_text())["add"]}
-    landing = {"%s/%s-%s.json" % (publication.PUB_DIR_REL, u,
-                                  plan["recorded_at"]) for u in plan["units"]}
+    """Stage 0′ — the site without any launch batch, the same tree at every
+    commit: the committed config less every id a batch adds, the committed
+    records less every batch's landing paths."""
+    from hhsite import publication
+    adds = {e["id"] for _r, _p, ov in BATCHES for e in ov.get("add", ())}
     cfg = json.loads((SITE / "config" / "inputs.json").read_text())
     cfg["inputs"] = [e for e in cfg["inputs"] if e["id"] not in adds]
-    cfg_path = Path(out).parent / ("stage0-%s.json" % profile)
-    cfg_path.write_text(json.dumps(cfg))
-    inputs, digest, bodies = B.emit_bodies(cfg_path=cfg_path)
-    recs = [r for r in publication.load_dir(ROOT)[0] if r[0] not in landing]
-    sitepages.build(Path(out), inputs, digest, bodies, profile=profile,
-                    publications=recs)
-    return {str(p.relative_to(out)): p.read_text()
-            for p in Path(out).rglob("*.html")}
+    recs = publication.records_without(publication.load_dir(ROOT)[0],
+                                       [p for _r, p, _o in BATCHES])
+    return site_build(out, cfg, recs, profile)[0]
 
 
-def build(out, *args):
-    r = subprocess.run([sys.executable, str(SITE / "build.py"), "--out",
-                        str(out), *args], capture_output=True, text=True)
-    if r.returncode:
-        raise SystemExit("build failed: %s" % r.stderr[-400:])
-    return {str(p.relative_to(out)): p.read_text()
-            for p in Path(out).rglob("*.html")}
+def write_bodies(sd, bodies):
+    Path(sd).mkdir(parents=True, exist_ok=True)
+    for name, text in bodies.items():
+        (Path(sd) / name).write_text(text)
 
 
 def text(h):
@@ -162,13 +186,14 @@ def leg_stage0(pages):
             bad.append("%s /method/: prereg cells not typed pending" % prof)
     pins = {e["path"] for e in json.loads(
         (SITE / "config" / "inputs.json").read_text())["inputs"]}
-    batch1 = {e["path"] for e in json.loads(OVERLAY.read_text())["add"]}
+    batched = {e["path"] for _r, _p, ov in BATCHES
+               for e in list(ov.get("add", ())) + list(ov.get("replace", ()))}
     for rel, h in pages["public"].items():
-        for p in set(re.findall(r'data-src="([^"#]+)#', h)) & batch1 - pins:
+        for p in set(re.findall(r'data-src="([^"#]+)#', h)) & batched - pins:
             bad.append("public %s cites unpinned %s" % (rel, p))
     report("stage0", bad, "both profiles: /external/, the panels, /spend/, "
            "the grid line and the prereg cells render typed absences; the "
-           "public build cites no unpinned batch-1 record")
+           "public build cites no unpinned launch-batch record")
 
 
 def leg_live(t):
@@ -240,7 +265,7 @@ def leg_styling(t, tmp):
         if m == h or not audit.external(m, is_ext):
             bad.append("mutation %r passes the sub-check" % k)
     out = Path(tmp) / "mut"
-    build(out, *LIVE)
+    state_build(out, LP1_REL)
     (out / "external" / "index.html").write_text(muts["connector"])
     r = subprocess.run(["bash", str(ROOT / "scripts" / "check-site.sh"),
                         str(ROOT), str(out)], capture_output=True, text=True)
@@ -624,26 +649,20 @@ GOLDENS = (("external/index.html", "fig-ext-p2-10"),
            ("method/index.html", "fig-pipeline"))
 
 
-# one golden per state where the expected render differs (R8.22b): the live
-# pipeline figure cites each unit's head publication record, which the
-# landing commit replaces with the LP1 records
-LP2 = SITE / "fixtures" / "overlay-lp2.json"
 DX = "docs/build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json"
 
 
 def leg_lp2(tmp):
-    """R8.37 (REQ-LA-227/229): under the LP2 overlay the diagnostic renders
-    only from the frozen results record — the K11 headline its class
-    selects and the class verbatim, cited to the record — and the spend
-    page carries Round 8; without the overlay it stays its typed absence."""
+    """R8.37 (REQ-LA-227/229): at the post-LP2 state (the LP2 overlay
+    applied before R8.38's landing commit, the committed config after it;
+    R8.37a) the diagnostic renders only from the frozen results record —
+    the K11 headline its class selects and the class verbatim, cited to
+    the record — and the spend page carries Round 8; at the post-LP1
+    state it stays its typed absence (leg live)."""
     bad = []
-    t = build(Path(tmp) / "lp2", "--inputs-overlay", str(LP2))
-    sd = Path(tmp) / "lp2-sd"
-    subprocess.run([sys.executable, str(SITE / "build.py"), "--inputs-overlay",
-                    str(LP2), "--emit", "--site-data", str(sd)], check=True,
-                   capture_output=True)
+    t, bodies = state_build(Path(tmp) / "lp2", LP2_REL)
     rec = json.loads((ROOT / DX).read_text())
-    d = body(sd, "external.json")["diagnostic"]
+    d = json.loads(bodies["external.json"])["body"]["diagnostic"]
     h = t["external/index.html"]
     if 'data-absent-inline="diagnostic"' in h:
         bad.append("the diagnostic still renders its absence")
@@ -655,17 +674,30 @@ def leg_lp2(tmp):
         bad.append("the class is not the record's, verbatim and cited")
     if "R8" not in text(t["spend/index.html"]):
         bad.append("the spend page does not carry Round 8")
-    report("lp2", bad, "diagnostic from its record (%s), Round 8 spend"
-           % rec["outcome"])
-
-
-PER_STATE = {"fig-pipeline"}
+    # R8.37a (check-site leg 3; REQ-XF-122): the all-planned bounds are a
+    # site estimate — low/high value objects (never a lo/hi container),
+    # interval kind all_planned_bound, level a typed absence — each cited
+    # to its record member and drawn on the page from that member
+    bd = d.get("bounds", {})
+    for k, m in (("low", "lo_ppm"), ("high", "hi_ppm")):
+        o = bd.get(k, {})
+        iv = o.get("interval") if isinstance(o, dict) else None
+        lvl = iv.get("level_ppm") if isinstance(iv, dict) else None
+        if sorted(bd) != ["high", "low"] or not isinstance(iv, dict) or \
+                iv.get("kind") != "all_planned_bound" or not (
+                    isinstance(lvl, dict) and "absent_state" in lvl) or \
+                o.get("v") != rec["all_planned_bounds"][m] or \
+                o.get("src", {}).get("ptr") != "/all_planned_bounds/" + m or \
+                'data-src="%s#/all_planned_bounds/%s"' % (DX, m) not in h:
+            bad.append("bounds %s is not the estimate-shaped, kind-labelled "
+                       "record member %s" % (k, m))
+    report("lp2", bad, "diagnostic from its record (%s); its all-planned "
+           "bounds estimate-shaped (low/high, all_planned_bound, typed "
+           "level); Round 8 spend" % rec["outcome"])
 
 
 def fragments(live, stage0):
-    out = {"%s%s.html" % (fid, "-landed" if LANDED and fid in PER_STATE
-                          else ""): fig(live[rel], fid)
-           for rel, fid in GOLDENS}
+    out = {"%s.html" % fid: fig(live[rel], fid) for rel, fid in GOLDENS}
     out["pipeline-stage0.html"] = fig(stage0["method/index.html"],
                                       "fig-pipeline")
     for name, h, key in (
@@ -704,6 +736,12 @@ def leg_goldens(live, stage0, update):
             f.write_text(frag + "\n")
         elif not f.is_file() or f.read_text() != frag + "\n":
             bad.append("%s drifted" % name)
+    stale = sorted(f.name for f in GOLD.glob("*.html") if f.name not in frags)
+    if update:  # a golden no fragment produces is the generator's to retire
+        for name in stale:
+            (GOLD / name).unlink()
+    elif stale:
+        bad.append("golden(s) %s produced by no fragment" % stale)
     report("goldens", bad, "%d fragments byte-equal golden/r817/"
            % len(GOLDENS))
 
@@ -715,11 +753,9 @@ def main(argv):
     with tempfile.TemporaryDirectory(prefix="hh-r817.") as tmp:
         stage0 = {p: stage0_build(Path(tmp) / p, p)
                   for p in ("internal", "public")}
-        live = build(Path(tmp) / "ov", *LIVE)
+        live, bodies = state_build(Path(tmp) / "ov", LP1_REL)
         sd = Path(tmp) / "sd"
-        subprocess.run([sys.executable, str(SITE / "build.py"), *LIVE,
-                        "--emit", "--site-data", str(sd)], check=True,
-                       capture_output=True)
+        write_bodies(sd, bodies)
         leg_goldens(live, stage0["public"], bool(argv))
         if argv:
             return 0

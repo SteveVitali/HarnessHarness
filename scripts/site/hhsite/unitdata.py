@@ -190,6 +190,7 @@ def diagnostic(i):
         return absent("not_yet_available", awaits="hh-gap-dx-results/1",
                       gate=DX1, reason="pending{operator_spend_gate}")
     from . import sentences
+    from .project import _iv3  # the one estimate-triple helper (CC1)
     dx = i[DX_ID]
     docs = {"main": {"doc": dx.doc, "path": dx.path, "sha256": dx.sha256,
                      "fixture": dx.fixture, "schema": dx.schema}}
@@ -203,8 +204,13 @@ def diagnostic(i):
     return {"outcome": m("/outcome"),
             "headline": derived("D-12", s.srcs(), s.plain_object()),
             "frozen_at": m("/freeze/frozen_at"), "gate": m("/freeze/gate"),
-            "bounds": {"lo": m("/all_planned_bounds/lo_ppm"),
-                       "hi": m("/all_planned_bounds/hi_ppm")},
+            # R8.37a: the all-planned bounds in the site's estimate shape
+            # (check-site leg 3) — wrapper keys low/high, interval kind
+            # all_planned_bound, level a typed absence (REQ-XF-122), as
+            # P4-C's bound (project._p4c_bound); no point member
+            "bounds": _iv3(dx, "ppm", "all_planned_bound", None, None,
+                           "/all_planned_bounds/lo_ppm",
+                           "/all_planned_bounds/hi_ppm"),
             "manipulation": {a: m("/manipulation_check/%s/holds" % a)
                              for a in ("A", "B")},
             "integrity": {"flagged": leaf(dx, "/integrity/flagged", "count"),

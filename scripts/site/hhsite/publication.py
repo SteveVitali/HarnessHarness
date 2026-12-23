@@ -374,6 +374,21 @@ def superseded_rels(records):
     return out
 
 
+def landing_rels(plan):
+    """The publication paths a launch batch's landing commit writes: one
+    ``<unit>-<recorded_at>.json`` per unit of its ``hh-site-mint-plan/1``."""
+    return {"%s/%s-%s.json" % (PUB_DIR_REL, u, plan["recorded_at"])
+            for u in plan["units"]}
+
+
+def records_without(records, plans):
+    """``records`` less every path the given batches' landing commits write
+    — the records as they stood before the first of them landed (one
+    reading: the mint's heads, the batteries' per-state builds)."""
+    gone = set().union(*(landing_rels(plan) for plan in plans))
+    return [r for r in records if r[0] not in gone]
+
+
 def chain_heads(records):
     """{phase: (rel, doc)} — the head of each phase's supersession chain
     (the operative record; R8.8 REQ-LB-007 dates the phase-4 completion

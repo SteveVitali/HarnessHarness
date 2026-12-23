@@ -40,6 +40,9 @@ written.
         re-mint and compare byte for byte with DIR (exit 1 on drift);
         after the landing commit the batch's own records are not heads
         and the applied overlay is not re-applied, so the bytes still match
+        — and after a later batch's landing too (R8.37a: the config is
+        taken back to this batch's post-state over the committed plans in
+        landing order, ``packets.LANDING_PLANS``)
 
 Draft bytes: ``json.dumps(doc, indent=2, sort_keys=True,
 ensure_ascii=True)`` plus a newline. Exit 0 ok, 1 drift, 2 refusal or
@@ -137,26 +140,60 @@ def batch_overlay(root, plan):
     return packets.batch_overlay(ov, plan["retire"])
 
 
-def _landed(cfg, ov):
-    """True when the committed config already is the batch's post-state —
-    the state after the landing commit, so a re-mint there reproduces the
-    drafts instead of refusing a second ``add``. The predicate is
-    ``packets.overlay_state`` (one predicate, R8.22b; a mixed tree
-    refuses)."""
-    return packets.overlay_state(cfg, ov) == packets.LANDED
+def landing_order(root, plan):
+    """(batches, i): the committed landing batches
+    (``packets.landing_batches``) with this plan at position ``i`` — the
+    batch whose overlay it names, carrying the plan's own composed overlay
+    (a plan variant mints from what it says). A plan whose overlay no
+    committed batch names refuses: the row that mints a new batch's plan
+    appends it to ``packets.LANDING_PLANS`` first."""
+    batches = packets.landing_batches(root)
+    at = [n for n, b in enumerate(batches)
+          if b[1]["overlay"] == plan["overlay"]]
+    if not at:
+        raise Refusal("plan.overlay %s is no committed landing batch's "
+                      "(packets.LANDING_PLANS: append the batch's plan "
+                      "there first)" % plan["overlay"])
+    batches[at[0]] = (batches[at[0]][0], plan, batch_overlay(root, plan))
+    return batches, at[0]
+
+
+def batch_state(root, plan, cfg):
+    """``packets.LANDED`` when ``cfg`` already is this batch's post-state
+    (the state after its landing commit, or any later batch's), else
+    ``packets.PRE_LANDING`` — read plan-agnostically over the batches in
+    landing order (``packets.landed_count``; R8.37a). A mixed tree, and a
+    batch an earlier batch has not landed before, refuse."""
+    batches, i = landing_order(root, plan)
+    k = packets.landed_count(cfg, [b[2] for b in batches])
+    if k < i:
+        raise Refusal("inputs overlay: the batch before this one (%s) has "
+                      "not landed" % batches[k][0])
+    return packets.LANDED if k > i else packets.PRE_LANDING
 
 
 def post_inputs(root, plan, inputs_path=None):
     """The post-batch named inputs (packets.Input), loaded through the
-    generator's own config load with the composed overlay (none once the
-    landing commit has applied it)."""
-    ov = batch_overlay(root, plan)
+    generator's own config load with the overlay that takes the config to
+    this batch's post-state (``packets.state_config``: none once its
+    landing commit has applied it; a later batch's landing undone — so a
+    re-mint reproduces its drafts at every later tree)."""
+    batches, i = landing_order(root, plan)
     inputs_path = inputs_path or root / INPUTS_REL
     cfg = json.loads(Path(inputs_path).read_text(encoding="utf-8"))
-    _cfg, inputs = packets.load_inputs(inputs_path, root,
-                                       overlay=None if _landed(cfg, ov)
-                                       else ov)
+    post = packets.state_config(cfg, [b[2] for b in batches], i + 1)
+    _cfg, inputs = packets.load_inputs(
+        inputs_path, root, overlay=packets.config_overlay(cfg, post))
     return inputs
+
+
+def prior_records(root, plan, records_now):
+    """The records as they stood before this batch: without its own
+    landing paths and those of every batch after it in landing order (a
+    re-mint after its landing, or a later one, reproduces the bytes)."""
+    batches, i = landing_order(root, plan)
+    return publication.records_without(records_now,
+                                       [b[1] for b in batches[i:]])
 
 
 def _check_dataset(root, ds):
@@ -203,12 +240,10 @@ def mint(root, plan, inputs_path=None, extra_records=()):
     records_now = list(records_now) + list(extra_records)
     if errs:
         raise Refusal("committed publication records invalid: %s" % errs[0])
-    # the heads before this batch: a landed draft of the same plan is
-    # never its own predecessor (a re-mint after R8.23 reproduces the bytes)
-    mine = {"%s/%s-%s.json" % (publication.PUB_DIR_REL, u, plan["recorded_at"])
-            for u in plan["units"]}
-    heads = publication.chain_heads([r for r in records_now
-                                     if r[0] not in mine])
+    # the heads before this batch: a landed draft of this plan or a later
+    # one is never its predecessor (a re-mint after a landing reproduces
+    # the bytes)
+    heads = publication.chain_heads(prior_records(root, plan, records_now))
     out = {}
     for unit in sorted(plan["units"]):
         u = plan["units"][unit]

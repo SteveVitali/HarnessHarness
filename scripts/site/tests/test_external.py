@@ -632,19 +632,24 @@ def leg_repository():
     text = json.dumps(EXT)
     expect("repository", "trial_id" not in text and "no licence ask" in text
            and "Joel Niklaus" in EXT["attribution"], "derived values only")
-    # R8.22b (ADR-0481): before the landing commit no external record is a
-    # site input; once landed, exactly the ones the LP1 overlay adds
-    from hhsite import packets
+    # R8.37a (DF-R8.22b-1; invariant, no state branch): the external
+    # records the committed config names are exactly the ones the external
+    # unit's operative publication record pins — read from the committed
+    # records, never from an overlay's add list, so it holds before and
+    # after each landing commit (LP1 named three; LP2 replaces the gap
+    # analysis with its 2026-12-22 version)
+    from hhsite import publication
     cfg = (SITE / "config" / "inputs.json").read_text()
-    named = {o for o in OUTS if o in cfg}
-    adds = {e["path"] for e in json.loads(
-        (SITE / "fixtures" / "overlay-lp1.json").read_text())["add"]}
-    want = adds & set(OUTS) if packets.plan_state(ROOT) == packets.LANDED \
-        else set()
-    expect("repository", named == want and (not want or len(want) == 3),
-           "site inputs %s == %s" % (sorted(named), sorted(want)))
+    recs = set(OUTS) | {GA2.OUT}
+    named = {o for o in recs if o in cfg}
+    head = publication.chain_heads(publication.load_dir(ROOT)[0]).get(
+        "external")
+    want = {i["path"] for i in head[1]["inputs"]} & recs if head else set()
+    expect("repository", named == want and (not head or len(want) == 3),
+           "site inputs %s == the external head's pins %s"
+           % (sorted(named), sorted(want)))
     ok("repository", "no HF CSV rows tracked; the records are site inputs "
-       "only as the landed LP1 overlay names them")
+       "only as the external unit's operative publication record pins them")
 
 
 def main():
