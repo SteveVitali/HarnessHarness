@@ -78,6 +78,8 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-12-07 | 4 | [phase-4-2026-12-07.json](publication/phase-4-2026-12-07.json) — supersedes the 2026-11-28 record; adds seven phase-4 records (level generation, P4-C pre-registration, exploration, selection, activation refold, completion authorization and the completion window); dataset re-pinned to revision `8803d5ef…` (`inputs_digest` `sha256:28fba78938e3b2a5…`) | [GATE-G43](../build/readouts/GATE-G43.md) PASSED <!-- cl:NR-31 --> |
 | 2026-12-07 | external | [external-2026-12-07.json](publication/external-2026-12-07.json) — the first record of the external unit: the Hugging Face board reference, the gap extract and the gap analysis; dataset revision `8803d5ef…` (`inputs_digest` `sha256:345fcd086b34d32e…`) | [GATE-G43](../build/readouts/GATE-G43.md) PASSED |
 | 2026-12-07 | spend | [spend-2026-12-07.json](publication/spend-2026-12-07.json) — the first record of the spend unit: the spend summary; dataset revision `8803d5ef…` (`inputs_digest` `sha256:9bd5e0abdc6723db…`) | [GATE-G43](../build/readouts/GATE-G43.md) PASSED |
+| 2026-12-22 | external | [external-2026-12-22.json](publication/external-2026-12-22.json) — supersedes `external-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:094e0e67e0b122da…`) | [GATE-G47](../build/readouts/GATE-G47.md) PASSED |
+| 2026-12-22 | spend | [spend-2026-12-22.json](publication/spend-2026-12-22.json) — supersedes `spend-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:799c81e02af52f06…`) | [GATE-G47](../build/readouts/GATE-G47.md) PASSED |
 
 The [results site](https://stevevitali.github.io/HarnessHarness/)
 renders the pinned phase-1 to phase-4 pages — the phase-4 page with its
