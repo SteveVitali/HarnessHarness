@@ -577,7 +577,7 @@ def diagnostic_html(d):
         'slot counted both ways) %s to %s points · manipulation check: arm A %s, '
         'arm B %s · integrity flags %s, confirmed %s (%s)</p>' % (
             _tok(d["outcome"]), _span(d["frozen_at"]), _span(d["gate"]),
-            pts(d["bounds"]["lo"]), pts(d["bounds"]["hi"]),
+            pts(d["bounds"]["low"]), pts(d["bounds"]["high"]),
             holds(d["manipulation"]["A"]), holds(d["manipulation"]["B"]),
             _span(d["integrity"]["flagged"]),
             _span(d["integrity"]["confirmed"]),

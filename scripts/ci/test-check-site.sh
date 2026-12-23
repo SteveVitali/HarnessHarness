@@ -1413,6 +1413,48 @@ out=$(bash "$CHK" --profile public "$ROOT" "$R831C" 2>&1) \
        && say "ok  (r831c) the one-line floor note in the compact /spend/ render → a11y-static (chart text outside its viewBox)" \
        || bad "(r831c) a11y-static did not name the floor note: $(grep FAIL <<<"$out" | head -3)"; }
 
+# (r837a-*) R8.37a: the GAP-DX1 all-planned bounds in the post-LP2
+# external.json (the LP2 overlay's state before R8.38's landing commit, the
+# committed one after it: packets.plan_config) are a leg-3 estimate — the
+# emitted shape passes [intervals]; the interval member removed, or the
+# bounds back in a lo/hi container (R8.37's shape), fails it
+D=$(seed r837a)
+python3 - "$ROOT" "$D/docs/results/site-data/external.json" <<'PY'
+import sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "scripts/site"))
+import build
+from hhsite import packets
+rel = "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json"
+cfg = packets.committed_config(root)
+ov = packets.config_overlay(cfg, packets.plan_config(root, rel, post=True))
+_i, _d, bodies = build.emit_bodies(overlay=ov)
+Path(sys.argv[2]).write_text(bodies["external.json"])
+PY
+r837a() {  # $1 = label, $2 = python edit of the diagnostic's bounds (or
+  # ""); sets R to the seeded tree carrying the post-LP2 external.json
+  R=$(seed "r837a-$1")
+  cp "$D/docs/results/site-data/external.json" "$R/docs/results/site-data/"
+  [ -z "$2" ] || python3 - "$R/docs/results/site-data/external.json" "$2" <<'PY' \
+    || bad "(r837a-$1) the bounds edit did not apply"
+import json, sys
+p = sys.argv[1]; doc = json.loads(open(p).read())
+b = doc["body"]["diagnostic"]["bounds"]
+exec(sys.argv[2])
+open(p, "w").write(json.dumps(doc) + "\n")
+PY
+}
+r837a clean ""
+out=$(bash "$CHK" "$R" 2>&1) || true
+grep -Eq "ok +\[intervals\]" <<<"$out" && ! grep -q "FAIL \[intervals\]" <<<"$out" \
+  && say "ok  (r837a) the post-LP2 bounds (low/high, all_planned_bound) pass [intervals]" \
+  || bad "(r837a) the post-LP2 bounds fail [intervals]: $(grep 'intervals' <<<"$out" | head -3)"
+r837a a 'del b["low"]["interval"]'
+expect_leg "intervals" "(r837a-a) the bounds' interval member removed" "$R"
+r837a b 'doc["body"]["diagnostic"]["bounds"] = {k: {m: v for m, v in b[w].items() if m not in ("lo", "hi", "interval")} for k, w in (("lo", "low"), ("hi", "high"))}'
+expect_leg "intervals" "(r837a-b) the bounds in R8.37's lo/hi container" "$R"
+
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
 

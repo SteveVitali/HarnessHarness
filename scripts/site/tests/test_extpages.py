@@ -674,8 +674,26 @@ def leg_lp2(tmp):
         bad.append("the class is not the record's, verbatim and cited")
     if "R8" not in text(t["spend/index.html"]):
         bad.append("the spend page does not carry Round 8")
-    report("lp2", bad, "diagnostic from its record (%s), Round 8 spend"
-           % rec["outcome"])
+    # R8.37a (check-site leg 3; REQ-XF-122): the all-planned bounds are a
+    # site estimate — low/high value objects (never a lo/hi container),
+    # interval kind all_planned_bound, level a typed absence — each cited
+    # to its record member and drawn on the page from that member
+    bd = d.get("bounds", {})
+    for k, m in (("low", "lo_ppm"), ("high", "hi_ppm")):
+        o = bd.get(k, {})
+        iv = o.get("interval") if isinstance(o, dict) else None
+        lvl = iv.get("level_ppm") if isinstance(iv, dict) else None
+        if sorted(bd) != ["high", "low"] or not isinstance(iv, dict) or \
+                iv.get("kind") != "all_planned_bound" or not (
+                    isinstance(lvl, dict) and "absent_state" in lvl) or \
+                o.get("v") != rec["all_planned_bounds"][m] or \
+                o.get("src", {}).get("ptr") != "/all_planned_bounds/" + m or \
+                'data-src="%s#/all_planned_bounds/%s"' % (DX, m) not in h:
+            bad.append("bounds %s is not the estimate-shaped, kind-labelled "
+                       "record member %s" % (k, m))
+    report("lp2", bad, "diagnostic from its record (%s); its all-planned "
+           "bounds estimate-shaped (low/high, all_planned_bound, typed "
+           "level); Round 8 spend" % rec["outcome"])
 
 
 def fragments(live, stage0):
