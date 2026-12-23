@@ -1,5 +1,5 @@
 # HUMAN-H25 readout — dating-only commit, operator posts, first-week triage
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
+Status: DECLINED   <!-- the ONLY line that may change: → DONE | DECLINED (Round-8 HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -33,3 +33,20 @@ HUMAN-H25 is triggered: GATE-G45 reads PASSED (operator 2026-12-16T00:22:55Z). T
 <!-- agent-drafted:begin sha256=abc1ac0d60933bee0fd4630d9a5badb954a4f23cb67283e9c9a8cb2a6168dedb -->
 **L-9 at the launch commit of record: green.** Push CI run 49689320695 at `c32cbf5fb41ab9e78ac1bcd01d4542d34207b6e4` completed `success`, read 2026-12-16T01:48:40Z. All four required jobs passed (153058665954, 153058666207, 153058666217, 153058666252). Build and Test ran in full on Ubuntu and macOS. With the claims trace above (L-4), both items that the dating-only commit reopens are checked again (Q-L69).
 <!-- agent-drafted:end -->
+
+<!-- agent-drafted:begin sha256=808e65753d181d03038827b30981b0e5a6d85433a7b3f33296d8132e466897c6 -->
+**HUMAN-H25 is declined by the operator: the launch is not posted in this build.** Nothing was posted on any channel (HN, X, r/LocalLLaMA, HF community). No as-posted entries, triage readouts or freeze-period acts exist, and none are owed by this row.
+
+- **State at the decline:** the day-0 texts were re-approved on 2026-12-23 with X post 5 corrected after GAP-DX1 ("A pre-registered test of that cause has since run; it was inconclusive."). The thread's sha256 is now `8b5c0439bc80`; the title (`25e5106ee67f`) and body (`c6543d6f1622`) are unchanged. The posting precheck read CLEAR at main `105451c8` (2026-12-23T15:2xZ): the claims trace passed and every link returned 200.
+- **Kept, not used:** the posting kit stays outside the repo. A posting hold is set there, so any later post starts with a fresh check of the texts against main and, after 2026-12-25T21:29:30Z, the terms re-read (REQ-LE-017). A post made later is outside this build and is not recorded by it.
+- **Consequence for R8.33:** the day-7 closeout records a no-launch outcome. There are no as-posted texts, triage summary or launch-week freeze to report; REQ-LE-137, REQ-LE-142 and REQ-LE-144 are routed as `operator_declined`, not as passes.
+- **Unchanged:** the launch commit of record (`c32cbf5f`), the courtesy note (declined at HUMAN-H24) and every published record.
+<!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator instruction (verbatim, typed, received 2026-12-23T15:55:42Z via Claude Code orchestrator session): "skip posts stepp and just continue build" — verbatim_sha256 `97f5d14af708b6c3abef4504c6ae5e7a6c6e45ce2136eacde2633ecc1f4cd8af`
+Operator decision (verbatim, received 2026-12-23T15:56:47Z via Claude Code orchestrator session, structured-question dialog): "Decline the posts; continue (Recommended)" — verbatim_sha256 `49efaa87b2f828bc4d80b92d112778420e8322ef5613e65e7237e429efef0013`
+GATE DECISIONS row: 2026-12-23T15:57:16Z — HUMAN-H25
+Operator confirmation of agent-drafted text (verbatim, 2026-12-23T15:56:47Z): "Decline the posts; continue (Recommended)" — covers sha256:808e65753d18 — verbatim_sha256 `49efaa87b2f828bc4d80b92d112778420e8322ef5613e65e7237e429efef0013`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
