@@ -34,3 +34,10 @@ Operator decision, Ollama read (verbatim, received 2026-12-23T14:40:15Z, same ch
 GATE DECISIONS row: 2026-12-23T14:41:24Z — HUMAN-H28
 Operator confirmation of agent-drafted text (verbatim, 2026-12-23T14:40:15Z): "About $18.39 (matches)" — covers sha256:21094f5a1d24 — verbatim_sha256 `b203fb54d9f489a2f76cdab089900d107b82a9e1c8d53a3be1962a6d073b5271`
 Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
+
+## Dated note — 2026-12-23T19:44:33Z (CAP8.2; REQ-LH-015)   <!-- dated append below the Signature; nothing above is edited, Status unchanged -->
+
+Appended by CAP8.2 (claude-code/claude-opus-5-5/subagent; run ledger `docs/build/runs/CAP8.2.md`) when its spend sums cited this record.
+
+- **Arithmetic slip in the printed total.** The block above, and `docs/build/reports/2026-12-23-gap-dx1-billing-reads.json` (`totals.gap_dx1_billed_upper_usd`), print the GAP-DX1 total as USD 6.063981. The record's own components add to **USD 6.064009**: compute 0.086774 + 1.484755 = 1.571529, plus model 4.49248. The printed total is 0.000028 USD (28 µ$) short. Every component stands as recorded, and the model figure stays `settled_discrepant`, never recomputed. CAP8.2's sums use the component sum. Both values are within the USD 25.00 envelope. The JSON record is not edited (RI-05); this note is its correction.
+- **Compute settlement.** CAP8.2 re-read the GCP billing export read-only on 2026-12-23 (probes LR-8 and LR-9 in `docs/build/reports/round8/2026-12-23-cap8.2-live-reads.json`; the billing account id is not recorded). Both projects read the same billed figures: `hh-dx1-5e7a09` 0.086774 and `hh-dx1-3e17de` 1.484755, credits 0. The export table was last updated 2026-12-23T16:56:08Z, which is 29 h after R8.36b's teardown and 42 h after R8.36's. Neither project gained a line item after 2026-12-22T18:11:20Z. CAP8.2 records the compute figures as **settled**, not `pending{clock}`. The month's invoice close could still adjust them; that would be a later dated note.

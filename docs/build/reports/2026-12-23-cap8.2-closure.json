@@ -1,0 +1,1367 @@
+{
+  "checks": [
+    {
+      "check": "P-sha256",
+      "detail": "every probe's sha256 equals its raw output (9 probes; bad none)",
+      "verdict": "pass"
+    },
+    {
+      "check": "M-REQ-LH-015",
+      "detail": "REQ-LH-015 PARTIAL -> MET by billing_cited",
+      "verdict": "pass"
+    },
+    {
+      "check": "M-REQ-LB-336",
+      "detail": "REQ-LB-336 PARTIAL -> MET by vd2_verified",
+      "verdict": "pass"
+    },
+    {
+      "check": "M-REQ-LB-343",
+      "detail": "REQ-LB-343 PARTIAL -> MET by g47_trees_noted",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-every-id",
+      "detail": "37 unsatisfied ids routed with owner, trigger and a live home; unrouted none",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-never-satisfied",
+      "detail": "no routed id is counted satisfied (REQ-LH-037)",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-open-rows",
+      "detail": "21 open Round-8 rows, each routed (owner, trigger); missing none",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-obligations",
+      "detail": "post-day-7 obligations cited from the launch outcome record and routed; GH-7 live after-state delete_branch_on_merge=false (LR-1)",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-decline-path",
+      "detail": "GATE-G46 PASSED, GATE-G49 PASSED -> n/a{dx1_ran}",
+      "verdict": "pass"
+    },
+    {
+      "check": "M-REQ-LH-037",
+      "detail": "REQ-LH-037 MISSING -> MET by register_complete",
+      "verdict": "pass"
+    },
+    {
+      "check": "M-homes-closed",
+      "detail": "every moved id's DF home is discharged in DEFERRALS.md; still open: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-reread-R8.36",
+      "detail": "hh-dx1-5e7a09: GCP re-read 0.086774 vs HUMAN-H28 0.086774; table exported 2026-12-23T16:56:08Z, >= 24 h after teardown 2026-12-21T22:25:17Z",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-reread-R8.36b",
+      "detail": "hh-dx1-3e17de: GCP re-read 1.484755 vs HUMAN-H28 1.484755; table exported 2026-12-23T16:56:08Z, >= 24 h after teardown 2026-12-22T11:30:03Z",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-total",
+      "detail": "model 4.49248 + compute 1.571529 = 6.064009; HUMAN-H28 printed total 6.063981 (differs by 0.000028; disclosed by a dated note on the readout)",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-ceilings",
+      "detail": "model 4.49248 <= 14.00, compute 1.571529 <= 6.00, total 6.064009 <= 25.00",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-no-other-project",
+      "detail": "hh- projects billed since 2026-11-29 beyond the two windows: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-rows",
+      "detail": "82 Round-8 rows; billed rows ['R8.36', 'R8.36b']; window tickets not in the manifest: none",
+      "verdict": "pass"
+    }
+  ],
+  "counts": {
+    "checks": 17,
+    "obligations": 6,
+    "open_rows": 21,
+    "passed": 17,
+    "routed_ids": 37,
+    "rows_without_ids": 11
+  },
+  "decline_path": "n/a{dx1_ran}",
+  "inputs": {
+    "billing": "86e9ea61e91b595af92a98f8ab91911ad840c4f7126bb8bf219d711306e8d3e5",
+    "deferrals": "1231206c2ffdf47446efeb4df919e234435cce57f67d18221cf325712ec1ceb2",
+    "g46": "032fe49a75985980ce61ae2cfcaa89402cec0da509ab5d5df8af53c311b30238",
+    "g47": "167db6133b78285f5168d34c7612cdb0aa1466d20feea2432132b82cff4a2575",
+    "g49": "9d7bd674b99f26e901859bebea437bd604fc0bf4744ac045fcfa8e8bf0fac10a",
+    "h28": "e6b06baee39e6af52be9aac810755983053ee5fae0490ac26b803da78c7b2eae",
+    "manifest": "0a2acf3eec9f880a29148a3a3307d89407d0a4df15188781a600664dd75953f9",
+    "matrix": "05a5374d880e852109f7a234c926d325cfe4288fb291741ccacb36b6ed85076d",
+    "outcome": "385ab1e5a7434f90d98a190235afad14c537091176376fc90a7f8d6494f23404",
+    "probes": "505af2ec174171a0f24413e570d527df6e051a06b3a08349bac8ca655770ad0c",
+    "vd2": "1cd21e5ce7c820785c99f50459ada3875389b6dcc9c9ae553f52fc588c7dd31f"
+  },
+  "moves": [
+    {
+      "by": "billing_cited",
+      "from": "PARTIAL",
+      "id": "REQ-LH-015",
+      "to": "MET"
+    },
+    {
+      "by": "register_complete",
+      "from": "MISSING",
+      "id": "REQ-LH-037",
+      "to": "MET"
+    },
+    {
+      "by": "vd2_verified",
+      "from": "PARTIAL",
+      "id": "REQ-LB-336",
+      "to": "MET"
+    },
+    {
+      "by": "g47_trees_noted",
+      "from": "PARTIAL",
+      "id": "REQ-LB-343",
+      "to": "MET"
+    }
+  ],
+  "obligations": [
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-144",
+      "obligation": "Day-14 triage readout",
+      "owner": "operator",
+      "state": "not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-144",
+      "obligation": "Day-21 triage readout",
+      "owner": "operator",
+      "state": "not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-144",
+      "obligation": "Day-28 triage readout",
+      "owner": "operator",
+      "state": "not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-144",
+      "obligation": "Day-30 triage readout",
+      "owner": "operator",
+      "state": "not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-146",
+      "obligation": "Day-14 Round-9 route decision",
+      "owner": "operator",
+      "state": "not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "home": "DF-CAP8.2-2",
+      "id": "REQ-LD-042",
+      "obligation": "GH-7 deleteBranchOnMerge",
+      "owner": "operator",
+      "state": "not_run{pending_chain_tooling_verification}",
+      "trigger": "the chain-merge tooling verified against auto-deleted head branches; GH-7 then runs from a frozen act row with its own confirmation (Q-L52)"
+    }
+  ],
+  "open_rows": [
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.1-1",
+      "owner": "operator",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.1-2",
+      "owner": "operator",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.1-3",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.1-4",
+      "owner": "operator",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-CAP8.1-6",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.1-7",
+      "owner": "operator",
+      "trigger": "GATE-G48: accept CAP8.1's whole-round RI re-check for R8.32f, R8.32g and R8.36a by ADR, or direct dated RI addenda to the three run ledgers"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP8.2-1",
+      "owner": "operator",
+      "trigger": "GATE-G48: name REQ-LH-014 in a dated ADR-0502 addendum accepting GATE-G49 as the second spend authority (then MET-DIFFERENTLY), or leave it PARTIAL"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-CAP8.2-2",
+      "owner": "operator",
+      "trigger": "the chain-merge tooling verified against auto-deleted head branches; GH-7 then runs from a frozen act row with its own confirmation (Q-L52)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.10-1",
+      "owner": "operator",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.10-2",
+      "owner": "operator",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.15-2",
+      "owner": "operator",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.16-1",
+      "owner": "operator",
+      "trigger": "an operator-authorized pin of the 220 P4-C r5c stores, then a later hh-gap-extract/1 and hh-gap-analysis/1 version; due before any surface states a P4-C network share"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.21a-1",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.21c-1",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows); CAP8.1's proposed fix (inherit_errexit, a named-target check, a missing-target self-test)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.24a-1",
+      "owner": "operator",
+      "trigger": "a follow-up row applying R8.24a's cleanup pattern, scheduled by the operator"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.26-1",
+      "owner": "operator",
+      "trigger": "a follow-up row the operator schedules, before the next CHANGELOG generation"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.29-1",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.29-2",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.30-1",
+      "owner": "operator",
+      "trigger": "a post-launch hygiene row the operator schedules (GATE-G48 decision on the open hygiene rows)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.32-1",
+      "owner": "operator",
+      "trigger": "a post-launch reader fix the operator schedules (the launch freeze is waived, ADR-0499)"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R8.34-2",
+      "owner": "operator",
+      "trigger": "the next ticket that touches scripts/ci/, or a standalone fix the operator approves"
+    }
+  ],
+  "packet_id": "8110639d4406f10e86ced87993311faa7e331dfb7a64185ae8a150f81d26c210",
+  "producer": "docs/build/tools/cap5_closure.py --round 8",
+  "routing": [
+    {
+      "home": "DF-R8.10-1",
+      "id": "REQ-LA-009",
+      "owner": "operator",
+      "owner_ticket": "R8.10",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-R8.10-2",
+      "id": "REQ-LA-014",
+      "owner": "operator",
+      "owner_ticket": "R8.10",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-R8.16-1",
+      "id": "REQ-LA-206",
+      "owner": "operator",
+      "owner_ticket": "R8.16",
+      "state": "routed — never satisfied",
+      "trigger": "an operator-authorized pin of the 220 P4-C r5c stores, then a later hh-gap-extract/1 and hh-gap-analysis/1 version; due before any surface states a P4-C network share",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LA-215",
+      "owner": "operator",
+      "owner_ticket": "R8.16",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-R8.15-2",
+      "id": "REQ-LB-207",
+      "owner": "operator",
+      "owner_ticket": "R8.15",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LB-223",
+      "owner": "operator",
+      "owner_ticket": "R8.14",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LB-224",
+      "owner": "operator",
+      "owner_ticket": "R8.14",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LB-225",
+      "owner": "operator",
+      "owner_ticket": "R8.17",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LB-228",
+      "owner": "operator",
+      "owner_ticket": "R8.14",
+      "state": "routed — never satisfied",
+      "trigger": "the post-launch site row the operator schedules for DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; GATE-G48 decision on the site and reader rows)",
+      "verdict": "AT-RISK-INTEGRATION"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-003",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.24",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-019",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.19",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-205",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.24",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-229",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.24",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LC-230",
+      "owner": "operator",
+      "owner_ticket": "R8.28",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-231",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.19",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-256",
+      "owner": "DOC8.1 (evidence card, FAQ and tutorial lines); operator (the quickstart line)",
+      "owner_ticket": "R8.19",
+      "state": "routed — never satisfied",
+      "trigger": "DOC8.1's run (manifest 401) after GATE-G48; the quickstart choice at GATE-G48 (an ADR amending REQ-LC-205, or a revert, plus a byte-identity leg)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-015",
+      "owner": "operator",
+      "owner_ticket": "R8.3",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-102",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-104",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-105",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-107",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-123",
+      "owner": "operator",
+      "owner_ticket": "R8.12",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-126",
+      "owner": "operator",
+      "owner_ticket": "R8.32",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-4",
+      "id": "REQ-LE-127",
+      "owner": "operator",
+      "owner_ticket": "R8.32",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept ADR-0496, ADR-0491 and ADR-0471 decision 7, and record the cold-reader waiver, the post-1 image exception and the two gitleaks allowlist entries, or leave the ids PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-136",
+      "owner": "operator",
+      "owner_ticket": "R8.32",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-137",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "ADR-0499",
+      "id": "REQ-LE-140",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "ADR-0499's revisit trigger (a public-surface change merged before the posts, or a new freeze): fired by R8.38 and R8.38a and answered by the manifest's hold rule; the waiver stands until the operator reopens it",
+      "verdict": "WAIVED(ADR-0499)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-142",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-143",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-144",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-146",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LE-147",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    },
+    {
+      "home": "DF-CAP8.2-1",
+      "id": "REQ-LH-014",
+      "owner": "operator",
+      "owner_ticket": "CAP8.2",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: name REQ-LH-014 in a dated ADR-0502 addendum accepting GATE-G49 as the second spend authority (then MET-DIFFERENTLY), or leave it PARTIAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "ADR-0499",
+      "id": "REQ-LH-017",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "ADR-0499's revisit trigger (a public-surface change merged before the posts, or a new freeze): fired by R8.38 and R8.38a and answered by the manifest's hold rule; the waiver stands until the operator reopens it",
+      "verdict": "WAIVED(ADR-0499)"
+    },
+    {
+      "home": "GATE-G48",
+      "id": "REQ-LH-018",
+      "owner": "operator",
+      "owner_ticket": "GATE-G48",
+      "state": "routed — never satisfied",
+      "trigger": "the GATE-G48 signature (manifest 400), REQ-LH-018's acceptance act",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-7",
+      "id": "REQ-LH-028",
+      "owner": "operator",
+      "owner_ticket": "CAP8.1",
+      "state": "routed — never satisfied",
+      "trigger": "GATE-G48: accept CAP8.1's whole-round RI re-check for R8.32f, R8.32g and R8.36a by ADR, or direct dated RI addenda to the three run ledgers",
+      "verdict": "PARTIAL"
+    },
+    {
+      "home": "DF-CAP8.1-1",
+      "id": "REQ-LH-031",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied; not_run{operator_declined}",
+      "trigger": "GATE-G48 (manifest 400): waive the posting legs by an ADR that quotes the HUMAN-H25 decline and names a revisit trigger, or schedule the posts as later work",
+      "verdict": "MET-ENGINEERED(DF-CAP8.1-1)"
+    }
+  ],
+  "row": "CAP8.2",
+  "schema": "hh-cap8-closure/1",
+  "spend": {
+    "by_kind": {
+      "compute_usd": "1.571529",
+      "model_usd": "4.49248",
+      "total_usd": "6.064009"
+    },
+    "compute_settlement": "settled",
+    "model_settlement": "as recorded by HUMAN-H28 (never recomputed)",
+    "per_window": {
+      "R8.36": {
+        "compute_class": "within",
+        "compute_usd": "0.086774",
+        "model_class": "within",
+        "model_usd": "0",
+        "project": "hh-dx1-5e7a09"
+      },
+      "R8.36b": {
+        "compute_class": "within",
+        "compute_usd": "1.484755",
+        "model_class": "settled_discrepant",
+        "model_usd": "4.49248",
+        "project": "hh-dx1-3e17de"
+      }
+    },
+    "printed_total_usd": "6.063981",
+    "rows": [
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G40",
+        "seq": "345"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.1",
+        "seq": "346"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.2",
+        "seq": "347"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.3",
+        "seq": "348"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.4",
+        "seq": "349"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.5",
+        "seq": "350"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.6",
+        "seq": "351"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.7",
+        "seq": "352"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.8",
+        "seq": "353"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.9",
+        "seq": "354"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.10",
+        "seq": "355"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.11",
+        "seq": "356"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.12",
+        "seq": "357"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.13",
+        "seq": "358"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.13a",
+        "seq": "358a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.14",
+        "seq": "359"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.15",
+        "seq": "360"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.16",
+        "seq": "361"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.17",
+        "seq": "362"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.18",
+        "seq": "363"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G41",
+        "seq": "364"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.19",
+        "seq": "365"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.20",
+        "seq": "366"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.21",
+        "seq": "367"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G42",
+        "seq": "368"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.21a",
+        "seq": "368a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.21b",
+        "seq": "368b"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.21c",
+        "seq": "368c"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.21d",
+        "seq": "368d"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.22",
+        "seq": "369"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.22a",
+        "seq": "369a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G43",
+        "seq": "370"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.22b",
+        "seq": "370a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.23",
+        "seq": "371"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.24",
+        "seq": "372"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.24a",
+        "seq": "372a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.25",
+        "seq": "373"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.26",
+        "seq": "374"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H22",
+        "seq": "375"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G44",
+        "seq": "376"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.27",
+        "seq": "377"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.28",
+        "seq": "378"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.29",
+        "seq": "379"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.30",
+        "seq": "380"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.31",
+        "seq": "381"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H23",
+        "seq": "382"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.31a",
+        "seq": "382a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H29",
+        "seq": "382b"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.31b",
+        "seq": "382c"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H30",
+        "seq": "382d"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.31c",
+        "seq": "382e"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H31",
+        "seq": "382f"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.31d",
+        "seq": "382g"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H32",
+        "seq": "382h"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.32",
+        "seq": "383"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.32f",
+        "seq": "383a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H33",
+        "seq": "383b"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.32g",
+        "seq": "383c"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H24",
+        "seq": "384"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G45",
+        "seq": "385"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.34",
+        "seq": "388"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.35",
+        "seq": "389"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H26",
+        "seq": "390"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G46",
+        "seq": "391"
+      },
+      {
+        "basis": "billed: HUMAN-H28 record (compute within, model within)",
+        "compute_usd": "0.086774",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.36",
+        "seq": "392"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H27",
+        "seq": "393"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.36a",
+        "seq": "393a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G49",
+        "seq": "393b"
+      },
+      {
+        "basis": "billed: HUMAN-H28 record (compute within, model settled_discrepant)",
+        "compute_usd": "1.484755",
+        "kind": "ticket",
+        "model_usd": "4.49248",
+        "row": "R8.36b",
+        "seq": "393c"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H34",
+        "seq": "393d"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.37",
+        "seq": "394"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G47",
+        "seq": "395"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.37a",
+        "seq": "395a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.38",
+        "seq": "396"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.38a",
+        "seq": "396a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H28",
+        "seq": "397"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "human",
+        "model_usd": "0",
+        "row": "HUMAN-H25",
+        "seq": "386"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R8.33",
+        "seq": "387"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "capstone",
+        "model_usd": "0",
+        "row": "CAP8.1",
+        "seq": "398"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "capstone",
+        "model_usd": "0",
+        "row": "CAP8.2",
+        "seq": "399"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G48",
+        "seq": "400"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "docs",
+        "model_usd": "0",
+        "row": "DOC8.1",
+        "seq": "401"
+      }
+    ]
+  },
+  "sums": {
+    "after_cap8_2": {
+      "engineering_closed": 495,
+      "of": 522,
+      "requirement_satisfied": 485
+    },
+    "cap8_1": {
+      "engineering_closed": 491,
+      "of": 522,
+      "requirement_satisfied": 481
+    },
+    "histogram_after": {
+      "AT-RISK-INTEGRATION": 1,
+      "MET": 483,
+      "MET-DIFFERENTLY": 2,
+      "MET-ENGINEERED": 10,
+      "PARTIAL": 24,
+      "WAIVED": 2
+    },
+    "histogram_cap8_1": {
+      "AT-RISK-INTEGRATION": 1,
+      "MET": 479,
+      "MET-DIFFERENTLY": 2,
+      "MET-ENGINEERED": 10,
+      "MISSING": 1,
+      "PARTIAL": 27,
+      "WAIVED": 2
+    }
+  }
+}

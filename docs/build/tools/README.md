@@ -243,3 +243,26 @@ it in place to two round profiles rather than adding a second hunter:
 
 Self-tests: `python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py`.
 `cap6_gap_hunt.py.sha256` pins the CAP6.1 bytes (see its dated note).
+
+## cap5_closure.py — the capstone closure recompute (CAP5.3, extended by CAP8.2)
+
+Stdlib, records-in closure recompute. Without arguments it is CAP5.3's
+Round-5 run, unchanged. CAP8.2 (2026-12-23; contract 399 Notes, split review
+SR-20, CC1) added a `--round 8` profile instead of a second closure tool:
+
+- `--round 8` reads CAP8.1's `round8/COVERAGE_MATRIX.csv`, `DEFERRALS.md`
+  (with `deferrals-open.sh`'s status rules), the manifest, HUMAN-H28's
+  billing-reads record, CAP8.2's live-read record
+  (`round8/2026-12-23-cap8.2-live-reads.json`), the VD-2 record and the
+  GATE-G46/G47/G49 and HUMAN-H28 readouts. It recomputes the two sums,
+  applies CAP8.2's verdict movement only where each id's predicate holds,
+  routes every unsatisfied id to a live home with owner and trigger
+  (REQ-LH-037), routes every open Round-8 DEFERRALS row and the out-of-chain
+  obligations, and folds spend per kind and per row (REQ-LH-014, REQ-LH-015).
+  It writes `docs/build/reports/2026-12-23-cap8.2-closure.json`
+  (`hh-cap8-closure/1`), `round8/ROUTING_REGISTER.md` and
+  `round8/SPEND_TABLE.md`, and exits 1 if any check fails.
+- `--round 8 --check` regenerates in memory and fails on any drift from the
+  committed outputs.
+
+Self-tests: `python3 -m unittest docs/build/tools/test_cap5_closure.py`.
