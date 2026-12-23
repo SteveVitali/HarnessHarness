@@ -59,11 +59,22 @@ not causal:
 7. the harness-version differences.
 
 The record rules out verifier timeouts and the number of attempts per task.
-None of them is established as a cause: the record names the network
-diagnostic that would settle the first, and as of 2026-12-08 that run has
-not been made. The
+None of them is established as a cause. The record names a network
+diagnostic that would test the first, and as of 2026-12-23 that run has
+been made: the pre-registered network-access diagnostic (GAP-DX1) was
+inconclusive
+([`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive)). It
+compares agents on a restricted network with agents on a wider one. In
+the arm with the restricted network, none of the trials of one task could be
+graded, so the pre-registered rule refuses to compute the comparison
+between the two arms, and the diagnostic establishes no cause. The
 [external reference page](https://stevevitali.github.io/HarnessHarness/external/)
-shows each cause with its evidence class.
+shows each cause with its evidence class, and the diagnostic's result from
+its frozen
+[results record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json);
+the [gap analysis of 2026-12-22](build/reports/2026-12-22-gap-analysis.json),
+which supersedes the 2026-12-02 record named above, carries the same
+result.
 
 ## The live leaderboard shows different numbers. Why?
 

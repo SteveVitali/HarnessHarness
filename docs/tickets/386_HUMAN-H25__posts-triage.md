@@ -67,3 +67,9 @@ The spec's exit cell above holds, recorded in the readout with the operator's ow
 ## DEFERRALS rule for tickets that run before this completes
 
 A ticket that depends on this row but runs before it is done opens a `DF-<TICKET>-<n>` row (kind `P`) in `DEFERRALS.md` — why deferred = "HUMAN-H25 pending · withholds: <claim>", unblocked by = "HUMAN-H25 · owner: operator (sole responder, Q-L60) · trigger: GATE-G45 PASSED", how to verify — and reports "gate pending": never a failure, never a fabricated pass, never a claim this row withholds (DEFERRALS rule 5). A second deferral stops the chain for the operator's explicit words. Follow the [manifest operating rules](00_MANIFEST.md#operating-rules) and RI-01…RI-16.
+
+## Dated note — 2026-12-23T07:28:46Z (run-time insert R8.38a)
+
+- Row 396a, R8.38a (`396a_R8.38a__post-lp2-text-corrections.md`; GATE DECISIONS 2026-12-23T07:21:39Z, "Insert a correction ticket now (Recommended)"), corrects the public passages that GAP-DX1's run made untrue: the write-up gains a dated addendum (its text above the addenda and its dateline are unchanged), `docs/faq.md` is corrected in place, and `docs/launch/answer-notes.md` and `docs/launch/courtesy-note.md` gain dated addenda.
+- These are surfaces the posts link or the operator answers from, so every claims-trace record made before R8.38a's content commit is invalidated for them (REQ-LE-123). The texts are traced again against the corrected surfaces within 24 h before posting, and a corrected day-0 text needs the operator's approval again. The coordinator drafts the corrected X post outside the repository; the posting hold stays until the operator approves it (ruling 2026-12-23T07:21:39Z).
+- The courtesy note stays declined (HUMAN-H24, 2026-12-15T17:08:04Z; L-14 waived 2026-12-15T18:26:06Z), so the checklist's "courtesy note + 72 h" clause is unchanged. The launch commit of record (`c32cbf5f`) is unchanged.

@@ -363,5 +363,30 @@ that put it on the site.
 
 ## Addenda
 
-None yet. After the dateline is set, corrections appear here as dated
+After the dateline is set, corrections appear here as dated
 addenda; the text above stays as written.
+
+<a id="addendum-2026-12-23-network-diagnostic"></a>
+
+### 2026-12-23: the network diagnostic has been run
+
+The pre-registered network-access diagnostic (GAP-DX1) has been run since
+the dateline, and its result is inconclusive:
+[`inconclusive{unresolved_cell}`](../glossary.md#g-inconclusive). In the
+arm with the restricted network, none of the trials of one task could be
+graded, so the pre-registered rule refuses to compute the comparison
+between the two arms. The diagnostic therefore establishes no cause. The
+restricted network of our agents stays a candidate cause, and none of the
+candidate causes is established.
+
+This corrects two passages above, which were true at the dateline: the
+last paragraph of
+[Our numbers and the Hugging Face board](#our-numbers-and-the-hugging-face-board),
+which says that the diagnostic has not been run, and
+[What comes next](#what-comes-next), which says that it is not run
+either. The
+[external reference page](https://stevevitali.github.io/HarnessHarness/external/)
+shows the result from its frozen
+[results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json),
+which the [publication record](publication/external-2026-12-22.json) of
+2026-12-22 pins.
