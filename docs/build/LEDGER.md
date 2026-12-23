@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H28
-lastCompleted:   R8.38a
+nextTicket: HUMAN-H25
+lastCompleted:   HUMAN-H28
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r8.38a
+chainTip:        claude/harnessharness-h28
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T08:25:01Z
+updatedAt:       2026-12-23T14:41:24Z
 ```
 
 ## OPEN FINDINGS
@@ -629,6 +629,8 @@ updatedAt:       2026-12-23T08:25:01Z
 | 2026-12-23T03:58:04Z | R8.38 | sub-agent dispatch of R8.38 (the LP2 landing commit C: the 19 paths R8.37a's rehearsal touched — the two GATE-G47-signed records and sidecars, inputs.json, 12 site-data files, the two README rows, the NR-04 re-pin) | pre-authorization | "Approve the rows and dispatch R8.38 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T03:57:18Z) | scoped authorization — item id: R8.38 only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, USD 0, no external write; commit C byte-equal path by path to the rehearsal; stops at any blocking failure, guard FAIL or red CI and before HUMAN-H28; never merged by an agent; guard PASS route DISPATCH — R8.38 before dispatch; expires: R8.38 landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
 | 2026-12-23T07:21:39Z | R8.38a | run-time insert before HUMAN-H28: post-LP2 launch-text corrections (the write-up's two GAP-DX1 passages, docs/faq.md, docs/launch/answer-notes.md A1, docs/launch/courtesy-note.md) | decision | "Insert a correction ticket now (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T07:21:21Z) | insert row 396a R8.38a (offline, USD 0) before HUMAN-H28; passages say the GAP-DX1 run was made and was inconclusive, citing the frozen record; claims trace and launch checks re-run; the coordinator drafts the day-0 X post 5 outside the repo for operator approval; posting HOLD stays until approval | decision |
 | 2026-12-23T07:21:39Z | R8.38a | sub-agent writes the R8.38a contract and manifest row, then implements it | pre-authorization | "Insert a correction ticket now (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T07:21:21Z) | scoped authorization — item id: R8.38a only; Claude Code sub-agent (claude-code/claude-opus-5-5/subagent) confined to ~/MetaHarness-harnessharness-r8; offline, USD 0, no external write; edits only the listed public docs, their claims-register/trace pins and the build records; no change to a signed record, site data or code; never merged by an agent; stops at any blocking failure, guard FAIL or red CI; guard PASS route DISPATCH — R8.38a before dispatch; expires: R8.38a landing · voided-by: the operator's recorded words, a change to the dispatch target, or any inserted row | pre-authorization |
+| 2026-12-23T14:41:24Z | HUMAN-H28 | GAP-DX1 billing reads (both windows) and merge checkpoint 3 | confirmation | "About $18.39 (matches)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T14:40:15Z); merge: "Merge now (Recommended)" (same channel, received 2026-12-23T06:28:52Z) | **confirmation**: HUMAN-H28 DONE. Compute billed USD 0.086774 + 1.484755 (within); model provider USD 4.49248 vs metered 4,433,608 µ$ (settled_discrepant, not recomputed); after-window balance USD 18.38954. #512 and #513 merged and deployed. Record 2026-12-23-gap-dx1-billing-reads.json; readout covers sha256:21094f5a1d24; nextTicket HUMAN-H25 | confirmation |
+| 2026-12-23T14:41:24Z | HUMAN-H25 | day-0 X thread re-approved with post 5 corrected (outside the repo; thread.txt sha256 8b5c0439bc80…, 276 characters for post 5) | confirmation | "Approve as written (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-23T11:56:49Z) | **confirmation** of agent-drafted post text: post 5 now ends "A pre-registered test of that cause has since run; it was inconclusive."; claims trace OK at 82b80f15; the posting HOLD was cleared after the precheck read CLEAR at 82b80f15; the HN title and body are unchanged | confirmation |
 
 ## RETURN PASS
 
@@ -2219,3 +2221,4 @@ updatedAt:       2026-12-23T08:25:01Z
 - 2026-12-23T07:21:39Z · **R8.38a inserted (post-LP2 launch-text corrections) and pre-authorized**, ahead of HUMAN-H28 (whose billing reads open 2026-12-23T11:30:03Z). chainTip → claude/harnessharness-r8.38a.
 - 2026-12-23T07:28:46Z — R8.38a inserted — branch claude/harnessharness-r8.38a (on ff271733) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 396a between R8.38 (396, landed; #512 merged as 0a8f4b65) and HUMAN-H28 (397), the R8.37a insert precedent (2021a4b4) and the R8.32f kit-correction precedent: the five public passages that still say the GAP-DX1 diagnostic has not been run (the write-up's two, docs/faq.md, docs/launch/answer-notes.md A1, docs/launch/courtesy-note.md item 4) corrected in each file's mode (dated addenda for the historical write-up and kit files, in place for the living FAQ), with a sweep of the register's public surfaces; no new numeral, no signed record, site data or code changed. Size S; CI mode records; $0; owns no REQ-L id. Authorization: GATE DECISIONS 2026-12-23T07:21:39Z (both rows). Dated notes on contracts 397 and 386. CURRENT STATE nextTicket HUMAN-H28 → R8.38a. No gate decision changed. harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-23T08:25:01Z — R8.38a done — claude/harnessharness-r8.38a · PR #513 · base ff271733 · content 8c31614f · post-LP2 launch-text corrections (396a): the five passages that said the GAP-DX1 diagnostic had not been run corrected in each file's mode — the write-up's dated addendum (anchor addendum-2026-12-23-network-diagnostic; the text above unchanged, only the "None yet." placeholder replaced), docs/faq.md in place (as of 2026-12-23), dated addenda in docs/launch/answer-notes.md (A1) and docs/launch/courtesy-note.md (fourth item; note declined at HUMAN-H24); each: run and inconclusive{unresolved_cell}, no trial of one restricted-arm task graded so the pre-registered rule refuses the comparison, no cause established, the external reference page and the frozen record linked; sweep of the register's 24 public-surface files found no other such passage; no new numeral (claims trace 256 numerals, 0 findings, record 2026-12-23-claims-trace-8c31614f.json); no signed record, site data, site code or script changed; independent review accept (2 minor, 4 nits, applied); size 92 of S 600; no DF row opened or closed; no ADR. ci: pass #513@8c31614 (run 51279289580, four jobs). nextTicket → HUMAN-H28 (DX1 billing reconciliation + merge checkpoint 3; operator). harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-23T14:41:24Z · **HUMAN-H28 DONE**: GAP-DX1 billed USD 6.06 in total, within the USD 25 envelope (model settled_discrepant +58,872 µ$, not recomputed); merge checkpoint 3 done (#512, #513 deployed). Day-0 X thread re-approved with post 5 corrected; precheck CLEAR at 82b80f15. nextTicket → HUMAN-H25.
