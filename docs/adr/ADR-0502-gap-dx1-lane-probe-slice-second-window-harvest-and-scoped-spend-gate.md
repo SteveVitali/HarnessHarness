@@ -44,6 +44,8 @@
 - **Change W4's `PROBE_SLICE_MICROS`, or set it at run time from the GAP-DX1 driver.** Rejected: W4's value is W4's, and the contract forbids changing W4's module.
 - **Reuse `p4-p4x-2`-style manual suffixes for the harvest.** Rejected: a manual copy is what R7.3 did, and nothing stopped an overwrite; the key and the binding make it mechanical.
 
+> Addendum, 2026-12-23T21:23:07Z (GATE-G48; coordinator records the operator's ruling; DF-CAP8.2-1). This addendum names **REQ-LH-014** under decision 4. That id says the Round-8 spend is "authorized only by GATE-G46's verbatim record"; the second GAP-DX1 window was authorized by GATE-G49 (operator verbatim "I sign GATE-G49 as PASSED (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-22T05:08:45Z), inside GATE-G46's signed envelope. The operator accepts GATE-G49 as the second window's spend authority: GATE-G48 item 6 (operator verbatim "Dated ADR-0502 addendum (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-23T21:09:06Z; LEDGER GATE DECISIONS 2026-12-23T21:23:07Z). The ceilings held: model USD 4.49248 ≤ 14.00, compute USD 1.571529 ≤ 6.00, total USD 6.064009 ≤ 25.00, every other Round-8 row $0 (`docs/build/reports/round8/SPEND_TABLE.md`). REQ-LH-014 reads MET-DIFFERENTLY(ADR-0502). Nothing above is changed.
+
 ## Revisit trigger
 
 Reopen this ADR if the lane's reservation policy changes from `reserve_model_cap`, if a GAP-DX1 window needs a third authorization, if the operator declines GATE-G49, or if a probe slice of 250,000 µ$ refuses or drains the pool.

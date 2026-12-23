@@ -5,7 +5,7 @@
   changes; signing APPENDS the Signature block and never edits or deletes anything above it.
 -->
 # GATE-G48 readout — Round-8 acceptance
-Status: PENDING   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → SIGNED | PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -60,4 +60,55 @@ Decisions requested, each separate (`CAPSTONE_CLOSURE.md` § 6 has the detail):
 13. The round: accept Round 8 verbatim, or re-scope.
 <!-- agent-drafted:end -->
 
+<!-- agent-drafted:begin sha256=1e73901fa2947e6069f52cf127a4bc9615fa4a2c2e6762b4b5373cbe55f979a8 -->
+## Operator rulings — 2026-12-23T21:23:07Z (GATE-G48; recorded by the coordinator)
+
+The operator answered in the coordinator's structured-question dialog in three batches: items 1 to 4 received 2026-12-23T21:08:48Z, items 5 to 8 received 2026-12-23T21:09:06Z, items 9 to 13 received 2026-12-23T21:09:37Z. The dialog numbered the items differently from "Decisions requested" above. Dialog items 1 to 5 and 10 to 13 are the readout's items with the same numbers; dialog item 6 is the readout's item 7 (REQ-LH-014), 7 is 8 (REQ-LB-336), 8 is 9 (GH-7) and 9 is 6 (site, reader and hygiene rows). The list below uses the dialog's numbers. Each answer is verbatim in the Signature below.
+
+1. **Posting legs (DF-CAP8.1-1):** waived by ADR-0504, which quotes the HUMAN-H25 decline; revisit trigger: any later operator decision to post. REQ-LC-230, REQ-LE-107, REQ-LE-136, REQ-LE-137, REQ-LE-142, REQ-LE-143, REQ-LE-144, REQ-LE-146, REQ-LE-147 and REQ-LH-031 move MET-ENGINEERED → WAIVED(ADR-0504); the post-day-7 schedule is waived. DF-CAP8.1-1 DONE.
+2. **ADRs (DF-CAP8.1-4):** ADR-0496 and ADR-0491 Accepted, and ADR-0471 decision 7 Accepted, each by a dated status note; ADR-0505 (the human cold-reader waiver), ADR-0506 (no image on X post 1) and ADR-0507 (the two `.gitleaks.toml` entries) written, each quoting the operator's recorded words and where they are. The R8.21 entry `2eaef500` has no earlier operator words; ADR-0507 says so. REQ-LB-225, REQ-LE-015, REQ-LE-102, REQ-LE-104, REQ-LE-105, REQ-LE-123, REQ-LE-126 and REQ-LE-127 move PARTIAL → MET. DF-CAP8.1-4 DONE.
+3. **README quickstart line (DF-CAP8.1-3, first part):** ADR-0508 amends REQ-LC-205 to the current line (`"exit_class":"ok"`), with a manifest `## Spec amendments applied` line; no README change. The byte-identity check goes to the Round-9 insert (owner the operator; trigger that insert's run), so REQ-LC-205 and its alias REQ-LC-003 stay PARTIAL and routed.
+4. **RI-15:** confirmed: every merge was made on the operator's words for that PR, or on the standing merge-when-green instruction for build PRs, so RI-15 held. No id moves.
+5. **REQ-LH-028 (DF-CAP8.1-7):** ADR-0509 records that CAP8.1's whole-round RI re-check covers R8.32f, R8.32g and R8.36a. REQ-LH-028 moves PARTIAL → MET-DIFFERENTLY(ADR-0509). DF-CAP8.1-7 DONE.
+6. **REQ-LH-014 (DF-CAP8.2-1):** ADR-0502 carries a dated addendum naming REQ-LH-014 and accepting GATE-G49 as the second window's spend authority. REQ-LH-014 moves PARTIAL → MET-DIFFERENTLY(ADR-0502). DF-CAP8.2-1 DONE.
+7. **REQ-LB-336:** confirmed MET: the tip `c1f6aa8d` is verified (VD-2) and the 19 earlier deploys are disclosed. No move (MET since CAP8.2).
+8. **GH-7 (DF-CAP8.2-2):** kept off; the row stays OPEN, routed as recorded.
+9. **Fixes:** the three reader-doc lines (the FAQ answer over the 150-word cap, the `docs/evidence.md` results card, the tutorial's "last executed" line) go to DOC8.1, by a dated note on `docs/tickets/401_DOC8.1__docs.md`. The site and hygiene rows (DF-CAP8.1-2, DF-CAP8.1-6 and the 13 older open Round-8 rows) go to one scoped Round-9 insert, each with owner and trigger in its DEFERRALS disposition. DF-CAP8.1-3 reads PARTIAL (the GATE-G43 precedent for a row whose exit names a passed gate beside owed work).
+10. **HUMAN-H28:** acknowledged: the component sum is USD 6.064009 (28 µ$ above the printed 6.063981), and compute is settled.
+11. **HUMAN-H33:** acknowledged: the correction row of 2026-12-23T19:43:11Z for `89ee72f5`.
+12. **Round 9:** route recorded as a direct `decompose-spec mode=extend`. Nothing is started.
+13. **The round:** Round 8 accepted. GATE-G48 PASSED. REQ-LH-018 (GATE-G48's acceptance act; its order clauses held) moves PARTIAL → MET.
+
+**DEFERRALS (rule 4), 21 open Round-8 rows:** DONE: DF-CAP8.1-1, DF-CAP8.1-4, DF-CAP8.1-7, DF-CAP8.2-1. PARTIAL: DF-CAP8.1-3 (DOC8.1 and the Round-9 insert). OPEN, routed to the Round-9 insert: DF-CAP8.1-2, DF-CAP8.1-6, DF-R8.10-1, DF-R8.10-2, DF-R8.15-2, DF-R8.16-1, DF-R8.21a-1, DF-R8.21c-1, DF-R8.24a-1, DF-R8.26-1, DF-R8.29-1, DF-R8.29-2, DF-R8.30-1, DF-R8.32-1, DF-R8.34-2. OPEN as recorded: DF-CAP8.2-2. DF-CAP8.1-5 was already DONE (CAP8.2). Each row carries a dated GATE-G48 disposition with owner, trigger and withheld claims.
+
+**The sums after the rulings.** Start: CAP8.1's `COVERAGE_MATRIX.csv` (not rewritten) plus CAP8.2's four moves (REQ-LB-336, REQ-LB-343, REQ-LH-015, REQ-LH-037 → MET): MET 483, MET-DIFFERENTLY 2, MET-ENGINEERED 10, WAIVED 2, PARTIAL 24, AT-RISK-INTEGRATION 1, MISSING 0 (522).
+
+| verdict | after CAP8.2 | ruled moves | after GATE-G48 |
+|---|---|---|---|
+| MET | 483 | +8 (item 2) +1 (REQ-LH-018) | 492 |
+| MET-DIFFERENTLY | 2 | +2 (items 5, 6) | 4 |
+| MET-ENGINEERED | 10 | −10 (item 1) | 0 |
+| WAIVED | 2 | +10 (item 1) | 12 |
+| PARTIAL | 24 | −8 −2 −1 | 13 |
+| AT-RISK-INTEGRATION | 1 | 0 | 1 |
+| total | 522 | 0 | 522 |
+
+- **Engineering closed** (MET + MET-DIFFERENTLY + MET-ENGINEERED): 492 + 4 + 0 = **496/522** (was 495: +8 +2 +1 −10 = +1).
+- **Requirement satisfied** (MET + MET-DIFFERENTLY): 492 + 4 = **496/522** (was 485: +8 +2 +1 = +11).
+- WAIVED counts toward neither sum, which is why item 1 lowers engineering-closed by ten.
+- **Not satisfied: 26**, each routed, never satisfied: WAIVED 12 (REQ-LE-140 and REQ-LH-017 under ADR-0499; the ten ids of item 1 under ADR-0504); PARTIAL 13 (REQ-LA-009, REQ-LA-014, REQ-LA-206, REQ-LA-215, REQ-LB-207, REQ-LB-223, REQ-LB-224 to the Round-9 insert; REQ-LC-003 and REQ-LC-205 to the Round-9 byte-identity check; REQ-LC-019, REQ-LC-229, REQ-LC-231 and REQ-LC-256 to DOC8.1); AT-RISK-INTEGRATION 1 (REQ-LB-228, Round-9 insert).
+- The four ids of item 2 that were departures by ruling (REQ-LE-102, REQ-LE-104, REQ-LE-105, REQ-LE-127) are entered as MET, as the ruling states; reading them MET-DIFFERENTLY would leave both sums unchanged.
+- The generated `ROUTING_REGISTER.md` and CAP8.1's matrix keep their CAP8.2-time content; these rulings are the later dated record.
+<!-- agent-drafted:end -->
+
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-23T21:09:37Z via Claude Code orchestrator session, structured-question dialog, item 13): "Accept Round 8 (Recommended)" — verbatim_sha256 `c1bac204541a28ed53801b705369c3e25c71371fb726c950d3833fdb580e38e4`
+Item answers, batch 1 (verbatim, received 2026-12-23T21:08:48Z, same channel): item 1 "Waive by an ADR (Recommended)" (verbatim_sha256 `f1a8136a7d3f9584d51e61834637cffd5d43dd89661ecad4cd4f00ad1d13d135`); item 2 "Accept and record them (Recommended)" (verbatim_sha256 `81c39fa6c2de6349c4ee552ae606140fc5871fdaa94fefec81a4823737219f60`); item 3 "Accept the new line by ADR (Recommended)" (verbatim_sha256 `51c5ff5b6d51f182790a9f85fac60a707606095df50559a4fe0b1a439d386ff0`); item 4 "Confirm the per-PR reading (Recommended)" (verbatim_sha256 `478bbea030b092dc759155b872f2c1d06528c685416e269beb7cf181b4dca56e`).
+Item answers, batch 2 (verbatim, received 2026-12-23T21:09:06Z, same channel): item 5 "Accept the whole-round check by ADR (Recommended)" (verbatim_sha256 `7af5973d349c082be895d48743aad43c3127f2b49be5ade47a242942a12f98fd`); item 6 "Dated ADR-0502 addendum (Recommended)" (verbatim_sha256 `6cef84f110024f1aba442f0a41016211ae8ef8d3f47801dfde4d2375c2877272`); item 7 "Confirm met on that basis (Recommended)" (verbatim_sha256 `e7dc6390afd5cd9df6cafb0ebeeb1cf5f4aeda408210d50ceb5cd89fe23c61b9`); item 8 "Keep it off for now (Recommended)" (verbatim_sha256 `bdded2912a2442894f041cf4d2aa0819e31fa27b2e414818b03a9971cf13eb96`).
+Item answers, batch 3 (verbatim, received 2026-12-23T21:09:37Z, same channel): item 9 "Reader docs to DOC8.1, rest to Round 9 (Recommended)" (verbatim_sha256 `77ac50f78ee221b0d08ec833d9ce45e8e09bb916d723cc47dd396f8ab447a36c`); items 10 and 11 "Acknowledge both (Recommended)" (verbatim_sha256 `4ec69070451eb2cb4c98431ceb6b8006258dd45108b5281e315041fd84acbea6`); item 12 "Direct decompose-spec extend (Recommended)" (verbatim_sha256 `e1bbf8a788ba2af3dffdff741da0e7fb4afa774ae290af32b7ffe0257c86dd04`); item 13 "Accept Round 8 (Recommended)" (verbatim_sha256 `c1bac204541a28ed53801b705369c3e25c71371fb726c950d3833fdb580e38e4`).
+Item numbers are the dialog's (mapping in the Operator rulings block above).
+Main at signing: `c1f6aa8da8e25f3b3b1c3d1410929233f425629a`
+GATE DECISIONS row: 2026-12-23T21:23:07Z — GATE-G48 (item rows: 2026-12-23T21:23:07Z, batches received 2026-12-23T21:08:48Z, 21:09:06Z and 21:09:37Z)
+Operator confirmation of agent-drafted text (verbatim, 2026-12-23T21:09:37Z): "Accept Round 8 (Recommended)" — covers sha256:c4c43e387da8, sha256:1e73901fa294 — verbatim_sha256 `c1bac204541a28ed53801b705369c3e25c71371fb726c950d3833fdb580e38e4` (the second block was drafted at 2026-12-23T21:23:07Z, after the answers were received; it restates them and adds no decision)
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
