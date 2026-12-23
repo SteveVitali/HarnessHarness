@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.37a
-lastCompleted:   GATE-G47
+nextTicket: R8.38
+lastCompleted:   R8.37a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-22T22:35:19Z
+updatedAt:       2026-12-23T02:57:10Z
 ```
 
 ## OPEN FINDINGS
@@ -2209,3 +2209,4 @@ updatedAt:       2026-12-22T22:35:19Z
 - 2026-12-22T21:53:08Z · Operator 2026-12-22T21:52:32Z: R8.38 stopped before commit C (rehearsal red, 9 of 30); a scoped readiness insert R8.37a goes first (R8.22b precedent); README rows and the NR-04 re-pin allowed in commit C. R8.38 pre-authorization voided by the insert. chainTip → claude/harnessharness-r8.37a.
 - 2026-12-22T22:01:55Z — R8.37a inserted — branch claude/harnessharness-r8.37a (on 51d70b1a) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 395a between GATE-G47 (395, PASSED) and R8.38 (396), the R8.22b precedent: six site batteries and the landing predicate off the LP1 plan (DF-R8.22b-1), the GAP-DX1 bounds re-emitted in the estimate shape (emitter bug; check-site leg 3 unchanged; no page byte may change, probe: unchanged), the reader-docs and claims-trace legs and commit C's two listed paths in rehearse-landing, the r831b-b pin. Proposed M. Authorization: GATE DECISIONS 2026-12-22T21:52:32Z (both rows). Planning record and independent review: docs/build/planning/2026-12-22_R8.37a-insert-review.md. Dated note on contract 396. CURRENT STATE nextTicket R8.38 → R8.37a. No gate decision changed; nothing dispatched; no signed draft or pinned input touched. harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-22T22:35:19Z · R8.37a rulings recorded (size M; GATE-G47 preview hash a dated read) and R8.37a pre-authorized and dispatched.
+- 2026-12-23T02:57:10Z — R8.37a done — claude/harnessharness-r8.37a · PR #511 · base 09bd6d55 · code head a8c3babc · LP2 landed-state readiness (395a): the landing state read over the committed plans in landing order (packets.LANDING_PLANS; LP1_PLAN_REL retired; any state derived from the committed plans); the six batteries converted, invariants or dead LP1 branches retired, no state branch left; the GAP-DX1 bounds via _iv3 (low/high, all_planned_bound; check-site unchanged; same-commit A/B: only site-data/external.json, every page byte-identical); the rehearsal's seven reader-docs and claims legs and commit C's listed paths (README rows from the records, NR-04 re-pin); r831b-b reads its pin; LP2-landed rehearsal 37 of 37 exit 0; pre-landing suite 40 of 40; new preview tree ac06160a (GATE-G47's 415ed625 a dated read); size 1,152 of M 1,500; ADR-0503; DF-R8.22b-1 DONE; GATE-G47 signature stands (protected-path and draft-pin diffs empty) · ci: pass #511@9a805a9 (cargo-deny (licenses · advisories · bans · sources) 51222635007; build · test · fmt · drift (ubuntu-latest) 51222635007; gitleaks (full history + PR diff) 51222635007; build · test · fmt · drift (macos-latest) 51222635007) · harness: claude-code/claude-opus-5-5/subagent
