@@ -185,16 +185,24 @@
     {
       "codec": "scripts/site/hhsite/records.py",
       "id": "gap-analysis",
-      "path": "docs/build/reports/2026-12-02-gap-analysis.json",
+      "path": "docs/build/reports/2026-12-22-gap-analysis.json",
       "phase": "external",
       "schema": "hh-gap-analysis/1"
     },
     {
       "codec": "scripts/site/hhsite/records.py",
       "id": "spend-summary",
-      "path": "docs/build/reports/spend/2026-11-30-spend-summary.json",
+      "path": "docs/build/reports/spend/2026-12-22-spend-summary.json",
       "phase": "spend",
       "schema": "hh-spend-summary/1"
+    },
+    {
+      "codec": "crates/hh-runner/src/gap_dx1_records.rs (Rust; the site checks schema, the freeze and pointers only)",
+      "frozen": true,
+      "id": "dx1-results",
+      "path": "docs/build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json",
+      "phase": "external",
+      "schema": "hh-gap-dx-results/1"
     }
   ],
   "note": "R6.5 (F2-b) \u2014 every input the generator reads, named by path, schema and phase; never globbed (REQ-XF-119). The record participates with format markdown-bounds: its declared schema hh-p1-bounds-record/1 is the <!-- bounds --> block contract of REQ-XA-119, not JSON. R6.54: the first-pass packet inputs re-pin to the executed-W4 frozen copies (ADR-0452 supersession \u2014 the R6.50 pins stay append-only history).",
