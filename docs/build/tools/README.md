@@ -215,3 +215,31 @@ supplied (RC-2, else `skipped(dataset_absent)`), raw ↔ packet slots (RC-3),
 fold histograms + the REQ-XA-006 arm fold (RC-4), fixture ↔ docs byte
 equality (RC-5) and committed-emission equality (RC-6). Exit 0/1/2; a
 missing input exits 2. Battery: `bash docs/build/fixtures/p1-records/run-fixtures.sh`.
+
+## cap6_gap_hunt.py — the capstone gap hunter (CAP6.1, generalised by CAP8.1)
+
+Stdlib, read-only, records-in hunter for a round's capstone gap analysis. It
+parses committed records only (the coverage register, BUILD_INDEX, LEDGER,
+`deferrals-open.sh`, readouts, reports, publication records, `.sha256`
+sidecars, the decomposition record's shared-decision table, landed tests by
+`git grep`, and git history) and never reads `docs/build/runs/*`. CAP8.1
+(2026-12-23; contract 398 deliverable 1, split review SR-20, CC1) generalised
+it in place to two round profiles rather than adding a second hunter:
+
+- `--round 8` (default): the 522-id REQ-L register. It writes
+  `docs/build/reports/round8/COVERAGE_MATRIX.csv` and
+  `docs/build/reports/2026-12-23-cap8.1-gap-hunt.json`. Its draft verdicts
+  are computed from the records; the CAP8.1 reconciliation record
+  (`docs/build/reports/round8/2026-12-23-cap8.1-reconciliation.json`) carries
+  the writer's reconciliation of the fresh-context checkers, and every final
+  row passes the same mechanical BM-VERDICT-01 checks (MET only at the id's
+  own layer with evidence; MET-ENGINEERED only naming an open D-row; one live
+  home for every non-MET row; `accepted_scope` never raises a verdict). The
+  packet lists every draft-to-final change.
+- `--round 6 --out-dir DIR`: CAP6.1's REQ-X hunt. Its outputs are frozen
+  records, so this mode refuses to write them in place (exit 2) and writes
+  only under `DIR`; at CAP8.1 it reproduced `round6/COVERAGE_MATRIX.csv`
+  byte for byte.
+
+Self-tests: `python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py`.
+`cap6_gap_hunt.py.sha256` pins the CAP6.1 bytes (see its dated note).

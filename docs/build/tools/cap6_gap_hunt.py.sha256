@@ -1,2 +1,4 @@
 1e3cd2cb8a4a781ec755f8f25057f90edbf23e3f618a2a1121ebd3d0ec1b5e0c  docs/build/tools/cap6_gap_hunt.py
 # recompute: shasum -a 256 -c docs/build/tools/cap6_gap_hunt.py.sha256 (run from the repo root)
+# 2026-12-23 (CAP8.1, append-only note): the hash line above pins the CAP6.1 bytes of this tool, committed at 2cd3d249; recompute it with: git show 2cd3d249:docs/build/tools/cap6_gap_hunt.py | shasum -a 256
+# CAP8.1 generalised the file in place to a round-8 profile (contract 398 deliverable 1; split review SR-20; CC1), so the working-tree bytes no longer match that line. The CAP8.1 bytes are pinned by tool_sha256 in docs/build/reports/2026-12-23-cap8.1-gap-hunt.json.

@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
-"""cap6_gap_hunt.py — CAP6.1 independent whole-round gap hunt (records-in).
+"""cap6_gap_hunt.py — independent whole-round capstone gap hunt (records-in).
 
-Parses only committed build records: the REQ-X coverage register JSON,
+One hunter, two round profiles (CC1; contract 398 deliverable 1, split
+review SR-20):
+
+  --round 6   CAP6.1's REQ-X hunt (2026-11-19), unchanged in substance.
+              Its outputs (docs/build/reports/round6/COVERAGE_MATRIX.csv and
+              docs/build/reports/2026-11-19-cap6.1-gap-hunt.json) are frozen
+              records: this mode writes only under --out-dir and refuses to
+              rewrite them in place.
+  --round 8   CAP8.1's REQ-L hunt (2026-12-23): the 522-id launch register,
+              docs/build/reports/round8/COVERAGE_MATRIX.csv and
+              docs/build/reports/2026-12-23-cap8.1-gap-hunt.json.
+
+Parses only committed build records: the coverage register JSON,
 BUILD_INDEX, LEDGER (CURRENT STATE + GATE DECISIONS + OPEN FINDINGS),
-DEFERRALS.md, readouts, fp-* packets, archive/upload/verify records,
-publication records, .sha256 sidecars, and the shared-decision table.
-Never reads docs/build/runs/* — verdicts are computed records-in; the
-matrix cites run/pr ledgers only as landed-evidence anchors whose
-existence (not prose) is checked.
-
-Emits docs/build/reports/round6/COVERAGE_MATRIX.csv and
-docs/build/reports/2026-11-19-cap6.1-gap-hunt.json.
+DEFERRALS.md (through scripts/deferrals-open.sh), readouts, reports,
+publication records, .sha256 sidecars, the shared-decision table, landed
+tests (git grep) and git history. Never reads docs/build/runs/* — verdicts
+are computed records-in; the matrix cites run/pr ledgers only as
+landed-evidence anchors whose existence (not prose) is checked.
+Round 8 also reads the CAP8.1 reconciliation record (the writer's
+reconciliation of the fresh-context checkers' verdicts with this hunter's
+draft); its verdicts pass the same mechanical BM-VERDICT-01 checks.
 Read-only over build state: writes only its own artifacts.
 """
 import csv
@@ -170,7 +182,7 @@ def readout_status(rid):
     return m.group(1) if m else "NO_STATUS"
 
 
-def main():
+def run_round6(out_dir):
     reg = json.load(open(os.path.join(ROOT, REG), encoding="utf-8"))
     cands = reg["candidates"]
     index_text = read(INDEX)
@@ -533,11 +545,11 @@ def main():
                          "predicate retained at the target")
         del r["_alias"]
 
-    os.makedirs(os.path.join(ROOT, os.path.dirname(MATRIX_OUT)), exist_ok=True)
+    os.makedirs(os.path.join(out_dir, os.path.dirname(MATRIX_OUT)), exist_ok=True)
     cols = ["id", "level", "spec_section", "class", "verdict", "evidence",
             "owning_tickets", "tests", "adrs", "routing", "note",
             "required_domain", "achieved_domain", "owed_legs", "accepted_scope"]
-    with open(os.path.join(ROOT, MATRIX_OUT), "w", newline="",
+    with open(os.path.join(out_dir, MATRIX_OUT), "w", newline="",
               encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
@@ -571,13 +583,714 @@ def main():
               "ticket": "CAP6.1", "rows": len(rows),
               "verdict_rollup": dict(vcount),
               "checks": CHECKS, "findings": FINDINGS}
-    with open(os.path.join(ROOT, PACKET_OUT), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(out_dir, os.path.dirname(PACKET_OUT)), exist_ok=True)
+    with open(os.path.join(out_dir, PACKET_OUT), "w", encoding="utf-8") as f:
         json.dump(packet, f, indent=1, sort_keys=True)
         f.write("\n")
     for c in CHECKS:
         print(f"  {c['check']:>6} {c['verdict']:>4}  {c['name']}: {c['detail'][:110]}")
     print(f"matrix -> {MATRIX_OUT} ({len(rows)} rows); packet -> {PACKET_OUT}; "
           f"findings={len(FINDINGS)}")
+
+
+
+
+# =====================================================================
+# Round 8 — the REQ-L launch register (CAP8.1, 2026-12-23)
+# =====================================================================
+R8 = {
+    "register": "docs/build/planning/2026-11-30_round8-coverage.json",
+    "spec": "docs/program/launch/launch-spec.md",
+    "decomp": "docs/build/planning/2026-11-30_round8-decomposition.md",
+    "reconciliation":
+        "docs/build/reports/round8/2026-12-23-cap8.1-reconciliation.json",
+    "matrix": "docs/build/reports/round8/COVERAGE_MATRIX.csv",
+    "packet": "docs/build/reports/2026-12-23-cap8.1-gap-hunt.json",
+    "written": "2026-12-23",
+    "ticket": "CAP8.1",
+    "seq_range": (345, 401),            # Round-8 manifest rows
+    "counts": (522, 446, 76),          # candidates = adopted + merged-with
+    "future": {                         # chain rows after CAP8.1 (not run)
+        "CAP8.2": "Round-8 closure (manifest 399) — not yet run",
+        "GATE-G48": "Round-8 acceptance gate (manifest 400) — not yet run",
+    },
+    # R8.36's window stopped at the lane probe (withheld{infra}); contract
+    # 398's 2026-12-22T01:48:08Z amendment: wherever a leg reads R8.36's
+    # window it reads R8.36b's as well, which carries the evidence.
+    "leg_alias": {"R8.36": "R8.36b"},
+    # the posting-dependent leg/id set: HUMAN-H25 DECLINED (readout
+    # Signature; GATE DECISIONS 2026-12-23T15:57:16Z) and the launch
+    # outcome record docs/build/reports/launch/2026-12-23-launch-outcome.md,
+    # whose legs read not_run{operator_declined} (confirmed by the operator,
+    # GATE DECISIONS 2026-12-23T17:42:07Z). Routed, never a pass.
+    "declined_token": "not_run{operator_declined}",
+    "declined_legs": {
+        ("REQ-LE-123", "R8.33"): "as-posted texts — none posted",
+        ("REQ-LE-143", "R8.33"): "response targets — no post started the clock",
+    },
+    "decline_row": "DF-CAP8.1-1",
+    # D/E/R/P rungs of a P-layer id: a ticket's public after-state read
+    "public_owners": {"R8.22", "R8.22a", "R8.27", "R8.32", "R8.38"},
+    "recorded_owners": {"R8.36", "R8.36b", "R8.37"},
+    "test_paths": ["scripts", "crates", ".github", "docs/build/tools"],
+}
+
+VERDICT_RANK = {"MET": 6, "MET-DIFFERENTLY": 5, "WAIVED": 4,
+                "MET-ENGINEERED": 3, "PARTIAL": 2, "AT-RISK-INTEGRATION": 1,
+                "MISSING": 0, "N/A-RATIONALE": 6}
+
+
+def _vhead(v):
+    return re.sub(r"\(.*", "", v or "")
+
+
+LEVEL_RE = (("SHALL NOT", "MUST"), ("SHALL", "MUST"), ("MUST", "MUST"),
+            ("SHOULD", "SHOULD"), ("MAY", "MAY"))
+
+
+def req_level(text):
+    """MUST when the requirement binds (SHALL/MUST), else SHOULD/MAY."""
+    for word, level in LEVEL_RE:
+        if re.search(r"\b" + word + r"\b", text or ""):
+            return level
+    return "MUST"
+
+
+def satisfies(required_layer, achieved):
+    """BM-STATUS-01 at the id's own layer (contract 398's reading of §0.5):
+    D, E -> engineered or above; R -> recorded execution, never
+    live-executed by default; P -> public or human-completed by an
+    after-state read. human-completed (orthogonal) satisfies a D/E/P row
+    owned by a human act."""
+    if not achieved:
+        return False
+    if required_layer == "P":
+        return achieved in ("public", "human-completed")
+    if required_layer == "R":
+        return achieved in ("recorded-execution", "live-executed", "public")
+    return achieved in ("engineered", "fixture-verified", "recorded-execution",
+                        "live-executed", "public", "human-completed")
+
+
+def owner_state8(owner, index_ids, profile=R8, status_of=None):
+    """landed | declined | pending | future | self | unlanded."""
+    status_of = status_of or readout_status
+    if owner == profile["ticket"]:
+        return "self"
+    if owner in profile["future"]:
+        return "future"
+    if owner.startswith("GATE-"):
+        st = status_of(owner)
+        return "landed" if st == "PASSED" else "pending"
+    if owner.startswith("HUMAN-"):
+        st = status_of(owner)
+        return {"DONE": "landed", "DECLINED": "declined"}.get(st, "pending")
+    return "landed" if owner in index_ids else "unlanded"
+
+
+def leg_state8(rid, leg_row, state_of, profile=R8):
+    """A verify leg is judged from its row's record: a landed row passes it,
+    a declined marker or a declined leg is not_run{operator_declined}
+    (routed), a row not yet run routes it to that row."""
+    tok = profile["declined_token"]
+    if (rid, leg_row) in profile["declined_legs"]:
+        return tok
+    st = state_of(leg_row)
+    alias = profile["leg_alias"].get(leg_row)
+    if alias:
+        ast = state_of(alias)
+        return f"passed({leg_row}+{alias})" if ast == "landed" else \
+            f"routed{{{alias}}}"
+    if st == "landed":
+        return "passed"
+    if st == "declined":
+        return tok
+    if st in ("future", "pending", "unlanded"):
+        return f"routed{{{leg_row}}}"
+    return "passed(self)"
+
+
+def legs_for8(x, overlay, state_of, profile=R8):
+    """Each verify leg's result: the reconciliation record's per-leg
+    reading where the writer re-read the leg's record (a leg that ran but
+    departed is routed to its D-row), else leg_state8's records-in one."""
+    over = overlay.get(x["id"], {}).get("legs", {})
+    return [(leg, over.get(leg["row"]) or
+             leg_state8(x["id"], leg["row"], state_of, profile))
+            for leg in x.get("verify_at") or []]
+
+
+def open_deferrals(root=None):
+    """deferrals-open.sh verbatim (authoritative, gotcha 8)."""
+    import subprocess
+    out = subprocess.run(["bash", "scripts/deferrals-open.sh"],
+                         cwd=root or ROOT, capture_output=True,
+                         text=True).stdout
+    return [ln.split("|")[0].strip() for ln in out.splitlines()
+            if ln.strip()]
+
+
+def df_legs(def_text, open_ids, pattern=r"REQ-L[A-H]-\d+"):
+    """REQ ids named in an open row's item cell are legs of that row."""
+    legs = {}
+    for line in def_text.splitlines():
+        if not line.startswith("| DF-"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        rid = cells[0].split()[0]
+        if rid not in open_ids or len(cells) < 2:
+            continue
+        for req in sorted(set(re.findall(pattern, cells[1]))):
+            legs.setdefault(req, []).append(rid)
+    return legs
+
+
+def verdict8(x, state, legs, open_legs, overlay, profile=R8):
+    """One id's draft row (records-in) and, when the reconciliation record
+    carries the id, the reconciled row. Returns (row, draft_verdict)."""
+    rid, owner, layer = x["id"], x["primary"], x["layer"]
+    tok = profile["declined_token"]
+    row = {"id": rid, "level": req_level(x.get("requirement", "")),
+           "spec_section": x.get("section", ""),
+           "class": x["disposition"].split("(")[0], "verdict": "",
+           "evidence": "", "owning_tickets": owner, "tests": "", "adrs": "",
+           "routing": "", "note": "", "required_domain": REQ_DOMAIN[layer],
+           "achieved_domain": "", "owed_legs": "", "accepted_scope": ""}
+    leg_txt = "; ".join(f"{r}:{s}" for r, s in legs)
+    if state == "future":
+        row.update(verdict="PARTIAL", routing=owner,
+                   owed_legs=f"{owner} (chain row not yet run)",
+                   note=profile["future"][owner])
+    elif state == "self":
+        row.update(verdict="PARTIAL", routing=owner,
+                   owed_legs="CAP8.1 own check (reconciliation record)")
+    elif state == "declined" or any(s == tok for _, s in legs):
+        dr = profile["decline_row"]
+        if dr in open_legs.get(rid, []):
+            row.update(verdict=f"MET-ENGINEERED({dr})", routing=dr)
+        else:
+            row.update(verdict="PARTIAL", routing="CAP8.2")
+        row.update(owed_legs=tok + (f" [{leg_txt}]" if leg_txt else ""),
+                   achieved_domain="engineered",
+                   note="HUMAN-H25 DECLINED — no post; routed, never a pass")
+    elif open_legs.get(rid):
+        row.update(verdict="PARTIAL", routing=open_legs[rid][0],
+                   achieved_domain="engineered",
+                   owed_legs="; ".join(open_legs[rid]))
+    elif state in ("pending", "unlanded"):
+        row.update(verdict="MISSING", routing=owner,
+                   owed_legs=f"{owner} not landed")
+    else:
+        if owner.startswith("HUMAN-"):
+            achieved = "human-completed"
+        elif layer == "P" and owner in profile["public_owners"]:
+            achieved = "public"
+        elif layer == "R" and owner in profile["recorded_owners"]:
+            achieved = "recorded-execution"
+        else:
+            achieved = "engineered"
+        routed = [f"{r}:{s}" for r, s in legs if s.startswith("routed")]
+        if routed:
+            row.update(verdict="PARTIAL", routing=routed[0].split("{")[1]
+                       .rstrip("}"), achieved_domain=achieved,
+                       owed_legs="; ".join(routed))
+        elif not satisfies(layer, achieved):
+            row.update(verdict="PARTIAL", routing="CAP8.2",
+                       achieved_domain=achieved,
+                       owed_legs=f"layer {layer} not reached ({achieved})")
+        else:
+            row.update(verdict="MET", routing="accepted",
+                       achieved_domain=achieved)
+    if leg_txt:
+        row["note"] = "; ".join(b for b in (row["note"], "verify legs: "
+                                             + leg_txt) if b)
+    draft = row["verdict"]
+    o = overlay.get(rid)
+    if o:
+        for k in ("verdict", "evidence", "adrs", "routing", "note",
+                  "achieved_domain", "owed_legs", "accepted_scope"):
+            if k in o:
+                row[k] = o[k]
+    return row, draft
+
+
+def alias_fold(rows, by_target, overlay):
+    """merged-with aliases: the literal predicate is the target's, so an
+    alias is never better than its target; an alias owned away from its
+    target (decomposition record) also keeps its own owner's verdict at its
+    own layer — the worse of the two stands, unless reconciled."""
+    by_id = {r["id"]: r for r in rows}
+    for rid, tgt in by_target.items():
+        r, t = by_id[rid], by_id.get(tgt)
+        if not t or rid in overlay:
+            continue
+        if VERDICT_RANK.get(_vhead(t["verdict"]), 0) < \
+                VERDICT_RANK.get(_vhead(r["verdict"]), 0):
+            for k in ("verdict", "routing", "owed_legs", "accepted_scope",
+                      "adrs"):
+                r[k] = t[k]
+        r["note"] = "; ".join(b for b in (
+            f"merged-with {tgt} (target verdict {t['verdict']}); literal "
+            "predicate retained at the target", r["note"]) if b)
+    return rows
+
+
+def matrix_selfcheck8(rows, open_ids, n_expected):
+    """BM-VERDICT-01 mechanical rules over the final rows."""
+    bad = {}
+    for r in rows:
+        v = r["verdict"]
+        if v == "MET" and (not r["evidence"] or not satisfies(
+                {"engineered": "E", "recorded-execution": "R",
+                 "public": "P"}[r["required_domain"]], r["achieved_domain"])):
+            bad.setdefault("met_without_evidence_or_layer", []).append(r["id"])
+        if v.startswith("MET-ENGINEERED"):
+            named = re.findall(r"DF-[A-Za-z0-9.]+-\d+", v)
+            if not named or any(d not in open_ids for d in named):
+                bad.setdefault("met_engineered_without_open_row", []).append(
+                    r["id"])
+        if v.startswith(("MET-DIFFERENTLY", "WAIVED")) and \
+                not re.search(r"ADR-\d{4}|RISK-", v):
+            bad.setdefault("needs_adr", []).append(r["id"])
+        if r["accepted_scope"] and v in ("MET",) or (
+                r["accepted_scope"] and v.startswith("MET-DIFFERENTLY")):
+            bad.setdefault("accepted_scope_raised", []).append(r["id"])
+        if v in ("PARTIAL", "MISSING", "AT-RISK-INTEGRATION") and \
+                not r["routing"]:
+            bad.setdefault("no_live_home", []).append(r["id"])
+    if len(rows) != n_expected:
+        bad["row_count"] = [len(rows)]
+    return bad
+
+
+def tests_citing(pattern, paths, root=None):
+    """Landed tests that cite each id (git grep over test files)."""
+    import subprocess
+    out = subprocess.run(["git", "grep", "-n", "-o", "-E", pattern, "--"]
+                         + paths, cwd=root or ROOT, capture_output=True,
+                         text=True).stdout
+    cites = {}
+    for ln in out.splitlines():
+        f, _, m = ln.split(":", 2)
+        base = os.path.basename(f)
+        if not (re.search(r"(^|/)tests?/", f) or base.startswith("test")
+                or "/ci/test-" in f):
+            continue
+        cites.setdefault(m, set()).add(f)
+    return cites
+
+
+def git(*args):
+    import subprocess
+    return subprocess.run(["git"] + list(args), cwd=ROOT,
+                          capture_output=True, text=True).stdout
+
+
+def first_add(path):
+    out = git("log", "--diff-filter=A", "--format=%H %ct", "--", path)
+    lines = [ln for ln in out.splitlines() if ln.strip()]
+    return lines[-1].split() if lines else None
+
+
+def run_round8(out_dir):
+    global FINDINGS, CHECKS
+    FINDINGS, CHECKS = [], []
+    from collections import Counter
+    P = R8
+    reg = json.load(open(os.path.join(ROOT, P["register"]), encoding="utf-8"))
+    cands = reg["candidates"]
+    index_text, ledger_text = read(INDEX), read(LEDGER)
+    def_text, man_text = read(DEFERRALS), read(MANIFEST)
+    spec_text = read(P["spec"])
+    index_ids, _ = parse_index_ids(index_text)
+    decisions = parse_gate_decisions(ledger_text)
+    rec_path = os.path.join(ROOT, P["reconciliation"])
+    recon = json.load(open(rec_path, encoding="utf-8")) \
+        if os.path.isfile(rec_path) else {"ids": {}, "checks": {}}
+    overlay = recon.get("ids", {})
+
+    def state_of(o):
+        return owner_state8(o, index_ids, P)
+
+    # ------- NC-11 register integrity vs spec Appendix A -------
+    disp = Counter(x["disposition"].split("(")[0] for x in cands)
+    n, n_ad, n_mw = P["counts"]
+    missing_rows = [x["id"] for x in cands
+                    if x["appendix_a_row"] not in spec_text]
+    ok = (len(cands) == n and disp.get("adopted") == n_ad
+          and disp.get("merged-with") == n_mw and not missing_rows)
+    check("NC-11", f"register counts vs spec Appendix A ({n}={n_ad}+{n_mw}); "
+          "every appendix_a_row verbatim in the spec",
+          "pass" if ok else "fail",
+          f"{len(cands)} {dict(disp)} rows_not_in_spec={missing_rows[:10]}")
+
+    # ------- NC-2 owner states -------
+    states = {o: state_of(o) for o in sorted({x["primary"] for x in cands})}
+    unl = {o: s for o, s in states.items()
+           if s in ("unlanded", "pending")}
+    check("NC-2", "every owner landed, declined (typed) or a later chain row",
+          "pass" if not unl else "fail",
+          f"states={dict(Counter(states.values()))} not_landed={unl}")
+    missing_ev = sorted(o for o, s in states.items()
+                        if s == "landed" and not o.startswith(("GATE-", "HUMAN-"))
+                        and not all(os.path.isfile(os.path.join(
+                            ROOT, f"docs/build/{k}/{o}.md")) for k in ("runs", "pr")))
+    check("NC-2b", "landed ticket owners carry run+pr evidence anchors "
+          "(existence only)", "pass" if not missing_ev else "fail",
+          f"missing={missing_ev}")
+    no_dec = sorted(o for o in states if o.startswith("GATE-")
+                    and states[o] == "landed" and o not in decisions)
+    check("NC-2c", "every PASSED gate owner has a GATE DECISIONS row",
+          "pass" if not no_dec else "fail", f"missing={no_dec}")
+
+    # ------- NC-3 deferrals (deferrals-open.sh authoritative) -------
+    open_ids = open_deferrals()
+    open_legs = df_legs(def_text, set(open_ids))
+    check("NC-3", "open D-rows (deferrals-open.sh verbatim) and the REQ-L "
+          "ids their item cells name", "pass",
+          f"open={open_ids}; legs={open_legs}")
+
+    # ------- NC-4 sidecars + publication pins (all rounds) -------
+    corr_text = "".join(read(os.path.relpath(c, ROOT)) for c in sorted(glob.glob(
+        os.path.join(ROOT, REPORTS, "*launch-record-corrections.md"))))
+
+    def disclosed(*paths):
+        """A pin mismatch disclosed by a dated launch-record corrections
+        note (RC-1…; RI-05: corrections live outside the frozen bytes)."""
+        return any(os.path.basename(p) in corr_text for p in paths if p)
+    bad_side, disclosed_side, n_side = [], [], 0
+    for side in glob.glob(os.path.join(ROOT, REPORTS, "**", "*.sha256"),
+                          recursive=True) + \
+            glob.glob(os.path.join(ROOT, "docs/results/publication/*.sha256")):
+        if os.path.basename(side) == "MANIFEST.sha256":
+            continue
+        for ln in open(side, encoding="utf-8"):
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            n_side += 1
+            want, payload = sidecar_target(side, ln)
+            rel = os.path.relpath(payload, ROOT) if payload else "?"
+            if not payload or not os.path.isfile(payload) or \
+                    sha256_file(payload) != want:
+                (disclosed_side if disclosed(rel, side) else bad_side).append(
+                    os.path.relpath(side, ROOT) + " -> " + rel)
+    check("NC-4", f".sha256 sidecars verify ({n_side} checked; a mismatch "
+          "disclosed by a corrections note is reported, not failed)",
+          "pass" if not bad_side else "fail",
+          f"bad={bad_side} disclosed={disclosed_side}")
+    pubs = sorted(glob.glob(os.path.join(ROOT, "docs/results/publication/*.json")))
+    bad_pins, disc_pins, r8_pubs = [], [], []
+    for pub in pubs:
+        d = json.load(open(pub, encoding="utf-8"))
+        refs = (d.get("scan_refs") or []) + (d.get("inputs") or [])
+        if d.get("dataset_card_ref"):
+            refs.append(d["dataset_card_ref"])
+        for ref in refs:
+            p, s = ref.get("path"), ref.get("sha256")
+            fp = os.path.join(ROOT, p or "")
+            hit = None
+            if p and not os.path.isfile(fp):
+                hit = (os.path.relpath(pub, ROOT), p + " MISSING")
+            elif p and s and sha256_file(fp) != s:
+                hit = (os.path.relpath(pub, ROOT), p)
+            if hit:
+                (disc_pins if disclosed(pub, p) else bad_pins).append(hit)
+        if str(d.get("recorded_at", "")) >= "2026-11-30":
+            r8_pubs.append((pub, d))
+    check("NC-4b", "publication-record embedded sha256 pins verify (a "
+          "disclosed correction is reported, not failed)",
+          "pass" if not bad_pins else "fail",
+          f"bad={bad_pins} disclosed={disc_pins}")
+
+    # ------- NC-16 producer records before their batch (REQ-LH-009) ----
+    late, outside = [], []
+    for pub, d in r8_pubs:
+        pa = first_add(os.path.relpath(pub, ROOT))
+        for ref in (d.get("inputs") or []) + (d.get("scan_refs") or []):
+            p = ref.get("path", "")
+            if not p.startswith("docs/build/reports/"):
+                outside.append((os.path.basename(pub), p))
+                continue
+            ia = first_add(p)
+            if not ia or not pa:
+                late.append((os.path.basename(pub), p, "no add commit"))
+                continue
+            if not _is_ancestor(ia[0], pa[0]):
+                late.append((os.path.basename(pub), p))
+    check("NC-16", f"Round-8 publication records ({len(r8_pubs)}): every "
+          "producer input is a docs/build/reports/ record committed before "
+          "the record that pins it (REQ-LH-009)",
+          "pass" if not late and not outside else "fail",
+          f"late={late} outside_reports={outside}")
+
+    # ------- NC-5 Round-8 marker readouts -------
+    lo, hi = P["seq_range"]
+    markers = sorted({m.group(2) for m in re.finditer(
+        r"^\| (\d+)[a-z]? \| `\d+[a-z]?_(GATE-G\d+|HUMAN-H\d+)__", man_text,
+        re.M) if lo <= int(m.group(1)) <= hi})
+    ro = {m: readout_status(m) for m in markers}
+    bad_ro = {m: s for m, s in ro.items()
+              if m not in P["future"] and s not in ("PASSED", "DONE",
+                                                    "DECLINED")}
+    check("NC-5", f"Round-8 gate/human readouts ({len(markers)}) exist, "
+          "non-PENDING (GATE-G48 is the later acceptance row)",
+          "pass" if not bad_ro else "fail", f"status={ro} bad={bad_ro}")
+
+    # ------- NC-7 label honesty (Round-8 records) -------
+    live_ev = {os.path.basename(p) for p in
+               glob.glob(os.path.join(ROOT, REPORTS, "live", "*.json"))}
+    bad_labels = []
+    surfaces = [p for p in glob.glob(os.path.join(ROOT, REPORTS, "**", "*.json"),
+                                     recursive=True)
+                if re.search(r"/20(26-1[12]-(3\d|[0-2]\d))", p)
+                and os.path.basename(p) >= "2026-11-30"] + \
+        glob.glob(os.path.join(ROOT, "docs/results/**/*.json"), recursive=True)
+    for p in surfaces:
+        if "gap-hunt" in p or "reconciliation" in p:
+            continue
+        try:
+            t = open(p, encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for m in re.finditer(r'"(?:evidence_label|label|evidence_class|'
+                             r'verification|layer)"\s*:\s*"'
+                             r'(live[-_]executed|staging[-_]verified)"', t):
+            bad_labels.append(os.path.relpath(p, ROOT) + ":" + m.group(1))
+    for pub in pubs:
+        d = json.load(open(pub, encoding="utf-8"))
+        if (d.get("labels") or {}).get("outside_verified"):
+            bad_labels.append(os.path.relpath(pub, ROOT) + " outside_verified")
+    check("NC-7", "no live-executed/staging-verified machine label in Round-8 "
+          "records; publication labels outside_verified=false (RI-13)",
+          "pass" if not bad_labels else "fail",
+          f"bad={bad_labels}; live records={len(live_ev)}")
+
+    # ------- NC-8 shared-decision table: owner lands before consumers ----
+    seq_of = {}
+    for m in re.finditer(r"^\|\s*(\d+[a-z]?) \| `(?:\d+[a-z]?_)?"
+                         r"(R8\.[0-9a-z]+|GATE-G[0-9]+|HUMAN-H[0-9]+|"
+                         r"CAP8\.[0-9]+|DOC8\.[0-9]+)__", man_text, re.M):
+        seq_of[m.group(2)] = m.group(1)
+
+    def snum(s):
+        mm = re.match(r"(\d+)([a-z]*)", s)
+        return (int(mm.group(1)), mm.group(2))
+    dec_text = read(P["decomp"])
+    seam = dec_text.split("## Shared-decision ownership")[1].split("\n## ")[0]
+    seam_rows, seam_bad, seam_unl = [], [], []
+    for line in seam.splitlines():
+        if not line.startswith("|") or line.startswith("| decision") or \
+                line.startswith("|---"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        owner = cells[1]
+        cons = re.findall(r"R8\.\d+[a-z]?|CAP8\.\d+|GATE-G\d+|HUMAN-H\d+",
+                          cells[2])
+        seam_rows.append({"decision": cells[0][:90], "owner": owner,
+                          "consumers": cons})
+        for c in cons:
+            if owner in seq_of and c in seq_of and \
+                    snum(seq_of[owner]) > snum(seq_of[c]):
+                seam_bad.append((cells[0][:40], owner, c))
+            if c not in P["future"] and c != P["ticket"] and \
+                    state_of(c) not in ("landed", "declined"):
+                seam_unl.append((cells[0][:40], c, state_of(c)))
+    check("NC-8", f"shared-decision owners precede consumers "
+          f"({len(seam_rows)} rows)",
+          "pass" if not seam_bad and not seam_unl else "fail",
+          f"order_bad={seam_bad} consumer_not_landed={seam_unl}")
+
+    # ------- NC-12 inputs.json only in R8.23 / R8.38 (REQ-LH-008, RI-03) --
+    log = git("log", "--format=%H %s", "--since=2026-11-29", "--",
+              "scripts/site/config/inputs.json")
+    commits = [ln.split(" ", 1) for ln in log.splitlines() if ln.strip()]
+    other = [(h[:8], s[:60]) for h, s in commits
+             if not re.match(r"R8\.(23|38)\b", s)]
+    check("NC-12", f"inputs.json touched by {len(commits)} Round-8 commits, "
+          "each an R8.23/R8.38 landing commit",
+          "pass" if commits and not other else "fail",
+          f"commits={[(h[:8], s[:50]) for h, s in commits]} other={other}")
+
+    # ------- NC-13 ADR allocation order from ADR-0456 (REQ-LH-025) -------
+    adrs = sorted(int(m.group(1)) for f in os.listdir(os.path.join(ROOT, "docs/adr"))
+                  for m in [re.match(r"ADR-(\d{4})-", f)] if m
+                  and int(m.group(1)) >= 456)
+    gaps = [a for a in range(456, adrs[-1] + 1) if a not in adrs] if adrs else []
+    times = []
+    for a in adrs:
+        f = [x for x in os.listdir(os.path.join(ROOT, "docs/adr"))
+             if x.startswith(f"ADR-{a:04d}-")][0]
+        fa = first_add(f"docs/adr/{f}")
+        times.append((a, int(fa[1]) if fa else 0))
+    inversions = [(times[i][0], times[i + 1][0]) for i in range(len(times) - 1)
+                  if times[i][1] > times[i + 1][1]]
+    check("NC-13", f"Round-8 ADRs ADR-0456..ADR-{adrs[-1]:04d} ({len(adrs)}): "
+          "contiguous and first-committed in number order",
+          "pass" if not gaps and not inversions else "fail",
+          f"gaps={gaps} inversions={inversions}")
+
+    # ------- NC-14 R8.7 merged with a merge commit (REQ-LH-047) -------
+    mline = git("log", "--all", "--merges", "--format=%H %P %s",
+                "--grep=Merge pull request #441 ")
+    ok47 = any(len(ln.split()) >= 3 and "#441" in ln for ln in mline.splitlines())
+    check("NC-14", "R8.7's PR #441 landed as a merge commit (no squash)",
+          "pass" if ok47 else "fail", mline.strip()[:120])
+
+    # ------- NC-10 typed-token census (Round-8 records) -------
+    toks = set()
+    for p in glob.glob(os.path.join(ROOT, REPORTS, "**", "2026-12-*"),
+                       recursive=True) + \
+            glob.glob(os.path.join(ROOT, READOUTS, "*.md")):
+        if os.path.isdir(p):
+            continue
+        try:
+            t = open(p, encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        toks |= set(re.findall(r"(?:withheld|n/a|unused|not_run|inconclusive|"
+                               r"pending|refused)\{[a-z_:0-9-]*\}", t))
+    check("NC-10", "typed-token census (Round-8 records and readouts)",
+          "pass", f"{len(toks)} distinct: {sorted(toks)[:40]}")
+
+    # ================= MATRIX =================
+    cites = tests_citing(reg.get("pattern", r"REQ-L[A-H]-[0-9]+"),
+                         P["test_paths"])
+    rows, legs_out, disagree = [], [], []
+    by_target = {}
+    for x in cands:
+        legs = []
+        for leg, s in legs_for8(x, overlay, state_of, P):
+            legs.append((leg["row"], s))
+            legs_out.append({"id": x["id"], "row": leg["row"],
+                             "layer": leg.get("layer"), "result": s})
+        row, draft = verdict8(x, states[x["primary"]], legs, open_legs,
+                              overlay, P)
+        o = x["primary"]
+        anchors = ([f"docs/build/readouts/{o}.md"]
+                   if o.startswith(("GATE-", "HUMAN-")) else
+                   [f"docs/build/{k}/{o}.md" for k in ("runs", "pr")
+                    if os.path.isfile(os.path.join(ROOT, f"docs/build/{k}/{o}.md"))])
+        if not row["evidence"]:
+            row["evidence"] = "; ".join(anchors)
+        row["tests"] = "; ".join(sorted(cites.get(x["id"], [])))
+        if x["disposition"].startswith("merged-with"):
+            by_target[x["id"]] = x.get("target")
+        if draft != row["verdict"]:
+            disagree.append({"id": x["id"], "draft": draft,
+                             "final": row["verdict"],
+                             "basis": overlay.get(x["id"], {}).get("basis", "")})
+        rows.append(row)
+    alias_fold(rows, by_target, overlay)
+
+    cols = ["id", "level", "spec_section", "class", "verdict", "evidence",
+            "owning_tickets", "tests", "adrs", "routing", "note",
+            "required_domain", "achieved_domain", "owed_legs", "accepted_scope"]
+    mpath = os.path.join(out_dir, P["matrix"])
+    os.makedirs(os.path.dirname(mpath), exist_ok=True)
+    with open(mpath, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r[k] for k in cols})
+
+    bad = matrix_selfcheck8(rows, set(open_ids), n)
+    check("AC-1", "one row per id; MET rows cite evidence at the required "
+          "layer; MET-ENGINEERED names an open D-row; every non-MET row has "
+          "one live home; accepted_scope never raises a verdict",
+          "pass" if not bad else "fail", f"rows={len(rows)} bad={bad}")
+    lcount = Counter(l["result"].split("(")[0].split("{")[0] for l in legs_out)
+    check("VL", f"verify_at legs ({len(legs_out)}) passed or routed",
+          "pass" if all(re.match(r"passed|routed|not_run", l["result"])
+                        for l in legs_out) else "fail", f"{dict(lcount)}")
+    vcount = Counter(re.sub(r"\(.*", "", r["verdict"]) for r in rows)
+    sec_count = {}
+    for r in rows:
+        fam = r["id"][4:6]
+        sec_count.setdefault(fam, Counter())[re.sub(r"\(.*", "",
+                                                    r["verdict"])] += 1
+    eng = sum(vcount.get(k, 0) for k in ("MET", "MET-DIFFERENTLY",
+                                         "MET-ENGINEERED"))
+    sat = vcount.get("MET", 0) + vcount.get("MET-DIFFERENTLY", 0)
+    check("NC-1", "verdict roll-up", "pass",
+          f"{dict(vcount)}; engineering-closed={eng} satisfied={sat}")
+    for cid, c in sorted((recon.get("checks") or {}).items()):
+        CHECKS.append({"check": cid, "name": c.get("name", ""),
+                       "verdict": c.get("verdict", ""),
+                       "detail": c.get("detail", "")})
+    packet = {"schema": "hh-cap8-gap-hunt/1", "written": P["written"],
+              "ticket": P["ticket"], "register": P["register"],
+              "rows": len(rows), "verdict_rollup": dict(vcount),
+              "verdict_by_family": {k: dict(v) for k, v in
+                                    sorted(sec_count.items())},
+              "engineering_closed": eng, "requirement_satisfied": sat,
+              "tool_sha256": sha256_file(os.path.abspath(__file__)),
+              "reconciliation": P["reconciliation"]
+              if os.path.isfile(rec_path) else None,
+              "reconciliation_sha256": sha256_file(rec_path)
+              if os.path.isfile(rec_path) else None,
+              "verify_legs": legs_out, "seam_rows": seam_rows,
+              "draft_vs_final": disagree, "open_deferrals": open_ids,
+              "checks": CHECKS, "findings": FINDINGS}
+    ppath = os.path.join(out_dir, P["packet"])
+    os.makedirs(os.path.dirname(ppath), exist_ok=True)
+    with open(ppath, "w", encoding="utf-8") as f:
+        json.dump(packet, f, indent=1, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
+    for c in CHECKS:
+        print(f"  {c['check']:>6} {c['verdict']:>4}  {c['name'][:70]}: "
+              f"{str(c['detail'])[:110]}")
+    print(f"matrix -> {P['matrix']} ({len(rows)} rows); packet -> "
+          f"{P['packet']}; draft!=final {len(disagree)}")
+    return 0 if all(c["verdict"] in ("pass", "n/a") for c in CHECKS) else 1
+
+
+def sidecar_target(side, line):
+    """(want, payload) for one sidecar line: '<hex>  <path>' (path relative
+    to the sidecar or the root) or a bare '<hex>' / 'sha256:<hex>' naming
+    the sibling file (the sidecar name less .sha256, else with .json)."""
+    parts = line.split(None, 1)
+    want = parts[0].split(":", 1)[-1]
+    if len(parts) == 2:
+        rel = parts[1].lstrip("*").lstrip("./")
+        for cand in (os.path.join(os.path.dirname(side), rel),
+                     os.path.join(ROOT, rel),
+                     # a sidecar moved with its payload keeps the old path
+                     os.path.join(os.path.dirname(side), os.path.basename(rel))):
+            if os.path.isfile(cand):
+                return want, cand
+        return want, os.path.join(ROOT, rel)
+    base = side[:-len(".sha256")]
+    for cand in (base, base + ".json"):
+        if os.path.isfile(cand):
+            return want, cand
+    return want, None
+
+
+def _is_ancestor(a, b):
+    import subprocess
+    return subprocess.run(["git", "merge-base", "--is-ancestor", a, b],
+                          cwd=ROOT).returncode == 0
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--round", choices=("6", "8"), default="8")
+    ap.add_argument("--out-dir", default=None,
+                    help="write outputs under this directory instead of the "
+                    "repository (round 6 requires it: its outputs are frozen)")
+    a = ap.parse_args(argv)
+    if a.round == "6":
+        if not a.out_dir or os.path.realpath(a.out_dir) == os.path.realpath(ROOT):
+            print("cap6_gap_hunt: round-6 outputs are frozen CAP6.1 records "
+                  f"({MATRIX_OUT}, {PACKET_OUT}); pass --out-dir to recompute "
+                  "them elsewhere", file=sys.stderr)
+            return 2
+        return run_round6(a.out_dir) or 0
+    return run_round8(a.out_dir or ROOT)
 
 
 if __name__ == "__main__":
