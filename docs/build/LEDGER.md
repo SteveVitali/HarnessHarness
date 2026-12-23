@@ -19,7 +19,7 @@ projectStatus: IN_PROGRESS
 nextTicket: CAP8.1
 lastCompleted:   R8.33
 blockedOn:       (none)
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   spec/CANONICAL_SPEC.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T17:42:07Z
+updatedAt:       2026-12-23T18:31:32Z
 ```
 
 ## OPEN FINDINGS
@@ -2228,3 +2228,4 @@ updatedAt:       2026-12-23T17:42:07Z
 - 2026-12-23T15:57:16Z · **HUMAN-H25 DECLINED** (operator): launch not posted in this build; R8.33 next, on a no-launch outcome.
 - 2026-12-23T16:54:44Z — R8.33 done — claude/harnessharness-r8.33 · PR #516 (stacked on #515, bbd77745) · base 105451c8 · content b58c44b3 · day-7 closeout (387) on a no-launch outcome (HUMAN-H25 DECLINED 2026-12-23T15:56:47Z): record docs/build/reports/launch/2026-12-23-launch-outcome.md — counts by class, the five targets, as-posted texts, post-launch corrections, routed items and the post-day-7 schedule (days 14/21/28/30 and the day-14 Round-9 decision; owner operator, trigger a later first post, no date) all not_run{operator_declined}, never a pass; freeze in force 2026-12-16T00:22:55Z–03:10:57Z with one merge (#497, class none), waived from 03:10:57Z (ADR-0499) to day 7 (2026-12-23T00:22:55Z, counted from the signature), all 18 merges to 105451c8 listed with class and operator words, none called a violation; 385a/387a inserts none (DF-R8.32-1 the one 387a candidate, operator-scheduled); Round-9 decision prompt written, not owed; no public surface changed; independent review revise (2 major, 5 minor, 3 nits; applied); size 0 of S 600; no DF row opened or closed; no ADR. REQ-LE-140, REQ-LE-146, REQ-LE-147, REQ-LH-017, REQ-LH-031; verify legs REQ-LE-123, REQ-LE-143. ci: pass #516@b58c44b (run 51380882248, four jobs). nextTicket → CAP8.1. harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-23T17:42:07Z · **CAP8.1 + CAP8.2 as one PR** (operator); R8.33 readings confirmed. chainTip → claude/harnessharness-cap8.
+- 2026-12-23T18:31:32Z · **Build paused by the operator ("pause")** during CAP8.1: the hunter was generalised and the 11 read-only checkers had reported, uncommitted in the worktree; resume at CAP8.1 reconciliation.
