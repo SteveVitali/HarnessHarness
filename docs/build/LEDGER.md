@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.33
-lastCompleted:   HUMAN-H25
+nextTicket: CAP8.1
+lastCompleted:   R8.33
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T15:57:16Z
+updatedAt:       2026-12-23T16:54:44Z
 ```
 
 ## OPEN FINDINGS
@@ -2224,3 +2224,4 @@ updatedAt:       2026-12-23T15:57:16Z
 - 2026-12-23T08:25:01Z — R8.38a done — claude/harnessharness-r8.38a · PR #513 · base ff271733 · content 8c31614f · post-LP2 launch-text corrections (396a): the five passages that said the GAP-DX1 diagnostic had not been run corrected in each file's mode — the write-up's dated addendum (anchor addendum-2026-12-23-network-diagnostic; the text above unchanged, only the "None yet." placeholder replaced), docs/faq.md in place (as of 2026-12-23), dated addenda in docs/launch/answer-notes.md (A1) and docs/launch/courtesy-note.md (fourth item; note declined at HUMAN-H24); each: run and inconclusive{unresolved_cell}, no trial of one restricted-arm task graded so the pre-registered rule refuses the comparison, no cause established, the external reference page and the frozen record linked; sweep of the register's 24 public-surface files found no other such passage; no new numeral (claims trace 256 numerals, 0 findings, record 2026-12-23-claims-trace-8c31614f.json); no signed record, site data, site code or script changed; independent review accept (2 minor, 4 nits, applied); size 92 of S 600; no DF row opened or closed; no ADR. ci: pass #513@8c31614 (run 51279289580, four jobs). nextTicket → HUMAN-H28 (DX1 billing reconciliation + merge checkpoint 3; operator). harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-23T14:41:24Z · **HUMAN-H28 DONE**: GAP-DX1 billed USD 6.06 in total, within the USD 25 envelope (model settled_discrepant +58,872 µ$, not recomputed); merge checkpoint 3 done (#512, #513 deployed). Day-0 X thread re-approved with post 5 corrected; precheck CLEAR at 82b80f15. nextTicket → HUMAN-H25.
 - 2026-12-23T15:57:16Z · **HUMAN-H25 DECLINED** (operator): launch not posted in this build; R8.33 next, on a no-launch outcome.
+- 2026-12-23T16:54:44Z — R8.33 done — claude/harnessharness-r8.33 · PR #516 (stacked on #515, bbd77745) · base 105451c8 · content b58c44b3 · day-7 closeout (387) on a no-launch outcome (HUMAN-H25 DECLINED 2026-12-23T15:56:47Z): record docs/build/reports/launch/2026-12-23-launch-outcome.md — counts by class, the five targets, as-posted texts, post-launch corrections, routed items and the post-day-7 schedule (days 14/21/28/30 and the day-14 Round-9 decision; owner operator, trigger a later first post, no date) all not_run{operator_declined}, never a pass; freeze in force 2026-12-16T00:22:55Z–03:10:57Z with one merge (#497, class none), waived from 03:10:57Z (ADR-0499) to day 7 (2026-12-23T00:22:55Z, counted from the signature), all 18 merges to 105451c8 listed with class and operator words, none called a violation; 385a/387a inserts none (DF-R8.32-1 the one 387a candidate, operator-scheduled); Round-9 decision prompt written, not owed; no public surface changed; independent review revise (2 major, 5 minor, 3 nits; applied); size 0 of S 600; no DF row opened or closed; no ADR. REQ-LE-140, REQ-LE-146, REQ-LE-147, REQ-LH-017, REQ-LH-031; verify legs REQ-LE-123, REQ-LE-143. ci: pass #516@b58c44b (run 51380882248, four jobs). nextTicket → CAP8.1. harness: claude-code/claude-opus-5-5/subagent
