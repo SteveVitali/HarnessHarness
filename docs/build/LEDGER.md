@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.38
-lastCompleted:   R8.37a
+nextTicket: HUMAN-H28
+lastCompleted:   R8.38
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T03:58:04Z
+updatedAt:       2026-12-23T05:50:44Z
 ```
 
 ## OPEN FINDINGS
@@ -2213,3 +2213,4 @@ updatedAt:       2026-12-23T03:58:04Z
 - 2026-12-22T22:35:19Z · R8.37a rulings recorded (size M; GATE-G47 preview hash a dated read) and R8.37a pre-authorized and dispatched.
 - 2026-12-23T02:57:10Z — R8.37a done — claude/harnessharness-r8.37a · PR #511 · base 09bd6d55 · code head a8c3babc · LP2 landed-state readiness (395a): the landing state read over the committed plans in landing order (packets.LANDING_PLANS; LP1_PLAN_REL retired; any state derived from the committed plans); the six batteries converted, invariants or dead LP1 branches retired, no state branch left; the GAP-DX1 bounds via _iv3 (low/high, all_planned_bound; check-site unchanged; same-commit A/B: only site-data/external.json, every page byte-identical); the rehearsal's seven reader-docs and claims legs and commit C's listed paths (README rows from the records, NR-04 re-pin); r831b-b reads its pin; LP2-landed rehearsal 37 of 37 exit 0; pre-landing suite 40 of 40; new preview tree ac06160a (GATE-G47's 415ed625 a dated read); size 1,152 of M 1,500; ADR-0503; DF-R8.22b-1 DONE; GATE-G47 signature stands (protected-path and draft-pin diffs empty) · ci: pass #511@9a805a9 (cargo-deny (licenses · advisories · bans · sources) 51222635007; build · test · fmt · drift (ubuntu-latest) 51222635007; gitleaks (full history + PR diff) 51222635007; build · test · fmt · drift (macos-latest) 51222635007) · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-23T03:58:04Z · **R8.38 README rows approved, R8.38 re-pre-authorized and dispatched** (stacked on PR #511 at 892ebb5a; the 2026-12-22T19:29:55Z pre-authorization was voided by the R8.37a insert). chainTip → claude/harnessharness-r8.38.
+- 2026-12-23T05:50:44Z — R8.38 done — claude/harnessharness-r8.38 · PR #512 · base da66ecaa · commit C c7cb19ef · LP2 landing (396): the two GATE-G47 records byte-equal to the signed drafts (external dacf3cc4…, spend fb33eb2c…) with sidecars, inputs.json (gap-analysis and spend-summary replaced, dx1-results added), 12 site-data files re-emitted, the two README rows approved verbatim 2026-12-23T03:58:04Z and the NR-04 re-pin (phase1.json → 5df745cd…); 19 paths equal path by path to the rehearsal at da66ecaa (37 of 37 exit 0); acceptance in a clean clone of c7cb19ef 77 of 77; public site 72 → 74 pages (/external/ GAP-DX1 inconclusive{unresolved_cell}, bounds +63 to +96 points; /spend/ Round 8 rows; home $137.08 to $142.62); REQ-LA-227 verify leg met at the commit (after-state read at deploy); no DF row opened or closed; no ADR; size 16 of S 600; GATE-G47 signature stands; ci: pass #512@c7cb19e (run 51251006606, four jobs). nextTicket → HUMAN-H28 (DX1 billing reconciliation + merge checkpoint 3; operator). harness: claude-code/claude-opus-5-5/subagent
