@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R8.38a
-lastCompleted:   R8.38
+nextTicket: HUMAN-H28
+lastCompleted:   R8.38a
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T07:28:46Z
+updatedAt:       2026-12-23T08:25:01Z
 ```
 
 ## OPEN FINDINGS
@@ -2218,3 +2218,4 @@ updatedAt:       2026-12-23T07:28:46Z
 - 2026-12-23T05:50:44Z — R8.38 done — claude/harnessharness-r8.38 · PR #512 · base da66ecaa · commit C c7cb19ef · LP2 landing (396): the two GATE-G47 records byte-equal to the signed drafts (external dacf3cc4…, spend fb33eb2c…) with sidecars, inputs.json (gap-analysis and spend-summary replaced, dx1-results added), 12 site-data files re-emitted, the two README rows approved verbatim 2026-12-23T03:58:04Z and the NR-04 re-pin (phase1.json → 5df745cd…); 19 paths equal path by path to the rehearsal at da66ecaa (37 of 37 exit 0); acceptance in a clean clone of c7cb19ef 77 of 77; public site 72 → 74 pages (/external/ GAP-DX1 inconclusive{unresolved_cell}, bounds +63 to +96 points; /spend/ Round 8 rows; home $137.08 to $142.62); REQ-LA-227 verify leg met at the commit (after-state read at deploy); no DF row opened or closed; no ADR; size 16 of S 600; GATE-G47 signature stands; ci: pass #512@c7cb19e (run 51251006606, four jobs). nextTicket → HUMAN-H28 (DX1 billing reconciliation + merge checkpoint 3; operator). harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-23T07:21:39Z · **R8.38a inserted (post-LP2 launch-text corrections) and pre-authorized**, ahead of HUMAN-H28 (whose billing reads open 2026-12-23T11:30:03Z). chainTip → claude/harnessharness-r8.38a.
 - 2026-12-23T07:28:46Z — R8.38a inserted — branch claude/harnessharness-r8.38a (on ff271733) · decompose-spec mode=extend run-time insert (BM-MANIFEST-03), one row 396a between R8.38 (396, landed; #512 merged as 0a8f4b65) and HUMAN-H28 (397), the R8.37a insert precedent (2021a4b4) and the R8.32f kit-correction precedent: the five public passages that still say the GAP-DX1 diagnostic has not been run (the write-up's two, docs/faq.md, docs/launch/answer-notes.md A1, docs/launch/courtesy-note.md item 4) corrected in each file's mode (dated addenda for the historical write-up and kit files, in place for the living FAQ), with a sweep of the register's public surfaces; no new numeral, no signed record, site data or code changed. Size S; CI mode records; $0; owns no REQ-L id. Authorization: GATE DECISIONS 2026-12-23T07:21:39Z (both rows). Dated notes on contracts 397 and 386. CURRENT STATE nextTicket HUMAN-H28 → R8.38a. No gate decision changed. harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-23T08:25:01Z — R8.38a done — claude/harnessharness-r8.38a · PR #513 · base ff271733 · content 8c31614f · post-LP2 launch-text corrections (396a): the five passages that said the GAP-DX1 diagnostic had not been run corrected in each file's mode — the write-up's dated addendum (anchor addendum-2026-12-23-network-diagnostic; the text above unchanged, only the "None yet." placeholder replaced), docs/faq.md in place (as of 2026-12-23), dated addenda in docs/launch/answer-notes.md (A1) and docs/launch/courtesy-note.md (fourth item; note declined at HUMAN-H24); each: run and inconclusive{unresolved_cell}, no trial of one restricted-arm task graded so the pre-registered rule refuses the comparison, no cause established, the external reference page and the frozen record linked; sweep of the register's 24 public-surface files found no other such passage; no new numeral (claims trace 256 numerals, 0 findings, record 2026-12-23-claims-trace-8c31614f.json); no signed record, site data, site code or script changed; independent review accept (2 minor, 4 nits, applied); size 92 of S 600; no DF row opened or closed; no ADR. ci: pass #513@8c31614 (run 51279289580, four jobs). nextTicket → HUMAN-H28 (DX1 billing reconciliation + merge checkpoint 3; operator). harness: claude-code/claude-opus-5-5/subagent
