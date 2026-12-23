@@ -92,3 +92,12 @@ Main at signing: `4fba1feeff3b41ef02d0179b27ec8db7747b5975`
 GATE DECISIONS row: 2026-12-22T19:26:53Z — GATE-G47 (item row: 2026-12-22T19:20:31Z)
 Operator confirmation of agent-drafted text (verbatim, 2026-12-22T19:26:53Z): "I sign GATE-G47 as PASSED (Recommended)" — covers sha256:b268c296475b — verbatim_sha256 `04320d257fa41b495172f02dd13e508c21571124bd854026133dfd0441684ee1`
 Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
+
+## Dated note — 2026-12-23T19:42:12Z (CAP8.2; DF-CAP8.1-5, REQ-LB-343)   <!-- dated append below the Signature; nothing above is edited, Status unchanged -->
+
+Appended by CAP8.2 (claude-code/claude-opus-5-5/subagent; run ledger `docs/build/runs/CAP8.2.md`), as GATE-G43's public tree was appended by R8.23 (dated note of 2026-12-08T07:30:09Z). Item 2 above says the public overlay tree was not available before the landing commit. The LP2 landing commit is `c7cb19efbd16d738c843d46bb2003d65907ec866` (R8.38 commit C; PR #512, merged as `0a8f4b65`). Rendered tree sha256 at that commit, from `python3 scripts/site/build.py --out <dir> --profile <p>` in a detached scratch worktree with `GITHUB_SHA` set to the commit (read 2026-12-23T19:33:57Z; the worktree was removed afterwards):
+
+- generator reading (`build_mock.tree_sha256`, the digest `verify-deploy.py` and R8.38's run ledger use): public `47611ebcb15a112337087860c77de6099850636475d4fdf4f9698d6e669e5369`, internal `63517b034255fec350cf34589540fe377257de9efba3340924cc6c804879101c` (98 files each). Both equal the values R8.38 recorded at that commit (`docs/build/runs/R8.38.md`, "Rendered trees at the landing commit").
+- `rehearse-landing.tree_sha256` reading (sorted `<file sha256>  <path>` lines, the form GATE-G43's note used): public `e1ca6c01f7ce890fb39b3b0282eeb5bf485f1e4503a2891589d040bbdfd2d1b8`, internal `63125cb1cb201a748d140639e8a9019781c5463e213c2acc88ee005f15309a9b` (98 files each).
+
+These are landed-commit trees, not overlay previews; the internal overlay preview `415ed625…` in Item 2 stands as signed. Layer: engineered (rendered at the commit). The deployed public tree at the current `main` is verified separately by VD-2 (`docs/build/reports/site/2026-12-23-deploy-verify-c1f6aa8d.json`).

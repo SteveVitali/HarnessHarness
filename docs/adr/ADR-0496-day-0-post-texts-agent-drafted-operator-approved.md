@@ -1,6 +1,6 @@
 # ADR-0496: The launch-day Hacker News and X texts are drafted by an agent and approved by the operator (R8.32f)
 
-- **Status:** Proposed. The departure recorded here is the operator's decision (GATE DECISIONS 2026-12-15T18:33:16Z, 18:37:49Z and 19:00:44Z). An agent wrote this record and the kit's new wording inside the R8.32f contract (manifest row 383a), under the pre-authorization of 2026-12-15T19:00:59Z.
+- **Status:** Accepted 2026-12-23T21:23:07Z (GATE-G48 item 2; dated note before the Revisit trigger) — was: Proposed. The departure recorded here is the operator's decision (GATE DECISIONS 2026-12-15T18:33:16Z, 18:37:49Z and 19:00:44Z). An agent wrote this record and the kit's new wording inside the R8.32f contract (manifest row 383a), under the pre-authorization of 2026-12-15T19:00:59Z.
 - **Date:** 2026-12-15
 - **Ticket:** R8.32f (manifest 383a, launch-kit authorship correction)
 - **Requirement ids:** none owned. Departed from, by ruling: REQ-LE-102 and REQ-LE-104; the same departure touches REQ-LE-105 and REQ-LE-123. Cited: REQ-LE-106, REQ-LE-110, REQ-LE-136, REQ-LE-137, REQ-LE-142 and REQ-LH-029.
@@ -60,6 +60,8 @@ The kit's earlier quotation, "Please don't post generated text or AI-edited text
 - **Quoting only the rule for comments, as first disclosed.** Rejected: it leaves out the rule that applies to posts.
 - **Leaving the kit as it was.** Rejected: its statements about authorship were false.
 - **Keeping the recapture rule and capturing at HUMAN-H25.** Rejected: the kit would change after the gate.
+
+> Status note, 2026-12-23T21:23:07Z (GATE-G48; coordinator records the operator's ruling). This ADR is Accepted: GATE-G48 item 2 (operator verbatim "Accept and record them (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-23T21:08:48Z; LEDGER GATE DECISIONS 2026-12-23T21:23:07Z). Nothing above is changed except the lead of the Status line. The three operator rulings it records (2026-12-15T18:33:16Z, 18:37:49Z and 19:00:44Z) stand as quoted. REQ-LE-102, REQ-LE-104, REQ-LE-105 and REQ-LE-123's HUMAN-H24 leg now rest on an accepted ADR; REQ-LE-105's post-1 image exception is ADR-0506 and REQ-LE-123's R8.33 leg is waived by ADR-0504.
 
 ## Revisit trigger
 

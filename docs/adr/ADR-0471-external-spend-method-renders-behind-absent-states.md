@@ -1,6 +1,6 @@
 # ADR-0471: External, per-task, method and spend renders behind absent states — inline absences, the record's sign, withheld cells (R8.17)
 
-- **Status:** Proposed — decisions 2, 3 and 4 are the operator's (rulings relayed by the coordinator, 2026-12-03T00:37:26Z; GATE DECISIONS rows pending); the rest are agent-made engineering choices inside spec §3.3/§3.4.
+- **Status:** Proposed — decisions 2, 3 and 4 are the operator's (rulings relayed by the coordinator, 2026-12-03T00:37:26Z; GATE DECISIONS rows pending); the rest are agent-made engineering choices inside spec §3.3/§3.4. · Decision 7 Accepted 2026-12-23T21:23:07Z (GATE-G48 item 2; dated note before the Revisit trigger); the other decisions keep the status above.
 - **Date:** 2026-12-03
 - **Ticket:** R8.17 (manifest 362)
 - **Requirement ids:** REQ-LA-002, 110, 112, 230; REQ-LB-012, 217, 225, 226, 231, 232, 233, 235, 237, 249, 250, 251, 303, 304, 322, 338, 339
@@ -37,6 +37,8 @@ The inputs GATE-G43 (LP1) pins — the external reference and gap records, the W
 - **Two sign conventions in one chart, or deferring chart (k)** (Q2 B, C). Not chosen.
 - **Exempting verbatim record spans from the lexicon, or dropping the rows** (Q3 B, D). Not chosen.
 - **A dedicated step-chart renderer for (f).** Rejected: the kit's row chart gives both renders, the audit and the data table already.
+
+> Status note, 2026-12-23T21:23:07Z (GATE-G48; coordinator records the operator's ruling). Decision 7 (chart (b): HF cells show counts on "(external)" sub-rows) is Accepted: GATE-G48 item 2 (operator verbatim "Accept and record them (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-23T21:08:48Z; LEDGER GATE DECISIONS 2026-12-23T21:23:07Z). REQ-LB-225's counts-for-diamonds reading now rests on an accepted decision, so the id reads MET. The rest of this ADR is unchanged and keeps its status.
 
 ## Revisit trigger
 

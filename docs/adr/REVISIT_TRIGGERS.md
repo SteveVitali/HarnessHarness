@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_287 ADRs: 235 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_293 ADRs: 241 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -271,6 +271,12 @@ _287 ADRs: 235 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0501 | Reopen this ADR if a window project needs more than one network, if `verify` must accept a shared VPC, or if HUMAN-H27 asks for the flag list in another shape. |
 | ADR-0502 | Reopen this ADR if the lane's reservation policy changes from `reserve_model_cap`, if a GAP-DX1 window needs a third authorization, if the operator declines GATE-G49, or if a probe slice of 250,000 µ$ refuses or drains the pool. |
 | ADR-0503 | Reopen when a new launch or correction batch's plan is minted (it must be appended to `packets.LANDING_PLANS`), when a batch replaces or retires an entry no committed plan names (the reversal refuses), or when a landing commit needs a listed path or register re-pin other than the README publication rows and `NR-04`. |
+| ADR-0504 | Reopen this ADR on any later operator decision to post the launch on any channel. |
+| ADR-0505 | Reopen this ADR if a human cold reader is run, or if a later launch round needs the L-5 human sub-item. |
+| ADR-0506 | Reopen this ADR if post 1's image is re-captured, or if the thread's text or images change. |
+| ADR-0507 | Reopen this ADR if either entry is widened or removed, or if a new `.gitleaks.toml` entry is added without an ADR. |
+| ADR-0508 | Reopen this ADR if the README `quickstart` or `quickstart-live` block changes again, or when the Round-9 byte-identity check lands. |
+| ADR-0509 | Reopen this ADR if a later read finds an RI violation in R8.32f, R8.32g or R8.36a that CAP8.1's re-check missed. |
 
 ## Fired-and-answered triggers (BL-48)
 

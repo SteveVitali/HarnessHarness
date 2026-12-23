@@ -1,6 +1,6 @@
 # ADR-0491: Launch acceptance at 5c686543 — RV-24 by ruling and the measurement rules R8.32 applied (R8.32)
 
-- **Status:** Proposed — agent-made inside the R8.32 contract (manifest row 383, with its dated notes of 2026-12-10) and its dispatch pre-authorization (GATE DECISIONS 2026-12-11T06:24:57Z, "Dispatch R8.32 round 2 (Recommended)"). It records how the operator's rulings of 2026-12-10T18:54:40Z ("Fetch-only meets intent (Recommended)", "Measure everything (Recommended)") were applied. It decides nothing for the operator: GATE-G45 is the operator's.
+- **Status:** Accepted 2026-12-23T21:23:07Z (GATE-G48 item 2; dated note before the Revisit trigger) — was: Proposed — agent-made inside the R8.32 contract (manifest row 383, with its dated notes of 2026-12-10) and its dispatch pre-authorization (GATE DECISIONS 2026-12-11T06:24:57Z, "Dispatch R8.32 round 2 (Recommended)"). It records how the operator's rulings of 2026-12-10T18:54:40Z ("Fetch-only meets intent (Recommended)", "Measure everything (Recommended)") were applied. It decides nothing for the operator: GATE-G45 is the operator's.
 - **Date:** 2026-12-11
 - **Ticket:** R8.32 (manifest 383), third attempt, cold-reader round 2 of 3
 - **Requirement ids:** REQ-LE-003, REQ-LE-125, REQ-LE-126, REQ-LE-127 (build leg), REQ-LE-130, REQ-LE-131, REQ-LE-132, REQ-LE-133, REQ-LE-136, REQ-LH-019, REQ-LH-029, REQ-LH-045; REQ-LC-249 (merged-with REQ-LE-125); verify leg of REQ-LE-121.
@@ -38,6 +38,8 @@ R8.32's third attempt measures every GATE-G45 item at the launch-commit candidat
 - **A shell-less custom sub-agent type with a working directory outside the repository.** Not available through the Agent tool, and changing harness configuration is outside this row.
 - **Re-reading the terms pages and appending retrievals here.** That edits `docs/results/terms-record.json`, a public surface, after the launch commit.
 - **Clippy only for packages touched since the tag (none).** That would run nothing and prove nothing.
+
+> Status note, 2026-12-23T21:23:07Z (GATE-G48; coordinator records the operator's ruling). This ADR is Accepted: GATE-G48 item 2 (operator verbatim "Accept and record them (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-23T21:08:48Z; LEDGER GATE DECISIONS 2026-12-23T21:23:07Z). Nothing above is changed except the lead of the Status line. Decision 1 (RV-24 met by the operator's ruling of 2026-12-10T18:54:40Z, "Fetch-only meets intent (Recommended)") now rests on an accepted ADR, so REQ-LE-126 reads MET; the human cold-reader waiver of REQ-LE-127 is ADR-0505.
 
 ## Revisit trigger
 

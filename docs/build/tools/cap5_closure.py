@@ -14,6 +14,13 @@ evidence, unique owed-work homes, withheld-never-promoted posture,
 no-old-signature reuse and the build-never-DONE guard; emits the
 three-part GATE-G17 signature list and acceptance-prep block.
 
+Round 8 (CAP8.2, added 2026-12-23): `--round 8 [--check]` runs the
+Round-8 closure recompute at the end of this file and writes
+`docs/build/reports/2026-12-23-cap8.2-closure.json` (`hh-cap8-closure/1`)
+plus the generated `round8/ROUTING_REGISTER.md` and `round8/SPEND_TABLE.md`;
+`--check` compares them instead of writing. Without `--round 8` the
+Round-5 behaviour below is unchanged.
+
 Emits `docs/build/reports/2026-11-04-cap5.3-closure.json`
 (`hh-cap5-closure/1`). Read-only over build state: writes only its own
 artifact.
@@ -568,5 +575,575 @@ def main():
     return 0 if n_pass == len(CHECKS) and not FINDINGS else 1
 
 
+# ====================================================================
+# Round-8 profile (CAP8.2, manifest 399; added 2026-12-23). The Round-5
+# path above is unchanged and stays the default; `--round 8` runs the
+# records-in closure recompute below (contract 399 Notes: extend the
+# precedent tooling, CC1; split review SR-20). It reads CAP8.1's matrix,
+# DEFERRALS.md, the HUMAN-H28 billing-reads record, CAP8.2's live-read
+# record, the VD-2 record, readouts and the manifest; it writes only its
+# packet and the two generated tables (or, with --check, compares them).
+# ====================================================================
+import io  # noqa: E402
+from decimal import Decimal  # noqa: E402
+
+R8 = {
+    "matrix": "docs/build/reports/round8/COVERAGE_MATRIX.csv",
+    "deferrals": DEFERRALS,
+    "manifest": MANIFEST,
+    "billing": "docs/build/reports/2026-12-23-gap-dx1-billing-reads.json",
+    "h28": "docs/build/readouts/HUMAN-H28.md",
+    "g46": "docs/build/readouts/GATE-G46.md",
+    "g49": "docs/build/readouts/GATE-G49.md",
+    "g47": "docs/build/readouts/GATE-G47.md",
+    "probes": "docs/build/reports/round8/2026-12-23-cap8.2-live-reads.json",
+    "vd2": "docs/build/reports/site/2026-12-23-deploy-verify-c1f6aa8d.json",
+    "outcome": "docs/build/reports/launch/2026-12-23-launch-outcome.md",
+    "out": "docs/build/reports/2026-12-23-cap8.2-closure.json",
+    "register": "docs/build/reports/round8/ROUTING_REGISTER.md",
+    "spend_md": "docs/build/reports/round8/SPEND_TABLE.md",
+}
+R8_SATISFIED = ("MET", "MET-DIFFERENTLY")
+R8_ENGINEERED = ("MET", "MET-DIFFERENTLY", "MET-ENGINEERED")
+# spec §7.5 ceilings (USD); REQ-LH-014
+R8_CEILINGS = {"model": Decimal("14.00"), "compute": Decimal("6.00"),
+               "total": Decimal("25.00")}
+# GATE-G47's two rendered trees at the LP2 landing commit c7cb19ef (R8.38
+# run ledger; reproduced by CAP8.2) that the dated note must carry
+R8_G47_TREES = ("47611ebcb15a112337087860c77de6099850636475d4fdf4f9698d6e669e5369",
+                "63517b034255fec350cf34589540fe377257de9efba3340924cc6c804879101c")
+R8_POST_LAUNCH = ("a post-launch hygiene row the operator schedules "
+                  "(GATE-G48 decision on the open hygiene rows)")
+R8_SITE_ROW = ("the post-launch site row the operator schedules for "
+               "DF-CAP8.1-2 (a scoped `decompose-spec mode=extend` insert; "
+               "GATE-G48 decision on the site and reader rows)")
+# CAP8.2's routing decisions (REQ-LH-037): live home -> (owner, trigger)
+R8_ROUTES = {
+    "DF-R8.10-1": ("operator", R8_SITE_ROW),
+    "DF-R8.10-2": ("operator", R8_SITE_ROW),
+    "DF-R8.15-2": ("operator", R8_SITE_ROW),
+    "DF-CAP8.1-2": ("operator", R8_SITE_ROW),
+    "DF-R8.16-1": ("operator", "an operator-authorized pin of the 220 P4-C "
+                   "r5c stores, then a later hh-gap-extract/1 and "
+                   "hh-gap-analysis/1 version; due before any surface "
+                   "states a P4-C network share"),
+    "DF-CAP8.1-1": ("operator", "GATE-G48 (manifest 400): waive the posting "
+                    "legs by an ADR that quotes the HUMAN-H25 decline and "
+                    "names a revisit trigger, or schedule the posts as later "
+                    "work"),
+    "DF-CAP8.1-3": ("DOC8.1 (evidence card, FAQ and tutorial lines); "
+                    "operator (the quickstart line)",
+                    "DOC8.1's run (manifest 401) after GATE-G48; the "
+                    "quickstart choice at GATE-G48 (an ADR amending "
+                    "REQ-LC-205, or a revert, plus a byte-identity leg)"),
+    "DF-CAP8.1-4": ("operator", "GATE-G48: accept ADR-0496, ADR-0491 and "
+                    "ADR-0471 decision 7, and record the cold-reader waiver, "
+                    "the post-1 image exception and the two gitleaks "
+                    "allowlist entries, or leave the ids PARTIAL"),
+    "DF-CAP8.1-6": ("operator", R8_POST_LAUNCH),
+    "DF-CAP8.1-7": ("operator", "GATE-G48: accept CAP8.1's whole-round RI "
+                    "re-check for R8.32f, R8.32g and R8.36a by ADR, or "
+                    "direct dated RI addenda to the three run ledgers"),
+    "DF-CAP8.2-1": ("operator", "GATE-G48: name REQ-LH-014 in a dated "
+                    "ADR-0502 addendum accepting GATE-G49 as the second "
+                    "spend authority (then MET-DIFFERENTLY), or leave it "
+                    "PARTIAL"),
+    "DF-CAP8.2-2": ("operator", "the chain-merge tooling verified against "
+                    "auto-deleted head branches; GH-7 then runs from a "
+                    "frozen act row with its own confirmation (Q-L52)"),
+    "GATE-G48": ("operator", "the GATE-G48 signature (manifest 400), "
+                 "REQ-LH-018's acceptance act"),
+    "ADR-0499": ("operator", "ADR-0499's revisit trigger (a public-surface "
+                 "change merged before the posts, or a new freeze): fired by "
+                 "R8.38 and R8.38a and answered by the manifest's hold rule; "
+                 "the waiver stands until the operator reopens it"),
+    "DF-R8.21a-1": ("operator", R8_POST_LAUNCH),
+    "DF-R8.21c-1": ("operator", R8_POST_LAUNCH + "; CAP8.1's proposed fix "
+                    "(inherit_errexit, a named-target check, a "
+                    "missing-target self-test)"),
+    "DF-R8.24a-1": ("operator", "a follow-up row applying R8.24a's cleanup "
+                    "pattern, scheduled by the operator"),
+    "DF-R8.26-1": ("operator", "a follow-up row the operator schedules, "
+                   "before the next CHANGELOG generation"),
+    "DF-R8.29-1": ("operator", R8_POST_LAUNCH),
+    "DF-R8.29-2": ("operator", R8_POST_LAUNCH),
+    "DF-R8.30-1": ("operator", R8_POST_LAUNCH),
+    "DF-R8.32-1": ("operator", "a post-launch reader fix the operator "
+                   "schedules (the launch freeze is waived, ADR-0499)"),
+    "DF-R8.34-2": ("operator", "the next ticket that touches scripts/ci/, "
+                   "or a standalone fix the operator approves"),
+}
+# ids whose CAP8.1 home CAP8.2 itself was: the home CAP8.2 routes them to
+R8_HOME_OVERRIDE = {"REQ-LH-014": "DF-CAP8.2-1"}
+# CAP8.2's verdict movement over CAP8.1's matrix: (id, from, to, predicate)
+R8_MOVES = [
+    ("REQ-LH-015", "PARTIAL", "MET", "billing_cited"),
+    ("REQ-LH-037", "MISSING", "MET", "register_complete"),
+    ("REQ-LB-336", "PARTIAL", "MET", "vd2_verified"),
+    ("REQ-LB-343", "PARTIAL", "MET", "g47_trees_noted"),
+]
+# out-of-chain obligations CAP8.2 verifies or routes (AC-6; REQ-LD-042)
+R8_OBLIGATIONS = [
+    ("Day-14 triage readout", "REQ-LE-144", "DF-CAP8.1-1"),
+    ("Day-21 triage readout", "REQ-LE-144", "DF-CAP8.1-1"),
+    ("Day-28 triage readout", "REQ-LE-144", "DF-CAP8.1-1"),
+    ("Day-30 triage readout", "REQ-LE-144", "DF-CAP8.1-1"),
+    ("Day-14 Round-9 route decision", "REQ-LE-146", "DF-CAP8.1-1"),
+    ("GH-7 deleteBranchOnMerge", "REQ-LD-042", "DF-CAP8.2-2"),
+]
+# the discharge markers of scripts/deferrals-open.sh (gotcha 8), verbatim
+R8_DISCHARGE = re.compile(
+    r"\*\*DONE\*\*[ —]+20[0-9][0-9]-|\*\*DONE — 20[0-9][0-9]-|"
+    r"DONE — (?:progress )?20[0-9][0-9]-|\*\*WONTFIX\*\*")
+R8_TOKENS = ("OPEN", "PARTIAL", "DONE", "WONTFIX", "ACCEPTED-SKELETON",
+             "CLOSED")
+
+
+def r8_cells(line):
+    """Split a table row on '|' outside backtick code spans (the
+    deferrals-open.sh rule)."""
+    cells, cur, code = [], "", False
+    for ch in line.rstrip("\n"):
+        if ch == "`":
+            code = not code
+        if ch == "|" and not code:
+            cells.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    return cells[1:]
+
+
+def r8_df_rows(text):
+    """DEFERRALS rows -> {id: {unblocked_by, status, lead, open}}, read as
+    scripts/deferrals-open.sh reads them: the status is the rightmost cell
+    that leads with a canonical token (inline-pipe fragments to its right
+    belong to it); a row is discharged iff that cell carries a dated
+    discharge marker or leads with DONE/WONTFIX/CLOSED (gotcha 8)."""
+    rows = {}
+    for line in text.splitlines():
+        if not line.startswith("| DF-"):
+            continue
+        c = r8_cells(line)
+        si = None
+        for i in range(len(c) - 1, 0, -1):
+            if c[i].split(" ")[0].replace("*", "") in R8_TOKENS:
+                si = i
+                break
+        if si is None:
+            continue
+        st = "|".join(c[si:]).strip()
+        lead = st.split(" ")[0].replace("*", "")
+        done = lead in ("DONE", "WONTFIX", "CLOSED") or \
+            bool(R8_DISCHARGE.search(st))
+        rows[c[0].split()[0]] = {"unblocked_by": c[3] if len(c) > 3 else "",
+                                 "status": st, "lead": lead,
+                                 "open": not done}
+    return rows
+
+
+def r8_status(text):
+    m = re.search(r"^Status: (\S+)", text, re.M)
+    return m.group(1) if m else ""
+
+
+def r8_base(v):
+    return v.split("(")[0]
+
+
+def r8_ts(s):
+    import datetime as _dt
+    return _dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+
+
+def r8_manifest_rows(text):
+    """Round-8 manifest rows -> [(seq, ticket id, kind)]."""
+    out = []
+    for line in text.splitlines():
+        c = r8_cells(line)
+        if len(c) >= 4 and c[2] == "Round 8" and c[1].startswith("`"):
+            m = re.match(r"`[0-9]+[a-z]?_([A-Za-z0-9.-]+?)__", c[1])
+            if m:
+                out.append((c[0], m.group(1), c[3]))
+    return out
+
+
+class R8Checks:
+    def __init__(self):
+        self.rows = []
+
+    def add(self, cid, ok, detail):
+        self.rows.append({"check": cid, "verdict": "pass" if ok else "fail",
+                          "detail": detail})
+        return ok
+
+    def ok(self):
+        return all(r["verdict"] == "pass" for r in self.rows)
+
+
+def r8_spend(ck, billing, probes, manifest_rows, h28_tail=""):
+    """Spend per kind and per row (REQ-LH-014, REQ-LH-015): GAP-DX1 from
+    HUMAN-H28's record (model figures as recorded, never recomputed);
+    the GCP compute re-read (probe LR-8/LR-9) settles or keeps
+    pending{clock}; every other Round-8 row is $0, basis: no billed act."""
+    lr = {p["id"]: p for p in probes["probes"]}
+    reread = {r["project"]: r for r in lr["LR-8"]["result"]}
+    table_last = r8_ts(lr["LR-9"]["result"][0]["table_last_export"])
+    per_ticket, kinds = {}, {"model": Decimal(0), "compute": Decimal(0)}
+    settled = True
+    for w in billing["windows"]:
+        tk = w["window"].split()[0]
+        comp = Decimal(w["compute"]["billed_usd"])
+        model = Decimal(w["model"]["provider_usd"])
+        rr = reread.get(w["project"])
+        same = bool(rr) and Decimal(rr["cost_usd"]) == comp and \
+            Decimal(rr["credits_usd"]) == Decimal(w["compute"]["credits_usd"])
+        aged = (table_last - r8_ts(w["teardown"])).total_seconds() >= 86400
+        ck.add("SP-reread-" + tk, same and aged,
+               "%s: GCP re-read %s vs HUMAN-H28 %s; table exported %s, "
+               "%s after teardown %s" % (
+                   w["project"], rr and rr["cost_usd"], comp,
+                   lr["LR-9"]["result"][0]["table_last_export"],
+                   ">= 24 h" if aged else "< 24 h", w["teardown"]))
+        settled = settled and same and aged
+        per_ticket[tk] = {"compute_usd": str(comp), "model_usd": str(model),
+                          "compute_class": w["compute"]["class"],
+                          "model_class": w["model"]["class"],
+                          "project": w["project"]}
+        kinds["model"] += model
+        kinds["compute"] += comp
+    total = kinds["model"] + kinds["compute"]
+    printed = Decimal(billing["totals"]["gap_dx1_billed_upper_usd"])
+    # the sum is of HUMAN-H28's own components; a printed total that
+    # differs passes only when a dated note on the readout discloses the
+    # component sum (RI-05: the record itself is never edited)
+    disclosed = str(total) in h28_tail
+    ck.add("SP-total", total == printed or disclosed,
+           "model %s + compute %s = %s; HUMAN-H28 printed total %s%s" % (
+               kinds["model"], kinds["compute"], total, printed,
+               "" if total == printed else
+               " (differs by %s; %s)" % (total - printed, "disclosed by a "
+                                          "dated note on the readout"
+                                          if disclosed else "UNDISCLOSED")))
+    ck.add("SP-ceilings", kinds["model"] <= R8_CEILINGS["model"]
+           and kinds["compute"] <= R8_CEILINGS["compute"]
+           and total <= R8_CEILINGS["total"],
+           "model %s <= 14.00, compute %s <= 6.00, total %s <= 25.00" % (
+               kinds["model"], kinds["compute"], total))
+    others = [p for p in reread if p not in {w["project"]
+                                             for w in billing["windows"]}]
+    ck.add("SP-no-other-project", not others,
+           "hh- projects billed since 2026-11-29 beyond the two windows: %s"
+           % (others or "none"))
+    rows = []
+    for seq, tk, kind in manifest_rows:
+        if tk in per_ticket:
+            t = per_ticket[tk]
+            rows.append({"seq": seq, "row": tk, "kind": kind,
+                         "model_usd": t["model_usd"],
+                         "compute_usd": t["compute_usd"],
+                         "basis": "billed: HUMAN-H28 record (compute %s, "
+                                  "model %s)" % (t["compute_class"],
+                                                 t["model_class"])})
+        else:
+            rows.append({"seq": seq, "row": tk, "kind": kind,
+                         "model_usd": "0", "compute_usd": "0",
+                         "basis": "$0, basis: no billed act"})
+    missing = [tk for tk in per_ticket if tk not in
+               {r["row"] for r in rows}]
+    ck.add("SP-rows", not missing and len(rows) > 0,
+           "%d Round-8 rows; billed rows %s; window tickets not in the "
+           "manifest: %s" % (len(rows), sorted(per_ticket), missing or
+                             "none"))
+    return {"by_kind": {"model_usd": str(kinds["model"]),
+                        "compute_usd": str(kinds["compute"]),
+                        "total_usd": str(total)},
+            "compute_settlement": "settled" if settled else
+            "pending{clock}",
+            "model_settlement": "as recorded by HUMAN-H28 (never "
+                                "recomputed)",
+            "printed_total_usd": str(printed),
+            "per_window": per_ticket, "rows": rows}
+
+
+def r8_compute(root):
+    def rd(key):
+        with open(os.path.join(root, R8[key]), encoding="utf-8") as f:
+            return f.read()
+
+    def sha(key):
+        with open(os.path.join(root, R8[key]), "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+
+    ck = R8Checks()
+    rows = list(csv.DictReader(io.StringIO(rd("matrix"))))
+    dfs = r8_df_rows(rd("deferrals"))
+    billing = json.loads(rd("billing"))
+    probes = json.loads(rd("probes"))
+    vd2 = json.loads(rd("vd2"))
+    lr = {p["id"]: p for p in probes["probes"]}
+
+    # ---- P: probe record integrity (AC-4) ---------------------------
+    bad = [p["id"] for p in probes["probes"]
+           if hashlib.sha256(p["raw"].encode()).hexdigest() != p["sha256"]]
+    ck.add("P-sha256", not bad, "every probe's sha256 equals its raw "
+           "output (%d probes; bad %s)" % (len(probes["probes"]),
+                                            bad or "none"))
+
+    # ---- S: the two sums, CAP8.1's and after CAP8.2's movement -----
+    hist = {}
+    for r in rows:
+        hist[r8_base(r["verdict"])] = hist.get(r8_base(r["verdict"]), 0) + 1
+
+    def sums(h):
+        return {"engineering_closed": sum(h.get(k, 0) for k in R8_ENGINEERED),
+                "requirement_satisfied": sum(h.get(k, 0)
+                                             for k in R8_SATISFIED),
+                "of": sum(h.values())}
+    base = sums(hist)
+    final = {r["id"]: r8_base(r["verdict"]) for r in rows}
+    verdict_full = {r["id"]: r["verdict"] for r in rows}
+    by_id = {r["id"]: r for r in rows}
+
+    # ---- R: routing register ---------------------------------------
+    preds = {}
+    preds["billing_cited"] = (
+        r8_status(rd("h28")) == "DONE"
+        and lr["LR-8"]["result"] and
+        all(any(w["project"] == x["project"] for x in lr["LR-8"]["result"])
+            for w in billing["windows"]))
+    preds["vd2_verified"] = (
+        vd2.get("verdict") == "verified" and vd2.get("mismatch_count") == 0
+        and vd2.get("mode") == "deploy"
+        and vd2.get("commit") == lr["LR-5"]["result"]["main"]
+        and vd2.get("pages_run", {}).get("conclusion") == "success")
+    g47 = rd("g47")
+    tail = g47.split("## Signature", 1)[-1]
+    preds["g47_trees_noted"] = "## Dated note" in tail and all(
+        t in tail for t in R8_G47_TREES)
+    moved = []
+    for rid, frm, to, pred in R8_MOVES:
+        if pred == "register_complete":
+            continue
+        ok = final.get(rid) == frm and preds[pred]
+        if ck.add("M-" + rid, ok, "%s %s -> %s by %s" % (
+                rid, frm, to, pred)):
+            final[rid] = to
+            verdict_full[rid] = to
+            moved.append(rid)
+    routed, unrouted = [], []
+    for rid in sorted(final):
+        if final[rid] in R8_SATISFIED or rid == "REQ-LH-037":
+            continue
+        r = by_id[rid]
+        home = R8_HOME_OVERRIDE.get(rid, r["routing"])
+        if home == "accepted":
+            m = re.search(r"\((ADR-\d+)\)", r["verdict"])
+            home = m.group(1) if m else ""
+        owner, trig = R8_ROUTES.get(home, ("", ""))
+        live = home in R8_ROUTES and (not home.startswith("DF-")
+                                      or dfs.get(home, {}).get("open"))
+        if not (owner and trig and live):
+            unrouted.append(rid)
+        legs = r["owed_legs"] if r["owed_legs"].startswith("not_run") else ""
+        routed.append({"id": rid, "verdict": verdict_full[rid],
+                       "home": home, "owner": owner, "trigger": trig,
+                       "state": "routed — never satisfied" +
+                       ("; " + legs if legs else ""),
+                       "owner_ticket": r["owning_tickets"]})
+    ck.add("R-every-id", not unrouted, "%d unsatisfied ids routed with "
+           "owner, trigger and a live home; unrouted %s" % (
+               len(routed), unrouted or "none"))
+    sat = [x["id"] for x in routed if final[x["id"]] in R8_SATISFIED]
+    ck.add("R-never-satisfied", not sat and all(
+        x["state"].startswith("routed") for x in routed),
+        "no routed id is counted satisfied (REQ-LH-037)")
+    opens = sorted(k for k, v in dfs.items() if v["open"] and (
+        k.startswith("DF-R8.") or k.startswith("DF-CAP8.")))
+    with_id = {x["home"] for x in routed}
+    rows_only = [k for k in opens if k not in with_id]
+    miss = [k for k in opens if k not in R8_ROUTES]
+    ck.add("R-open-rows", not miss, "%d open Round-8 rows, each routed "
+           "(owner, trigger); missing %s" % (len(opens), miss or "none"))
+    obl = []
+    for what, rid, home in R8_OBLIGATIONS:
+        owner, trig = R8_ROUTES.get(home, ("", ""))
+        state = ("not_run{pending_chain_tooling_verification}"
+                 if rid == "REQ-LD-042" else "not_run{operator_declined}")
+        obl.append({"obligation": what, "id": rid, "home": home,
+                    "owner": owner, "trigger": trig, "state": state})
+    gh7 = lr["LR-1"]["result"].get("delete_branch_on_merge") is False
+    outcome = rd("outcome")
+    ck.add("R-obligations", gh7 and all(
+        o["owner"] and dfs.get(o["home"], {}).get("open") for o in obl)
+        and all(o["obligation"].split(" readout")[0].split(" Round-9")[0]
+                in outcome for o in obl[:5]),
+        "post-day-7 obligations cited from the launch outcome record and "
+        "routed; GH-7 live after-state delete_branch_on_merge=false (LR-1)")
+    decline = "n/a{dx1_ran}" if (r8_status(rd("g46")) == "PASSED" and
+                                r8_status(rd("g49")) == "PASSED") \
+        else "decline path owed"
+    ck.add("R-decline-path", decline == "n/a{dx1_ran}",
+           "GATE-G46 %s, GATE-G49 %s -> %s" % (
+               r8_status(rd("g46")), r8_status(rd("g49")), decline))
+    # REQ-LH-037 moves only once the register itself holds
+    reg_ok = ck.ok()
+    if ck.add("M-REQ-LH-037", final.get("REQ-LH-037") == "MISSING"
+              and reg_ok, "REQ-LH-037 MISSING -> MET by register_complete"):
+        final["REQ-LH-037"] = "MET"
+        verdict_full["REQ-LH-037"] = "MET"
+        moved.append("REQ-LH-037")
+    # a moved id whose CAP8.1 home is a DF row needs that row discharged
+    stale = [rid for rid in moved if by_id[rid]["routing"].startswith("DF-")
+             and dfs.get(by_id[rid]["routing"], {}).get("open")]
+    ck.add("M-homes-closed", not stale, "every moved id's DF home is "
+           "discharged in DEFERRALS.md; still open: %s" % (stale or "none"))
+    fhist = {}
+    for v in final.values():
+        fhist[v] = fhist.get(v, 0) + 1
+    after = sums(fhist)
+
+    # ---- SP: spend --------------------------------------------------
+    spend = r8_spend(ck, billing, probes,
+                     r8_manifest_rows(rd("manifest")),
+                     rd("h28").split("## Signature", 1)[-1])
+
+    packet = {
+        "schema": "hh-cap8-closure/1", "row": "CAP8.2",
+        "producer": "docs/build/tools/cap5_closure.py --round 8",
+        "inputs": {k: sha(k) for k in ("matrix", "deferrals", "manifest",
+                                       "billing", "h28", "g46", "g49",
+                                       "g47", "probes", "vd2", "outcome")},
+        "sums": {"cap8_1": base, "after_cap8_2": after,
+                 "histogram_cap8_1": dict(sorted(hist.items())),
+                 "histogram_after": dict(sorted(fhist.items()))},
+        "moves": [{"id": rid, "from": frm, "to": to, "by": pred}
+                  for rid, frm, to, pred in R8_MOVES if rid in moved],
+        "routing": routed, "open_rows": [
+            {"id": k, "carries_ids": k in with_id,
+             "owner": R8_ROUTES.get(k, ("", ""))[0],
+             "trigger": R8_ROUTES.get(k, ("", ""))[1]} for k in opens],
+        "obligations": obl, "decline_path": decline, "spend": spend,
+        "checks": ck.rows,
+        "counts": {"checks": len(ck.rows),
+                   "passed": sum(r["verdict"] == "pass" for r in ck.rows),
+                   "routed_ids": len(routed), "open_rows": len(opens),
+                   "rows_without_ids": len(rows_only),
+                   "obligations": len(obl)}}
+    canon = json.dumps(packet, sort_keys=True, separators=(",", ":"))
+    packet["packet_id"] = hashlib.sha256(canon.encode()).hexdigest()
+    return packet, r8_register_md(packet), r8_spend_md(packet), ck.ok()
+
+
+def r8_esc(s):
+    return s.replace("|", "\\|")
+
+
+def r8_register_md(p):
+    L = ["# ROUTING_REGISTER — Round-8 routing register (CAP8.2)", "",
+         "<!-- GENERATED by `python3 docs/build/tools/cap5_closure.py "
+         "--round 8`; do not hand-edit. `--round 8 --check` fails on "
+         "drift. -->", "",
+         "REQ-LH-037: every unsatisfied REQ-L id is routed with owner and "
+         "trigger. **A routed id is routed, never satisfied.** Basis: "
+         "CAP8.1's `COVERAGE_MATRIX.csv` after CAP8.2's movement (packet "
+         "`%s`, id `%s`)." % (R8["out"], p["packet_id"][:12]), "",
+         "Two sums after CAP8.2: engineering closed **%d/%d**, requirement "
+         "satisfied **%d/%d** (CAP8.1: %d and %d)." % (
+             p["sums"]["after_cap8_2"]["engineering_closed"],
+             p["sums"]["after_cap8_2"]["of"],
+             p["sums"]["after_cap8_2"]["requirement_satisfied"],
+             p["sums"]["after_cap8_2"]["of"],
+             p["sums"]["cap8_1"]["engineering_closed"],
+             p["sums"]["cap8_1"]["requirement_satisfied"]), "",
+         "## 1. Unsatisfied ids (%d)" % len(p["routing"]), "",
+         "| id | verdict | owner row | live home | owner | trigger | state |",
+         "|---|---|---|---|---|---|---|"]
+    for x in p["routing"]:
+        L.append("| %s | %s | %s | %s | %s | %s | %s |" % (
+            x["id"], r8_esc(x["verdict"]), x["owner_ticket"], x["home"],
+            r8_esc(x["owner"]), r8_esc(x["trigger"]), r8_esc(x["state"])))
+    L += ["", "## 2. Open Round-8 DEFERRALS rows (%d)" % len(p["open_rows"]),
+          "", "Rows that carry an id above are marked; the others hold no "
+          "REQ-L id and are routed here too.", "",
+          "| row | carries ids | owner | trigger |", "|---|---|---|---|"]
+    for x in p["open_rows"]:
+        L.append("| %s | %s | %s | %s |" % (
+            x["id"], "yes" if x["carries_ids"] else "no",
+            r8_esc(x["owner"]), r8_esc(x["trigger"])))
+    L += ["", "## 3. Out-of-chain obligations (%d)" % len(p["obligations"]),
+          "", "The post-day-7 schedule of `%s` (AC-6) and GH-7 "
+          "(REQ-LD-042). GATE-G46 decline path: `%s`." % (
+              R8["outcome"], p["decline_path"]), "",
+          "| obligation | id | state | live home | owner | trigger |",
+          "|---|---|---|---|---|---|"]
+    for o in p["obligations"]:
+        L.append("| %s | %s | `%s` | %s | %s | %s |" % (
+            o["obligation"], o["id"], o["state"], o["home"],
+            r8_esc(o["owner"]), r8_esc(o["trigger"])))
+    L.append("")
+    return "\n".join(L)
+
+
+def r8_spend_md(p):
+    s = p["spend"]
+    L = ["# SPEND_TABLE — Round-8 spend per row (CAP8.2)", "",
+         "<!-- GENERATED by `python3 docs/build/tools/cap5_closure.py "
+         "--round 8`; do not hand-edit. -->", "",
+         "REQ-LH-014 / spec §7.5. GAP-DX1 figures from HUMAN-H28's record "
+         "`%s` (model figures as recorded, never recomputed); compute "
+         "settlement **%s** (GCP export re-read, probes LR-8 and LR-9). "
+         "By kind: model USD %s, compute USD %s, total USD %s (ceilings "
+         "14.00, 6.00 and 25.00)." % (
+             R8["billing"], s["compute_settlement"],
+             s["by_kind"]["model_usd"], s["by_kind"]["compute_usd"],
+             s["by_kind"]["total_usd"]), "",
+         "| seq | row | kind | model USD | compute USD | basis |",
+         "|---|---|---|---|---|---|"]
+    for r in s["rows"]:
+        L.append("| %s | %s | %s | %s | %s | %s |" % (
+            r["seq"], r["row"], r["kind"], r["model_usd"], r["compute_usd"],
+            r8_esc(r["basis"])))
+    L.append("")
+    return "\n".join(L)
+
+
+def r8_main(argv, root=None):
+    root = root or ROOT
+    check_only = "--check" in argv
+    packet, reg, spend_md, ok = r8_compute(root)
+    blob = json.dumps(packet, indent=2, sort_keys=True,
+                      ensure_ascii=False) + "\n"
+    outs = ((R8["out"], blob), (R8["register"], reg),
+            (R8["spend_md"], spend_md))
+    if check_only:
+        drift = []
+        for rel, want in outs:
+            p = os.path.join(root, rel)
+            have = None
+            if os.path.isfile(p):
+                with open(p, encoding="utf-8") as f:
+                    have = f.read()
+            if have != want:
+                drift.append(rel)
+        print("cap5_closure --round 8 --check: %s" % (
+            "in sync" if not drift else "DRIFT " + ", ".join(drift)))
+        return 0 if not drift and ok else 1
+    for rel, want in outs:
+        with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+            f.write(want)
+    c = packet["counts"]
+    print("cap5_closure --round 8: checks %d/%d pass; routed %d ids, %d "
+          "open rows, %d obligations; packet %s id=%s…" % (
+              c["passed"], c["checks"], c["routed_ids"], c["open_rows"],
+              c["obligations"], R8["out"], packet["packet_id"][:12]))
+    for r in packet["checks"]:
+        if r["verdict"] != "pass":
+            print("  FAIL %s: %s" % (r["check"], r["detail"][:160]))
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
+    if sys.argv[1:3] == ["--round", "8"]:
+        sys.exit(r8_main(sys.argv[3:]))
     sys.exit(main())
