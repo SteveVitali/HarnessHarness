@@ -36,8 +36,8 @@ Requirement rows this row's readout discharges (verbatim from the spec body):
 
 ## Checklist
 
-- [ ] ≥ 24 h after the window's teardown: Ollama after-window balance read; GCP billed amount or `pending{clock}`; discrepancy class recorded (`settled_discrepant` allowed, never recomputed) (REQ-LH-015). <!-- tick with `date -u +%F` + readout pointer -->
-- [ ] Merge the stack through R8.38 so Pages deploys LP2. <!-- tick with `date -u +%F` + readout pointer -->
+- [x] 2026-12-23 (readouts/HUMAN-H28.md) ≥ 24 h after the window's teardown: Ollama after-window balance read; GCP billed amount or `pending{clock}`; discrepancy class recorded (`settled_discrepant` allowed, never recomputed) (REQ-LH-015). <!-- tick with `date -u +%F` + readout pointer -->
+- [x] 2026-12-23 (readouts/HUMAN-H28.md) Merge the stack through R8.38 so Pages deploys LP2. <!-- tick with `date -u +%F` + readout pointer -->
 
 ## Exit criterion
 
