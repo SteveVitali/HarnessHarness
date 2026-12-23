@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: CAP8.2
-lastCompleted:   CAP8.1
+nextTicket: GATE-G48
+lastCompleted:   CAP8.2
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           8
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-23T19:15:18Z
+updatedAt:       2026-12-23T19:55:38Z
 ```
 
 ## OPEN FINDINGS
@@ -2232,3 +2232,4 @@ updatedAt:       2026-12-23T19:15:18Z
 - 2026-12-23T18:31:32Z · **Build paused by the operator ("pause")** during CAP8.1: the hunter was generalised and the 11 read-only checkers had reported, uncommitted in the worktree; resume at CAP8.1 reconciliation.
 - 2026-12-23T19:02:47Z · **Build resumed by the operator ("resume")**; CAP8.1 continues at reconciliation.
 - 2026-12-23T19:15:18Z — CAP8.1 done — claude/harnessharness-cap8 · no PR yet (one PR with CAP8.2) · base e5941108 (+ coordinator ledger commits c46a6ce2, 480d8ac2) · content 83331473 · Round-8 gap analysis (398): cap6_gap_hunt.py generalised in place to a round-8 profile (CC1, SR-20; round 6 refuses in-place writes and reproduces round6/COVERAGE_MATRIX.csv byte for byte; 19 self-tests); 11 fresh-context read-only checkers (LA, LB1, LB2a, LB2b, LC1, LC2, LD, LE, LH, RI, SEAM), no run or PR ledger read before the verdicts; matrix reports/round8/COVERAGE_MATRIX.csv, 522 ids: MET 479, MET-DIFFERENTLY 2, MET-ENGINEERED 10, WAIVED 2, PARTIAL 27, AT-RISK-INTEGRATION 1, MISSING 1 (engineering closed 491, satisfied 481); posting-dependent ids MET-ENGINEERED(DF-CAP8.1-1), never passes; 50 verify legs passed or routed; RI-01…RI-16 none violated; re-checks REQ-LH-008/009/025/033/048 MET, REQ-LH-028 PARTIAL (3 run ledgers lack RI rows); seam hunt clean at the owners, consumer residuals rowed; DF-CAP8.1-1…7 opened; DF-R8.21c-1 reviewed (still reproduces, stays OPEN). No public surface changed; no ADR; USD 0. nextTicket → CAP8.2.
+- 2026-12-23T19:55:38Z — CAP8.2 done — claude/harnessharness-cap8 · one PR with CAP8.1 (opened at close) · base c2f696ec · content e36b963b · Round-8 closure (399): cap5_closure.py --round 8 (CC1, SR-20; 17 checks, 17 self-tests; Round-5 path unchanged); two sums engineering closed 495/522, requirement satisfied 485/522 (CAP8.1 491, 481; REQ-LB-336, REQ-LB-343, REQ-LH-015, REQ-LH-037 → MET); spend GAP-DX1 model 4.49248 (as recorded) + compute 1.571529 (settled by a read-only GCP re-read) = USD 6.064009 within 25.00, 80 other Round-8 rows $0, basis: no billed act; HUMAN-H28's printed total 6.063981 is 28 µ$ short (dated note); REQ-LH-014 stays PARTIAL (GATE-G49 clause, DF-CAP8.2-1); VD-2 verified at main c1f6aa8d (98 files, 0 mismatches) with the 19 deploys since c32cbf5f disclosed; live reads LR-1…LR-9 (release v0.2.0, settings, Pages, GH-7 off); routing register 37 ids, 21 open rows, 6 obligations with owner and trigger, decline path n/a{dx1_ran}; DF-CAP8.1-5 DONE, DF-CAP8.2-1 and DF-CAP8.2-2 opened, DF-R6.7-1 lead token normalized; dated appends on GATE-G47 (both trees at c7cb19ef), HUMAN-H28 and a GATE DECISIONS correction row for HUMAN-H33; GATE-G48 readout drafted PENDING. No public surface changed; no ADR; USD 0. nextTicket → GATE-G48.
