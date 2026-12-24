@@ -17,8 +17,8 @@
 | Harness documents and compilation | `crates/hh-hir/`, `crates/hh-assembly/`, `crates/hh-compiler/` |
 | Model calls and execution environments | `crates/hh-gateway/`, `crates/hh-env/`, `crates/hh-helper/` |
 | Experiment, evaluation, and orchestration services | See the full package map in [crates/AGENTS.md](crates/AGENTS.md) |
-| Experiment windows, cells, and hosted-harness machinery | `crates/hh-runner/` (window coordinator, slot workers, and the `fp_*` first-pass emitters); `hh-model-proxy` in `crates/hh-hosting/`; `allowlist_mediated` egress + `hh-cell-relay` in `crates/hh-env/` and `crates/hh-helper/` |
-| Results site | `scripts/site/` generator (`hh-site-data/1` in `docs/results/site-data/`); publication records in `docs/results/publication/`; `scripts/check-site.sh` |
+| Experiment windows, cells, and hosted-harness machinery | `crates/hh-runner/` (window coordinator, slot workers, the `fp_*` first-pass emitters, and the GAP-DX1 network diagnostic in `gap_dx1.rs` and `gap_dx1_records.rs`); `hh-model-proxy` in `crates/hh-hosting/`; `allowlist_mediated` egress + `hh-cell-relay` in `crates/hh-env/` and `crates/hh-helper/` |
+| Results site | `scripts/site/` generator (`hh-site-data/1` in `docs/results/site-data/`); publication records in `docs/results/publication/`; `scripts/check-site.sh`. The external-reference and gap-analysis records come from `scripts/external/`, the spend rollup from `scripts/spend/spend_summary.py` |
 | Reader documentation | `docs/concepts.md`, `docs/tutorial-first-experiment.md`, `docs/how-experiments-work.md`, `docs/reproduce-results.md`, `docs/glossary.md` and `docs/faq.md`, written to `docs/style.md`; `scripts/glossary.json` is the one glossary source. The launch kit is `docs/launch/`; the launch program's frozen records are in `docs/program/launch/` |
 | Packaged variants | Manifests in `plugins/`; host in `crates/hh-varhost/`; shared plugin runtime in `crates/hh-plugin-fixture/` |
 
@@ -31,8 +31,8 @@
 | File | Lines (approx) | Purpose |
 |---|---|---|
 | `Cargo.toml` | ~550 | Workspace members, package metadata, dependency admissions |
-| `rust-toolchain.toml` | 6 | Rust 1.94 and `rustfmt` pin |
-| `.github/workflows/ci.yml` | ~535 | Linux/macOS build, test, provenance, and supply-chain checks |
+| `rust-toolchain.toml` | 8 | Rust 1.94, `rustfmt` and the static `x86_64-unknown-linux-musl` target pin |
+| `.github/workflows/ci.yml` | ~550 | Linux/macOS build, test, provenance, and supply-chain checks |
 | `scripts/check-drift.sh` | ~25 | Regenerate schema/client artifacts and compare the listed outputs |
 | `crates/hh-codegen/src/main.rs` | ~150 | Authoritative list of schema/client outputs |
 | `docs/README.md` | ~225 | Documentation navigation and edit modes |
@@ -130,7 +130,7 @@ bash "$AGENT_SKILLS_ROOT/skills/build-memory/scripts/check-build-memory.sh" .
 ```
 
 - `scripts/check-bm-tools.sh` checks the in-repo row readers; it does not replace the external build-memory validator.
-- Round-7 entry points: CAP6.2's later-pass routing register [docs/build/reports/round6/LATER_PASS_ROUTING.md](docs/build/reports/round6/LATER_PASS_ROUTING.md) (34 routed ids, each with owner and trigger — a routed id is routed, never satisfied) and CAP6.3's round-7 decision memo `docs/build/planning/2026-11-19_round7-decision-memo.md`.
+- Round-9 entry points: Round 8 was accepted at GATE-G48. Its readout's operator rulings ([docs/build/readouts/GATE-G48.md](docs/build/readouts/GATE-G48.md)) record the Round-9 route (a direct scoped `decompose-spec mode=extend`) and supersede, where they differ, CAP8.2's routing register [docs/build/reports/round8/ROUTING_REGISTER.md](docs/build/reports/round8/ROUTING_REGISTER.md), which gives every unsatisfied id an owner and a trigger (a routed id is routed, never satisfied). Earlier rounds' later-pass work is in [docs/build/reports/round6/LATER_PASS_ROUTING.md](docs/build/reports/round6/LATER_PASS_ROUTING.md).
 - Frozen program records live under `docs/program/` ([index](docs/program/README.md)); each old `docs/` path is a generated `redirect` stub. Tools resolve historical register paths through the append-only map `docs/program/relocations.jsonl` (`docs/build/tools/relocation.py`; guard 1.3.0), so registers keep their logical paths. Never edit a moved record or a stub, and never reuse a stub path; a move needs an ADR plus appended map entries (ADR-0460). Run `bash scripts/check-relocations.sh` and its `--head` mode after touching either.
 - Product dispatch on a manifest ticket is guarded: `bash docs/build/tools/check-supplement-guard.sh` must return `PASS` with a `DISPATCH — <id>` route for the ticket, before and after its dispatch boundaries ([docs/build/tools/README.md](docs/build/tools/README.md)). A `HOLD` route is RETURN PASS — a pending gate, not a missing implementation.
 

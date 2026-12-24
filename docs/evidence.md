@@ -282,30 +282,42 @@ behind it, its limits, and the access or exit route.
   and the phase-4 page (`/phase-4/`) with its first pass, the
   held-out confirmation (second pass) and its completion window, and
   the always-present pages (home, method, spend, limits, changelog,
-  data, about). The External reference page and panels and the spend
-  rollup render their designed absent state, "not yet published —
-  publication gate pending", until their units are published.
+  data, about), and the External reference page and the spend rollup,
+  each published as its own unit; the External reference page also shows
+  the network-access diagnostic (GAP-DX1). A unit without a publication
+  record renders its designed absent state, "not yet published —
+  publication gate pending".
 - **Evidence:** the committed
   [`hh-site-publication/1` records](results/publication/) — phase-1
   pinned by
   [phase-1-2026-11-09.json](results/publication/phase-1-2026-11-09.json)
   (`inputs_digest` `sha256:15f819883d372ebe…`,
-  [GATE-G22](build/readouts/GATE-G22.md)); phases 2–3 by the heads
-  [phase-2-2026-11-20-flip.json](results/publication/phase-2-2026-11-20-flip.json)
+  [GATE-G22](build/readouts/GATE-G22.md)); phases 2–4 by the heads
+  [phase-2-2026-12-07.json](results/publication/phase-2-2026-12-07.json),
+  [phase-3-2026-12-07.json](results/publication/phase-3-2026-12-07.json)
   and
-  [phase-3-2026-11-20-flip.json](results/publication/phase-3-2026-11-20-flip.json)
-  ([GATE-G31](build/readouts/GATE-G31.md) `PASSED — publish`); phase 4
-  by the head
+  [phase-4-2026-12-07.json](results/publication/phase-4-2026-12-07.json)
+  ([GATE-G43](build/readouts/GATE-G43.md)), which supersede the
+  GATE-G31 flip records and, for phase 4, the completion-window record
   [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json)
-  ([GATE-G39](build/readouts/GATE-G39.md): the completion window),
-  which supersedes the second-pass record
+  ([GATE-G39](build/readouts/GATE-G39.md)) and the second-pass record
   [phase-4-2026-11-26.json](results/publication/phase-4-2026-11-26.json)
-  ([GATE-G38](build/readouts/GATE-G38.md)) and, before it, the
-  first-pass records. The 2026-11-28 record carries
-  `dataset.visibility: public` at pinned revision `65d470e5…`,
-  re-pinned from `a11591e9…` when the sanitized phase-4 archive was
-  uploaded; `check-site.sh` (every profile and `--head`) verifies the
-  rendered claims and provenance.
+  ([GATE-G38](build/readouts/GATE-G38.md)); the external and spend
+  units by the heads
+  [external-2026-12-22.json](results/publication/external-2026-12-22.json)
+  and [spend-2026-12-22.json](results/publication/spend-2026-12-22.json)
+  ([GATE-G47](build/readouts/GATE-G47.md)), which supersede the first
+  records of 2026-12-07 ([GATE-G43](build/readouts/GATE-G43.md)). The
+  phase-2 to phase-4 records carry `dataset.visibility: public` at
+  pinned revision `8803d5ef…` (earlier pins `a11591e9…`, `9a3feaaa…`
+  and `65d470e5…`), and the external and spend records at
+  `e76a2a77…`, the dataset revision after the GAP-DX1 egress logs were
+  uploaded; the phase-1 record predates the public dataset
+  (`dataset.visibility: private`). `check-site.sh` (every profile and
+  `--head`) verifies the rendered claims and provenance, and the
+  [deploy check of 2026-12-23](build/reports/site/2026-12-23-deploy-verify-c1f6aa8d.json)
+  found each file of a local build of `main` at `c1f6aa8d` served
+  unchanged.
 - **Limits:** internal record; not outside-verified — public
   visibility upgrades nothing (no capability or evidence label is
   earned by the deploy, and the public dataset earns none either).
@@ -315,7 +327,7 @@ behind it, its limits, and the access or exit route.
   a unit without a publication record stays publication-gate
   pending; the dataset
   `SteveVitali/harnessharness-archive` is public at the pinned
-  revision (sanitized derivatives only — the public file list
+  revisions (sanitized derivatives only — the public file list
   carries no `raw_receipts` or `store_segment` role); transcripts link to it under
   GATE-G31's "(b) links only" option, no in-site viewer.
 
@@ -362,11 +374,16 @@ behind it, its limits, and the access or exit route.
   record [phase-4-2026-11-26.json](results/publication/phase-4-2026-11-26.json)
   ([GATE-G38](build/readouts/GATE-G38.md)) adds the
   [confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json),
-  and the head record
+  the record
   [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json)
   ([GATE-G39](build/readouts/GATE-G39.md)) adds the
   [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json)
-  beside the unchanged 2026-11-26 packet. The page renders the frozen
+  beside the unchanged 2026-11-26 packet, and the head record
+  [phase-4-2026-12-07.json](results/publication/phase-4-2026-12-07.json)
+  ([GATE-G43](build/readouts/GATE-G43.md)) keeps both packets and adds
+  the phase-4 records behind them (levels, pre-registration,
+  exploration, selection, activation refold, completion authorization
+  and completion window). The page renders the frozen
   packets' members verbatim with per-member provenance.
 - **Limits:** internal record; not outside-verified — every
   first-pass arm and the first-pass packet outcome are withheld; the

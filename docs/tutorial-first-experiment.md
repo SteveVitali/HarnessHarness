@@ -6,8 +6,8 @@ spend. You will run a small two-task lesson, read the files that define
 it, read the analysis it produces and watch it refuse an edited input. It
 takes a few minutes, most of them spent on the first build.
 
-Last executed: 2026-12-03 (running the lesson, reading the analysis and
-watching it refuse), on the change that adds this page (Rust 1.94, macOS).
+Last executed: 2026-12-23, at commit `35c64a3d` (running the lesson,
+reading the analysis and watching it refuse; Rust 1.94, macOS).
 
 ## What you will do
 
