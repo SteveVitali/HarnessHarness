@@ -3309,13 +3309,16 @@ RC14_NOTE = "docs/build/reports/2026-12-02-launch-record-corrections.md"
 
 def _p4c_figures(p, pkts, commit):
     """R8.14 (REQ-LB-228/229/230/227; note 48 F10–F12): the completion
-    block's bands — chart (d) in minimal mode, chart (e)'s paired
-    readout, and chart (c)'s refusal (the packet computes no
-    pass^k/pass@k)."""
+    block's bands — chart (d), chart (e)'s paired readout, and chart
+    (c)'s refusal (the packet computes no pass^k/pass@k). R9.3: chart (d)
+    draws full mode from the pinned exploration record when phase4.json
+    carries it, minimal mode otherwise."""
     rc = _receipt(pkts["p4c-confirm-completion"], commit)
     return "".join([
         "<h2>Exploration and confirmation</h2>",
-        phasefigs.fig_shrinkage(p, rc),
+        phasefigs.fig_shrinkage(p, rc, exploration=(
+            p.get("exploration") if "levels" in (p.get("exploration") or {})
+            else None)),
         "<h2>Success and cost</h2>", phasefigs.fig_cost_p4c(p, rc),
         "<h2>Reliability</h2>", phasefigs.refusal(
             "pass^k and pass@k are not computed by the packet")])

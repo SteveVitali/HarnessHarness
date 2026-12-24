@@ -136,10 +136,9 @@ def rates_p2_keys(spec, x=None, base=("needle", "int-open", "int")):
     RI-12) and its interval."""
     names = [n for n in base if n != "int" or any(
         r["kind"] == "int" for r in spec["rows"])]
-    if any(r.get("external") for r in spec["rows"]):
-        names += [("ext-pt", Markup(_txt(x["reference"]["label"]))),
-                  "ext-int"]
-    return names
+    ext = [("ext-pt", Markup(_txt(x["reference"]["label"]))), "ext-int"] \
+        if any(r.get("external") for r in spec["rows"]) else []
+    return [*names, *ext]
 
 
 def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2", x=None):
@@ -408,15 +407,19 @@ def shrinkage(p4, exploration=None):
     sel = est["member"]["text"]
     rows = []
     if exploration:
-        for i, lv in enumerate(sorted(exploration["levels"], key=lambda x: (
-                len(x["level_id"]), x["level_id"]))):
+        # the selected level: the record's own, else the completion
+        # packet's exploratory member (the pinned site record, R9.3)
+        # (a level id is the record's cited text, or a fixture's string)
+        chosen = exploration.get("selected") or sel
+        lid = [(x["level_id"] if isinstance(x["level_id"], str) else
+                _text(x["level_id"]), x) for x in exploration["levels"]]
+        for i, (k, lv) in enumerate(sorted(lid, key=lambda x: (
+                len(x[0]), x[0]))):
             rows.append(dict(
-                mono=lv["level_id"], name="%s exploration%s" % (
-                    lv["level_id"], ", selected" if lv["level_id"] ==
-                    exploration["selected"] else ""),
+                mono=k, name="%s exploration%s" % (
+                    k, ", selected" if k == chosen else ""),
                 fmt="pts", point=lv["delta"], low=lv["low"],
-                high=lv["high"], kind="int-open",
-                selected=lv["level_id"] == exploration["selected"],
+                high=lv["high"], kind="int-open", selected=k == chosen,
                 group="" if i else "Exploration — selected from the same "
                 "data"))
         x_from = next(r["point"] for r in rows if r.get("selected"))
@@ -462,8 +465,10 @@ def fig_shrinkage(p4, receipt, prefix="", exploration=None):
         "symmetric scale; exploration estimates were selected from the "
         "same data",
         shrinkage(p4, exploration),
-        (("exploration", "the estimate that selected the level; "
-                "exploratory"),
+        (("exploration", "every level's estimate with its descriptive "
+          "task-bootstrap interval, in id order, the selected level boxed; "
+          "exploratory" if full else "the estimate that selected the level; "
+          "exploratory"),
                ("held-out confirmation", "the pre-registered test on new "
                 "tasks, with its credible interval"),
                ("history", "the executed fold's all-planned bound, not an "

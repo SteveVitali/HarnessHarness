@@ -494,6 +494,15 @@ def context_table(x):
                 for c in x["context"]))
 
 
+def gap_labels(x):
+    """R9.3 (REQ-LA-215; DF-CAP8.1-2): the gap record's labels list,
+    each the record's own cited words in record order — the operator-
+    archive disclosure (P2 egress and timeout evidence is operator-
+    archive-verified; the W4/W4x archive is private) among them."""
+    return '<ul class="gap-labels">%s</ul>' % "".join(
+        "<li>%s</li>" % _span(lb) for lb in x["gap"]["labels"])
+
+
 def external_body(sd, pkts, commit, prefix):
     """The live ``/external/`` body (REQ-LH-021 page; F15 table post-LP1)."""
     sp = _sp()
@@ -525,6 +534,7 @@ def external_body(sd, pkts, commit, prefix):
         "<h2>How the two setups differ</h2>", method_matrix(x),
         "<h2>Why our absolute numbers are lower</h2>",
         '<p class="prose">%s · %s</p>' % (_span(x["gap"]["label"]), nat),
+        gap_labels(x),
         fig_gap(x, rg, prefix), cause_table(x),
         "<h3>Recorded absences</h3><ul>%s</ul>" % "".join(
             "<li>%s — %s</li>" % (_tok(a["id"]), _span(a["facts"]))

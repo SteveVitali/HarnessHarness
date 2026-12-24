@@ -78,9 +78,14 @@ def _label_prefixes():
 def _verified_away(html_):
     """True when a page says 'verified' outside a label and away from
     bound 1's 'descriptive, no margin registered'; the verbatim bounds
-    block itself is exempt (record text, not a verdict display)."""
+    block itself is exempt (record text, not a verdict display). R9.3: so
+    is a cited span of a record's own words (a ``data-src`` span with no
+    markup inside, e.g. the gap record's "operator-archive-verified"
+    disclosure on /external/, REQ-LA-215) — record text, not a verdict."""
     no_bounds = re.sub(
         r'<ol class="dont-claim bounds">.*?</ol>', "", html_, flags=re.S)
+    no_bounds = re.sub(r'<span data-src="[^"]*"[^>]*>[^<]*</span>', "",
+                       no_bounds)
     stripped_nb = strip_tags(no_bounds)
     labels = _label_prefixes()
     for mm in re.finditer(r"\bverified\b", stripped_nb):
@@ -136,6 +141,12 @@ def leg_pages(tmp):
     # 'verified' still fails wherever the descriptive label is absent
     if not _verified_away("<p>a verified result</p>"):
         fail("verified-adjacency", "a bare 'verified' was admitted")
+    if not _verified_away("<p>evidence is operator-archive-verified</p>") \
+            or _verified_away('<p><span data-src="r.json#/labels/4" '
+                              'data-sha="0">evidence is operator-archive-'
+                              'verified</span></p>'):
+        fail("verified-adjacency", "the cited-record exemption is not "
+             "exactly a cited span")
         return
     if _verified_away("<p>fixture-verified, staging-verified</p>"):
         fail("verified-adjacency", "an evidence-class name was refused")
