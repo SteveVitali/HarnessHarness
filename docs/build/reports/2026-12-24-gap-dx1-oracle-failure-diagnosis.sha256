@@ -1,0 +1,2 @@
+1c943b53a4ca75b2586729925d6f37a68acb03a2a8e5b56e24f2e537406a2659  docs/build/reports/2026-12-24-gap-dx1-oracle-failure-diagnosis.json
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-24-gap-dx1-oracle-failure-diagnosis.sha256 (run from the repo root; the index is canonical JSON: sorted keys, compact separators, UTF-8)
