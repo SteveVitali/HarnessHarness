@@ -1,0 +1,421 @@
+{
+  "schema": "hh-round9-coverage/1",
+  "round": 9,
+  "written": "2026-12-24",
+  "status": "registration seed; Phase-4 review pending; frozen by sha256 at GATE-G50",
+  "basis": {
+    "docs/build/reports/round8/ROUTING_REGISTER.md": "c3d5493b41c35e37ae22679b3e6882ee94228ac2ce33349ceba8d363cbb03a8e",
+    "docs/build/readouts/GATE-G48.md": "cb8ff17a3ac9c87c66d5af0c871906e24a2ee8ebe0a013981c181f081dca801c",
+    "docs/build/reports/round8/CAPSTONE_GAP_ANALYSIS.md": "99100434ff757500fc61ccabb737d895f360a382baea00ddb85902242cefef9b",
+    "docs/build/reports/round8/CAPSTONE_CLOSURE.md": "a1c021bf2a54515cd4bb0c898b8b2b9723685260a5ff20cfc1a29c35be7be62b",
+    "docs/build/runs/DOC8.1.md": "7eebe9e40c63fd97817d2274a06a0e4cf15aae840f75803090627c7a88a20244"
+  },
+  "rules": [
+    "C1 every open DEFERRALS row at registration maps to exactly one Round-9 row (its exit runs there, or is decided at a named gate and run by the follow-up row)",
+    "C2 every REQ-L id not satisfied after the GATE-G48 rulings maps to exactly one Round-9 row, or to deferred_beyond_round9 with a reason",
+    "C3 a routed id is routed, never satisfied; this register earns no verdict (CAP9.1 does)",
+    "C4 the Round-8 register 2026-11-30_round8-coverage.{md,json} stays the owner of record for the Round-8 owners; this register maps Round-9 work only (the Round-7 supplemental-ownership precedent)",
+    "C5 Track 2 owns no Round-8 unsatisfied id; ids appended by R9.9's amendment are owned at that insert"
+  ],
+  "ids": [
+    {
+      "id": "REQ-LA-009",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.10",
+      "live_home": "DF-R8.10-1",
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "round9_file": "docs/tickets/411_R9.7__record-follow-ups.md",
+      "role": "exit as ruled at GATE-G52 item 2"
+    },
+    {
+      "id": "REQ-LA-014",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.10",
+      "live_home": "DF-R8.10-2",
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "round9_file": "docs/tickets/411_R9.7__record-follow-ups.md",
+      "role": "exit as ruled at GATE-G52 item 3"
+    },
+    {
+      "id": "REQ-LA-206",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.16",
+      "live_home": "DF-R8.16-1",
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "round9_file": "docs/tickets/411_R9.7__record-follow-ups.md",
+      "role": "exit as ruled at GATE-G52 item 1"
+    },
+    {
+      "id": "REQ-LA-215",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.16",
+      "live_home": "DF-CAP8.1-2",
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "round9_file": "docs/tickets/405_R9.3__site-renders.md",
+      "role": "fix + site test"
+    },
+    {
+      "id": "REQ-LB-207",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.15",
+      "live_home": "DF-R8.15-2",
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "round9_file": "docs/tickets/405_R9.3__site-renders.md",
+      "role": "fix + site test"
+    },
+    {
+      "id": "REQ-LB-223",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.14",
+      "live_home": "DF-CAP8.1-2",
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "round9_file": "docs/tickets/405_R9.3__site-renders.md",
+      "role": "fix + site test"
+    },
+    {
+      "id": "REQ-LB-224",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.14",
+      "live_home": "DF-CAP8.1-2",
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "round9_file": "docs/tickets/405_R9.3__site-renders.md",
+      "role": "fix + site test"
+    },
+    {
+      "id": "REQ-LB-228",
+      "verdict_after_gate_g48": "AT-RISK-INTEGRATION",
+      "round8_owner": "R8.14",
+      "live_home": "DF-CAP8.1-2",
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "round9_file": "docs/tickets/405_R9.3__site-renders.md",
+      "role": "fix + site test"
+    },
+    {
+      "id": "REQ-LC-003",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.24",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "round9_file": "docs/tickets/406_R9.4__reader-readme.md",
+      "role": "byte-identity leg (alias of REQ-LC-205)"
+    },
+    {
+      "id": "REQ-LC-205",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.24",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "round9_file": "docs/tickets/406_R9.4__reader-readme.md",
+      "role": "byte-identity leg (ADR-0508 reference bytes)"
+    },
+    {
+      "id": "REQ-LC-019",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.19",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "CAP9.1",
+      "round9_seq": "423",
+      "round9_file": "docs/tickets/423_CAP9.1__gap-analysis.md",
+      "role": "verdict only: DOC8.1 landed the line at f9e2d4a2"
+    },
+    {
+      "id": "REQ-LC-229",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.24",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "CAP9.1",
+      "round9_seq": "423",
+      "round9_file": "docs/tickets/423_CAP9.1__gap-analysis.md",
+      "role": "verdict only: DOC8.1 landed the line at f9e2d4a2"
+    },
+    {
+      "id": "REQ-LC-231",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.19",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "CAP9.1",
+      "round9_seq": "423",
+      "round9_file": "docs/tickets/423_CAP9.1__gap-analysis.md",
+      "role": "verdict only: DOC8.1 landed the line at f9e2d4a2"
+    },
+    {
+      "id": "REQ-LC-256",
+      "verdict_after_gate_g48": "PARTIAL",
+      "round8_owner": "R8.19",
+      "live_home": "DF-CAP8.1-3",
+      "round9_row": "CAP9.1",
+      "round9_seq": "423",
+      "round9_file": "docs/tickets/423_CAP9.1__gap-analysis.md",
+      "role": "verdict only: DOC8.1 landed the line at f9e2d4a2"
+    }
+  ],
+  "deferred_beyond_round9": [
+    {
+      "id": "REQ-LE-140",
+      "verdict_after_gate_g48": "WAIVED(ADR-0499)",
+      "round8_owner": "R8.33",
+      "reason": "waived with the launch freeze (operator, GATE DECISIONS 2026-12-16T03:10:57Z); revisit trigger a public-surface change merged before the posts, or a new freeze — Round 9's public-surface merges fire it and the manifest's hold rule answers it; Round 9 schedules no freeze and no post"
+    },
+    {
+      "id": "REQ-LH-017",
+      "verdict_after_gate_g48": "WAIVED(ADR-0499)",
+      "round8_owner": "R8.33",
+      "reason": "waived with the launch freeze (operator, GATE DECISIONS 2026-12-16T03:10:57Z); revisit trigger a public-surface change merged before the posts, or a new freeze — Round 9's public-surface merges fire it and the manifest's hold rule answers it; Round 9 schedules no freeze and no post"
+    },
+    {
+      "id": "REQ-LC-230",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.28",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-107",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.29",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-136",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.32",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-137",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "HUMAN-H25",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-142",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "HUMAN-H25",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-143",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.29",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-144",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "HUMAN-H25",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-146",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.33",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LE-147",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.33",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    },
+    {
+      "id": "REQ-LH-031",
+      "verdict_after_gate_g48": "WAIVED(ADR-0504)",
+      "round8_owner": "R8.33",
+      "reason": "posting legs waived after the HUMAN-H25 decline (GATE-G48 item 1); revisit trigger any later operator decision to post; Round 9 schedules no post"
+    }
+  ],
+  "df_rows": [
+    {
+      "id": "DF-R8.10-1",
+      "status": "OPEN",
+      "ids": [
+        "REQ-LA-009"
+      ],
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "note": "GATE-G52 item 2 decides: an experiment, a rewording, or stay PARTIAL"
+    },
+    {
+      "id": "DF-R8.10-2",
+      "status": "OPEN",
+      "ids": [
+        "REQ-LA-014"
+      ],
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "note": "GATE-G52 item 3 decides: a record change through the Round-9 batch, or stay PARTIAL"
+    },
+    {
+      "id": "DF-R8.16-1",
+      "status": "OPEN",
+      "ids": [
+        "REQ-LA-206"
+      ],
+      "round9_row": "R9.7",
+      "round9_seq": "411",
+      "note": "GATE-G52 item 1 decides: authorize the pin of the 220 P4-C r5c stores, or stay PARTIAL"
+    },
+    {
+      "id": "DF-CAP8.1-2",
+      "status": "OPEN",
+      "ids": [
+        "REQ-LA-215",
+        "REQ-LB-223",
+        "REQ-LB-224",
+        "REQ-LB-228"
+      ],
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "note": "site fix"
+    },
+    {
+      "id": "DF-R8.15-2",
+      "status": "OPEN",
+      "ids": [
+        "REQ-LB-207"
+      ],
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "note": "site fix (shares chart (a)'s spec with DF-CAP8.1-2)"
+    },
+    {
+      "id": "DF-R8.21c-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "note": "mutation-harness target check (CAP8.1's proposed fix)"
+    },
+    {
+      "id": "DF-R8.29-2",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "note": "review-tool internal-profile overlay"
+    },
+    {
+      "id": "DF-CAP8.1-3",
+      "status": "PARTIAL",
+      "ids": [
+        "REQ-LC-003",
+        "REQ-LC-205"
+      ],
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "note": "the byte-identity part (its DOC8.1 part landed); flips DONE at R9.4"
+    },
+    {
+      "id": "DF-R8.32-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "note": "hero caption"
+    },
+    {
+      "id": "DF-CAP8.1-6",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.5",
+      "round9_seq": "407",
+      "note": "CC1 residuals (shares the Status parser with DF-R8.26-1)"
+    },
+    {
+      "id": "DF-R8.26-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.5",
+      "round9_seq": "407",
+      "note": "changelog-candidates WITHHELD rule"
+    },
+    {
+      "id": "DF-R8.24a-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.5",
+      "round9_seq": "407",
+      "note": "temp-file cleanup in three scripts"
+    },
+    {
+      "id": "DF-R8.34-2",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.3",
+      "round9_seq": "405",
+      "note": "SIGPIPE-safe match; R9.3 is the first Round-9 ticket that touches scripts/ci/ (the row's earlier trigger)"
+    },
+    {
+      "id": "DF-R8.21a-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.6",
+      "round9_seq": "408",
+      "note": "nine test readers to the shared codec"
+    },
+    {
+      "id": "DF-R8.29-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.6",
+      "round9_seq": "408",
+      "note": "root cause, then a fix or a recorded follow-up"
+    },
+    {
+      "id": "DF-R8.30-1",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.6",
+      "round9_seq": "408",
+      "note": "root cause, then a fix or a recorded follow-up"
+    },
+    {
+      "id": "DF-CAP8.2-2",
+      "status": "OPEN",
+      "ids": [],
+      "round9_row": "R9.8",
+      "round9_seq": "412",
+      "note": "GATE-G52 item 4 decides: keep off, verify and run GH-7, or WONTFIX"
+    }
+  ],
+  "doc_gaps": [
+    {
+      "id": "DOC8.1-gap-1",
+      "gap": "docs/reproduce-results.md still links the 2026-11-30 spend summary",
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "source": "docs/build/runs/DOC8.1.md § For the operator"
+    },
+    {
+      "id": "DOC8.1-gap-2",
+      "gap": "docs/results/README.md's phase-records table has no GAP-DX1 results row",
+      "round9_row": "R9.4",
+      "round9_seq": "406",
+      "source": "docs/build/runs/DOC8.1.md § For the operator"
+    }
+  ],
+  "counts": {
+    "ids_not_satisfied_after_gate_g48": 26,
+    "ids_mapped": 14,
+    "ids_deferred_beyond_round9": 12,
+    "ids_by_row": {
+      "R9.7": 3,
+      "R9.3": 5,
+      "R9.4": 2,
+      "CAP9.1": 4
+    },
+    "df_rows_open": 17,
+    "df_rows_mapped": 17,
+    "df_rows_deferred": 0,
+    "doc_gaps": 2
+  }
+}

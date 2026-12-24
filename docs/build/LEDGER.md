@@ -16,7 +16,7 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: DONE
+nextTicket: GATE-G50
 lastCompleted:   DOC8.1
 blockedOn:       (none)
 pauseRequested:  false
@@ -24,7 +24,7 @@ returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   spec/CANONICAL_SPEC.md
 memoryRoot:      docs/build
-dispatchTarget:  subagent
+dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · window=1M · confirmed
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r8
 pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
@@ -32,9 +32,9 @@ chainTip:        claude/harnessharness-r9-plan
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
-round:           8
+round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-24T04:04:19Z
+updatedAt:       2026-12-24T04:43:32Z
 ```
 
 ## OPEN FINDINGS
@@ -2243,3 +2243,7 @@ updatedAt:       2026-12-24T04:04:19Z
 - 2026-12-23T21:23:07Z · **GATE-G48 PASSED** (operator 2026-12-23T21:09:37Z, "Accept Round 8 (Recommended)"; item answers received 2026-12-23T21:08:48Z, 21:09:06Z and 21:09:37Z): Round 8 accepted. ADRs 0504–0509 written (posting legs waived; cold-reader waiver; no image on X post 1; two gitleaks entries; REQ-LC-205 amended; REQ-LH-028 met differently); ADR-0496, ADR-0491 and ADR-0471 decision 7 Accepted by dated notes; ADR-0502 addendum names REQ-LH-014. Sums after the rulings: engineering closed 496/522, requirement satisfied 496/522 (26 not satisfied, each routed). DEFERRALS: DF-CAP8.1-1, -4, -7 and DF-CAP8.2-1 DONE; DF-CAP8.1-3 PARTIAL; 16 OPEN routed (DOC8.1, the Round-9 insert, GH-7 as recorded). Round-9 route: direct decompose-spec mode=extend, not started. lastCompleted GATE-G48 · nextTicket DOC8.1 · chainTip unchanged.
 - 2026-12-23T22:17:14Z — DOC8.1 done — claude/harnessharness-doc8.1 · PR #518 (stacked on #517) · base 35c64a3d · content f9e2d4a2 · post-launch docs refresh (401, Round 8's last row): docs/status.md Current state as of 2026-12-23 (LP2 records of 2026-12-22 with dataset e76a2a77, GAP-DX1 frozen inconclusive{unresolved_cell} establishing no cause, Round 8 accepted at GATE-G48, no launch under HUMAN-H25 and ADR-0504; release row cites live read LR-3, results-site row the VD-2 deploy check of 2026-12-23); docs/results/README.md narrative (gap analysis v2, the GAP-DX1 result, both dataset pins); the three reader-doc lines GATE-G48 item 9 routed here (FAQ lower-numbers answer 227 → 149 words, the evidence [results-site] and [config-sweep] cards on current heads and pins, the tutorial's last-executed line at 35c64a3d after steps 1, 4 and 5 were executed); agent-docs refresh of AGENTS.md (toolchain and ci.yml counts, GAP-DX1 home, external/spend producers, Round-9 entry points) and docs/AGENTS.md (counts, the claims-trace check); claims trace 256 numerals, 0 findings (record 2026-12-23-claims-trace-f9e2d4a2.json); doc checkers green in both modes; public site byte-identical after commit-id normalization at c1f6aa8d and f9e2d4a2; independent review accept with fixes, applied and re-confirmed; DF-CAP8.1-3 dated PARTIAL progress (DOC8.1 part landed; byte-identity part routed to the Round-9 insert); no row opened or closed; no ADR; size 100+/75− docs. Round 8 is fully landed; nextTicket → DONE (the DOC7.1 / R7.9 terminal-row precedent); the Round-9 route (GATE-G48 item 12, direct decompose-spec mode=extend) is not started. harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-24T04:04:19Z · **Round 9 planning started** (operator): cleanup + GAP-DX1 re-run, two tracks; worker Opus 5.5 1M high (planning at xhigh). chainTip → claude/harnessharness-r9-plan.
+
+## PHASE LOG — Round 9
+
+- 2026-12-24T04:43:32Z — ROUND9 round — branch claude/harnessharness-r9-plan · PR (none; planning only, the coordinator opens the registration PR) · base main 90a6e5f8 (+ the operator's planning-start commit d71075ab) · Round 9 registered by `decompose-spec mode=extend` (Phases 0–3 and 5; Phase 4 pending, a separate fresh-context reviewer) on the operator's two-track scope (GATE DECISIONS 2026-12-24T04:04:19Z, both rows): 25 rows 402–426 = 9 implement-spec contracts (R9.1–R9.6, CAP9.1, CAP9.2, DOC9.1) + 7 skeletons (R9.7–R9.13) + six gates GATE-G50…G55 + three HUMAN rows HUMAN-H35…H37; tail=minimal; coverage `docs/build/planning/2026-12-24_round9-coverage.{md,json}`: 17 DF rows and 14 of 26 not-satisfied ids owned once, 12 WAIVED ids deferred with reasons, 2 doc gaps; the 17 DF rows carry dated routing notes; dispatch `subagent · worker=claude-code/claude-opus-5-5[1m]/high · window=1M · confirmed` (xhigh for the planning, review and design rows); guard 1.3.0 routes Round 9 (`--no-checker`: verdict PASS, `route: HOLD — gate GATE-G50 pending — RETURN PASS`; stock checker: `verdict PASS`, the same route, 0 stock violations, every stock warning classified by a dated baseline amendment) but its round-keyed legs are inert under `round: 9`, so R9.1 generalizes them and GATE-G50 authorizes R9.1 only; no gate decision written; no spend; the plan is revisable at run time · nextTicket GATE-G50 · chainTip unchanged.
