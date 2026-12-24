@@ -58,7 +58,7 @@ seed() {  # $1 = dir; optional $2 = fp-fixture for fixture-only mutations,
   cp "$ROOT/docs/tickets/00_MANIFEST.md" "$d/docs/tickets/"
   # R8.14: /phase-4/ links the dated corrections notes (RC-14)
   cp "$ROOT"/docs/build/reports/*-launch-record-corrections.md "$d/docs/build/reports/"
-  python3 - "$ROOT" "$d" "${2:-real}" <<'PY'
+  python3 - "$ROOT" "$d" "${2:-real}" <<'PY' || miss "$d" "seed ${2:-real}'s config or source edit"
 import json, shutil, sys
 from pathlib import Path
 root, d = Path(sys.argv[1]), Path(sys.argv[2])
@@ -997,7 +997,7 @@ expect fail "record naming wrong gate rejected" --profile public "$D"
 # the generator passes; each mutation breaks one kit rule → its named leg.
 kit_seed() {  # $1 = name → seed dir with a kit figure on /phase-2/
   local d; d=$(seed "$1")
-  python3 - "$d/scripts/site/hhsite/sitepages.py" <<'PY'
+  python3 - "$d/scripts/site/hhsite/sitepages.py" <<'PY' || miss "$d/scripts/site/hhsite/sitepages.py" "kit_seed's /phase-2/ page-map call"
 import sys
 p = sys.argv[1]; t = open(p).read()
 old = '            phase2_page(bodies, pkts, commit, ulive["external"]),\n'
@@ -1046,7 +1046,7 @@ expect_leg "logos" "(r813-g) series token in a chart" "$K"
 # all-planned bound, or diff_interval under a difference label.
 delta_seed() {  # $1 = name, $2 = injected html → seed dir
   local d; d=$(seed "$1")
-  python3 - "$d/scripts/site/hhsite/sitepages.py" "$2" <<'PY'
+  python3 - "$d/scripts/site/hhsite/sitepages.py" "$2" <<'PY' || miss "$d/scripts/site/hhsite/sitepages.py" "delta_seed's /phase-2/ page-map call"
 import sys
 p, inj = sys.argv[1], sys.argv[2]
 t = open(p).read()
@@ -1097,7 +1097,7 @@ grep -qx "fails=3" <<<"$ST" && ! grep -q "nonexistent" <<<"$ST" \
 # (r93-e/f) R9.3 (REQ-LB-207/223, RI-12): chart (a)'s HF sub-rows on
 # /phase-2/ and home card 1's mini carry A2's fixed label; a legend
 # without it fails the labels leg
-K=$(r815 r93-e hhsite/phasefigs.py 'names += [("ext-pt", Markup(_txt(x["reference"]["label"]))),' 'names += [("ext-pt", "external point"),')
+K=$(r815 r93-e hhsite/phasefigs.py 'ext = [("ext-pt", Markup(_txt(x["reference"]["label"]))), "ext-int"]' 'ext = [("ext-pt", "external point"), "ext-int"]')
 expect_leg "labels" "(r93-e) chart (a)'s HF sub-rows without A2's label" "$K"
 K=$(r815 r93-f hhsite/sitepages.py 'phasefigs.rates_p2_keys(spec, x, ("needle", "int-open")),' '["needle", "int-open", "ext-pt", "ext-int"],')
 expect_leg "labels" "(r93-f) home card 1's HF markers without A2's label" "$K"
@@ -1451,11 +1451,11 @@ D=$(seed r831b-f)
 S=$(plain_site "$D" r831b-f)
 pmut "$D/scripts/site/config/copy.json" "$CAV" "the test separated none"
 pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
-missed "(r831b-f) copy table and home without the caveat" || true
-out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
+missed "(r831b-f) copy table and home without the caveat" \
+|| { out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
   || { grep "FAIL \[sentences\]" <<<"$out" | grep -q "lacks the caveat" \
        && say "ok  (r831b-f) copy table and home agree without the caveat → sentences (caveat)" \
-       || bad "(r831b-f) leg sentences did not name the caveat: $(grep FAIL <<<"$out" | head -3)"; }
+       || bad "(r831b-f) leg sentences did not name the caveat: $(grep FAIL <<<"$out" | head -3)"; }; }
 
 # (r831c) R8.31c (ADR-0492): the chart audit's text-extent check under
 # a11y-static — the built public /spend/ passes, and the below-floor note

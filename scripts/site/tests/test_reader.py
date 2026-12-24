@@ -422,6 +422,13 @@ def leg_fixes(t):
         "live")
     expect("fixes", "m-ext-" not in sitepages._mini(card, bodies, live),
            "card 1 draws no HF marker while the external unit is not live")
+    spec_fig = re.search(r'<figure class="fig ck-fig" id="%s">.*?</figure>'
+                         % reader.SPECIMEN_FIG, t["how-to-read/index.html"],
+                         re.S)
+    expect("fixes", spec_fig is not None and "not pinned" not in
+           spec_fig.group(0) and 'data-absent="external"' not in
+           spec_fig.group(0) and "m-ext-" not in spec_fig.group(0),
+           "the HH-only specimen states no false external absence (R9.3)")
     h = t["how-to-read/index.html"]
     absent = json.loads((SITE / "config/sentences.json").read_text())[
         "absent_phrases"]

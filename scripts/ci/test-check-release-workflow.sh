@@ -33,6 +33,11 @@ if names_leg trigger "$big" 2>"$TMP/sigpipe.err" && ! names_leg pins "$big" \
 else
   fail "the leg match over yes-sized output: $(cat "$TMP/sigpipe.err")"
 fi
+body="$(awk '/^mut\(\) \{/,/^}/' "$0")"  # mut()'s own lines, read below it
+case "$body" in
+  *'elif ! names_leg "$1" "$out"; then'*) say "ok  mut() matches the leg through names_leg (no pipe into grep)" ;;
+  *) fail "mut() no longer matches the leg through names_leg" ;;
+esac
 
 n=0
 mut() { # mut <leg> <label> <perl -0pe expr: first match only, multi-line> [steps|adr]

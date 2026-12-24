@@ -3457,7 +3457,7 @@ def specimen_html(sd, pkts, commit, live, head, stamp_html):
         return reader.specimen_section(prefix="../", absent="shape")
     return reader.specimen_section(
         phasefigs.fig_rates_p2(p, _receipt(pkts["p2-fp"], commit),
-                               fid=reader.SPECIMEN_FIG),
+                               fid=reader.SPECIMEN_FIG, ext_note=False),
         phasefigs.rates_p2(p), stamp_html, reader.kicker(2, head), "../")
 
 

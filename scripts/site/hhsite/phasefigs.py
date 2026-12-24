@@ -141,14 +141,17 @@ def rates_p2_keys(spec, x=None, base=("needle", "int-open", "int")):
     return [*names, *ext]
 
 
-def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2", x=None):
+def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2", x=None,
+                 ext_note=True):
     """Chart (a)'s figure; ``fid`` names it where a second page renders it
     (R8.21c: the /how-to-read/ specimen, ADR-0476); ``x`` as in
     ``rates_p2``. The absence line and the "not drawn" entry show only
-    while no HF sub-row is drawn (REQ-LB-224)."""
+    while no HF sub-row is drawn (REQ-LB-224); ``ext_note=False`` (the
+    HH-only specimen, R9.3) states neither, since the record is pinned."""
     spec = rates_p2(p, x)
     names = rates_p2_keys(spec, x)
     drawn = any(r.get("external") for r in spec["rows"])
+    quiet = not drawn and not ext_note
     return envelope.figure(
         fid, "Success rate by arm",
         "share of attempts that succeeded, per arm, on a fixed full-range "
@@ -161,12 +164,13 @@ def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2", x=None):
                      ("interval", "finite-manifest interval; no level is "
                       "recorded"),
                      ("order", "admission order, never rank"),
-                     ("external", "the external record's equal-task mean at "
-                      "high effort with its task-bootstrap interval; "
-                      "descriptive, no test between HH and HF" if drawn else
-                      "not drawn: the external record is not pinned")),
+                     *(() if quiet else (("external", "the external "
+                      "record's equal-task mean at high effort with its "
+                      "task-bootstrap interval; descriptive, no test "
+                      "between HH and HF" if drawn else "not drawn: the "
+                      "external record is not pinned"),))),
         receipt, names, ("arm", "success rate", "interval"), prefix,
-        after="" if drawn else '<p class="ck-absence" data-absent='
+        after="" if drawn or quiet else '<p class="ck-absence" data-absent='
         '"external">%s</p>' % ESC(EXT_ABSENT))
 
 
@@ -422,7 +426,10 @@ def shrinkage(p4, exploration=None):
                 high=lv["high"], kind="int-open", selected=k == chosen,
                 group="" if i else "Exploration — selected from the same "
                 "data"))
-        x_from = next(r["point"] for r in rows if r.get("selected"))
+        x_from = next((r["point"] for r in rows if r.get("selected")), None)
+        if x_from is None:
+            raise GuardError("chart (d): the selected level %r is not an "
+                             "exploration level" % chosen)
     else:
         rows.append(dict(mono=sel, name="%s exploration, selected" % sel,
                          fmt="pts", point=est["delta_ppm"], gov="none",
