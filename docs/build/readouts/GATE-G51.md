@@ -1,5 +1,5 @@
 # GATE-G51 — GAP-DX1 re-run design decisions (the design note) · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -56,3 +56,10 @@ Whether defect 1 changed any other published classification is **not established
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+Operator decisions, items 1–4 (verbatim, received 2026-12-24T18:27:21Z via Claude Code orchestrator session, structured-question dialog): "Accept the diagnosis as the basis (Recommended)" · "(d) No new window (Recommended)" · "(a) Fix both defects, task bytes identical (Recommended)" · "Dated amendment of the pre-registration (Recommended)"
+Operator decision, item 5 (verbatim, received 2026-12-24T18:27:58Z via Claude Code orchestrator session, structured-question dialog): "(b) Dated correction beside frozen records (Recommended)"
+Operator decision (verbatim, received 2026-12-24T18:27:58Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G51 as PASSED (Recommended)" — verbatim_sha256 c955b10ec33728dace4d663b19e4bd0a2677a35810632f0ce1d952a37a061306
+GATE DECISIONS row: 2026-12-24T18:27:58Z | GATE-G51
+Operator confirmation of agent-drafted text (verbatim, 2026-12-24T18:27:58Z): "I sign GATE-G51 as PASSED (Recommended)" — covers sha256:974eef916ab5
+Landing: decided early under the operator's ruling of 2026-12-24T17:03:42Z; the gate lands when the chain reaches row 409 (after R9.6), as its marker allows. What follows: the scoped `decompose-spec mode=extend` insert at xhigh with a fresh-context review (item 6), shaped by these answers — rows 412–417 `unused{dx1_rerun_declined}`; offline fix, exposure-check and correction rows in their place; GATE-G54 and R9.11 kept. No spend.
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
