@@ -1,5 +1,5 @@
 # GATE-G50 — Round-9 registration review; authorizes R9.1 only · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -111,3 +111,8 @@ Recommendation: accept items 2 to 4, choose (a) for item 5, and authorize R9.1 u
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+Operator decisions, items 2–6 (verbatim, received 2026-12-24T07:37:56Z via Claude Code orchestrator session, structured-question dialog): "Accept the split and coverage (Recommended)" · "Accept all 23 dispositions (Recommended)" · "(a) Diagnosis R9.1, then guard R9.2 (Recommended)" · "Authorize R9.1 only (Recommended)"
+Operator decision (verbatim, received 2026-12-24T07:43:11Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G50 as PASSED (Recommended)" — verbatim_sha256 a435355638673c79fd4792bfab5be28bab170d3adbb11a0cea48a596ac1d6240
+GATE DECISIONS row: 2026-12-24T07:43:11Z | GATE-G50
+Operator confirmation of agent-drafted text (verbatim, 2026-12-24T07:43:11Z): "I sign GATE-G50 as PASSED (Recommended)" — covers sha256:eb1cae9e21f9
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
