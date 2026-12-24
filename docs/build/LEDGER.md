@@ -26,15 +26,15 @@ canonicalSpec:   spec/CANONICAL_SPEC.md
 memoryRoot:      docs/build
 dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · window=1M · confirmed
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
-buildBranchBase: claude/harnessharness-r8
-pinnedBaseSha:   001490c14a6568972d16a663bb04c07a4255d30d
-chainTip:        claude/harnessharness-r9-plan
+buildBranchBase: claude/harnessharness-r9
+pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
+chainTip:        claude/harnessharness-r9-g50
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-24T06:35:03Z
+updatedAt:       2026-12-24T07:15:12Z
 ```
 
 ## OPEN FINDINGS
@@ -2250,3 +2250,5 @@ updatedAt:       2026-12-24T06:35:03Z
 
 - 2026-12-24T04:43:32Z — ROUND9 round — branch claude/harnessharness-r9-plan · PR (none; planning only, the coordinator opens the registration PR) · base main 90a6e5f8 (+ the operator's planning-start commit d71075ab) · Round 9 registered by `decompose-spec mode=extend` (Phases 0–3 and 5; Phase 4 pending, a separate fresh-context reviewer) on the operator's two-track scope (GATE DECISIONS 2026-12-24T04:04:19Z, both rows): 25 rows 402–426 = 9 implement-spec contracts (R9.1–R9.6, CAP9.1, CAP9.2, DOC9.1) + 7 skeletons (R9.7–R9.13) + six gates GATE-G50…G55 + three HUMAN rows HUMAN-H35…H37; tail=minimal; coverage `docs/build/planning/2026-12-24_round9-coverage.{md,json}`: 17 DF rows and 14 of 26 not-satisfied ids owned once, 12 WAIVED ids deferred with reasons, 2 doc gaps; the 17 DF rows carry dated routing notes; dispatch `subagent · worker=claude-code/claude-opus-5-5[1m]/high · window=1M · confirmed` (xhigh for the planning, review and design rows); guard 1.3.0 routes Round 9 (`--no-checker`: verdict PASS, `route: HOLD — gate GATE-G50 pending — RETURN PASS`; stock checker: `verdict PASS`, the same route, 0 stock violations, every stock warning classified by a dated baseline amendment) but its round-keyed legs are inert under `round: 9`, so R9.1 generalizes them and GATE-G50 authorizes R9.1 only; no gate decision written; no spend; the plan is revisable at run time · nextTicket GATE-G50 · chainTip unchanged.
 - 2026-12-24T06:18:40Z — ROUND9 Phase-4 fold-back — branch claude/harnessharness-r9-plan · PR (none; planning only) · review `docs/build/planning/2026-12-24_round9-review.md` committed verbatim at 482196e7 (fresh-context reviewer; verdict accept with fixes; 23 findings: 1 blocker, 8 major, 9 minor, 5 nit) · folded back at 61068c03: 20 fixed, 3 fixed-differently (F-01 canonical redactor, F-10 one-ticket bootstrap kept, F-13 amendment row removed), 0 tradeoffs; table in the planning record's `## Phase-4 review record` · resequenced before any row ran (renumbering allowed: no Round-9 PR, no gate presented): 25 rows 402–426 → 24 rows 402–425; old → new R9.1 (guard) → R9.2 (404), R9.2 (diagnosis) → R9.1 (403), R9.8 (GH-7) → R9.12 (421, after HUMAN-H37), R9.9 (amendment) removed (its work goes to the post-GATE-G51 insert), R9.10 → R9.8 (412), R9.11 → R9.9 (415), R9.12 → R9.10 (417), R9.13 → R9.11 (419); HUMAN-H35/H36/H37 → 413/416/420; GATE-G53/G54/G55 → 414/418/424; CAP9.1/CAP9.2/DOC9.1 → 422/423/425; this maps the R9.1/R9.8/R9.9 and 402–426 named in the 2026-12-24T04:43:32Z bullet above · GATE-G52 no longer depends on GATE-G51; coverage recomputed (17 DF rows, 14 of 26 ids owned once, 12 deferred) plus an append-only amendments record owned by R9.2; DEFERRALS: DF-CAP8.2-2 status-cell prepend only · guard 1.3.0 with the stock checker: verdict PASS, `route: HOLD — gate GATE-G50 pending — RETURN PASS`, active_round_rows 24, 0 stock violations, 75 stock warnings all classified; scratch `--no-checker` simulation with a synthetic GATE-G50 PASSED row: `route: DISPATCH — R9.1` · no gate decision written; every gate PENDING; no spend · nextTicket GATE-G50 · chainTip unchanged.
+
+- 2026-12-24T07:27:49Z · **GATE-G50 presented.** PR #519 merged as 41f26f91 (2026-12-24T07:14:02Z), per the operator's 06:34:48Z ruling; buildBranchBase → claude/harnessharness-r9 and pinnedBaseSha → 41f26f91; readout `docs/build/readouts/GATE-G50.md` drafted PENDING (agent-drafted block sha256:eb1cae9e21f9). Guard PASS, HOLD on GATE-G50; validator 0 violations; fixtures 111/0 and 23/0. chainTip → claude/harnessharness-r9-g50.
