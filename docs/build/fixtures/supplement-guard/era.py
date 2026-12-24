@@ -22,6 +22,14 @@ rewritten; nothing here is a build record.
      Round-8 rows after R8.1 removed (recorded after the boundary); a row the
      manifest records as **fleshed** after the boundary is its skeleton again
      (manifest kind, contract Kind, no Run line; R8.36a, 2026-12-22).
+  9  the R9.3 dispatch boundary (Round-9 `r9-*` cases; R9.2, 2026-12-24):
+     round 9, nextTicket R9.3, lastCompleted R9.2 — era 8's synthesis at
+     seq 404 (BUILD_INDEX rows after 404 trimmed, an R9.2 row synthesized if
+     absent, later rows' decisions and readouts removed, fleshed rows made
+     skeletons again). The frozen Round-9 base is never rewritten (its
+     sha256 is pinned): a restored skeleton's fleshing gate comes from the
+     frozen plan. The amendments record, if any, is removed (the boundary
+     predates every entry; cases that need one write it with amend.py).
 """
 import os
 import re
@@ -31,7 +39,12 @@ ERAS = {
     "6": {"round": "6", "nextTicket": "GATE-G32", "lastCompleted": "CAP6.3"},
     "7": {"round": "7", "nextTicket": "DONE", "lastCompleted": "R7.10"},
     "8": {"round": "8", "nextTicket": "R8.2", "lastCompleted": "R8.1"},
+    "9": {"round": "9", "nextTicket": "R9.3", "lastCompleted": "R9.2"},
 }
+# era -> (the boundary row that landed last, its sequence, the register whose
+# primary_kind a restored skeleton resets — None for Round 9's frozen base)
+BOUNDARY = {"8": ("R8.1", 346, "docs/build/planning/2026-11-30_round8-coverage.json"),
+            "9": ("R9.2", 404, None)}
 
 
 def cells(line):
@@ -64,19 +77,20 @@ def main(root, era):
                     r"\1\n- **Depends on:** \2", c, count=1)
         assert c2 != c, "R7.10 combined header absent"
         open(cp, "w", encoding="utf-8").write(c2)
-    if era == "8":
-        later = set()   # Round-8 rows after R8.1, in manifest order
+    if era in BOUNDARY:
+        last, seq, reg = BOUNDARY[era]
+        later = set()   # the round's rows after the boundary row, in manifest order
         in8, past = False, False
         for ln in man.splitlines():
             if ln.startswith("### Round "):
-                in8 = ln.startswith("### Round 8 ")
+                in8 = ln.startswith(f"### Round {era} ")
             elif ln.startswith("## "):
                 in8 = False
             m = re.match(r"^\| \S+ \| `\d+[a-z]*_([A-Za-z0-9.-]+)__", ln)
             if in8 and m:
                 if past:
                     later.add(m.group(1))
-                past = past or m.group(1) == "R8.1"
+                past = past or m.group(1) == last
         m = re.search(r"^(## GATE DECISIONS\s*)(.*?)(\n## )", t, re.S | re.M)
         assert m, "GATE DECISIONS region absent"
         kept = [ln for ln in m.group(2).split("\n")   # keeps the trailing blank line
@@ -90,14 +104,16 @@ def main(root, era):
         for f, rid in re.findall(r"\*\*fleshed\*\* `(\d+[a-z]*_[^`]+\.md)` \(id `([^`]+)`", man):
             if rid not in later:
                 continue
-            man, n = re.subn(rf"(?m)^(\| \S+ \| `{re.escape(f)}` \| Round 8 \| )ticket \|",
+            man, n = re.subn(rf"(?m)^(\| \S+ \| `{re.escape(f)}` \| Round {era} \| )ticket \|",
                              r"\g<1>skeleton |", man, count=1)
             assert n == 1, f"{f}: manifest row absent"
             cp = os.path.join(root, "docs/tickets", f)
             c = open(cp, encoding="utf-8").read()
             c = re.sub(r"(?m)^- \*\*Run:\*\*.*\n", "", c.replace("**Kind:** ticket", "**Kind:** skeleton", 1))
             open(cp, "w", encoding="utf-8").write(c)
-            jp = os.path.join(root, "docs/build/planning/2026-11-30_round8-coverage.json")
+            if reg is None:
+                continue
+            jp = os.path.join(root, reg)
             j = open(jp, encoding="utf-8").read()
             j = re.sub(rf'("primary": "{re.escape(rid)}",\s*"primary_file": "[^"]*",\s*"primary_kind": )"ticket"',
                        r'\1"skeleton"', j)
@@ -108,14 +124,18 @@ def main(root, era):
         for ln in open(ip, encoding="utf-8"):
             c = cells(ln) if ln.startswith("|") else []
             n = seq_num(c[0]) if c else None
-            if n is not None and n > 346:
+            if n is not None and n > seq:
                 continue
-            has_r81 = has_r81 or (len(c) > 1 and c[1] == "R8.1")
+            has_r81 = has_r81 or (len(c) > 1 and c[1] == last)
             rows.append(ln)
         if not has_r81:
-            rows.append("| 346 | R8.1 | ticket | fixture | — | fixture | — | era synthesis "
+            rows.append(f"| {seq} | {last} | ticket | fixture | — | fixture | — | era synthesis "
                         "(fixture-only) | — | engineered | — |\n")
         open(ip, "w", encoding="utf-8").writelines(rows)
+    if era == "9":   # the boundary predates every amendments-record entry
+        ap = os.path.join(root, "docs/build/planning/2026-12-24_round9-amendments.jsonl")
+        if os.path.isfile(ap):
+            os.remove(ap)
     open(lp, "w", encoding="utf-8").write(t)
 
 

@@ -39,6 +39,19 @@ an empty map the guard's diagnostics, route, counts and digests are those of
 1.2.0. A JSON `relocations` member lists the logical → physical pairs a run
 actually used (absent when none); it never enters `input_digests`.
 
+Round 9 (GUARD-9, R9.2, guard 1.4.0; ADR-0510): no new supplement. The
+round-keyed legs run under `round: 9` — markers (with `> "…"` criterion
+quotes checked against their authority GATE DECISIONS rows by timestamp and
+the launch spec), HUMAN markers, the spend-gate readout fields (GATE-G53),
+windows, act readouts and the inputs leg (R9.11 or a gated correction-only
+insert). Each frozen-plan skeleton's fleshing gate comes from its
+BM-TICKET-03 banner (the frozen plan's fleshing paragraph once the banner is
+gone); a body fleshed before that gate is PASSED is `paid-body` for the
+spend-gated window and `skeleton-body` otherwise. The Round-9 plan source is
+the frozen base (four planning files pinned by sha256) plus the append-only
+amendments record, each entry citing a PASSED gate or a landed insert and
+chained by `prev_sha256`. Round 5/6/8 checks and counts are unchanged.
+
 Usage:
   supplement_guard.py [--root DIR] [--checker-json FILE | --no-checker] [--json]
 
@@ -57,7 +70,7 @@ import sys
 import tempfile
 
 GUARD_SCHEMA = "hh-supplement-guard/1"
-GUARD_VERSION = "1.3.0"
+GUARD_VERSION = "1.4.0"
 
 COVERAGE_MD = "docs/build/planning/2026-10-30_evidence-coverage.md"
 COVERAGE_JSON = "docs/build/planning/2026-10-30_evidence-coverage.json"
@@ -159,14 +172,43 @@ EXPECTED8_CANDIDATES = 522
 EXPECTED8_DISPOSITIONS = {"adopted": 446, "merged-with": 76}
 # Merged-with aliases Appendix A owns away from their target (register R2).
 EXPECTED8_CROSS_OWNED = 15
+# Round-9 plan source (GUARD-9, R9.2; ADR-0510). No new supplement: the frozen
+# base is the four planning files the GATE-G50 readout's item 1 pins by
+# sha256, read together with one append-only amendments record beside them
+# (absent until the first amendment; F-03).
+ROUND9 = 9
+PLAN9 = "docs/build/planning/2026-12-24_round9-decomposition.md"
+COVERAGE9_MD = "docs/build/planning/2026-12-24_round9-coverage.md"
+COVERAGE9_JSON = "docs/build/planning/2026-12-24_round9-coverage.json"
+REVIEW9 = "docs/build/planning/2026-12-24_round9-review.md"
+PLAN9_BASE = {
+    PLAN9: "31eeed2b663d44d8a2e6454c98caff42925f743d151768bb340f1a97176df7ba",
+    COVERAGE9_MD: "0962c873ccac64cba5ec62d46923ad133664597ece5a27b5b783a191ca2c1c9d",
+    COVERAGE9_JSON: "98e41231b16c43bc7ff417209e87ca705f00c4d4c034f8cf011180be3be9a40f",
+    REVIEW9: "43b7274f3d25fc3a0b76027d0174fb1dd8608c7fb46b770766093a7f91bbfc63",
+}
+AMENDMENTS9 = "docs/build/planning/2026-12-24_round9-amendments.jsonl"
+AMENDMENT9_SCHEMA = "hh-round9-amendment/1"
+# change.op -> the members it requires (README "Round-9 plan source").
+AMENDMENT9_OPS = {"append-id": ("id", "owner"), "remap": ("id", "owner"),
+                  "defer": ("id", "reason"),
+                  "shared-decision": ("decision", "rows", "owner"),
+                  "retract": ("line_sha256", "reason")}
+UTC_FULL = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+# BM-TICKET-03 banner of a skeleton contract, and the live-stage line that
+# makes a skeleton a paid window body (F-05).
+FLESH_BANNER = re.compile(r"the body is written after \*\*(GATE-G\d+)\*\*")
+LIVE_GATED = re.compile(r"^- \*\*Live stage:\*\*\s*operator-gated:\s*(GATE-G\d+)", re.M)
 # Rounds whose marker/skeleton/window/spend legs run when active (Round 7
 # registered no guard legs; its rows keep the chain/routing checks only).
-MARKER_ROUNDS = (ROUND6, ROUND8)
-SPEND_GATES = SPEND_GATES6 | {"GATE-G46", "GATE-G49"}
+MARKER_ROUNDS = (ROUND6, ROUND8, ROUND9)
+SPEND_GATES = SPEND_GATES6 | {"GATE-G46", "GATE-G49", "GATE-G53"}
 # A later-round row may appear in the active round only as a skeleton:
-# Round 6 refuses Round-7/8 ids, Round 8 refuses Round-9+ ids.
+# Round 6 refuses Round-7/8 ids, Round 8 Round-9+ ids, Round 9 Round-10+ ids.
 LATER_ROUND_ID8 = re.compile(r"^(?:R|CAP|REC|DOC)(?:9|[1-9]\d)\.")
-LATER_ROUND_IDS = {ROUND6: (LATER_ROUND_ID6, "7/8"), ROUND8: (LATER_ROUND_ID8, "9+")}
+LATER_ROUND_ID9 = re.compile(r"^(?:R|CAP|REC|DOC)[1-9]\d\.")
+LATER_ROUND_IDS = {ROUND6: (LATER_ROUND_ID6, "7/8"), ROUND8: (LATER_ROUND_ID8, "9+"),
+                   ROUND9: (LATER_ROUND_ID9, "10+")}
 # Window tokens a skeleton's frozen scope names (Round 6: plan aliases;
 # Round 8: the GAP-DX1 window, token DX1).
 WINDOW_TOKEN = re.compile(r"\b(W[1-4]|Wc|DX\d+)\b")
@@ -179,6 +221,8 @@ UNUSED_CELL = re.compile(r"^`?unused\{[^{}\s]+\}`?$")
 # REQ-LH-008 (R8.1 contributes the per-boundary leg; CAP8.1 owns the id).
 INPUTS_FILE = "scripts/site/config/inputs.json"
 INPUTS_WRITERS8 = {"R8.23", "R8.38"}
+# The active round's landing writers (Round 9: R9.11; RI-03 as read for Round 9).
+INPUTS_WRITERS = {ROUND8: INPUTS_WRITERS8, ROUND9: {"R9.11"}}
 # Act-readout grammar (REQ-LD-150, REQ-LH-006; ADR AR-01). One line each:
 #   - **act-frozen** act: <ID> · command: `<cmd>`
 #   - **act-confirmation** acts: <ID>[, <ID>…] · utc: <UTC> · operator: <who>
@@ -228,6 +272,8 @@ class Guard:
         self.round_tail = {}
         self._paid_bodies = {}        # window body id -> its PROV gate id
         self._paid_window_names = {}  # window body id -> W1/W2/W3/Wc/W4
+        self._flesh_gates = {}        # Round-9 frozen-plan skeleton id -> its fleshing gate
+        self._decision_rows = []      # every GATE DECISIONS row, in order (Round-9 legs)
         self._deferrals = None
         self._resolver = None         # hh-docs-relocation/1 (relocation.Resolver)
         self._relocated = {}          # pairs a run actually resolved
@@ -293,12 +339,16 @@ class Guard:
                 continue
             gid = cells[1]
             body = " | ".join(cells[2:])
+            passed = "PASSED" in body and "NOT PASSABLE" not in body and "FAILED" not in body
+            # every row, by its timestamp cell, for the Round-9 criterion and
+            # amendment-authority legs (same parse; no second GATE DECISIONS reader)
+            self._decision_rows.append({"date": cells[0], "id": gid, "passed": passed,
+                                        "kind": cells[-1].lower(), "row": line})
             # a `correction`-kind row annotates an earlier decision row; it is
             # never the gate's decision record — indexing it (last-row-wins)
             # would hide a PASSED decision or mask a real non-PASSED one.
             if cells[-1].lower() == "correction":
                 continue
-            passed = "PASSED" in body and "NOT PASSABLE" not in body and "FAILED" not in body
             quotes = re.findall(r'"([^"\n]+)"', line)
             dec[gid] = {"passed": passed, "quotes": quotes, "row": line,
                         "date": cells[0]}
@@ -1317,6 +1367,198 @@ class Guard:
             self.err("plan-table", "launch spec §7.2.2 chain table does not parse")
         return rows
 
+    # ---------------- Round-9 plan source (R9.2, ADR-0510) ----------------
+
+    def load_plan9(self, manifest_text, active, decisions):
+        """The Round-9 plan source: the frozen base (PLAN9_BASE, the GATE-G50
+        item-1 sha256 values) plus the append-only amendments record. Returns
+        the frozen § 5 partition rows and the fleshing map
+        {skeleton id: gate} parsed from the frozen § 5 fleshing paragraph."""
+        texts = {}
+        for rel, want in PLAN9_BASE.items():
+            text = self.read(rel)
+            if text is None:
+                continue
+            got = sha256_file(self.path(rel))
+            self.digests[rel] = got
+            if got != want:
+                self.err("frozen-source", f"round-9 frozen base {rel} sha256 drifted: "
+                                          f"{got[:12]} != {want[:12]} (GATE-G50 item 1)")
+            texts[rel] = text
+        plan = texts.get(PLAN9, "")
+        rows = {}
+        for line in plan.split("\n"):
+            c = self._cells(line) if re.match(r"^\| 4\d\d \| ", line) else []
+            if len(c) == 9:
+                rows[c[1]] = {"seq": int(c[0]), "kind": c[2], "scope": c[3]}
+        if plan and not rows:
+            self.err("plan-table", "round-9 planning record § 5 table does not parse")
+        self.counts["plan9_rows"] = len(rows)
+        flesh = {}
+        fm = re.search(r"\*\*Fleshing \(F-05, F-13\)\.\*\*([^\n]*)", plan)
+        for seg in re.split(r"(?=\bpost-GATE-G\d+ insert\b)", fm.group(1) if fm else ""):
+            g = re.match(r"post-(GATE-G\d+) insert", seg)
+            for m in re.finditer(r"\bfleshes (R9\.\d+(?:(?:, | and )R9\.\d+)*)", seg) if g else ():
+                for cid in re.findall(r"R9\.\d+", m.group(1)):
+                    flesh[cid] = g.group(1)
+        skel = {cid for cid, r in rows.items() if r["kind"] == "skeleton"}
+        if plan and set(flesh) != skel:
+            self.err("plan-flesh", f"round-9 fleshing paragraph names {sorted(flesh)} "
+                                   f"!= the frozen skeletons {sorted(skel)}")
+        cov = {}
+        if COVERAGE9_JSON in texts:
+            try:
+                cov = json.loads(texts[COVERAGE9_JSON])
+            except json.JSONDecodeError as e:
+                self.err("coverage-json", f"round-9 coverage json not parseable: {e}")
+        if cov and (cov.get("schema") != "hh-round9-coverage/1" or cov.get("round") != ROUND9
+                    or cov.get("amendments_record") != AMENDMENTS9):
+            self.err("coverage-json", "round-9 coverage schema/round/amendments_record "
+                                      "unexpected")
+        self.check_amendments9(cov, manifest_text, active, decisions)
+        return rows, flesh
+
+    def check_amendments9(self, cov, manifest_text, active, decisions):
+        """The append-only amendments record (F-03): one JSON object per line
+        — schema, date (UTC, non-decreasing), authority (a Round-9 gate whose
+        GATE DECISIONS row at the cited timestamp and whose latest decision
+        are PASSED, or a `## Plan extensions` line naming the insert), change
+        (op + members) and prev_sha256 (the pinned base coverage JSON sha256
+        for the first entry, else the sha256 of the previous line's bytes
+        without its newline). Entries apply in order to the effective
+        register (counts["coverage9"]). A defective entry is `plan-amendment`
+        and is not applied, unless a later, valid `retract` entry names its
+        sha256: the line stays (append-only) and its error becomes a note."""
+        ids = {e["id"]: e.get("round9_row") for e in cov.get("ids", []) if isinstance(e, dict)}
+        dfs = {e["id"]: e.get("round9_row") for e in cov.get("df_rows", [])
+               if isinstance(e, dict)}
+        deferred = {e["id"] for e in cov.get("deferred_beyond_round9", []) if isinstance(e, dict)}
+        shared, n = 0, 0
+        p = self.path(AMENDMENTS9)
+        if os.path.isfile(p):
+            self.digest(AMENDMENTS9)
+            with open(p, "rb") as f:
+                raw = f.read()
+            ext = re.search(r"^## Plan extensions\n(.*?)(?=^## |\Z)", manifest_text, re.S | re.M)
+            ctx = {"ext": ext.group(1) if ext else "", "active": {r["id"] for r in active},
+                   "gates": {r["id"] for r in active if r["kind"] == "gate"},
+                   "decisions": decisions}
+            lines = raw.split(b"\n")[:-1] if raw.endswith(b"\n") else raw.split(b"\n")
+            shas = [hashlib.sha256(ln).hexdigest() for ln in lines]
+            prevs = [PLAN9_BASE[COVERAGE9_JSON]] + shas[:-1]
+            entries = []
+            for i, line in enumerate(lines):
+                try:
+                    e = json.loads(line.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as ex:
+                    e = f"not a JSON object line ({ex})"
+                entries.append(e)
+            # pass 1: retractions whose own frame (schema, chain, date, authority) holds
+            retracted = {}
+            for i, e in enumerate(entries):
+                ch = e.get("change") if isinstance(e, dict) else None
+                if isinstance(ch, dict) and ch.get("op") == "retract" \
+                        and self._frame9(e, prevs[i], "", ctx) is None \
+                        and ch.get("line_sha256") in shas[:i] and ch.get("reason"):
+                    retracted.setdefault(ch["line_sha256"], i + 1)
+            last = ""
+            for i, e in enumerate(entries):
+                n = i + 1
+                where = f"{AMENDMENTS9}:{n}"
+                if shas[i] in retracted:
+                    self.note("plan-amendment", f"{where}: retracted by line "
+                                                f"{retracted[shas[i]]}; not applied")
+                    continue
+                try:
+                    problem = e if isinstance(e, str) else \
+                        self._frame9(e, prevs[i], last, ctx) or \
+                        self._apply9(e, shas[:i], ctx, ids, dfs, deferred)
+                except (TypeError, AttributeError, KeyError, ValueError) as ex:
+                    problem = f"malformed entry ({ex!r})"
+                if problem:
+                    self.err("plan-amendment", f"{where}: {problem}")
+                else:
+                    last = e["date"]
+                    shared += e["change"]["op"] == "shared-decision"
+        self.counts["amendments9"] = n
+        self.counts["coverage9"] = {"ids": len(ids), "deferred": len(deferred),
+                                    "df_rows": len(dfs), "shared_decisions_added": shared}
+
+    def _frame9(self, e, prev, last, ctx):
+        """Schema, chain, date and authority of one entry; None when sound."""
+        if not isinstance(e, dict) or e.get("schema") != AMENDMENT9_SCHEMA:
+            return f"schema is not {AMENDMENT9_SCHEMA}"
+        if e.get("prev_sha256") != prev:
+            return (f"prev_sha256 breaks the chain (want {str(prev)[:12]}…, the "
+                    + ("base coverage JSON" if prev == PLAN9_BASE[COVERAGE9_JSON]
+                       else "previous line") + ")")
+        date, auth = e.get("date"), e.get("authority")
+        if not isinstance(date, str) or not UTC_FULL.match(date) or date < last:
+            return f"date {date!r} is not a UTC stamp at or after the previous entry"
+        if not isinstance(auth, dict):
+            return "authority is not an object"
+        if set(auth) == {"gate", "decided"}:
+            gid, at = auth["gate"], auth["decided"]
+            latest = ctx["decisions"].get(gid) if isinstance(gid, str) else None
+            ok = isinstance(at, str) and UTC_FULL.match(at) and any(
+                d["id"] == gid and d["date"] == at and d["passed"] and d["kind"] != "correction"
+                for d in self._decision_rows)
+            if gid not in ctx["gates"] or not ok or not (latest and latest["passed"]):
+                return (f"authority {gid} @ {at} is not a Round-9 gate with a PASSED "
+                        "GATE DECISIONS row at that timestamp and a PASSED latest decision")
+            if at > date:
+                return "the entry predates its authority"
+        elif set(auth) == {"insert", "plan_extension"}:
+            iid, pe = auth["insert"], auth["plan_extension"]
+            if not isinstance(pe, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", pe) \
+                    or iid not in ctx["active"] \
+                    or not re.search(r"^- " + re.escape(pe) + r"(?:T[0-9:]+Z)? ·[^\n]*`"
+                                     + re.escape(iid) + "`", ctx["ext"], re.M):
+                return (f"authority insert {iid!r} is not a Round-9 row with a `## Plan "
+                        f"extensions` line dated {pe!r} naming it")
+            if pe > date[:10]:
+                return "the entry predates its authority"
+        else:
+            return "authority names neither {gate, decided} nor {insert, plan_extension}"
+        return None
+
+    @staticmethod
+    def _apply9(e, earlier, ctx, ids, dfs, deferred):
+        """Validate one entry's change against the effective register and
+        apply it; returns the problem text, or None once applied."""
+        ch = e.get("change")
+        if not isinstance(ch, dict) or ch.get("op") not in AMENDMENT9_OPS:
+            return f"change.op is not one of {sorted(AMENDMENT9_OPS)}"
+        op = ch["op"]
+        if any(not ch.get(k) for k in AMENDMENT9_OPS[op]):
+            return f"change {op} lacks one of {list(AMENDMENT9_OPS[op])}"
+        if op == "retract":   # sound retractions were taken in pass 1
+            return f"retract names no earlier line ({str(ch['line_sha256'])[:12]}…)" \
+                if ch["line_sha256"] not in earlier else None
+        if op == "shared-decision" and not (isinstance(ch["rows"], list)
+                                            and all(isinstance(x, str) for x in ch["rows"])):
+            return "change shared-decision rows is not a list of chain ids"
+        owners = ([ch["owner"]] if "owner" in AMENDMENT9_OPS[op] else []) \
+            + (ch["rows"] if op == "shared-decision" else [])
+        bad = [o for o in owners if o not in ctx["active"]]
+        if bad:
+            return f"change {op} names rows outside Round 9: {bad}"
+        cid = ch.get("id")
+        if op != "shared-decision" and not (isinstance(cid, str) and re.match(r"^\S+$", cid)):
+            return f"change {op} id {cid!r} is not an id string"
+        mapped = cid in ids or cid in dfs
+        if op == "append-id" and (mapped or cid in deferred):
+            return f"append-id {cid} is already in the register"
+        if op in ("remap", "defer") and not mapped:
+            return f"{op} {cid} is not a mapped id or DF row of the register"
+        if op in ("append-id", "remap"):
+            (dfs if cid in dfs else ids)[cid] = ch["owner"]
+        elif op == "defer":
+            ids.pop(cid, None)
+            dfs.pop(cid, None)
+            deferred.add(cid)
+        return None
+
     # ---------------- Round-6 markers, windows and paid rows ----------------
 
     def _contract_text(self, row):
@@ -1332,7 +1574,9 @@ class Guard:
         (REQ-XH-001/024) and the spend-gate readout fields (REQ-XH-004) —
         generalised to the active round (R8.1, REQ-LH-003): Round 6 reads the
         experiments spec, Round 8 the launch spec (GATE-G46 joins the spend
-        gates; Round-9+ ids may appear in Round 8 only as skeletons)."""
+        gates; Round-9+ ids may appear in Round 8 only as skeletons). Round 9
+        (R9.2) reads the launch spec too, adds the `> "…"` criterion quotes and
+        the frozen-plan skeleton bodies (`paid-body` / `skeleton-body`)."""
         later_re, later_label = LATER_ROUND_IDS[round_n]
         specn = re.sub(r"\s+", " ", spec_text)
         for r in active:
@@ -1356,6 +1600,8 @@ class Guard:
                                 self.err("gate-criterion",
                                          f"{r['id']}: criterion quote absent from "
                                          f"the frozen spec: {q[:80]}")
+                    if round_n >= ROUND9:
+                        self._check_quotes9(r["id"], cm.group(1), specn)
                 d = decisions.get(r["id"])
                 if r["id"] in DISPOSITION_FORMS6 and d and d["passed"]:
                     body = d["row"]
@@ -1395,7 +1641,7 @@ class Guard:
             if r["kind"] in ("ticket", "capstone", "reconcile", "docs"):
                 # a paid body in the active round is a window skeleton or a row
                 # decomposed after its gate (REQ-XH-001/024)
-                if r["id"] in self._paid_bodies:
+                if r["id"] in self._paid_bodies and round_n < ROUND9:
                     gate = self._paid_bodies[r["id"]]
                     gd = decisions.get(gate)
                     if r["kind"] == "ticket" and not (gd and gd["passed"]):
@@ -1406,12 +1652,52 @@ class Guard:
                     self.err("paid-body",
                              f"{r['id']}: a later-round ({later_label}) row may appear in "
                              f"Round {round_n} only as a skeleton")
+            gate = self._flesh_gates.get(r["id"])
+            if gate and self._fleshed(r, t):
+                gd = decisions.get(gate)
+                if not (gd and gd["passed"]):
+                    paid = r["id"] in self._paid_bodies
+                    self.err("paid-body" if paid else "skeleton-body",
+                             f"{r['id']}: {'paid window' if paid else 'skeleton'} body is "
+                             f"fleshed but its fleshing gate {gate} is not recorded PASSED")
+
+    @staticmethod
+    def _fleshed(r, t):
+        """A skeleton is fleshed once its manifest or contract kind is no
+        longer `skeleton`, or its contract carries a Run line (F-05)."""
+        return (r["kind"] != "skeleton" or bool(re.search(r"^- \*\*Run:\*\*", t, re.M))
+                or bool(re.search(r"^- \*\*Sequence:\*\*[^\n]*\*\*Kind:\*\* (?!skeleton)",
+                                  t, re.M)))
+
+    def _check_quotes9(self, gid, section, specn):
+        """Round-9 criterion quotes (review § 3 item 7): every `"…"` on a
+        `> "…"` line of the marker's criterion section appears verbatim in a
+        GATE DECISIONS row whose timestamp the section cites, or in the
+        launch spec (pinned by the Round-8 register's frozen-source leg)."""
+        stamps = set(re.findall(UTC, section))
+        auth = " ".join(re.sub(r"\s+", " ", d["row"]) for d in self._decision_rows
+                        if d["date"] in stamps)
+        for ln in section.splitlines():
+            if not ln.startswith('> "'):
+                continue
+            qs = re.findall(r'"([^"\n]+)"', ln)
+            if not qs:
+                self.err("gate-criterion", f"{gid}: a '> \"' criterion line carries no "
+                                           f"closed quote: {ln[:80]}")
+            for q in qs:
+                qn = re.sub(r"\s+", " ", q).strip()
+                if qn and qn not in auth and qn not in specn:
+                    self.err("gate-criterion",
+                             f"{gid}: criterion quote absent from its authority "
+                             f"(GATE DECISIONS {', '.join(sorted(stamps)) or '—'}; "
+                             f"launch spec): {qn[:80]}")
 
     def check_window(self, active, pos):
         """REQ-XH-008 window pattern: per window, PROV gate → window body → its
         HUMAN-reconcile entry, as an ordered subsequence (consolidated
         HUMAN-H18; GATE-G20 D-1/D-2 accepted). Generalised to the active round
-        (R8.1): Round 8's GAP-DX1 window is GATE-G46 → R8.36 → HUMAN-H28."""
+        (R8.1): Round 8's GAP-DX1 window is GATE-G46 → R8.36 → HUMAN-H28;
+        Round 9's re-run window GATE-G53 → R9.9 → HUMAN-H37 (R9.2)."""
         # reconcile coverage: a human row covers a window when its manifest
         # scope cell names that window's token in a reconcile context (the
         # consolidated HUMAN-H18 scope names all five; a per-window reconcile
@@ -1506,7 +1792,8 @@ class Guard:
         from the parent of the commit that introduced the round's manifest
         banner (a branch merged mid-round included) — a non-merge commit
         touching scripts/site/config/inputs.json is attributed to the first
-        chain id in its subject and must be a landing row (R8.23, R8.38) or a
+        chain id in its subject and must be a landing row of the active round
+        (Round 8: R8.23, R8.38; Round 9: R9.11 — INPUTS_WRITERS) or a
         correction-only insert whose own correction gate is recorded PASSED
         (OQ-3, OQ-4)."""
         git = lambda *a: subprocess.run(["git", "-C", self.root, *a],  # noqa: E731
@@ -1522,7 +1809,7 @@ class Guard:
         if not base:
             self.note("inputs-leg", f"skipped — no commit introduces the Round {rnd} banner")
             return
-        writers = set(INPUTS_WRITERS8)
+        writers = set(INPUTS_WRITERS.get(rnd, ()))
         by_id = {r["id"]: r for r in rows}
         corr = re.compile(r"correction-only", re.I)
         for r in active:
@@ -1580,6 +1867,47 @@ class Guard:
                 wm = WINDOW_TOKEN.search(r["scope"])
                 if wm:
                     self._paid_window_names[cid] = wm.group(1)
+
+    def _init_flesh9(self, plan_rows, flesh, active):
+        """Round-9 skeleton bodies (F-05): each frozen-plan skeleton's fleshing
+        gate is read from its BM-TICKET-03 banner while the contract carries
+        one, else from the frozen plan's fleshing paragraph (a fleshed body
+        drops the banner); the two must agree. A skeleton whose fleshing gate
+        is a spend gate and whose frozen scope names a window, or whose live
+        stage is `operator-gated: <that gate>`, is the paid window body (R9.9:
+        `paid-body` and the window legs, which a rewritten live stage cannot
+        drop); every other one is `skeleton-body`."""
+        self._paid_bodies, self._paid_window_names, self._flesh_gates = {}, {}, {}
+        by_id = {r["id"]: r for r in active}
+        for cid, pr in sorted(plan_rows.items(), key=lambda kv: kv[1]["seq"]):
+            r = by_id.get(cid)
+            if pr["kind"] != "skeleton" or r is None:
+                continue
+            tf = self.path(os.path.join(TICKETS_DIR, r["file"]))
+            if not os.path.isfile(tf):
+                continue   # check_chain reports the missing contract
+            with open(tf, encoding="utf-8") as f:
+                t = f.read()
+            bm = FLESH_BANNER.search(t)
+            if bm and flesh.get(cid) and bm.group(1) != flesh[cid]:
+                self.err("plan-flesh", f"{cid}: banner names {bm.group(1)}, the frozen "
+                                       f"plan's fleshing paragraph {flesh[cid]}")
+            gate = bm.group(1) if bm else flesh.get(cid)
+            if not gate:
+                self.err("plan-flesh", f"{cid}: no fleshing gate in its banner or the "
+                                       "frozen plan")
+                continue
+            self._flesh_gates[cid] = gate
+            lm = LIVE_GATED.search(t)
+            if gate in SPEND_GATES and (re.search(r"\bwindow\b", pr["scope"], re.I)
+                                        or (lm and lm.group(1) == gate)):
+                self._paid_bodies[cid] = gate
+                wm = WINDOW_TOKEN.search(r.get("scope", "")) or WINDOW_TOKEN.search(pr["scope"])
+                if wm:
+                    self._paid_window_names[cid] = wm.group(1)
+                else:
+                    self.err("window-order", f"{cid}: paid window body names no window "
+                                             "token in its manifest or frozen scope")
 
     def check_chain(self, rows, active_round):
         ids = [r["id"] for r in rows]
@@ -2063,6 +2391,16 @@ class Guard:
                 self._init_paid_windows8(self.load_plan8(spec8_text))
                 pos = {r["id"]: n for n, r in enumerate(rows)}
                 self.check_markers(active, decisions, spec8_text, ROUND8)
+                self.check_window(active, pos)
+                self.check_acts(active)
+                self.check_inputs(rows, active, decisions)
+            elif active_round == ROUND9:
+                # Round 9 (GUARD-9): no new supplement — the Round-9 plan source
+                # (frozen base + amendments) and the same legs over the launch spec.
+                plan9, flesh9 = self.load_plan9(manifest_text, active, decisions)
+                self._init_flesh9(plan9, flesh9, active)
+                pos = {r["id"]: n for n, r in enumerate(rows)}
+                self.check_markers(active, decisions, spec8_text, ROUND9)
                 self.check_window(active, pos)
                 self.check_acts(active)
                 self.check_inputs(rows, active, decisions)
