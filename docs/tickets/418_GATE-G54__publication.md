@@ -4,24 +4,26 @@
   Partition + coverage: docs/build/planning/2026-12-24_round9-{decomposition,coverage}.md (+ coverage .json).
   This contract CITES its sources (DEFERRALS rows, REQ-L ids, ADRs, spec §§); it does not copy a design.
   Executed contracts are frozen: amend by appending a dated note.
+  Phase-4 fold-back 2026-12-24 (review docs/build/planning/2026-12-24_round9-review.md): sequence 420 → 418;
+  F-12 (the drafting row named outright), F-15, F-16 (a correction record joins the batch if authorized).
 -->
 
 # GATE-G54 — Round-9 publication batch
 
-- **Sequence:** 420 of 426 · **Phase:** Round 9 · **Kind:** gate
+- **Sequence:** 418 of 425 · **Phase:** Round 9 · **Kind:** gate
 - **Alias:** Round-9 publication (GATE-G47 shape)
 - **base_branch:** current checkout
-- **Depends on:** R9.12
-- **Blocks:** R9.13
+- **Depends on:** R9.10
+- **Blocks:** R9.11
 - **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
-- **Readout:** `docs/build/readouts/GATE-G54.md` (drafted `Status: PENDING` by the row that mints the drafts; never pre-signed)
+- **Readout:** `docs/build/readouts/GATE-G54.md` — drafted `Status: PENDING` by R9.10 (the fold, or its drafts-only form after a GATE-G53 decline), or by R9.7 if and only if GATE-G51 declined the re-run, at that row's effort; recomputed and presented by the coordinator at xhigh; never pre-signed
 - **Spend:** none — this gate authorizes no spend
-- **Effort:** xhigh (readout upstream of dispatch)
+- **Effort:** xhigh for the coordinator's presentation (the readout draft runs inside the drafting row at high; F-15)
 
 > **Milestone gate — NOT an `implement-spec` input.** The chain STOPS here until the operator
 > dispositions the readout. Never guessed past. An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
-> **Skeleton thresholds.** The batch's units and records are fixed by the inserts that flesh R9.7 and R9.12; the items below are fixed now.
+> **Skeleton thresholds.** The batch's units and records are fixed by the inserts that flesh R9.7 and R9.10; the items below are fixed now.
 
 ## Criterion (verbatim from the authority)
 
@@ -31,15 +33,15 @@ The launch spec's publication rule as Round 9 reads it (RI-03, verbatim from §7
 
 Fixed before presentation; each item is decided separately; none is pre-answered.
 
-1. Each draft publication record in the batch, its unit (`external`, `spend`, and any unit R9.7's rulings bind), its pinned inputs and their sha256 — authorized or refused per record.
+1. Each draft publication record in the batch — its unit (`external`, `spend`, and any unit R9.7's rulings bind), its pinned inputs and their sha256, and any dated correction record GATE-G51 item 5(b) authorized — authorized or refused per record. One `external` draft per batch, minted by the drafting row named in the Readout line.
 2. Each outcome published with its verbatim class and reason (REQ-LA-227's rule; RI-01): negative, inconclusive and refused outcomes included.
 3. The internal and public overlay trees the drafts render (the GATE-G47 lesson: the public-profile tree sha256 recorded), and the landing rehearsal's result.
-4. The `inputs.json` change lands only in R9.13 (RI-03 as read for Round 9); nothing else changes the input set.
-5. A decline is recorded verbatim; R9.13 then takes `unused{publication_declined}` and CAP9.2 routes the unpublished records.
+4. The `inputs.json` change lands only in R9.11 (RI-03 as read for Round 9); nothing else changes the input set.
+5. A decline is recorded verbatim; R9.11 then takes `unused{publication_declined}` and CAP9.2 routes the unpublished records. If no draft exists (the re-run declined and R9.7 left no record to publish), this gate and R9.11 take `unused{no_publication_drafts}`.
 
 ## REQ coverage
 
-- **Primary:** none at registration; ids R9.9 appends that name publication are owned here at insert.
+- **Primary:** none at registration; ids the post-GATE-G51 amendment appends that name publication are owned here through the amendments record.
 
 ## DEFERRALS rule
 

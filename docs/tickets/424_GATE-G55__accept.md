@@ -4,19 +4,20 @@
   Partition + coverage: docs/build/planning/2026-12-24_round9-{decomposition,coverage}.md (+ coverage .json).
   This contract CITES its sources (DEFERRALS rows, REQ-L ids, ADRs, spec §§); it does not copy a design.
   Executed contracts are frozen: amend by appending a dated note.
+  Phase-4 fold-back 2026-12-24 (review docs/build/planning/2026-12-24_round9-review.md): sequence 425 → 424 (renumbered).
 -->
 
-# GATE-G55 — Round-9 acceptance (`425_GATE-G55__accept.md`)
+# GATE-G55 — Round-9 acceptance (`424_GATE-G55__accept.md`)
 
-- **Sequence:** 425 of 426 · **Phase:** Round 9 · **Kind:** gate
+- **Sequence:** 424 of 425 · **Phase:** Round 9 · **Kind:** gate
 - **Alias:** Round-9 acceptance (GATE-ACCEPT role)
 - **base_branch:** current checkout
 - **Depends on:** CAP9.2
 - **Blocks:** DOC9.1
 - **Gate status:** PENDING — never pre-answered; a pending gate is a RETURN PASS row, never `blockedOn`
-- **Readout:** `docs/build/readouts/GATE-G55.md` (drafted `Status: PENDING` by CAP9.2; never pre-signed)
+- **Readout:** `docs/build/readouts/GATE-G55.md` (drafted `Status: PENDING` by CAP9.2, at CAP9.2's effort; recomputed and presented by the coordinator at xhigh; never pre-signed)
 - **Spend:** none — this gate authorizes no spend
-- **Effort:** xhigh (readout upstream of dispatch)
+- **Effort:** xhigh for the coordinator's presentation (the readout draft runs inside CAP9.2 at high; F-15)
 
 > **Milestone gate — NOT an `implement-spec` input.** The chain STOPS here until the operator
 > dispositions the readout. Never guessed past. An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
@@ -29,7 +30,7 @@ The build-memory tail's GATE-ACCEPT role, as Round 8 used it (GATE-G48's criteri
 
 Fixed before presentation; each item is decided separately; none is pre-answered.
 
-1. CAP9.1's verdicts over the Round-9 coverage register (and the ids R9.9 appended).
+1. CAP9.1's verdicts over the Round-9 coverage register (its frozen base plus the amendments record, the appended re-run ids included).
 2. CAP9.2's two sums (*engineering closed*, *requirement satisfied*), spend per kind (HUMAN-H37), the routing register (every unsatisfied id and DF row with owner and trigger; "a routed id is routed, never satisfied"), the live reads (VD at the merged tip, release, settings including GH-7), accepted deviations listed.
 3. Every gate and HUMAN row of Round 9 dispositioned (PASSED, DONE, DECLINED or `unused{…}`) before this gate.
 4. Decision form: verbatim acceptance or re-scope. Credentials: none.
