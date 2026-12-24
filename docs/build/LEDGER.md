@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.2
-lastCompleted:   R9.1
+nextTicket: R9.3
+lastCompleted:   R9.2
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-24T17:11:24Z
+updatedAt:       2026-12-24T18:38:47Z
 ```
 
 ## OPEN FINDINGS
@@ -2264,3 +2264,5 @@ updatedAt:       2026-12-24T17:11:24Z
 - 2026-12-24T09:03:07Z — R9.1 done — claude/harnessharness-r9.1 · PR #520 (carries the GATE-G50 records f1871b22, 581731ec) · base 581731ec · content 77bc52bf · GAP-DX1 diagnosis (403), offline, USD 0, no fix: record reports/2026-12-24-gap-dx1-oracle-failure-diagnosis.md + JSON index + sidecar. The 8 arm-A hf-model-inference oracle_failure settlements are established in our grading path: the verifier graded each slot (4 CTRF tests, reward.txt sha256("0\n")), but ctrf_facts parses with the integer-only JSON parser and every CTRF report in the window has floats, so classify rule 4 read a non-public 0.0.0.0:5000 verify-phase deny (non_public_guard, all 16 slots, both arms) as bootstrap egress evidence; settle mapped it to OracleFailure over budget_exhausted (7) and scored (1); regrade never reached (verify_attempts 1). Reward 0 consistent with arm A's agent-phase Hugging Face denies; task ruled out; verify-phase network ruled out as the grading failure. **Verify:** seal 8c746e3e = receipt; 650 members = MANIFEST; 85/85 classifications reproduced; attribution by verify_hosts.rs rules by hand (fp_verify_hosts not built, 27.70 GiB < 30); runtime-verify.sh FAIL absent_from_verify['0.0.0.0']; scan clean; overlap 0; frozen sha256 unchanged; independent review accept with fixes (applied) · **Deferrals:** none opened, none closed · **Deviations:** none · chainTip → claude/harnessharness-r9.1 · next → R9.2 · ci: pass #520@77bc52b (gitleaks (full history + PR diff) 51545174193; cargo-deny (licenses · advisories · bans · sources) 51545174193; build · test · fmt · drift (ubuntu-latest) 51545174193; build · test · fmt · drift (macos-latest) 51545174193) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-24T17:11:24Z · **R9.1 accepted by the coordinator; R9.2 dispatched.** Operator (2026-12-24T17:03:42Z): #520 merges on green CI; R9.2 pre-authorized; GATE-G51 design note drafted alongside; Round-9 non-public PRs merge on green CI after the coordinator's check. chainTip → claude/harnessharness-r9.2.
+
+- 2026-12-24T18:38:47Z — R9.2 done — claude/harnessharness-r9.2 · PR #521 (carries the rulings commit b2f2b813; #520 merged as 0d94ef9d) · base b2f2b813 · content 3c076349 · supplement guard 1.4.0 (404), offline, USD 0: the round-keyed legs run under round 9 against the pinned GATE-G50 item-1 base plus the append-only amendments record docs/build/planning/2026-12-24_round9-amendments.jsonl (hh-round9-amendment/1: date, authority, change, prev_sha256; retract skips a wrong line); paid-body for the R9.9 window, skeleton-body for R9.7/8/10/11/12; GATE-G53 a spend gate; > "…" quotes, window GATE-G53 → R9.9 → HUMAN-H37, acts, inputs (R9.11 + gated correction insert), later-round. ADR-0510. dispatch_driver.py unchanged (OQ-2). **Verify:** supplement-guard battery 111 → 135/0, every pre-existing case unchanged; dispatch driver 23/0 identical; era 6/7/8 JSON equal to 1.3.0; 10 unit tests; 23 mutations each fail their case; independent review accept with fixes (3 major fixed); 638/1,500 lines · **Deferrals:** none opened, none closed · **Deviations:** run ledger named runs/R9.2.md (the brief said R9.1.md) · chainTip stays claude/harnessharness-r9.2 · next → R9.3 · ci: pass #521@3c07634 (cargo-deny (licenses · advisories · bans · sources) 51639305809; gitleaks (full history + PR diff) 51639305809; build · test · fmt · drift (ubuntu-latest) 51639305809; build · test · fmt · drift (macos-latest) 51639305809) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
