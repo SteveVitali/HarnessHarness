@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.1
-lastCompleted:   DOC8.1
+nextTicket: R9.2
+lastCompleted:   R9.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-24T07:43:45Z
+updatedAt:       2026-12-24T09:03:07Z
 ```
 
 ## OPEN FINDINGS
@@ -2257,3 +2257,4 @@ updatedAt:       2026-12-24T07:43:45Z
 - 2026-12-24T07:27:49Z · **GATE-G50 presented.** PR #519 merged as 41f26f91 (2026-12-24T07:14:02Z), per the operator's 06:34:48Z ruling; buildBranchBase → claude/harnessharness-r9 and pinnedBaseSha → 41f26f91; readout `docs/build/readouts/GATE-G50.md` drafted PENDING (agent-drafted block sha256:eb1cae9e21f9). Guard PASS, HOLD on GATE-G50; validator 0 violations; fixtures 111/0 and 23/0. chainTip → claude/harnessharness-r9-g50.
 
 - 2026-12-24T07:43:45Z · **GATE-G50 PASSED** (operator 2026-12-24T07:43:11Z; items 2–6 decided 2026-12-24T07:37:56Z: split and coverage accepted, all 23 Phase-4 dispositions accepted, guard order (a), R9.1 only). R9.1 pre-authorized. nextTicket R9.1 · chainTip → claude/harnessharness-r9.1.
+- 2026-12-24T09:03:07Z — R9.1 done — claude/harnessharness-r9.1 · PR #520 (carries the GATE-G50 records f1871b22, 581731ec) · base 581731ec · content 77bc52bf · GAP-DX1 diagnosis (403), offline, USD 0, no fix: record reports/2026-12-24-gap-dx1-oracle-failure-diagnosis.md + JSON index + sidecar. The 8 arm-A hf-model-inference oracle_failure settlements are established in our grading path: the verifier graded each slot (4 CTRF tests, reward.txt sha256("0\n")), but ctrf_facts parses with the integer-only JSON parser and every CTRF report in the window has floats, so classify rule 4 read a non-public 0.0.0.0:5000 verify-phase deny (non_public_guard, all 16 slots, both arms) as bootstrap egress evidence; settle mapped it to OracleFailure over budget_exhausted (7) and scored (1); regrade never reached (verify_attempts 1). Reward 0 consistent with arm A's agent-phase Hugging Face denies; task ruled out; verify-phase network ruled out as the grading failure. **Verify:** seal 8c746e3e = receipt; 650 members = MANIFEST; 85/85 classifications reproduced; attribution by verify_hosts.rs rules by hand (fp_verify_hosts not built, 27.70 GiB < 30); runtime-verify.sh FAIL absent_from_verify['0.0.0.0']; scan clean; overlap 0; frozen sha256 unchanged; independent review accept with fixes (applied) · **Deferrals:** none opened, none closed · **Deviations:** none · chainTip → claude/harnessharness-r9.1 · next → R9.2 · ci: pass #520@77bc52b (gitleaks (full history + PR diff) 51545174193; cargo-deny (licenses · advisories · bans · sources) 51545174193; build · test · fmt · drift (ubuntu-latest) 51545174193; build · test · fmt · drift (macos-latest) 51545174193) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
