@@ -22,6 +22,18 @@ out="$(bash "$LINT" 2>&1)" && say "ok  committed release.yml vs the committed AD
 out="$(bash "$LINT" "$WF" --adr "$TMP/adr.md" 2>&1)" && say "ok  committed release.yml vs a fixture ADR" \
   || fail "committed release.yml rejected vs the fixture ADR: $out"
 
+# R9.3 (DF-R8.34-2): the leg name is matched in the captured output by a
+# shell pattern — no pipe into an early-exiting grep under pipefail, so
+# no SIGPIPE on large output
+names_leg() { case "$2" in *"[$1]"*) return 0 ;; esac; return 1; }
+big="[trigger] $(perl -e 'print "y\n" x 2_000_000')"
+if names_leg trigger "$big" 2>"$TMP/sigpipe.err" && ! names_leg pins "$big" \
+    && [ ! -s "$TMP/sigpipe.err" ]; then
+  say "ok  the leg match over yes-sized output (4 MB): found, no broken pipe"
+else
+  fail "the leg match over yes-sized output: $(cat "$TMP/sigpipe.err")"
+fi
+
 n=0
 mut() { # mut <leg> <label> <perl -0pe expr: first match only, multi-line> [steps|adr]
   n=$((n + 1))
@@ -33,7 +45,7 @@ mut() { # mut <leg> <label> <perl -0pe expr: first match only, multi-line> [step
   esac
   out="$(bash "$LINT" "$wf" --steps "$st" --adr "$adr" 2>&1)" || rc=$?
   if [ "$rc" -ne 1 ]; then fail "$2: expected exit 1, rc=$rc: $out"
-  elif ! printf '%s\n' "$out" | grep -qF "[$1]"; then fail "$2: rejected without naming [$1]: $out"
+  elif ! names_leg "$1" "$out"; then fail "$2: rejected without naming [$1]: $out"
   else say "ok  $2 (rejected [$1])"; fi
 }
 mut trigger     "push on branches"            's/^    tags: \["v\*"\]$/    branches: [main]/m'

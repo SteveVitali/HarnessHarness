@@ -64,14 +64,15 @@ def panels(fid, title, specs):
 def legend(names):
     """Legend items: a decorative key (aria-hidden) + the meaning; an item
     may be (mark, meaning) when a figure's reading differs from the kit's
-    default (R8.14)."""
+    default (R8.14); a meaning may be a cited ``Markup`` span (R9.3: A2's
+    label as the external record states it)."""
     items = [n if isinstance(n, tuple) else (n, marks.MARKS[n])
              for n in names]
     for n, _m in items:
         if n not in marks.MARKS:
             raise GuardError("legend mark %r is not in the vocabulary" % n)
     return '<ul class="ck-legend">%s</ul>' % "".join(
-        '<li>%s%s</li>' % (marks.legend_icon(n), ESC(m)) for n, m in items)
+        '<li>%s%s</li>' % (marks.legend_icon(n), esc(m)) for n, m in items)
 
 
 def table(rows, head=("arm", "value", "interval")):

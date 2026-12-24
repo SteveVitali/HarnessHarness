@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # test-check-site.sh — the §9.4 mutation battery for scripts/check-site.sh
 # (R6.6 / REQ-XF-135): seeds a throwaway checkout of the site surface and
-# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) and R8.22b's (r822b-a)…(r822b-h) on its named leg, R8.31a's provenance table (one case per generated binding); the clean seed and the
+# fails each mutation (a)–(w), R8.8's (r88-a)–(r88-g), R8.9's (r89-a)–(r89-f2), R8.10/R8.11's (b2-*) and R8.13's (r813-b)–(r813-g) and R8.14's (r814-a)/(r814-b) and R8.15's (r815-a)…(r815-ae) and R8.21c's (r821c-a)…(r821c-c) and R8.22b's (r822b-a)…(r822b-h) on its named leg, R9.3's (r93) missing-target self-test (every mutation must find its target), R8.31a's provenance table (one case per generated binding); the clean seed and the
 # real checkout are green; exit codes 0/1/2 hold. Publication-record
 # legs cover AC-9.6-1/2/3/5/6 and AC-9.5-5 alongside.
 set -euo pipefail
+# R9.3 (DF-R8.21c-1): a failure inside $(…) aborts there (bash >= 4.4; the
+# file-based target check below is the portable guarantee)
+shopt -s inherit_errexit 2>/dev/null || true
 
 ROOT=$(git rev-parse --show-toplevel)
 CHK="$ROOT/scripts/check-site.sh"
@@ -12,6 +15,17 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 fails=0
 say() { echo "test-check-site: $*"; }
 bad() { echo "test-check-site: FAIL — $*" >&2; fails=$((fails + 1)); }
+# R9.3 (DF-R8.21c-1): mutate and pmut record a mutation whose target text
+# is absent before substitution in $MISS — a file, so a call inside a
+# command substitution ($(r815 …)) is seen too — and the next case fails
+# naming it, without running check-site on an unmutated tree
+MISS="$TMP/missing-targets"
+miss() { printf '%s: target %s absent; ' "${1#"$TMP"/}" "$2" >> "$MISS"; }
+missed() {  # $1 = case label → 0 (and the case failed) when a target was absent
+  [ -s "$MISS" ] || return 1
+  bad "$1: mutation target absent — $(cat "$MISS")"
+  rm -f "$MISS"
+}
 
 # R8.22b (ADR-0481): the publication units' seeds are built from the LP1
 # overlay and drafts (frozen gate artifacts), so each seed means the same
@@ -134,6 +148,7 @@ PY
 expect() {  # $1 = ok|fail, $2 = label, $3+ = check-site.sh args
   local want="$1" label="$2"; shift 2
   local out rc=0
+  missed "$label" && return
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
   if [ "$want" = ok ]; then
     [ "$rc" -eq 0 ] && say "ok  $label" || bad "$label: expected pass, got rc=$rc: $out"
@@ -146,6 +161,7 @@ expect() {  # $1 = ok|fail, $2 = label, $3+ = check-site.sh args
 expect_leg() {  # $1 = named leg, $2 = label, $3+ = check-site.sh args
   local leg="$1" label="$2"; shift 2
   local out rc=0
+  missed "$label" && return
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
   if [ "$rc" -eq 0 ]; then bad "$label: expected FAIL [$leg], got pass"; return; fi
   grep -q "FAIL \[$leg\]" <<<"$out" \
@@ -153,7 +169,11 @@ expect_leg() {  # $1 = named leg, $2 = label, $3+ = check-site.sh args
     || bad "$label: leg $leg absent from output: $(tail -5 <<<"$out")"
 }
 
-mutate() { sed -i '' "$2" "$1" 2>/dev/null || sed -i "$2" "$1"; }
+mutate() {  # $1 = file, $2 = sed expression; no change = an absent target
+  local was; was=$(cksum < "$1")
+  sed -i '' "$2" "$1" 2>/dev/null || sed -i "$2" "$1"
+  [ "$(cksum < "$1")" != "$was" ] || miss "$1" "$2"
+}
 
 D=$(seed good)
 expect ok "seeded tree" "$D"
@@ -162,6 +182,7 @@ expect ok "seeded tree" "$D"
 . "$ROOT/scripts/ci/lib-temp-hygiene.sh"; TH_BASE="$TMP"
 hyg() {  # $1 = expected rc, $2 = label, $3+ = check-site.sh args
   local want="$1" label="$2"; shift 2
+  missed "$label" && return
   temp_hygiene_observe "$label" bash "$CHK" "$@" >/dev/null 2>&1
   [ "$TH_RC" -eq "$want" ] && [ -z "$TH_LEFT" ] \
     && say "ok  $label (rc $want) leaves nothing in TMPDIR" \
@@ -217,7 +238,7 @@ python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
 old = ('        "phase-2/": lambda: with_fragment(\n'
-       '            phase2_page(bodies, pkts, commit),\n'
+       '            phase2_page(bodies, pkts, commit, ulive["external"]),\n'
        '            external_panel(ulive["external"], public, "../", bodies,\n'
        '                           "phase-2")),\n')
 assert t.count(old) == 1
@@ -316,7 +337,7 @@ python3 - "$D/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
 old = ('        "phase-2/": lambda: with_fragment(\n'
-       '            phase2_page(bodies, pkts, commit),\n'
+       '            phase2_page(bodies, pkts, commit, ulive["external"]),\n'
        '            external_panel(ulive["external"], public, "../", bodies,\n'
        '                           "phase-2")),\n')
 assert t.count(old) == 1
@@ -772,14 +793,19 @@ plain_site() {  # $1 = seed dir, $2 = name → built tree path
   python3 "$1/scripts/site/build.py" --out "$s" >/dev/null
   printf '%s' "$s"
 }
-pmut() {  # $1 = file, $2 = old, $3 = new (python literal replace, once)
-  python3 - "$1" "$2" "$3" <<'PY'
+pmut() {  # $1 = file, $2 = old, $3 = new (python literal replace, once);
+  # an absent old text is recorded for the next case (R9.3: exit 3)
+  local rc=0
+  python3 - "$1" "$2" "$3" <<'PY' || rc=$?
 import sys
 p, old, new = sys.argv[1:4]
 t = open(p).read()
-assert t.count(old) >= 1, (p, old)
+if old not in t:
+    sys.exit(3)
 open(p, "w").write(t.replace(old, new, 1))
 PY
+  if [ "$rc" -eq 3 ]; then miss "$1" "$2"; return 0; fi
+  return "$rc"
 }
 D=$(seed mut-b2)
 S=$(plain_site "$D" clean)
@@ -974,9 +1000,9 @@ kit_seed() {  # $1 = name → seed dir with a kit figure on /phase-2/
   python3 - "$d/scripts/site/hhsite/sitepages.py" <<'PY'
 import sys
 p = sys.argv[1]; t = open(p).read()
-old = "            phase2_page(bodies, pkts, commit),\n"
+old = '            phase2_page(bodies, pkts, commit, ulive["external"]),\n'
 assert t.count(old) == 1
-t = t.replace(old, "            _r813_kit(phase2_page(bodies, pkts, commit), bodies),\n")
+t = t.replace(old, '            _r813_kit(phase2_page(bodies, pkts, commit, ulive["external"]), bodies),\n')
 t += """
 
 def _r813_kit(html, bodies):
@@ -1024,9 +1050,9 @@ delta_seed() {  # $1 = name, $2 = injected html → seed dir
 import sys
 p, inj = sys.argv[1], sys.argv[2]
 t = open(p).read()
-old = "            phase2_page(bodies, pkts, commit),\n"
+old = '            phase2_page(bodies, pkts, commit, ulive["external"]),\n'
 assert t.count(old) == 1
-t = t.replace(old, "            phase2_page(bodies, pkts, commit).replace("
+t = t.replace(old, '            phase2_page(bodies, pkts, commit, ulive["external"]).replace('
               "'</main>', %r + '</main>', 1),\n" % inj)
 open(p, "w").write(t)
 PY
@@ -1046,6 +1072,35 @@ r815() {  # $1 = name, $2 = file under scripts/site, $3 = old, $4 = new
   pmut "$d/scripts/site/$2" "$3" "$4"
   printf '%s' "$d"
 }
+# (r93-miss) R9.3 (DF-R8.21c-1): a mutation whose target text is absent
+# fails its case by name — through pmut inside $(r815 …), through mutate
+# (sed) and through pmut at top level — and check-site never runs on the
+# unmutated tree (CHK points nowhere inside the self-test)
+ST=$( (fails=0; CHK=/nonexistent/check-site.sh
+  K=$(r815 r93-miss-a hhsite/meta.py 'R9.3 absent target' 'x')
+  expect_leg "meta" "(r93-a) pmut in \$(r815)" "$K"
+  mutate "$K/scripts/site/hhsite/meta.py" 's|R9.3 absent target|x|'
+  expect_leg "meta" "(r93-b) mutate (sed)" "$K"
+  pmut "$K/scripts/site/hhsite/meta.py" 'R9.3 absent target' 'x'
+  hyg 1 "(r93-c) pmut at top level" "$K"
+  pmut "$K/scripts/site/hhsite/meta.py" 'img = "%sassets/og.png" % origin' 'img = "assets/og.png"'
+  [ ! -s "$MISS" ] || bad "(r93-d) a present target recorded as absent"
+  echo "fails=$fails") 2>&1) || true
+for lab in '(r93-a) pmut in $(r815)' '(r93-b) mutate (sed)' '(r93-c) pmut at top level'; do
+  grep -qF "FAIL — $lab: mutation target absent — " <<<"$ST" \
+    && say "ok  $lab: an absent target fails the case by name" \
+    || bad "$lab: an absent target was not named: $ST"
+done
+grep -qx "fails=3" <<<"$ST" && ! grep -q "nonexistent" <<<"$ST" \
+  && say "ok  (r93) three absent targets, three named failures; check-site never ran" \
+  || bad "(r93) self-test: $ST"
+# (r93-e/f) R9.3 (REQ-LB-207/223, RI-12): chart (a)'s HF sub-rows on
+# /phase-2/ and home card 1's mini carry A2's fixed label; a legend
+# without it fails the labels leg
+K=$(r815 r93-e hhsite/phasefigs.py 'names += [("ext-pt", Markup(_txt(x["reference"]["label"]))),' 'names += [("ext-pt", "external point"),')
+expect_leg "labels" "(r93-e) chart (a)'s HF sub-rows without A2's label" "$K"
+K=$(r815 r93-f hhsite/sitepages.py 'phasefigs.rates_p2_keys(spec, x, ("needle", "int-open")),' '["needle", "int-open", "ext-pt", "ext-int"],')
+expect_leg "labels" "(r93-f) home card 1's HF markers without A2's label" "$K"
 K=$(r815 r815-a hhsite/meta.py 'img = "%sassets/og.png" % origin' 'img = "assets/og.png"')
 expect_leg "meta" "(r815-a) a relative og:image" "$K"
 K=$(r815 r815-b hhsite/meta.py '% esc(desc),' '% esc(desc + " 58%"),')
@@ -1396,6 +1451,7 @@ D=$(seed r831b-f)
 S=$(plain_site "$D" r831b-f)
 pmut "$D/scripts/site/config/copy.json" "$CAV" "the test separated none"
 pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
+missed "(r831b-f) copy table and home without the caveat" || true
 out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
   || { grep "FAIL \[sentences\]" <<<"$out" | grep -q "lacks the caveat" \
        && say "ok  (r831b-f) copy table and home agree without the caveat → sentences (caveat)" \
@@ -1471,6 +1527,7 @@ expect_leg "intervals" "(r837a-b) the bounds in R8.37's lo/hi container" "$R"
 
 # the real checkout is green
 expect ok "real checkout (working tree)" "$ROOT"
+[ ! -s "$MISS" ] || bad "a mutation target absent after the last case: $(cat "$MISS")"
 
 [ "$fails" -eq 0 ] || { echo "test-check-site: $fails failure(s)" >&2; exit 1; }
 echo "test-check-site: OK"

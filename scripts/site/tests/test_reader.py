@@ -155,6 +155,21 @@ def leg_home(t, tp):
     pub = tp["index.html"]
     expect("home", pub.count('<article class="card finding"') == 3,
            "public: the three cards render (live or typed absent)")
+    # R9.3 (REQ-LB-207; DF-R8.15-2): card 1's mini draws chart (a)'s spec,
+    # so with the external unit live it carries the HF markers, A2's
+    # fixed label beside them, and no absence line
+    for which, page in (("internal", h), ("public", pub)):
+        mini = re.search(r'<figure class="fig ck-fig ck-mini" id="mini-p2">'
+                         r'.*?</figure>', page, re.S)
+        m = mini.group(0) if mini else ""
+        expect("home", m.count('class="ck-ext-row"') == 2 * len(
+            re.findall(r'<td class="name">[^<]* high \(external\)</td>', m))
+            > 0 and 'class="m-ext-pt"' in m and 'class="m-ext-int"' in m
+            and html.escape(sitepages.EXTERNAL_LABEL) in m and
+            'data-absent="external"' not in m,
+            "%s: card 1's mini carries the HF markers (m-ext-pt, m-ext-int) "
+            "in '(external)' rows with A2's fixed label, no absence line"
+            % which)
     # R8.31b (ADR-0490): the spend total inside the experiments section
     # (before the external teaser), only through spend.total@1, with
     # CL-17's register caveat and the /spend/ link in its paragraph
@@ -405,6 +420,8 @@ def leg_fixes(t):
         sitepages._mini(card, bodies, live, ext_live=True),
         "card 1's absence line shows only while the external unit is not "
         "live")
+    expect("fixes", "m-ext-" not in sitepages._mini(card, bodies, live),
+           "card 1 draws no HF marker while the external unit is not live")
     h = t["how-to-read/index.html"]
     absent = json.loads((SITE / "config/sentences.json").read_text())[
         "absent_phrases"]

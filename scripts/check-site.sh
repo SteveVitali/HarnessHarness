@@ -1200,6 +1200,15 @@ for rel, u, inner in fragments:
 for rel, h in own.items():
     if rel.startswith("external/"):
         bad += gaplang.page_errors(rel, h, page_text, GAP_LANG)
+# R9.3 (REQ-LB-207/223, RI-12; DF-R8.15-2): a figure that draws an
+# external (HF) point mark — chart (a)'s sub-rows on /phase-2/ and home
+# card 1's mini included — carries A2's fixed label inside the figure
+for rel, h in sorted(htmls.items()):
+    for fig in re.findall(r"<figure\b.*?</figure>", h, re.S):
+        if "m-ext-pt" in fig and sp.EXTERNAL_LABEL not in page_text(fig):
+            fid = re.search(r'id="([^"]*)"', fig)
+            bad.append("%s: figure %s draws HF marks without A2's fixed "
+                       "label" % (rel, fid.group(1) if fid else "?"))
 # REQ-XD-126/REQ-XH-122: 'parity-verified' never appears beside a
 # first-pass L2 surface except inside the REQ-XH-122 label's
 # 'not parity-verified' clause; a positive parity-verified rendering

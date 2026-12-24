@@ -469,20 +469,31 @@ def phase_dispositions(sd, live, states):
     return {ph: got.get(ph) or st for ph, (st, _d) in states.items()}
 
 
+def _ext_body(sd, ext_live):
+    """The ``external.json`` body chart (a) draws its HF sub-rows from,
+    only while the ``external`` unit is live (R9.3; REQ-LB-223/207)."""
+    return json.loads(sd["external.json"])["body"] if ext_live else None
+
+
 def _mini(card, sd, live, ext_live=False):
     """A finding card's mini-chart (note 48 F6): the page chart's spec in
-    the kit's mini figure, or None when its phase is not live."""
+    the kit's mini figure, or None when its phase is not live. Card 1
+    draws chart (a)'s own spec, so the HF markers and A2's fixed label
+    arrive with its sub-rows (R9.3; REQ-LB-207, DF-R8.15-2)."""
     if card["mini"] == "rates-p2":
         if not live.get("phase-2"):
             return None
-        t = json.loads(sd["tfp.json"])["body"]
+        t, x = json.loads(sd["tfp.json"])["body"], _ext_body(sd, ext_live)
+        spec = phasefigs.rates_p2(t, x)
+        drawn = any(r.get("external") for r in spec["rows"])
         return envelope.mini(
-            "mini-p2", card["title"], phasefigs.rates_p2(t),
+            "mini-p2", card["title"], spec,
             (("estimand", "per-arm success rate, admission order, never "
               "rank"), ("interval", "finite-manifest; outline when the test "
                         "did not separate the arm")),
-            ["needle", "int-open"], ("arm", "success rate", "interval"),
-            after="" if ext_live else '<p class="ck-absence" '
+            phasefigs.rates_p2_keys(spec, x, ("needle", "int-open")),
+            ("arm", "success rate", "interval"),
+            after="" if drawn else '<p class="ck-absence" '
             'data-absent="external">%s</p>' % ESC(phasefigs.EXT_ABSENT))
     if not live.get("phase-4"):
         return None
@@ -2795,11 +2806,12 @@ P2_CARDS = (
     ("First-pass tranche", "the arm table and the full record", "fp/"))
 
 
-def phase2_page(sd, pkts, commit):
+def phase2_page(sd, pkts, commit, ext_live=False):
     """`/phase-2/` — the phase-2 overview (REQ-LB-204, R8.14; note 48 F4,
     F5, F8): the N-5 caveat, the K1 result block (headline → details →
-    figures), chart (a) HH-only with its external-absence line, summary
-    cards to the `fp/` sub-pages, the integrity panel and the Holm table.
+    figures), chart (a) — with its HF sub-rows while the ``external``
+    unit is live, else HH-only with its external-absence line (R9.3) —,
+    summary cards to the `fp/` sub-pages, the integrity panel and the Holm table.
     It never repeats `/phase-2/fp/`'s tables; every number comes from
     ``tfp.json`` with its provenance (REQ-LB-003, R8.8)."""
     claims = json.loads(sd["claims.json"])["body"]
@@ -2826,7 +2838,8 @@ def phase2_page(sd, pkts, commit):
     cards = "".join(
         '<a class="fig-card p2-card" href="%s"><h3>%s</h3><p class="small">'
         '%s</p></a>' % (ESC(href), ESC(h), ESC(d)) for h, d, href in P2_CARDS)
-    chart = phasefigs.fig_rates_p2(p, _receipt(pkts["p2-fp"], commit)) \
+    chart = phasefigs.fig_rates_p2(p, _receipt(pkts["p2-fp"], commit),
+                                   x=_ext_body(sd, ext_live)) \
         if p.get("harnesses") else phasefigs.refusal(
             "chart (a) reads the frozen packet's per-arm members; this "
             "packet shape does not carry them")
@@ -3668,7 +3681,7 @@ def build(out_dir, inputs, digest, bodies, profile="internal",
         "data/": lambda: data_page(bodies, pkts, commit),
         "about/": lambda: about_page(bodies, pkts, commit),
         "phase-2/": lambda: with_fragment(
-            phase2_page(bodies, pkts, commit),
+            phase2_page(bodies, pkts, commit, ulive["external"]),
             external_panel(ulive["external"], public, "../", bodies,
                            "phase-2")),
         "phase-2/fp/": lambda: leaderboard_page(bodies, pkts, commit),

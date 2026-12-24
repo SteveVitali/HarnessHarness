@@ -19,7 +19,7 @@ from . import meta, phasefigs, reader, sitekeys
 from .charts import envelope
 from .components import ESC, Markup, prov_attrs
 
-EXT_ROW = "(external)"
+EXT_ROW = phasefigs.EXT_ROW
 SETS = (("P2-10", "phase 2's ten held-out tasks"),
         ("P4-C-37", "the P4-C held-out tasks"))
 
@@ -154,11 +154,7 @@ def rates_spec(x, set_id):
                        kind="int-open"))
     ext = []
     for n, r in enumerate(rows):
-        mono, _name = phasefigs.who(_txt(r["harness"]))
-        row = dict(mono=mono, name="%s %s %s" % (_txt(r["harness_name"]),
-                                                  _txt(r["effort"]), EXT_ROW),
-                   point=r["hf"], low=r["hf_low"], high=r["hf_high"],
-                   kind="ext-int", point_mark="ext-pt", external=True)
+        row = phasefigs.ext_row(r)
         if not n:
             row["group"] = "external reference rows"
         ext.append(row)
