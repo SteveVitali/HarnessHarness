@@ -18,6 +18,12 @@
 # battery continues (it no longer aborts the run). Matches read here-strings,
 # never `printf | grep -q`: under pipefail an early grep exit can SIGPIPE the
 # printf and fail a matching case (observed on large outputs).
+#
+# 2026-12-24 (R9.2, guard 1.4.0; ADR-0510): the runner also copies the frozen
+# Round-9 planning base and, when present, its amendments record; `r9-*` cases
+# → era 9 (the R9.3 dispatch boundary). A case dir may also hold `absent.txt`
+# — a diagnostic code the output must NOT carry (e.g. `skeleton-body` on a
+# `paid-body` case, so the two codes stay distinct).
 
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
@@ -44,7 +50,14 @@ mkroot() {  # $1 = scratch root: a copy of every input the guard reads
      docs/build/planning/2026-11-07_round6-decomposition.md \
      docs/build/planning/2026-11-30_round8-coverage.md \
      docs/build/planning/2026-11-30_round8-coverage.json \
+     docs/build/planning/2026-12-24_round9-decomposition.md \
+     docs/build/planning/2026-12-24_round9-coverage.md \
+     docs/build/planning/2026-12-24_round9-coverage.json \
+     docs/build/planning/2026-12-24_round9-review.md \
      "$root/docs/build/planning/"
+  if [ -f docs/build/planning/2026-12-24_round9-amendments.jsonl ]; then
+    cp docs/build/planning/2026-12-24_round9-amendments.jsonl "$root/docs/build/planning/"
+  fi
   cp docs/build/readouts/*.md "$root/docs/build/readouts/"
   # 2026-12-01 (R8.6, REQ-LC-106/107; ADR-0460): copy the relocation map and
   # every moved record to its new path (the old paths above then hold stubs);
@@ -62,6 +75,7 @@ for case_dir in "$FIXDIR"/cases/*; do
     x-*|round6-*) python3 "$FIXDIR/era.py" "$root" 6 ;;
     g39-*) python3 "$FIXDIR/era.py" "$root" 7 ;;
     l-*) python3 "$FIXDIR/era.py" "$root" 8 ;;
+    r9-*) python3 "$FIXDIR/era.py" "$root" 9 ;;
   esac
   checker="$GREEN"
   [ -f "$case_dir/checker.json" ] && checker="$case_dir/checker.json"
@@ -74,6 +88,10 @@ for case_dir in "$FIXDIR"/cases/*; do
      ! grep -qF "route: $(head -1 "$case_dir/route.txt")" <<< "$out"; then
     echo "  ✗ $name — route line lacks '$(head -1 "$case_dir/route.txt")'" >&2
     printf '%s\n' "$out" | grep -F 'route:' >&2 || true
+    fail=$((fail + 1))
+  elif [ -f "$case_dir/absent.txt" ] && \
+       grep -qF "[$(head -1 "$case_dir/absent.txt" | tr -d '[:space:]')]" <<< "$out"; then
+    echo "  ✗ $name — output carries [$(head -1 "$case_dir/absent.txt" | tr -d '[:space:]')]" >&2
     fail=$((fail + 1))
   elif [ "$expected" = "PASS" ]; then
     # positive case: the mutated scratch tree must still pass (exit 0)

@@ -1,6 +1,6 @@
 # docs/build/tools — the retained supplemental coverage/routing guard
 
-`hh-supplement-guard/1` (tool version 1.3.0), landed by R5.1 under the GATE-G8
+`hh-supplement-guard/1` (tool version 1.4.0), landed by R5.1 under the GATE-G8
 bounded bootstrap authorization and extended to the Round-6 experiments
 supplement by R6.1 (GUARD-X) under GATE-G20's scoped bootstrap authorization
 (REQ-XH-001/002/003/004/008/024/025/026, AR-31). It is the guard the
@@ -13,7 +13,82 @@ three frozen sources (CC1): the Round-5 evidence-and-adoption register's and
 the Round-6 REQ-X register's checks and counts stay byte-for-byte in force
 beside the Round-8 REQ-L register. From R8.2 on, every Round-8 dispatch
 boundary (headless `drive-build`, operator ruling OQ-2) shows `verdict PASS`
-with `route: DISPATCH — <id>` before and after.
+with `route: DISPATCH — <id>` before and after. R9.2 (GUARD-9, ADR-0510, guard
+1.4.0) runs the round-keyed legs under `round: 9` and reads the Round-9 plan
+source (below); Round 9 adds no supplement, so there is no fourth register.
+
+## Round 9 (guard 1.4.0, R9.2)
+
+Under `round: 9` the marker, HUMAN, spend-gate, window, act-readout and inputs
+legs run as they do for Round 8, over the launch spec (`SPEC8`, pinned by the
+Round-8 register's `frozen-source` leg). The Round-5/6/8 legs, counts and
+fixture expectations are unchanged; on the era-6, era-7 and era-8 scratch roots
+1.4.0's verdict, route, counts, digests and diagnostics equal 1.3.0's.
+
+- **Plan source.** The frozen base is the four planning files the GATE-G50
+  readout's item 1 pins (`PLAN9_BASE`: the decomposition record, the coverage
+  register md and json, the Phase-4 review). A byte change to any of them is
+  `frozen-source`. The guard reads the frozen § 5 partition table
+  (`plan9_rows`) and its fleshing paragraph (each skeleton's fleshing gate;
+  `plan-flesh` when it disagrees with the frozen skeleton set).
+- **Amendments record.** `docs/build/planning/2026-12-24_round9-amendments.jsonl`
+  sits beside the base, absent until the first entry, append-only. The base
+  plus the amendments is the effective register (`counts.coverage9`; the
+  entry count is `amendments9`). Each line is one JSON object, schema
+  `hh-round9-amendment/1`; a defective entry is `plan-amendment` and is not
+  applied:
+
+  | member | rule |
+  |---|---|
+  | `schema` | `hh-round9-amendment/1` |
+  | `date` | `date -u +%FT%TZ` at writing; at or after the previous entry's |
+  | `authority` | `{"gate": "GATE-Gnn", "decided": "<UTC>"}` — a Round-9 gate with a PASSED, non-correction GATE DECISIONS row at exactly that timestamp and a PASSED latest decision — or `{"insert": "<Round-9 id>", "plan_extension": "<YYYY-MM-DD>"}` — a manifest `## Plan extensions` line of that date naming the id in backticks (the insert is registered, in the same commit as its entry); never later than `date` |
+  | `change` | `{"op": …}`: `append-id` (`id`, `owner`: a new id and its Round-9 row), `remap` (`id`, `owner`: a mapped id or DF row to another row), `defer` (`id`, `reason`: to the deferred-beyond-Round-9 table), `shared-decision` (`decision`, `rows`, `owner`: a coupling-map row), `retract` (`line_sha256`, `reason`: an earlier line, by the sha256 of its bytes); every row named is a Round-9 row |
+  | `prev_sha256` | the first entry: the base coverage JSON's pinned sha256; later entries: the sha256 of the previous line's bytes without its newline |
+
+  A wrong line is never rewritten: a later `retract` entry with its own sound
+  frame (schema, chain, date, authority) names its sha256, and the guard then
+  skips that line (a `plan-amendment` note instead of an error, its change
+  not applied). Extra members are allowed (an `adr`, the requirement text).
+  `test_supplement_guard_r9.py` (`python3 -m unittest
+  docs/build/tools/test_supplement_guard_r9.py`) tests each branch. An appended id
+  lives only in the record, the ADR and the manifest's `## Spec amendments
+  applied` line: the launch spec and the Round-8 register stay frozen, so the
+  Round-8 register legs (`check_coverage8`) never see it. The gates' follow-up
+  inserts write entries; R9.2 writes none.
+- **Skeleton bodies (F-05).** A frozen-plan skeleton's fleshing gate is read
+  from its BM-TICKET-03 banner (`the body is written after **GATE-Gnn**`)
+  while the contract has one, else from the frozen fleshing paragraph (a
+  fleshed body drops the banner); a disagreement is `plan-flesh`. A body is
+  fleshed when its manifest or header `Kind` is no longer `skeleton` or it has
+  a `Run:` line. Fleshed before its gate is recorded PASSED, it is
+  `paid-body` when the gate is a spend gate and the frozen scope names a
+  window, or its live stage reads `operator-gated: <that gate>` (R9.9 under
+  GATE-G53 — a rewritten live stage cannot drop it), else `skeleton-body`
+  (R9.7, R9.8, R9.10, R9.11, R9.12). A row inserted later under a new id —
+  a split such as `R9.7a` or an insert such as Round 8's `R8.36a` — is outside
+  the frozen plan; the generic skeleton rule and the inserting run's own
+  review bind it (a lettered id does not say which of the two it is).
+- **Markers.** `SPEND_GATES` gains GATE-G53 (the REQ-XH-004 readout fields);
+  HUMAN-H35…H37 carry owner, trigger, exit and withheld markers; Round-10+ ids
+  appear only as skeletons. Each `"…"` on a `> "…"` line of a gate's criterion
+  section must appear in a GATE DECISIONS row whose timestamp the section
+  cites, or in the launch spec (`gate-criterion`; a `> "` line with no closed
+  quote fails too). Bare `>` lines and inline
+  prose quotes are not checked (a Round-8 marker uses a bare `>` line for a
+  note): on the registered tree only GATE-G50's three quotes take the `> "…"`
+  form, and a later marker that wants its quotes checked uses it.
+- **Window and inputs.** The window body R9.9 sits between GATE-G53 and its
+  reconcile row HUMAN-H37 (`window-order`; window token DX1 from the manifest
+  scope). `scripts/site/config/inputs.json` changes in Round 9 only in R9.11
+  or a correction-only insert whose own correction gate is PASSED
+  (`INPUTS_WRITERS`, RI-03 as read for Round 9).
+- **Dispatch driver.** `dispatch_driver.py` is unchanged (operator ruling OQ-2,
+  ADR-0456): its battery pins the Round-5 subagent route. Its preflight
+  compares the whole `dispatchTarget` value with `subagent`, so against the
+  live Round-9 ledger (`subagent · worker=… · confirmed`) it would refuse;
+  Round 9 dispatches on the guard's `PASS` and `DISPATCH — <id>` instead
+  (ADR-0510, a known limit).
 
 ## Relocation (guard 1.3.0, R8.6)
 
@@ -102,6 +177,7 @@ a missing prerequisite is never a pass.
 | Round-8 markers (`gate-criterion`, `readout-fields`, `human-marker`, `paid-body`, `window-order`, `skeleton`, `marker-alias`) | The marker/window legs generalised to the active round (`check_markers`, `check_window`; Rounds 6 and 8): Round-8 gate criteria quote the launch spec verbatim; `SPEND_GATES` gains GATE-G46; Round-9+ ids appear in Round 8 only as skeletons; window bodies come from the frozen §7.2.2 chain (GAP-DX1: GATE-G46 → R8.36 skeleton → HUMAN-H28; REQ-LH-043); marker aliases (`GATE-LP1`/`LP2`/`DX1`/`LAUNCH`, `HUMAN-L…`) are never chain ids (spec §0.6, RI-14) |
 | `act-readout`, `act-confirmation`, `act-command` — Round 8 | Act lines in the active round's readouts (REQ-LD-150, REQ-LH-006; grammar below): a confirmation's `verbatim_sha256` is the sha256 of its quoted words; every executed act cites a confirmation at or before its UTC that **enumerates** its id (blanket confirmations count only for the ids they list; `all` is not an id; UTC stamps compare as times, seconds optional); an executed command equals the act's `act-frozen` command — an executed act without one fails, as do conflicting frozen commands; an act-like line outside the grammar (indented, `*` bullet, `**Act executed**`) fails rather than being skipped |
 | `last-completed`, routing — Round 8 HUMAN rows | A Round-8+ HUMAN row lands only by its readout at `Status: DONE` or `DECLINED` — `PARTIAL` never lands, and a decision row without a readout does not land it (REQ-LH-006). Note: `readouts/_TEMPLATE.md`'s Status comment lists the gate vocabulary; a HUMAN readout must use DONE/DECLINED (a PASSED HUMAN readout holds the route — fails closed) |
+| Round 9 (`frozen-source`, `plan-table`, `plan-flesh`, `plan-amendment`, `coverage-json`, `skeleton-body`, `paid-body`, `gate-criterion`, `readout-fields`, `human-marker`, `window-order`, `act-*`, `inputs-leg`) — R9.2 | The legs above under `round: 9` over the launch spec, plus the Round-9 plan source: the frozen base at its GATE-G50 digests, the amendments record's schema, authority, op and `prev_sha256` chain, the frozen-plan skeleton bodies (`paid-body` for the spend-gated window, `skeleton-body` otherwise) and `> "…"` criterion quotes against their authority — see [Round 9](#round-9-guard-140-r92) |
 | routing — `unused{…}` | A manifest gate cell `unused{<reason>}` counts its row as dispositioned in landing and dependency checks (REQ-LH-012; the GAP-DX1 rows after a GATE-G46 decline) |
 | `inputs-leg` — Round 8 | Within the active round — every commit reachable from HEAD and not from the parent of the commit that introduced the round's manifest banner, so a branch merged mid-round counts — every non-merge commit touching `scripts/site/config/inputs.json` is attributed to the first chain id in its subject and must be R8.23, R8.38 or a correction-only insert whose own correction-only gate is recorded PASSED (REQ-LH-008 contributor leg; CAP8.1 owns the id; OQ-3/OQ-4); noted skipped outside a git checkout or in a shallow clone |
 
@@ -148,6 +224,22 @@ aborts. Stale literals were re-anchored with dated notes (`x-paid-body`,
 `x-round7-row`, `x-failed-basis`, `x-gate-disposition`, `round6-skeleton-run`)
 and the stand-in drops the BUILD_INDEX column-count class the baseline records
 `resolved-by-repair` (2026-11-20); no expected diagnostic changed.
+
+Since R9.2 (2026-12-24) the runner also copies the frozen Round-9 base and,
+when present, the amendments record; `r9-*` cases → era 9 (the R9.3 dispatch
+boundary: R9.2 landed, later Round-9 decisions and readouts removed, fleshed
+rows made skeletons again, the amendments record removed; the frozen base is
+never rewritten). A case dir
+may hold `absent.txt`, a code the output must not carry, which keeps
+`paid-body` and `skeleton-body` distinct. `amend.py` writes a chained
+fixture amendments record. The 24 Round-9 cases cover the registration HOLD on
+GATE-G50, the positive control, both body codes (frozen-plan and banner
+paths, a rewritten live stage, and the pass half after a PASSED gate), the banner mismatch, GATE-G53's readout fields, a HUMAN marker, a
+`> "…"` quote and an unclosed one, a Round-10 id, the DX1
+window order, an executed act, the inputs leg (outside, R9.11, a gated
+correction-only insert), a base byte change and the amendments record
+(unauthorized gate, unlanded insert, broken chain, a valid entry, and an
+appended id that leaves the Round-8 register legs silent).
 
 ## dispatch-driver — the guarded native launch path (R5.2)
 
