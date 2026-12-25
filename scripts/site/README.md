@@ -87,6 +87,19 @@ the console's CSP messages, and a 320 px probe records reflow. `record`
 folds the agent-read HF rubric and at most four PNGs (Q-L40) into
 `docs/build/reports/site-review/<date>-review.json` (`hh-site-review/1`,
 codec in `records.py`). No Chrome → `skipped(chrome_absent)`, exit 3.
+R9.3 (ADR-0511; DF-R8.29-2) retires the tool's `overlay` profile: every
+entry of `fixtures/overlay-lp1.json` is declared in `inputs.json` since
+R8.23's landing, so that preview refuses; `shoot` reviews the public and
+internal profiles, and the fixture stays for the site battery's seeds.
+
+R9.3 (ADR-0511; DF-CAP8.1-2, DF-R8.15-2) brings the renders up to the
+pinned records: chart (a) on `/phase-2/` and home card 1 draw each arm's
+HF high-effort sub-row (`phasefigs.ext_row`, shared with chart (a′))
+under A2's label cited from the external record while the `external`
+unit is live; chart (d) on `/phase-4/` draws full mode from the pinned
+`p4x-exploration` record (`phase4.json#/exploration`); `/external/`
+lists the gap record's labels, the operator-archive disclosure among
+them.
 
 ## Layout
 
@@ -173,10 +186,9 @@ python3 scripts/external/gap_extract.py --check-manifests  # hh-gap-extract/1 pi
 python3 scripts/external/gap_analysis.py --check           # hh-gap-analysis/1 recompute
 python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs, producers, gap_language
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
-python3 scripts/site/build.py --inputs-overlay scripts/site/fixtures/overlay-lp1.json --out <dir>  # the post-LP1 preview (internal)
 python3 scripts/site/tests/test_extpages.py   # R8.17 battery (--update-goldens rewrites golden/r817/)
 python3 scripts/site/rehearse-landing.py --plan <plan> --drafts <dir> --table-heading '<heading>'  # landing rehearsal (scratch clone; not CI)
-python3 scripts/site/review/shoot.py shoot --work <dir>     # review run: PNGs + run.json (all profiles)
+python3 scripts/site/review/shoot.py shoot --work <dir>     # review run: PNGs + run.json (public + internal)
 python3 scripts/site/review/shoot.py record --work <dir> --rubric <file> [--png <shot id>]…  # the record
 python3 scripts/site/review/test_shoot.py                    # tool battery + fixture self-test (local)
 python3 scripts/site/build_mock.py --out <dir>                  # internal mock

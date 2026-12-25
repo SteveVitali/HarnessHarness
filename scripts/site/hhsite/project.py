@@ -1565,6 +1565,18 @@ def _p4c(pkt):
     }
 
 
+def _exploration(inp):
+    """R9.3 (REQ-LB-228; DF-CAP8.1-2): chart (d)'s full mode from the
+    pinned ``hh-p4-x-exploration/1`` record — every level's id, its Δ vs
+    the baseline and its descriptive task-bootstrap interval, cited."""
+    return {"levels": [{
+        "level_id": _t(inp, "/levels/%d/level_id" % n),
+        "delta": _v(inp, "/levels/%d/delta_ppm" % n, "ppm"),
+        "low": _v(inp, "/levels/%d/bootstrap_interval_ppm/lo" % n, "ppm"),
+        "high": _v(inp, "/levels/%d/bootstrap_interval_ppm/hi" % n, "ppm")}
+        for n in range(len(inp.resolve("/levels")))]}
+
+
 def phase4(inputs):
     """phase4.json — the configuration-experiments page: the Holm family,
     the exploratory family and the per-arm result rows verbatim; the
@@ -1582,6 +1594,11 @@ def phase4(inputs):
         # R8.17 (REQ-LB-304): the completion's ticket, gate and date from
         # its authorization record (absent until GATE-G43 pins it)
         "completion_auth": unitdata.completion_auth(inputs),
+        # R9.3: chart (d) full mode once the exploration record is pinned
+        "exploration": _exploration(i["p4x-exploration"])
+        if "p4x-exploration" in i else unitdata.pending(
+            "hh-p4-x-exploration/1", "the exploration record is not yet a "
+            "site input"),
         "baseline_label": _baseline_label(l2),
         "claim": _t(pkt, "/claim"),
         "executed_evidence": _t(pkt, "/executed_evidence"),
@@ -1745,7 +1762,7 @@ FILES = {
     "plain.json": (plain, PLAIN_INPUTS),
     "phase4.json": (phase4, ("p4-fp", "p3-l2", "p4c-confirm",
                              "p4c-confirm-completion",
-                             "p4c-completion-auth?")),
+                             "p4c-completion-auth?", "p4x-exploration?")),
     # R8.17 (note 49 F19): the GATE-G43 inputs' keys behind absent states
     "external.json": (unitdata.external, ("p2-fp", "p4c-confirm-completion",
                                           "ext-hf-ref?", "gap-extract?",

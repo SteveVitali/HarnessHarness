@@ -25,8 +25,14 @@ battery. `--update-goldens` rewrites golden/phase/ (review the diff).
   figdrift    REQ-LC-238 (R8.20): the committed docs/assets/generated/
               equals a fresh export; an edited, missing or stray file
               there is drift that build.py --check reports
+  external-a  R9.3 (REQ-LB-223/224, ADR-0511): with the pinned external
+              record chart (a) draws each arm's HF sub-row (high effort,
+              cited to the record, "(external)") under A2's cited label,
+              with no "not pinned" text and no absence line on /phase-2/;
+              unpinned (no body, or its rates absent) it prints both
 """
 import ast
+import html
 import inspect
 import json
 import re
@@ -79,6 +85,8 @@ def _explore():
 def figures():
     tfp, p3, p4 = _sd("tfp.json"), _sd("phase3.json"), _sd("phase4.json")
     out = {"dw-p2-hh-only.html": F.fig_rates_p2(tfp, RC),
+           "dw-p2-external.html": F.fig_rates_p2(
+               tfp, RC, x=_sd("external.json")),
            "rel-p2.html": F.fig_reliability_p2(tfp, RC),
            "noise-p2.html": F.fig_noise_p2(tfp, RC),
            "cost-p2-strip.html": F.fig_cost_p2(tfp, RC),
@@ -459,6 +467,46 @@ def leg_words(texts):
            "frontier refuses below two metered entries")
 
 
+def leg_external_a(texts):
+    """R9.3 (REQ-LB-223/224; DF-CAP8.1-2): chart (a)'s HF sub-rows."""
+    bad, tfp, x = [], _sd("tfp.json"), _sd("external.json")
+    rows = F.rates_p2(tfp, x)["rows"]
+    ext = [r for r in rows if r.get("external")]
+    want = [r for r in x["rates"] if r["set"]["text"] == "P2-10"
+            and r["effort"]["text"] == "high"]
+    if len(ext) != len(want) or len(ext) != len(F.arms(tfp)) or any(
+            not r["name"].endswith(" high (external)") or
+            r["kind"] != "ext-int" or r["point_mark"] != "ext-pt" or
+            rows[i - 1].get("external") or rows[i - 1]["mono"] != r["mono"]
+            for i, r in enumerate(rows) if r.get("external")):
+        bad.append("chart (a): not one HF high-effort sub-row under each "
+                   "arm, labelled '(external)'")
+    if any(r["point"]["src"]["path"] != x["rates"][0]["hf"]["src"]["path"]
+           for r in ext):
+        bad.append("chart (a): an HF sub-row not cited to the record")
+    h = re.search(r'<figure class="fig ck-fig" id="fig-dw-p2">.*?</figure>',
+                  texts.get("phase-2/index.html", ""), re.S)
+    h = h.group(0) if h else ""
+    lab = x["reference"]["label"]
+    if not h or "not pinned" in h or F.EXT_ABSENT in h or \
+            'data-absent="external"' in h or "m-ext-pt" not in h or \
+            '<span data-src="%s#%s" data-sha="%s">%s</span>' % (
+                lab["src"]["path"], lab["src"]["ptr"], lab["src"]["sha256"],
+                html.escape(lab["text"])) not in h:
+        bad.append("/phase-2/ chart (a): HF marks without A2's cited label, "
+                   "or 'not pinned' / the absence line while pinned")
+    gone = dict(x, rates={"state": "not_yet_available"})
+    for what, body in (("no record", None), ("rates absent", gone)):
+        a = F.fig_rates_p2(tfp, RC, x=body)
+        if "not pinned" not in a or F.EXT_ABSENT not in a or \
+                "m-ext-" in a:
+            bad.append("unpinned (%s): chart (a) lacks its 'not pinned' "
+                       "entry or absence line, or draws HF marks" % what)
+    report("external-a", bad, "chart (a): an HF high-effort sub-row under "
+           "each arm, cited, '(external)', A2's cited label; pinned → no "
+           "'not pinned', no absence line; unpinned → both")
+
+
 def leg_export():
     ex = F.export_figures(_export_sd())
     tok = (SITE / "assets" / "tokens.css").read_text()
@@ -567,6 +615,7 @@ def main(argv):
         leg_delta(texts)
         leg_unmetered(texts)
         leg_words(texts)
+        leg_external_a(texts)
     if fails:
         print("test_phasepages: FAIL — %s" % ", ".join(fails),
               file=sys.stderr)

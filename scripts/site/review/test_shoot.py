@@ -3,6 +3,7 @@
 
 Pure legs (no browser): Chrome discovery and the ``skipped(chrome_absent)``
 exit, the A9 budgets parse, the A10 console filter, the profile plan, the
+profiles' builds (R9.3: internal-profile mode builds, DF-R8.29-2), the
 rubric (F19 baselines; = 2 on the last five), the verdict, the record
 (``hh-site-review/1`` through ``records.validate``) and the ≤ 4 PNG rule.
 The fixture leg (``self_test``; also ``shoot.py self-test``) drives Chrome
@@ -125,6 +126,23 @@ def leg_plan():
     expect("plan", shoot.shot_id("public", "index.html", 390, "dark",
                                  "expanded") == "public:/@390/dark/expanded",
            "shot ids name profile, page, width, theme and state")
+
+
+def leg_profiles():
+    """R9.3 (DF-R8.29-2): ``shoot`` without ``--at-deploy`` builds every
+    profile it reviews — the retired overlay preview refused at build."""
+    with tempfile.TemporaryDirectory() as t:
+        got = []
+        for prof in shoot.PROFILES:
+            try:
+                shoot.build(prof, Path(t) / prof)
+                got.append(prof if (Path(t) / prof / "index.html").is_file()
+                           else "%s (no index)" % prof)
+            except Refusal as e:
+                got.append("%s refused: %s" % (prof, e.reason[:120]))
+    expect("profiles", got == list(shoot.PROFILES) == ["public", "internal"],
+           "internal-profile mode builds every profile it reviews (%s)"
+           % ", ".join(got))
 
 
 def leg_rubric():
@@ -291,6 +309,7 @@ def main():
     leg_budgets()
     leg_console()
     leg_plan()
+    leg_profiles()
     leg_rubric()
     leg_record()
     exe = shoot.find_chrome()

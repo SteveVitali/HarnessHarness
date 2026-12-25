@@ -44,10 +44,16 @@ generator/test level):
              the packet; the public page cites it; without the record
              declared the line is its typed absence (R8.37a: both from the
              committed config — no state branch)
+  full-d     R9.3 (REQ-LB-228; DF-CAP8.1-2): in both profiles /phase-4/
+             chart (d) draws full mode — every exploration level of the
+             pinned p4x-exploration record in id order, its Δ and
+             interval cited there, the selected level boxed — and no
+             longer says the levels are in a record not yet published
 
 Exit 0 green, 1 a leg failed, 2 usage/malformed input.
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -383,6 +389,33 @@ def leg_metadata(tmp):
                ptr for _p, ptr in cited)))
 
 
+def leg_full_d(tmp):
+    rel = "docs/build/reports/2026-11-24-fp-p4x-exploration.json"
+    rec = json.loads((ROOT / rel).read_text())
+    ids = sorted((lv["level_id"] for lv in rec["levels"]),
+                 key=lambda x: (len(x), x))
+    for prof in ("internal", "public"):
+        t = _page(tmp, prof).get("phase-4/index.html", "")
+        m = re.search(r'<figure class="fig ck-fig" id="fig-sh-p4c">.*?'
+                      r'</figure>', t, re.S)
+        f = m.group(0) if m else ""
+        names = re.findall(r'<td class="name">\S+ (\S+) exploration'
+                           r'(, selected)?</td>', f)
+        cites = all('data-src="%s#/levels/%d/%s"' % (rel, n, k) in f
+                    for n in range(len(ids)) for k in (
+                        "delta_ppm", "bootstrap_interval_ppm/lo",
+                        "bootstrap_interval_ppm/hi"))
+        if [n for n, _s in names] != ids or [n for n, s in names if s] != [
+                "V1"] or not cites or "not yet published" in t or \
+                "ck-sel" not in f:
+            fail("full-d", "%s: chart (d) is not full mode from the pinned "
+                 "exploration record (levels %r)" % (prof, names))
+            return
+    ok("full-d", "both profiles: chart (d) draws all %d exploration levels "
+       "in id order from the pinned record, cited, V1 boxed; no 'not yet "
+       "published' caption" % len(ids))
+
+
 def main():
     global UPDATE
     if sys.argv[1:] not in ([], ["--update-golden"]):
@@ -404,6 +437,7 @@ def run_legs(tmp):
     leg_order(tmp)
     leg_mutations(tmp)
     leg_metadata(tmp)
+    leg_full_d(tmp)
     if fails:
         print("test_phase4c: %d failure(s)" % fails, file=sys.stderr)
         return 1

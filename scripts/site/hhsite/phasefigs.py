@@ -16,13 +16,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from .charts import envelope, kernel
-from .components import (ESC, GuardError, prov_attrs, stamp,
+from .components import (ESC, GuardError, Markup, prov_attrs, stamp,
                          verdict_stamp)
 
 SITE = Path(__file__).resolve().parent.parent
 CFG = json.loads((SITE / "config" / "harnesses.json").read_text())
 EXT_ABSENT = ("External reference not yet available (awaits "
               "hh-external-reference/1)")
+EXT_ROW = "(external)"  # an external row's label suffix (REQ-LB-217/250)
 CALLOUT = "did not hold up on held-out tasks, as the design warned"
 # the docs export set (REQ-LC-238): (file stem, figure id, title); R8.20
 # exported chart (d); R8.28 (DF-R8.20-1, ADR-0486) adds chart (a′) with
@@ -83,11 +84,39 @@ def _ref(p):
                                                      "mini-swe-agent")
 
 
-# ── (a) per-arm success rate, HH-only until the external record ────────
-def rates_p2(p):
+# ── (a) per-arm success rate, HF sub-rows once the external record ─────
+def _text(o):
+    return o["text"] if isinstance(o, dict) and "text" in o else ""
+
+
+def ext_row(r):
+    """One external (HF) row from an ``external.json`` rates row: the
+    record's equal-task mean and task-bootstrap interval in the outline
+    register, labelled "(external)" (REQ-LB-217/250; charts (a), (a′))."""
+    mono, _name = who(_text(r["harness"]))
+    return dict(mono=mono, name="%s %s %s" % (
+        _text(r["harness_name"]), _text(r["effort"]), EXT_ROW),
+        point=r["hf"], low=r["hf_low"], high=r["hf_high"], kind="ext-int",
+        point_mark="ext-pt", external=True)
+
+
+def ext_label(x):
+    """A2's fixed label as the external record states it, or "" when
+    ``x`` (an ``external.json`` body) draws no rates."""
+    return _text(_get(x, "reference", "label")) \
+        if isinstance(_get(x, "rates"), list) else ""
+
+
+def rates_p2(p, x=None):
     """Chart (a) spec (F8; REQ-LB-223/224): admission-order rows, the
     finite-manifest interval outline (not separated) or solid
-    (separated by the recorded test), needle at θ, fixed 0–100 %."""
+    (separated by the recorded test), needle at θ, fixed 0–100 %. R9.3
+    (ADR-0511): with the pinned external record's body ``x`` (only when
+    the ``external`` unit is live), each arm is followed by its HF
+    sub-row on the P2 set at high effort (P2's pinned effort)."""
+    ext = {_text(r["harness"]): ext_row(r)
+           for r in (_get(x, "rates") if ext_label(x) else ())
+           if _text(r["set"]) == "P2-10" and _text(r["effort"]) == "high"}
     rows = []
     for h in arms(p):
         th = h["theta"]
@@ -96,30 +125,53 @@ def rates_p2(p):
         rows.append(dict(mono=mono, name=name, point=th["point"],
                          low=th["low"], high=th["high"],
                          kind="int" if sep else "int-open"))
+        if h["id"] in ext:
+            rows.append(ext[h["id"]])
     return {"axis": "rate", "rows": rows}
 
 
-def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2"):
-    """Chart (a)'s figure; ``fid`` names it where a second page renders it
-    (R8.21c: the /how-to-read/ specimen, ADR-0476)."""
-    spec = rates_p2(p)
-    names = [n for n in ("needle", "int-open", "int") if n != "int" or any(
+def rates_p2_keys(spec, x=None, base=("needle", "int-open", "int")):
+    """Chart (a)'s legend: the HH marks drawn, then — with HF sub-rows —
+    the external point under A2's fixed label (the record's cited span,
+    RI-12) and its interval."""
+    names = [n for n in base if n != "int" or any(
         r["kind"] == "int" for r in spec["rows"])]
+    ext = [("ext-pt", Markup(_txt(x["reference"]["label"]))), "ext-int"] \
+        if any(r.get("external") for r in spec["rows"]) else []
+    return [*names, *ext]
+
+
+def fig_rates_p2(p, receipt, prefix="", fid="fig-dw-p2", x=None,
+                 ext_note=True):
+    """Chart (a)'s figure; ``fid`` names it where a second page renders it
+    (R8.21c: the /how-to-read/ specimen, ADR-0476); ``x`` as in
+    ``rates_p2``. The absence line and the "not drawn" entry show only
+    while no HF sub-row is drawn (REQ-LB-224); ``ext_note=False`` (the
+    HH-only specimen, R9.3) states neither, since the record is pinned."""
+    spec = rates_p2(p, x)
+    names = rates_p2_keys(spec, x)
+    drawn = any(r.get("external") for r in spec["rows"])
+    quiet = not drawn and not ext_note
     return envelope.figure(
         fid, "Success rate by arm",
         "share of attempts that succeeded, per arm, on a fixed full-range "
         "scale; finite-manifest interval, outline when the Holm test did "
-        "not separate the arm",
+        "not separate the arm%s" % ("; under each arm, the external "
+                                    "reference row, in the outline register"
+                                    if drawn else ""),
         spec, (("estimand", "per-arm success rate over the joint "
                       "population"),
                      ("interval", "finite-manifest interval; no level is "
                       "recorded"),
                      ("order", "admission order, never rank"),
-                     ("external", "not drawn: the external record is not "
-                      "pinned")),
+                     *(() if quiet else (("external", "the external "
+                      "record's equal-task mean at high effort with its "
+                      "task-bootstrap interval; descriptive, no test "
+                      "between HH and HF" if drawn else "not drawn: the "
+                      "external record is not pinned"),))),
         receipt, names, ("arm", "success rate", "interval"), prefix,
-        after='<p class="ck-absence" data-absent="external">%s</p>'
-        % ESC(EXT_ABSENT))
+        after="" if drawn or quiet else '<p class="ck-absence" data-absent='
+        '"external">%s</p>' % ESC(EXT_ABSENT))
 
 
 # ── (c) reliability dumbbell, pass^k → pass@k ──────────────────────────
@@ -359,18 +411,25 @@ def shrinkage(p4, exploration=None):
     sel = est["member"]["text"]
     rows = []
     if exploration:
-        for i, lv in enumerate(sorted(exploration["levels"], key=lambda x: (
-                len(x["level_id"]), x["level_id"]))):
+        # the selected level: the record's own, else the completion
+        # packet's exploratory member (the pinned site record, R9.3)
+        # (a level id is the record's cited text, or a fixture's string)
+        chosen = exploration.get("selected") or sel
+        lid = [(x["level_id"] if isinstance(x["level_id"], str) else
+                _text(x["level_id"]), x) for x in exploration["levels"]]
+        for i, (k, lv) in enumerate(sorted(lid, key=lambda x: (
+                len(x[0]), x[0]))):
             rows.append(dict(
-                mono=lv["level_id"], name="%s exploration%s" % (
-                    lv["level_id"], ", selected" if lv["level_id"] ==
-                    exploration["selected"] else ""),
+                mono=k, name="%s exploration%s" % (
+                    k, ", selected" if k == chosen else ""),
                 fmt="pts", point=lv["delta"], low=lv["low"],
-                high=lv["high"], kind="int-open",
-                selected=lv["level_id"] == exploration["selected"],
+                high=lv["high"], kind="int-open", selected=k == chosen,
                 group="" if i else "Exploration — selected from the same "
                 "data"))
-        x_from = next(r["point"] for r in rows if r.get("selected"))
+        x_from = next((r["point"] for r in rows if r.get("selected")), None)
+        if x_from is None:
+            raise GuardError("chart (d): the selected level %r is not an "
+                             "exploration level" % chosen)
     else:
         rows.append(dict(mono=sel, name="%s exploration, selected" % sel,
                          fmt="pts", point=est["delta_ppm"], gov="none",
@@ -413,8 +472,10 @@ def fig_shrinkage(p4, receipt, prefix="", exploration=None):
         "symmetric scale; exploration estimates were selected from the "
         "same data",
         shrinkage(p4, exploration),
-        (("exploration", "the estimate that selected the level; "
-                "exploratory"),
+        (("exploration", "every level's estimate with its descriptive "
+          "task-bootstrap interval, in id order, the selected level boxed; "
+          "exploratory" if full else "the estimate that selected the level; "
+          "exploratory"),
                ("held-out confirmation", "the pre-registered test on new "
                 "tasks, with its credible interval"),
                ("history", "the executed fold's all-planned bound, not an "

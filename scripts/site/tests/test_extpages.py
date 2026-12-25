@@ -38,6 +38,9 @@ tree before and after each landing commit — then:
               byte-equal golden/r817/
   lp2         post-LP2: the diagnostic from its frozen record, the spend
               page's Round 8
+  gap-labels  R9.3 (REQ-LA-215): /external/ lists the gap record's labels in
+              record order, cited — the operator-archive disclosure among
+              them
 
 `--update-goldens` rewrites golden/r817/ and removes a golden no fragment
 produces (review the diff). Exit 0 green.
@@ -595,6 +598,27 @@ def leg_hf_rule(t):
            "board label(s) then A2's label" % (len(cases), k))
 
 
+def leg_gap_labels(t, x):
+    """R9.3 (REQ-LA-215; DF-CAP8.1-2): /external/ renders the gap
+    record's labels list in record order, each cited to the record, the
+    operator-archive disclosure among them."""
+    from hhsite import records
+    m = re.search(r'<ul class="gap-labels">(.*?)</ul>',
+                  t["external/index.html"], re.S)
+    items = re.findall(r"<li>(.*?)</li>", m.group(1), re.S) if m else []
+    want = [lb["text"] for lb in x["gap"]["labels"]]
+    good = [text(i).strip() for i in items] == want and all(
+        'data-src="%s#/labels/%d"' % (x["gap"]["labels"][n]["src"]["path"],
+                                      n) in i for n, i in enumerate(items)) \
+        and records.GAP_LABELS[-1] in want
+    bad = [] if good else [
+            "/external/ gap labels %r, want the record's %r" % (
+                [text(i).strip() for i in items], want)]
+    report("gap-labels", bad, "/external/ lists the gap record's %d labels "
+           "in order, cited, the operator-archive disclosure among them"
+           % len(want))
+
+
 def leg_pipeline(t):
     bad = []
     h = t["method/index.html"]
@@ -772,6 +796,7 @@ def main(argv):
         leg_gap_sign(x)
         leg_pipeline(live)
         leg_hf_rule(live)
+        leg_gap_labels(live, x)
         leg_markup(stage0["internal"])
         leg_lp2(tmp)
     if fails:

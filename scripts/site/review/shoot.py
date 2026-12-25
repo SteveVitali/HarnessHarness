@@ -7,9 +7,7 @@ review tool for the results site.
     python3 scripts/site/review/shoot.py self-test
 
 ``shoot`` builds each profile (``public``: every page; ``internal``: the
-pages whose bytes differ from the public build; ``overlay``: the
-internal-only post-LP1 preview over ``fixtures/overlay-lp1.json``, the
-pages that differ from the internal build), serves them with the harness
+pages whose bytes differ from the public build), serves them with the harness
 on 127.0.0.1 only, and drives an operator-installed headless Chrome over
 ``--remote-debugging-pipe``. Every page is rendered inside a same-origin
 iframe of the review width (390, 768, 1440 CSS px × light/dark via
@@ -27,7 +25,7 @@ into ``docs/build/reports/site-review/<date>-review.json``
 ``--at-deploy`` (R8.29, S-8 run 2; ADR-0487) reviews a deployment: it
 reads a ``verified`` ``hh-site-deploy-verify/1`` record, builds the
 public profile from a fresh local clone at that record's commit (its own
-build.py, overlay fixture and check-site budgets), and refuses unless the
+build.py and check-site budgets), and refuses unless the
 public tree is byte-equal to the deployed tree the record fetched
 (``remote_tree_sha256``). It reviews the public profile only — the one
 that is deployed; the record then names that commit and the
@@ -37,6 +35,14 @@ bytes, proven by the tree digest, not fetched again. Without Chrome
 every command prints ``skipped(chrome_absent)`` and exits 3 — never a
 pass. Stdlib only; outside CI and the site build; not a repository
 dependency (RI-07). Exit 0 green, 1 red, 2 usage/refusal, 3 skipped.
+
+R9.3 (DF-R8.29-2; ADR-0511): the ``overlay`` profile — the post-LP1
+preview over ``fixtures/overlay-lp1.json`` — is retired. R8.23's landing
+commit declared every overlay entry in ``inputs.json`` (its placeholder
+``p2-prereg`` was published for real at GATE-G43), so the preview
+refused ("add of an existing id") and equalled the internal build in
+what it stood for; the fixture stays for the site battery's frozen
+pre-LP1 seeds.
 """
 import argparse
 import base64
@@ -68,10 +74,9 @@ from hhsite.values import Refusal  # noqa: E402
 PRODUCER_REL = "scripts/site/review/shoot.py"
 PROBE_REL = "scripts/site/review/probe.js"
 OUT_DIR_REL = "docs/build/reports/site-review"
-OVERLAY_REL = "scripts/site/fixtures/overlay-lp1.json"
 WIDTHS, REFLOW = (390, 768, 1440), 320
 THEMES, STATES = ("light", "dark"), ("collapsed", "expanded")
-PROFILES = ("public", "internal", "overlay")
+PROFILES = ("public", "internal")
 MAX_PNG_H = 16384  # Chrome's capture limit; a taller page is clipped and says so
 MAX_PNGS = 4       # Q-L40
 CHROME_PATHS = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -283,8 +288,6 @@ def build(profile, out, root=ROOT):
     cmd = [sys.executable, str(Path(root) / "scripts/site/build.py"),
            "--out", str(out)]
     cmd += ["--profile", "public"] if profile == "public" else []
-    cmd += ["--inputs-overlay", str(Path(root) / OVERLAY_REL)] \
-        if profile == "overlay" else []
     r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
     if r.returncode:
         raise Refusal("build %s failed: %s" % (profile, r.stderr[-400:]))
@@ -328,8 +331,8 @@ def parse_budgets(lines):
 
 
 def plan(trees):
-    """(profile, page) pairs: every public page; internal and overlay
-    pages only where their bytes differ from the previous profile."""
+    """(profile, page) pairs: every public page; internal pages only
+    where their bytes differ from the previous profile."""
     out, prev = [], None
     for prof in trees:
         for rel in html_pages(trees[prof]):
@@ -512,10 +515,10 @@ def make_record(run, scores, keep, commit, out_rel, run_no=1):
         "recipe": {
             "widths": list(WIDTHS), "themes": list(THEMES),
             "states": list(STATES), "reflow_width": REFLOW,
-            "profiles": "public: every page; internal, overlay: pages whose "
-                        "bytes differ from the previous profile's build",
+            "profiles": "public: every page; internal: pages whose bytes "
+                        "differ from the previous profile's build",
             "build": "python3 scripts/site/build.py --out <tmp>/<profile> "
-                     "[--profile public] [--inputs-overlay %s]" % OVERLAY_REL,
+                     "[--profile public]",
             "harness": "same-origin iframe of the review width on a "
                        "127.0.0.1 page (the declared site_origin in a page "
                        "maps to its local tree); window 1600x1000 (never below 500 "
@@ -548,13 +551,12 @@ def make_record(run, scores, keep, commit, out_rel, run_no=1):
     if run.get("deploy_verify"):
         rec["deploy_verify"] = run["deploy_verify"]
         rec["recipe"]["profiles"] = ("public only: the deployed profile "
-                                     "(internal and overlay are never "
-                                     "deployed)")
+                                     "(internal is never deployed)")
         rec["recipe"]["build"] = (
             "a fresh local clone at the deploy record's commit; its "
-            "scripts/site/build.py --out <tmp>/<profile> [--profile public] "
-            "[--inputs-overlay %s]; the public tree byte-equal to the "
-            "deployed tree (deploy_verify.tree_sha256)" % OVERLAY_REL)
+            "scripts/site/build.py --out <tmp>/<profile> [--profile public]; "
+            "the public tree byte-equal to the deployed tree "
+            "(deploy_verify.tree_sha256)")
     return rec
 
 
@@ -638,7 +640,7 @@ def cmd_shoot(args, exe):
         dv, src = read_deploy(args.at_deploy), work / "src"
         clone_at(dv["commit"], src)
     # a deployment run reviews what is deployed: the public profile (the
-    # internal and overlay profiles are never deployed)
+    # internal profile is never deployed)
     full = ("public",) if dv else PROFILES
     trees = {}
     for prof in [p for p in PROFILES if p in (args.profile or full)]:

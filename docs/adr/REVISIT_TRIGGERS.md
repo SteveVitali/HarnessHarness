@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_294 ADRs: 242 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_295 ADRs: 243 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -278,6 +278,7 @@ _294 ADRs: 242 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0508 | Reopen this ADR if the README `quickstart` or `quickstart-live` block changes again, or when the Round-9 byte-identity check lands. |
 | ADR-0509 | Reopen this ADR if a later read finds an RI violation in R8.32f, R8.32g or R8.36a that CAP8.1's re-check missed. |
 | ADR-0510 | Reopen this ADR when Round 10 is registered (the round-keyed tables need a Round-10 entry), when an insert adds a Round-9 skeleton outside the frozen plan, when the amendments record needs an operation outside the four `op` values, or when R9.5 lifts the guard's `Status:` and GATE DECISIONS parsing into the shared module. |
+| ADR-0511 | Reopen this ADR when the external record gains a Wilson member or a P4-C chart (a) is drawn on `/phase-4/`, when the specimen is to show the external rows, when a new publication overlay is needed for an unlanded input set (the review tool would then regain a preview profile), or when a mutation helper other than `mutate`/`pmut` is added to the site battery. |
 
 ## Fired-and-answered triggers (BL-48)
 
