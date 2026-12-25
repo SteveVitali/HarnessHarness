@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.3
-lastCompleted:   R9.2
+nextTicket: R9.4
+lastCompleted:   R9.3
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-24T20:35:48Z
+updatedAt:       2026-12-25T06:22:01Z
 ```
 
 ## OPEN FINDINGS
@@ -2273,3 +2273,4 @@ updatedAt:       2026-12-24T20:35:48Z
 - 2026-12-24T18:28:36Z · **GATE-G51 decided early and signed PASSED** (operator 2026-12-24T18:27:21Z items 1–4, 2026-12-24T18:27:58Z item 5 and signature): diagnosis accepted; no new window; fix both defects with task bytes identical; dated pre-registration amendment; dated post hoc correction beside the frozen records via GATE-G54. Lands at row 409 after R9.6. nextTicket unchanged.
 
 - 2026-12-24T20:35:48Z · **R9.2 landed (#521 merged 6bb3c504); R9.3 dispatched.** Operator (2026-12-24T20:35:27Z): R9.3 pre-authorized; its PR merges only on the operator's words. chainTip → claude/harnessharness-r9.3.
+- 2026-12-25T06:22:01Z — R9.3 done — claude/harnessharness-r9.3 · PR #523 (public surface: merges only on the operator's words for it) · base cd608df0 · content b111c949 + 54cf6952 + 9949e363 · site renders, site battery, review tool (405), offline, USD 0: chart (a) HF sub-rows under each arm with A2's label as a cited span, no not-pinned text while drawn (REQ-LB-223/224); home card 1 HF markers (REQ-LB-207); chart (d) full mode from phase4.json#/exploration, projected from the pinned p4x-exploration record (REQ-LB-228); /external/ gap labels incl. the operator-archive sentence (REQ-LA-215); battery target check: mutate, pmut and seed edits record an absent target, the case fails by name, (r93) self-test (DF-R8.21c-1); review tool overlay profile retired (DF-R8.29-2); release-lint case match, no SIGPIPE (DF-R8.34-2). ADR-0511. **Verify:** site suite 25/25; check-site internal + public, working tree and --head, OK 21 legs; build.py --check clean; claims trace pass both modes (256/25, record at 9949e363); battery 169/0, every target found (at 54cf6952 it caught the stale r93-e by name); MA1–MA7, MB1–MB4 and tool mutations each fail their test; 48 captures + 8 reflow, 0 findings; independent review 1 blocker + 3 should-fix fixed; 519/1,500 lines · **Deferrals:** none opened → DF-CAP8.1-2, DF-R8.15-2, DF-R8.21c-1, DF-R8.29-2, DF-R8.34-2 DONE · **Residuals:** REQ-LB-223's HF Wilson table column (no site-data member); undeclared-input branch of the exploration projection untested · chainTip stays claude/harnessharness-r9.3 · next → R9.4 · ci: pass #523@9949e36 (build · test · fmt · drift (ubuntu-latest) 51672535904; cargo-deny (licenses · advisories · bans · sources) 51672535904; gitleaks (full history + PR diff) 51672535904; build · test · fmt · drift (macos-latest) 51672535904) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
