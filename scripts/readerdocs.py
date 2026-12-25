@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """readerdocs — the logic of scripts/check-reader-docs.sh (R8.19; launch
-spec §4.1/§4.3 REQ-LC-017, 203, 209, 218, 225, 235–237, 240–243, 258,
-REQ-LH-023; note 52 §D5; ADR-0472). Stdlib only. Code is read from this
+spec §4.1/§4.3 REQ-LC-017, 203, 205, 209, 218, 225, 235–237, 240–243, 258,
+REQ-LH-023; note 52 §D5; ADR-0472; R9.4: REQ-LC-205/003 as ADR-0508
+amended them). Stdlib only. Code is read from this
 file's directory, data from ROOT, so the self-test drives it over seeded
 fixture repositories.
 
@@ -26,6 +27,10 @@ Legs (each has a mutation in scripts/ci/test-check-reader-docs.sh):
             crates/hh-ledger/src/classes.rs (REQ-LC-220, R8.20)
   history   status.md's History region holds the twelve dated paragraphs
             of 844f199d byte-identical, in order (REQ-LC-218)
+  quickstart
+            the README's quickstart and quickstart-live blocks, begin and
+            end comment lines included, equal their reference commits'
+            bytes: c1f6aa8d and 844f199d (REQ-LC-205/003, ADR-0508; R9.4)
   quotes    a §8.8 quote block equals its packet field; a §8.8 statement
             outside one fails (REQ-LC-225)
   results   result blocks equal the --readme-findings export, and the
@@ -36,6 +41,7 @@ A history region (<!-- history:begin/end -->) is a dated record inside a
 living page: lexicon, jargon, numbers, commands and the unmarked-statement
 check skip it (§D5 rule 11). Exit 0 green, 1 a leg failed, 2 usage.
 """
+import hashlib
 import json
 import os
 import re
@@ -55,7 +61,7 @@ import trace as TR  # noqa: E402
 from hhsite import docblocks, sentences  # noqa: E402
 
 LEGS = ("scope", "lexicon", "jargon", "numbers", "commands", "anchors",
-        "diagrams", "history", "quotes", "results")
+        "diagrams", "history", "quickstart", "quotes", "results")
 QUOTE = re.compile(r"<!--\s*quote:([^#\s]+)#(\S*?):begin\s*-->(.*?)"
                    r"<!--\s*quote:end\s*-->", re.S)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
@@ -91,6 +97,19 @@ SVG_MAX = 60 * 1024
 CLASSES_RS = "crates/hh-ledger/src/classes.rs"  # CC10: the class table
 CLASS_TOKEN = re.compile(r"(?<![\w.-])[a-z_]+(?:\.[a-z_]+)+(?![\w-])")
 TERMS_PAGES = ("docs/concepts.md",)  # note 52 §D3.1 acceptance
+# REQ-LC-205 / REQ-LC-003 as ADR-0508 amended them (R9.4): each README block,
+# from its begin comment line through its end comment line, is byte-identical
+# (raw bytes: a CRLF line fails) to the block at its reference commit; the
+# digest is re-derived from that commit's README whenever the commit is
+# present (a shallow clone or a fixture repository checks the pin only). A pin
+# changes only with its mutation in scripts/ci/test-check-reader-docs.sh, in
+# one commit (RI-06).
+QUICKSTART_PINS = (
+    ("quickstart", "c1f6aa8da8e25f3b3b1c3d1410929233f425629a",
+     "88461ada7cb71f20fb8d524e94a42fea0241b023d302ed6812c618821dee8a49"),
+    ("quickstart-live", "844f199da1eaba0e3d93f18c63a8b5225499a81d",
+     "7dcc9d4feb193f6efde961736c9b5714d1ad53e2e5c2b5b613c266b43279c126"),
+)
 # REQ-LC-218: the status History pin table lives in claims/histpin.py,
 # shared with the claims trace (R8.21d; ADR-0477; CC1)
 
@@ -424,6 +443,24 @@ def run(root):
              "(%s)" % (len(HISTORY_SHA), "pin re-derived from the blob"
                        if blob.returncode == 0 else "blob absent: pin only"))
 
+    # ── quickstart ─────────────────────────────────────────────────────
+    n0 = c.fails
+    try:
+        readme = (R / "README.md").read_bytes()
+    except OSError as e:
+        c.fail("quickstart", "README.md unreadable (%s)" % e)
+    else:
+        errs, derived = quickstart_errors(R, readme)
+        for e in errs:
+            c.fail("quickstart", e)
+    if c.fails == n0:
+        c.ok("quickstart", "README blocks byte-identical to %s (%s)" % (
+            " and ".join("%s@%s" % (n, at[:8]) for n, at, _ in
+                         QUICKSTART_PINS),
+            "%d of %d pins re-derived from the blob" % (
+                derived, len(QUICKSTART_PINS)) if derived else
+            "reference commits absent: pin only"))
+
     # ── quotes ─────────────────────────────────────────────────────────
     n0 = c.fails
     nq, stmts = 0, statements(R)
@@ -630,6 +667,40 @@ def class_errors(body, classes):
             if classes and tok not in classes:
                 errs.append("event class %r is not in %s" % (tok, CLASSES_RS))
     return errs
+
+
+def marked_blocks(raw, name):
+    """Each ``<!-- name:begin -->`` … ``<!-- name:end -->`` block of the bytes
+    ``raw``, the two comment lines included, each alone on an LF line."""
+    n = re.escape(name.encode("utf-8"))
+    return re.findall(rb"^<!-- " + n + rb":begin -->\n.*?^<!-- " + n +
+                      rb":end -->$", raw, re.S | re.M)
+
+
+def quickstart_errors(root, readme, pins=QUICKSTART_PINS):
+    """The quickstart leg over README bytes: (errors, pins re-derived)."""
+    errs, derived = [], 0
+    for name, at, want in pins:
+        got = marked_blocks(readme, name)
+        if len(got) != 1:
+            errs.append("README.md needs exactly one %s block, its begin and "
+                        "end comments alone on LF lines (%d found)"
+                        % (name, len(got)))
+        elif hashlib.sha256(got[0]).hexdigest() != want:
+            errs.append("README.md's %s block differs from its bytes at %s "
+                        "(sha256 %s…, pinned %s…; ADR-0508)" % (
+                            name, at[:8], hashlib.sha256(got[0]).hexdigest()
+                            [:12], want[:12]))
+        blob = subprocess.run(["git", "-C", str(root), "show",
+                               "%s:README.md" % at], capture_output=True)
+        if blob.returncode == 0:
+            ref = marked_blocks(blob.stdout, name)
+            if len(ref) != 1 or hashlib.sha256(ref[0]).hexdigest() != want:
+                errs.append("the %s pin does not derive from %s"
+                            % (name, at[:8]))
+            else:
+                derived += 1
+    return errs, derived
 
 
 def theme_palettes(css):

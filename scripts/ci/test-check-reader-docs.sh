@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-check-reader-docs.sh — self-test for scripts/check-reader-docs.sh
 # (R8.19; launch spec §4.3 REQ-LC-209/218/225/237/240–243/257/258,
-# REQ-LH-023; ADR-0472; R8.20: REQ-LC-220 class and glossary-term cases). Seeds throwaway fixture repos from the real
+# REQ-LH-023; ADR-0472; R8.20: REQ-LC-220 class and glossary-term cases;
+# R9.4: REQ-LC-205/003 quickstart byte-identity cases, ADR-0508). Seeds throwaway fixture repos from the real
 # checkout's reader set (the docs, the files they link, scripts/, the CLI
 # dispatch table, the workspace manifests with test-target placeholders
 # and the site inputs) and drives the checker over them: the seeded tree
@@ -295,6 +296,64 @@ Pi solved 58% of the tasks.
 
 ## Availability'
 expect_msg history "exactly one" "a second history region in status.md" "$D"
+
+# --- quickstart (REQ-LC-205/003 as ADR-0508 amended them; R9.4) --------------------------
+D=$(seed qs-byte)
+region "$D/README.md" '<!--\s*quickstart:begin\s*-->' '# Build the CLI' '# build the CLI'
+expect_msg quickstart "quickstart block differs" "one changed byte in the quickstart block" "$D"
+
+D=$(seed qs-live-byte)
+region "$D/README.md" '<!--\s*quickstart-live:begin\s*-->' 'inspect status' 'inspect Status'
+expect_msg quickstart "quickstart-live block differs" "one changed byte in the quickstart-live block" "$D"
+
+D=$(seed qs-466afcf0)
+region "$D/README.md" '<!--\s*quickstart:begin\s*-->' '{"exit_class":"ok","kind"' '{"kind"'
+expect_leg quickstart "the quickstart line back at 844f199d's bytes (a 466afcf0-shaped drift)" "$D"
+
+D=$(seed qs-crlf)
+python3 - "$D/README.md" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p, "rb").read()
+m = re.search(rb"<!-- quickstart-live:begin -->.*?<!-- quickstart-live:end -->", t, re.S)
+open(p, "wb").write(t[:m.start()] + m.group(0).replace(b"\n", b"\r\n") + t[m.end():])
+PY
+expect_msg quickstart "exactly one quickstart-live block" "the quickstart-live block with CRLF line ends" "$D"
+
+D=$(seed qs-second)
+printf '\n<!-- quickstart:begin -->\n```sh\nhh doctor\n```\n<!-- quickstart:end -->\n' >> "$D/README.md"
+expect_msg quickstart "exactly one quickstart block" "a second quickstart block" "$D"
+
+D=$(seed qs-prose)
+sub "$D/README.md" 'This builds the CLI and kernel,' 'This builds the CLI and the kernel,'
+expect_ok "a prose edit outside the quickstart blocks passes" "$D"
+
+D=$(seed qs-head)
+region "$D/README.md" '<!--\s*quickstart-live:begin\s*-->' 'inspect status' 'inspect Status'
+git -C "$D" add -A && git -C "$D" commit -qm qs-drift >/dev/null 2>&1
+expect_leg quickstart "--head fails on a committed quickstart-live drift" --head "$D"
+
+# a pin re-derives from its reference commit's README, or the leg fails
+D=$(seed qs-derive)
+cp "$D/README.md" "$TMP/qs-readme.md"
+region "$D/README.md" '<!--\s*quickstart:begin\s*-->' '# Build the CLI' '# build the CLI'
+git -C "$D" add -A && git -C "$D" commit -qm qs-other >/dev/null 2>&1
+cp "$TMP/qs-readme.md" "$D/README.md"
+if python3 - "$ROOT" "$D" <<'PY'
+import hashlib, subprocess, sys
+sys.path.insert(0, sys.argv[1] + "/scripts")
+import readerdocs as R
+root = sys.argv[2]
+readme = open(root + "/README.md", "rb").read()
+want = hashlib.sha256(R.marked_blocks(readme, "quickstart")[0]).hexdigest()
+rev = lambda r: subprocess.run(["git", "-C", root, "rev-parse", r],
+                               capture_output=True, text=True).stdout.strip()
+ok_errs, ok_n = R.quickstart_errors(root, readme, (("quickstart", rev("HEAD~1"), want),))
+bad_errs, _ = R.quickstart_errors(root, readme, (("quickstart", rev("HEAD"), want),))
+sys.exit(0 if (not ok_errs and ok_n == 1 and len(bad_errs) == 1
+               and "does not derive" in bad_errs[0]) else 1)
+PY
+then say "ok  a pin that does not derive from its commit's README fails; one that does is counted"
+else bad "the quickstart pin derivation did not separate a matching commit from a drifted one"; fi
 
 # --- quotes (REQ-LC-225) ----------------------------------------------------------------
 D=$(seed quote-word)

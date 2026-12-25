@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check-reader-docs.sh — R8.19 (launch spec §4.3; note 52 §D5; ADR-0472):
 # the reader-docs checker. Legs scope, lexicon, jargon, numbers, commands,
-# anchors, diagrams, history, quotes and results — each described in
+# anchors, diagrams, history, quickstart, quotes and results — each in
 # scripts/readerdocs.py, which holds the logic; the rules a writer follows
 # are in docs/style.md. No build, no network.
 #
