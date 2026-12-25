@@ -252,9 +252,11 @@ def leg_tokens():
 def leg_spec_path():
     src = (ROOT / "scripts/claims/register.py").read_text()
     reloc = load(ROOT / "docs/build/tools/relocation.py", "relocation")
-    phys = Path(reloc.Resolver(str(ROOT)).path("docs/launch-spec.md"))
+    # the spec's logical path: docmap's SPEC, the allow-listed precedent
+    logical = load(ROOT / "scripts/docmap.py", "docmap").SPEC
+    phys = Path(reloc.Resolver(str(ROOT)).path(logical))
     phys_rel = phys.resolve().relative_to(ROOT.resolve()).as_posix()
-    if phys_rel == "docs/launch-spec.md":
+    if phys_rel == logical:
         bad("spec-path", "the relocation map no longer moves the launch spec")
     elif phys_rel in src:
         bad("spec-path", "register.py names the physical path %s; read it "
@@ -262,8 +264,7 @@ def leg_spec_path():
     elif RG.spec_path(ROOT).resolve() != phys.resolve():
         bad("spec-path", "register.spec_path is not the map's resolution")
     else:
-        ok("spec-path", "logical docs/launch-spec.md → %s through the map"
-           % phys_rel)
+        ok("spec-path", "logical %s → %s through the map" % (logical, phys_rel))
 
 
 def leg_modes():
