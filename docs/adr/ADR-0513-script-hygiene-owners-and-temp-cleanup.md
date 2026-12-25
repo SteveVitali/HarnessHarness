@@ -39,3 +39,9 @@ CAP8.1's seam hunt found consumer-side copies of owned concerns (DF-CAP8.1-6). N
 ## Revisit trigger
 
 Reopen this ADR when the frontier page has two metered entries to draw, so that a kit port becomes observable, when a third deploy-record consumer appears, or when the mode map's vocabulary gains a mode that may be rewritten besides `living`.
+
+## Note (2026-12-25, R9.5 independent review, before merge)
+
+- `live-verify.sh`'s egress leg passes `--keep`, so `run.sh` kept its build context in the caller's `TMPDIR`. The leg now runs `run.sh` with `TMPDIR` set to its run directory, which the EXIT trap removes. `test-live-verify.sh` section 11 gains a leg for it (fake `docker` and `hh_w1`, a stand-in subject directory), which fails with that line reverted. The egress leg there now checks the build-context path the fake `docker` received, not a global `/tmp` listing, which older runs' leftovers could trip.
+- With rootful docker on Linux, a standalone `run.sh` without `--out` leaves root-owned files under `target/egress-conformance/`. The old `/tmp` default left them root-owned in `/tmp` instead. Pass `--out` to choose the location.
+- Following the map means `CHANGELOG.md`, which the old copy protected and the map marks `living`, would have a link to the draft rewritten. No file links the draft today: the write-up is already dated (`docs/results/2026-12-16-first-results.md`).

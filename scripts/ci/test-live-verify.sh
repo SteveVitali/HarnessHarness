@@ -225,15 +225,25 @@ cat > "$E/w1" <<'SH'
 #!/usr/bin/env bash
 while [ $# -gt 0 ]; do [ "$1" = --out ] && { echo '{}' > "$2"; }; shift; done
 SH
-printf '#!/usr/bin/env bash\nexit 0\n' > "$E/bin/docker"
+# the fake docker notes its arguments: the build context must be under the
+# private TMPDIR (a global /tmp scan would trip on older runs' leftovers)
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s"\nexit 0\n' "$E/docker-args" > "$E/bin/docker"
 chmod +x "$E/w1" "$E/bin/docker"
 TH_BASE="$H" temp_hygiene_observe egress-run env PATH="$E/bin:$PATH" HH_W1="$E/w1" \
   bash "$E/scripts/egress-conformance/run.sh" --subject "$E/subject" \
   --freeze "$E/freeze.json" >/dev/null 2>&1
 if [ "$TH_RC" -ne 0 ] || [ -n "$TH_LEFT" ] || ! ls -d "$E"/target/egress-conformance/out.* >/dev/null 2>&1 \
-    || ls -d /tmp/egress-conformance-ctx.* 2>/dev/null | grep -q .; then
+    || ! grep -q "^build .*$H/hh-temp-hygiene\.[^/ ]*/egress-conformance-ctx\." "$E/docker-args"; then
   bad "egress-conformance run.sh (fake docker): rc=$TH_RC, left: ${TH_LEFT:-nothing}"
 else say "ok  egress-conformance run.sh keeps its context in TMPDIR and removes it"; fi
+# live-verify's egress leg passes --keep: the kept context must land under
+# its run directory (removed at exit), not in the caller's TMPDIR
+TH_BASE="$H" temp_hygiene_observe live-verify-egress env PATH="$E/bin:$PATH" HH_W1="$E/w1" \
+  HH_EGRESS_SUBJECT_REF="$E/subject" HH_LIVE_ENV="$T/empty.env" HH_LIVE_DIR="$H/live" \
+  HH_SECRET_SCAN="$H/scan" bash "$LV" egress-real-clients --budget 0 >/dev/null 2>&1
+if [ "$TH_RC" -ne 0 ] || [ -n "$TH_LEFT" ]; then
+  bad "live-verify egress-real-clients (fake docker, --keep): rc=$TH_RC, left: ${TH_LEFT:-nothing}"
+else say "ok  live-verify's egress leg keeps run.sh's context under its run directory"; fi
 
 # live-github.sh: the skip path (no cloudflared) and the full path over a
 # fake cargo and cloudflared with dummy names; a GH_DIR it made is removed.

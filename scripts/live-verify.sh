@@ -1774,7 +1774,9 @@ run_leg_egress_real_clients() {
   TRANSCRIPT_RAW="$TMPD_L/transcript.raw"
   local -a args=(--subject "$subject" --out "$out" --keep)
   [ -n "$shapes" ] && args+=(--shapes "$shapes")
-  if (cd "$REPO" && bash scripts/egress-conformance/run.sh "${args[@]}") \
+  # --keep keeps run.sh's build context for this run's inspection; it is
+  # made under the run directory, which the EXIT trap removes (R9.5)
+  if (cd "$REPO" && TMPDIR="$TMPD_L" bash scripts/egress-conformance/run.sh "${args[@]}") \
       >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
