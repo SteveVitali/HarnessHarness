@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.5
-lastCompleted:   R9.4
+nextTicket: R9.6
+lastCompleted:   R9.5
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-25T19:28:11Z
+updatedAt:       2026-12-25T22:21:44Z
 ```
 
 ## OPEN FINDINGS
@@ -2284,3 +2284,5 @@ updatedAt:       2026-12-25T19:28:11Z
 - 2026-12-25T08:35:05Z — R9.4 done — claude/harnessharness-r9.4 · PR #524 (public surface: merges only on the operator's words for it) · base b229ce36 · content 0b66895f · README quickstart byte-identity leg, hero captions, the two reader-doc gaps (406), offline, USD 0: check-reader-docs gains a quickstart leg pinning the README quickstart block to c1f6aa8d and quickstart-live to 844f199d as raw bytes, re-derived from the blobs when present (REQ-LC-205/003 as ADR-0508 amended them; README unchanged); hero-light/dark captions wrap inside their boxes (DF-R8.32-1); reproduce guide links the 2026-12-22 spend summary; results index GAP-DX1 row, inconclusive{unresolved_cell} verbatim, no numeral; ADR-0508 dated note. **Verify:** battery 62/0, seven of eight new cases fail without the leg; reader-docs, position, mode-map, examples OK in both modes; check-quickstart green on 0b66895f; claims trace pass both modes (256/25); check-site both profiles; living docs; captures 4 + before, measurement 44/44 per theme; independent review 4 minor + 3 nits dispositioned; 154/600 lines · **Deferrals:** none opened → DF-CAP8.1-3, DF-R8.32-1 DONE · **Deviations:** the GAP-DX1 row carries no cl: marker (no numeral) · chainTip stays claude/harnessharness-r9.4 · next → R9.5 · ci: pass #524@0b66895 (build · test · fmt · drift (ubuntu-latest) 51748285217; gitleaks (full history + PR diff) 51748285217; cargo-deny (licenses · advisories · bans · sources) 51748285217; build · test · fmt · drift (macos-latest) 51748285217) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-25T19:28:11Z · **R9.4 landed (#524 merged 4100f6f3 on the operator's words 2026-12-25T19:27:12Z); R9.5 dispatched.** chainTip → claude/harnessharness-r9.5.
+
+- 2026-12-25T22:21:44Z — R9.5 done — claude/harnessharness-r9.5 · PR #525 (public surface: merges only on the operator's words for it) · base d9f07265 · content 0740d908 + follow-ups 5f3f37b6, d9fe45dd, 73d2033d · script hygiene (407), offline, USD 0: docs/build/tools/gate_status.py is the one readout-Status / GATE DECISIONS reader (guard 1.4.1 and the gap hunter read through it; cap5_closure, changelog-candidates, claims trace and register, publication, rehearse-landing, check-gap-dx1, hf-upload moved; each caller's token set in ADR-0512); changelog HUMAN rule (DF-R8.26-1); REQ-LB-208 forms from the lexicon, records.deploy_reference, register's logical spec path, date-writeup by docmap, frontier_svg kept (ADR-0513), disclosures recorded as built (ADR-0514) (DF-CAP8.1-6); temp cleanup in live-verify, egress run.sh, live-github (DF-R8.24a-1). **Verify:** supplement-guard battery 135/0 and dispatch-driver 23/0 unedited; guard PASS, DISPATCH — R9.5, same counts; hunter outputs unchanged but tool_sha256 (sidecar re-pinned); A/B build public and internal 98 files each byte-identical, 6 figures; check-site both profiles both modes; claims trace both modes (256/25); every second-copy leg fails with its consumer reverted; independent review 7 findings dispositioned (2 fixed in 73d2033d); 1,218/1,500 lines · **Deferrals:** none opened → DF-CAP8.1-6, DF-R8.26-1, DF-R8.24a-1 DONE · **Deviations:** changelog candidates' HUMAN landed cells move (H3–H6 yes, H7 and H9–H11 no; ADR-0512) · chainTip stays claude/harnessharness-r9.5 · next → R9.6 · ci: pass #525@73d2033 (cargo-deny (licenses · advisories · bans · sources) 51850157177; gitleaks (full history + PR diff) 51850157177; build · test · fmt · drift (ubuntu-latest) 51850157177; build · test · fmt · drift (macos-latest) 51850157177) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
