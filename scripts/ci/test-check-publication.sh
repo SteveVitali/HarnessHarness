@@ -37,8 +37,11 @@ from pathlib import Path
 
 root, d, mut = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 for sub in ("scripts", "docs/tickets", "docs/build/readouts",
-            "docs/results/publication", "docs/build/reports"):
+            "docs/results/publication", "docs/build/reports",
+            "docs/build/tools"):
     (d / sub).mkdir(parents=True, exist_ok=True)
+# the one Status reader publication.readout_status loads (R9.5, ADR-0512)
+shutil.copy(root / "docs/build/tools/gate_status.py", d / "docs/build/tools/")
 shutil.copytree(root / "scripts/site", d / "scripts/site",
                 ignore=shutil.ignore_patterns("__pycache__"))
 shutil.copy(root / "scripts/check-publication.sh", d / "scripts/")

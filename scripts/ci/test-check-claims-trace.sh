@@ -18,6 +18,8 @@ seed() {  # $1 = dir name → a committed seed with a clean kit fixture
   find "$d/scripts" -name __pycache__ -prune -exec rm -rf {} +
   cp -R "$ROOT/docs/results" "$ROOT/docs/program" "$d/docs/"
   cp -R "$ROOT/docs/build/readouts" "$d/docs/build/"
+  # the one Status reader the trace's `until` gates read through (R9.5)
+  mkdir -p "$d/docs/build/tools" && cp "$ROOT/docs/build/tools/gate_status.py" "$d/docs/build/tools/"
   python3 - "$ROOT" "$d" <<'PY'
 import json, shutil, sys
 from pathlib import Path
