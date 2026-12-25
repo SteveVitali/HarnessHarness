@@ -471,7 +471,6 @@ DISCLOSABLE_LEGS = ("shape", "scan-ref", "pin", "card-ref")
 CORRECTIONS_DIR_REL = "docs/build/reports"
 CORRECTIONS_SUFFIX = "-launch-record-corrections.md"
 _CORR_BEGIN, _CORR_END = "<!-- corrections:begin -->", "<!-- corrections:end -->"
-_STATUS_RE = re.compile(r"^Status:\s*(\S+)", re.M)
 _REV_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -572,10 +571,27 @@ def _scan_errs(repo_root, ds):
     return out
 
 
+_GATE_STATUS = []
+
+
+def gate_status():
+    """The one readout-Status reader, docs/build/tools/gate_status.py
+    (R9.5, ADR-0512; CC1), loaded by path like the relocation resolver."""
+    if _GATE_STATUS:
+        return _GATE_STATUS[0]
+    import importlib.util
+    f = Path(__file__).resolve().parents[3] / "docs/build/tools/gate_status.py"
+    spec = importlib.util.spec_from_file_location("gate_status", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _GATE_STATUS.append(mod)
+    return mod
+
+
 def readout_status(text):
-    """The first ``Status:`` token of a gate readout, or None."""
-    m = _STATUS_RE.search(text)
-    return m.group(1) if m else None
+    """The first ``Status:`` token of a gate readout (raw), or None. The
+    readout leg accepts exactly ``PASSED`` (ADR-0512)."""
+    return gate_status().readout_status(text)
 
 
 def readout_lists(text, rel, sha):

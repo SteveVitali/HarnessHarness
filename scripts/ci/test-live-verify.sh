@@ -192,5 +192,68 @@ check "w4-lane-probe missing NAME refuses (exit 4)" 4 \
 check "w4-main missing NAME refuses (exit 4)" 4 \
   env HH_LIVE_ENV="$T/empty.env" HH_LIVE_DIR="$T/live" bash "$LV" w4-main --budget 0
 
+# ── 11. temp hygiene of the live and manual scripts (R9.5, DF-R8.24a-1) ─
+# Each runs under the one leftover check (lib-temp-hygiene.sh) with a
+# private empty TMPDIR, through fakes only: no provider, no network, no
+# token (the names below are dummies), no cargo. One leg per script; each
+# fails with its fix reverted.
+. "$ROOT/scripts/ci/lib-temp-hygiene.sh"
+H="$T/hyg"; mkdir -p "$H/bin" "$H/live"
+cp "$ROOT/docs/build/reports/live/pricing.json" "$H/live/pricing.json"
+cat > "$H/scan" <<'SH'
+#!/usr/bin/env bash
+# a stand-in hh-secret-scan: `redact` copies stdin, `scan` finds nothing
+[ "$1" = redact ] && cat; exit 0
+SH
+printf '#!/usr/bin/env bash\necho carried-driver-ran\n' > "$H/driver"
+chmod +x "$H/scan" "$H/driver"
+TH_BASE="$H" temp_hygiene_observe live-verify-carried env HH_LIVE_ENV="$T/empty.env" \
+  HH_LIVE_DIR="$H/live" HH_SECRET_SCAN="$H/scan" HH_CARRIED_DRIVER="$H/driver" \
+  bash "$LV" carried-artifacts --budget 0 >/dev/null 2>&1
+if [ "$TH_RC" -ne 0 ] || [ -n "$TH_LEFT" ]; then
+  bad "live-verify carried-artifacts (fake driver): rc=$TH_RC, left: ${TH_LEFT:-nothing}"
+else say "ok  live-verify's leg transcript stays under its run directory"; fi
+
+# egress-conformance/run.sh against a stand-in checkout: fake docker and
+# hh_w1, a scratch subject tree and freeze; the default --out lands in
+# the checkout's target/, the build context in the private TMPDIR.
+E="$H/egress"; mkdir -p "$E/scripts" "$E/subject/crates" "$E/bin"
+cp -R "$ROOT/scripts/egress-conformance" "$E/scripts/"
+: > "$E/subject/Cargo.toml"; : > "$E/subject/Cargo.lock"; : > "$E/subject/rust-toolchain.toml"
+printf '{"epoch": 1, "digest": "fixture-digest"}\n' > "$E/freeze.json"
+cat > "$E/w1" <<'SH'
+#!/usr/bin/env bash
+while [ $# -gt 0 ]; do [ "$1" = --out ] && { echo '{}' > "$2"; }; shift; done
+SH
+printf '#!/usr/bin/env bash\nexit 0\n' > "$E/bin/docker"
+chmod +x "$E/w1" "$E/bin/docker"
+TH_BASE="$H" temp_hygiene_observe egress-run env PATH="$E/bin:$PATH" HH_W1="$E/w1" \
+  bash "$E/scripts/egress-conformance/run.sh" --subject "$E/subject" \
+  --freeze "$E/freeze.json" >/dev/null 2>&1
+if [ "$TH_RC" -ne 0 ] || [ -n "$TH_LEFT" ] || ! ls -d "$E"/target/egress-conformance/out.* >/dev/null 2>&1 \
+    || ls -d /tmp/egress-conformance-ctx.* 2>/dev/null | grep -q .; then
+  bad "egress-conformance run.sh (fake docker): rc=$TH_RC, left: ${TH_LEFT:-nothing}"
+else say "ok  egress-conformance run.sh keeps its context in TMPDIR and removes it"; fi
+
+# live-github.sh: the skip path (no cloudflared) and the full path over a
+# fake cargo and cloudflared with dummy names; a GH_DIR it made is removed.
+G="$H/gh-bin"; mkdir -p "$G"
+# the fake cargo notes the GH_DIR it was handed, so the leg sees that
+# exact directory go on any platform (macOS mktemp ignores TMPDIR)
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$HH_GH_DIR" >> "%s"\nexit 0\n' "$H/gh-dirs" > "$G/cargo"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$G/cloudflared"; chmod +x "$G/cargo" "$G/cloudflared"
+mkdir -p "$H/gh-skip"; ln -s "$G/cargo" "$H/gh-skip/cargo"; ln -s "$(command -v python3)" "$H/gh-skip/python3"
+TH_BASE="$H" temp_hygiene_observe live-github-skip env PATH="$H/gh-skip:/usr/bin:/bin" \
+  bash "$ROOT/scripts/live-github.sh" >/dev/null 2>&1
+gh_skip_rc=$TH_RC gh_skip_left=$TH_LEFT
+TH_BASE="$H" temp_hygiene_observe live-github-fake env -u HH_GH_DIR PATH="$G:$PATH" \
+  HH_GITHUB_SANDBOX_TOKEN=dummy-not-a-token HH_GITHUB_SANDBOX_REPO=dummy/none \
+  HH_GITHUB_WEBHOOK_SECRET=dummy-not-a-secret bash "$ROOT/scripts/live-github.sh" >/dev/null 2>&1
+gh_dirs_left=""; while IFS= read -r d; do [ -e "$d" ] && gh_dirs_left="$gh_dirs_left $d"; done < "$H/gh-dirs"
+if [ "$gh_skip_rc" -ne 2 ] || [ -n "$gh_skip_left" ] || [ "$TH_RC" -ne 0 ] || [ -n "$TH_LEFT" ] \
+    || [ ! -s "$H/gh-dirs" ] || [ -n "$gh_dirs_left" ]; then
+  bad "live-github.sh: skip rc=$gh_skip_rc left ${gh_skip_left:-nothing}; fake rc=$TH_RC left ${TH_LEFT:-nothing}${gh_dirs_left}"
+else say "ok  live-github.sh removes the GH_DIR it made (skip and full paths)"; fi
+
 [ "$fails" -eq 0 ] || { echo "test-live-verify: $fails failure(s)" >&2; exit 1; }
 echo "test-live-verify: OK"

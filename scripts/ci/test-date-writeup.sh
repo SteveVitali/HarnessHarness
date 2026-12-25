@@ -40,7 +40,21 @@ Body line.
 
 - [The write-up](@N@) is the long form.
 - Unrelated line."
-  w "$r/docs/README.md" "| [write-up](results/@N@#summary) | living |"
+  # the mode map (scripts/docmap.py's grammar) the recipe protects by (R9.5):
+  # only `living` entries are rewritten; build/ is append-only
+  w "$r/docs/README.md" "| Mode | Meaning |
+|---|---|
+| living | kept current |
+| append-only | appended, never rewritten |
+
+| Entry | Mode |
+|---|---|
+| [write-up](results/@N@#summary) | living |
+| [this map](README.md) | living |
+| [results](results/) | living |
+| [launch](launch/) | living |
+| [other](other.md) | living |
+| [runs](build/) | append-only |"
   w "$r/docs/launch/x-thread.md" "Final slot: https://github.com/o/r/blob/main/docs/results/@N@"
   w "$r/docs/launch/hn-brief.md" "See [the write-up][wu] and [the long form](<../results/@N@>).
 
@@ -48,6 +62,7 @@ Body line.
 <a href=\"../results/@N@\">long form</a>"
   w "$r/docs/other.md" "The draft lives at \`docs/results/@N@\` until dated."
   w "$r/docs/build/runs/X.md" "Run record: [draft](../../results/@N@)"
+  w "$r/docs/unmapped.md" "Not in the map: [draft](results/@N@)"
   w "$r/docs/launch/courtesy-note.md" "Elsewhere: [not ours](../elsewhere/@N@)"
   git -C "$r" init -q && git -C "$r" add -A &&
     git -C "$r" -c user.name=t -c user.email=t@example.invalid commit -qm seed
@@ -70,6 +85,7 @@ printf '%s\n' "$OUT" | grep -qF "rename $DRAFT → $DATED" || fail "dry run: no 
 run --root "$R" "$D"
 expect 0 "apply renames, dates and rewrites" "4 inbound-link file(s) rewritten"
 printf '%s\n' "$OUT" | grep -qF "kept (protected record) docs/build/runs/X.md:1" || fail "the protected link was not reported as kept"
+printf '%s\n' "$OUT" | grep -qF "kept (protected record) docs/unmapped.md:1" && say "ok  a file the mode map does not cover keeps its link (docmap, fail closed; R9.5)" || fail "an unmapped file's link was rewritten (protection must come from docmap)"
 [ ! -e "$R/$DRAFT" ] && [ -f "$R/$DATED" ] || fail "rename not done"
 grep -qF "*Dateline: $D, the date of the launch signature." "$R/$DATED" || fail "dateline not set"
 grep -qF "[this page]($D-first-results.md)" "$R/$DATED" || fail "the draft's link to itself not rewritten"

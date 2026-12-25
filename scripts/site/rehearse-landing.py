@@ -238,11 +238,12 @@ def readme_row(root, rel, doc):
     (the LP1 rows' form; no ``cl`` marker): the record linked, the head it
     supersedes, the dataset revision and ``inputs_digest`` prefixes, and
     the gate readout linked with its ``Status:`` word, which must be
-    PASSED."""
+    PASSED — the readout leg's token, read by publication.readout_status
+    (the one reader, ADR-0512)."""
     ro = Path(root) / doc["readout"]
-    st = [ln.split()[1] for ln in ro.read_text(encoding="utf-8")
-          .splitlines() if ln.startswith("Status: ")] if ro.is_file() else []
-    if st != ["PASSED"]:
+    st = publication.readout_status(ro.read_text(encoding="utf-8")) \
+        if ro.is_file() else None
+    if st != "PASSED":
         raise Refusal("%s: readout %s Status %s, not PASSED"
                       % (rel, doc["readout"], st or "absent"))
     name = rel.rsplit("/", 1)[1]

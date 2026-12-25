@@ -28,6 +28,7 @@ Read-only over build state: writes only its own artifacts.
 import csv
 import glob
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -45,6 +46,19 @@ REPORTS = "docs/build/reports"
 DECOMP = "docs/build/planning/2026-11-07_round6-decomposition.md"
 MATRIX_OUT = "docs/build/reports/round6/COVERAGE_MATRIX.csv"
 PACKET_OUT = "docs/build/reports/2026-11-19-cap6.1-gap-hunt.json"
+
+
+def _load_beside(name):
+    """A stdlib module beside this file (CC1; works under `python3 -I`)."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py")
+    spec = importlib.util.spec_from_file_location(name, here)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# the one readout-Status / GATE DECISIONS reader (R9.5, ADR-0512; F-04)
+gate_status = _load_beside("gate_status")
 
 FINDINGS = []
 CHECKS = []
@@ -126,34 +140,21 @@ def parse_index_ids(text):
 
 
 def parse_gate_decisions(text):
-    """Mirror supplement_guard.load_decisions: rows inside '## GATE DECISIONS'
-    .. next '## ' only."""
-    m = re.search(r"^## GATE DECISIONS\s*(.*?)\n## ", text, re.S | re.M)
-    region = m.group(1) if m else ""
+    """The guard's decision index (supplement_guard.load_decisions), read
+    through gate_status: rows inside '## GATE DECISIONS' .. next '## '
+    only, a `correction`-kind row never indexed."""
     dec = {}
-    for line in region.splitlines():
-        if not line.startswith("|"):
+    for r in gate_status.decision_rows(text) or []:
+        if r["kind"] == "correction":
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 5 or cells[0] in ("---", "") or cells[0].startswith("-"):
-            continue
-        if cells[0].lower() == "date" or cells[1].lower() == "ticket":
-            continue
-        gid = cells[1]
-        body = " | ".join(cells[2:])
-        if cells[-1].lower() == "correction":
-            continue
-        passed = "PASSED" in body and "NOT PASSABLE" not in body \
-            and "FAILED" not in body
-        dec[gid] = {"passed": passed, "row": line}
+        dec[r["id"]] = {"passed": gate_status.guard_passed(r), "row": r["row"]}
     return dec
 
 
 def out_of_region_gate_rows(text):
     """Round-6-looking decision rows outside the '## GATE DECISIONS' region."""
-    m = re.search(r"^## GATE DECISIONS\s*(.*?)\n## ", text, re.S | re.M)
-    region = m.group(1) if m else ""
-    rest = text.replace(region, "") if m else text
+    region = gate_status.decision_region(text)
+    rest = text.replace(region, "") if region is not None else text
     hits = []
     for line in rest.splitlines():
         if line.startswith("|") and re.search(
@@ -173,13 +174,10 @@ def deferral_rows(text):
 
 
 def readout_status(rid):
-    p = os.path.join(ROOT, READOUTS, rid + ".md")
-    if not os.path.isfile(p):
+    head = gate_status.read_head(os.path.join(ROOT, READOUTS, rid + ".md"))
+    if head is None:
         return None
-    with open(p, encoding="utf-8") as f:
-        head = f.read(4096)
-    m = re.search(r"^Status:\s*(\S+)", head, re.M)
-    return m.group(1) if m else "NO_STATUS"
+    return gate_status.readout_status(head) or "NO_STATUS"
 
 
 def run_round6(out_dir):

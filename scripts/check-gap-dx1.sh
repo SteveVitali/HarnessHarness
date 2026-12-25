@@ -17,8 +17,10 @@ for G in scripts/gce-backend/declarations/gap-dx1-g46.json "$G49"; do
   diff <(python3 -I scripts/gce-backend/receipt_lib.py quote "$G" .) "${Q/quote/compute-quote}"
 done
 python3 -I - "$Q" <<'PY'
-import glob, hashlib, json, os, re, sys
+import glob, hashlib, importlib.util, json, os, re, sys
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+_spec = importlib.util.spec_from_file_location("gate_status", "docs/build/tools/gate_status.py")
+GS = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(GS)  # the one Status reader
 load = lambda p: json.load(open(p))
 quote = sys.argv[1]
 name = lambda n: quote.replace("quote", n)
@@ -57,7 +59,7 @@ for G, gate, readout in (("scripts/gce-backend/declarations/gap-dx1-g46.json", "
     text = open(readout).read()
     assert gate == "GATE-G49" or signed == signed46, "sibling: not the GATE-G46 stamp"
     assert f"verbatim_sha256 `{signed}`" in text.partition("## Signature")[2], f"{G}: not {gate}'s signature"
-    assert re.search(r"^Status: PASSED\b", text, re.M), f"{gate} is not recorded PASSED"
+    assert GS.readout_status(text) == "PASSED", f"{gate} is not recorded PASSED"
     assert sib["model_line"] == sib["authorization"]["model_line"] == "authorized"
     if gate == "GATE-G49":
         assert (sib["authorization"]["gate"], sib["authorization"]["readout_path"]) == (gate, readout)

@@ -1,6 +1,6 @@
 # docs/build/tools — the retained supplemental coverage/routing guard
 
-`hh-supplement-guard/1` (tool version 1.4.0), landed by R5.1 under the GATE-G8
+`hh-supplement-guard/1` (tool version 1.4.1), landed by R5.1 under the GATE-G8
 bounded bootstrap authorization and extended to the Round-6 experiments
 supplement by R6.1 (GUARD-X) under GATE-G20's scoped bootstrap authorization
 (REQ-XH-001/002/003/004/008/024/025/026, AR-31). It is the guard the
@@ -16,6 +16,9 @@ boundary (headless `drive-build`, operator ruling OQ-2) shows `verdict PASS`
 with `route: DISPATCH — <id>` before and after. R9.2 (GUARD-9, ADR-0510, guard
 1.4.0) runs the round-keyed legs under `round: 9` and reads the Round-9 plan
 source (below); Round 9 adds no supplement, so there is no fourth register.
+R9.5 (ADR-0512, guard 1.4.1) moved the guard's readout-`Status:` and GATE
+DECISIONS reading into `gate_status.py` (below) with no verdict, count or
+fixture expectation changed.
 
 ## Round 9 (guard 1.4.0, R9.2)
 
@@ -299,6 +302,25 @@ inputs as the guard battery and matches through here-strings (a
 validated against the committed `envelope-*.json`; `transcripts/valid-*.json`
 are stand-in contracts, not execution records.
 
+## gate_status.py — the one Status / GATE DECISIONS reader (R9.5, ADR-0512)
+
+Stdlib, read-only, loaded by path beside the guard (the `relocation.py`
+pattern; works under `python3 -I`). It reads a readout's first `^Status:`
+token (`readout_status`; `read_head` gives the guard's 4096-character head),
+reduces a token to its leading word after bold markers (`status_word`), and
+reads the LEDGER's `## GATE DECISIONS` rows (`decision_region`,
+`decision_rows`, `guard_passed`) with the grammar the guard carried through
+1.4.0. Its callers are the guard, the gap hunter, `cap5_closure.py`,
+`scripts/changelog-candidates.py`, `scripts/claims/trace.py`,
+`scripts/claims/register.py`, `scripts/site/hhsite/publication.py`
+(and through it `scripts/site/rehearse-landing.py`),
+`scripts/check-gap-dx1.sh` and `scripts/hf-upload.sh`. Which tokens or rows
+a caller accepts stays with the caller; ADR-0512 lists each set. Self-tests:
+`python3 -m unittest docs/build/tools/test_gate_status.py` (the grammar and
+the guard and hunter sets); `scripts/site/tests/test_single_sources.py`
+pins the `scripts/` callers' sets and fails on a second `Status:` or GATE
+DECISIONS reader in `scripts/` or `docs/build/tools/`.
+
 ## p1_records.py — `hh-p1-records-check/1` (R6.2, REQ-XA-106)
 
 Stdlib, read-only records-in verifier for the phase-1 provenance tree. It
@@ -334,7 +356,9 @@ it in place to two round profiles rather than adding a second hunter:
   byte for byte.
 
 Self-tests: `python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py`.
-`cap6_gap_hunt.py.sha256` pins the CAP6.1 bytes (see its dated note).
+`cap6_gap_hunt.py.sha256` pins the R9.5 bytes (re-pinned by R9.5, RI-06; its
+dated notes record the CAP6.1 pin it replaced and where the CAP8.1 bytes are
+pinned).
 
 ## cap5_closure.py — the capstone closure recompute (CAP5.3, extended by CAP8.2)
 

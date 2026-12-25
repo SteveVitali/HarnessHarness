@@ -52,6 +52,12 @@ the frozen base (four planning files pinned by sha256) plus the append-only
 amendments record, each entry citing a PASSED gate or a landed insert and
 chained by `prev_sha256`. Round 5/6/8 checks and counts are unchanged.
 
+Guard 1.4.1 (R9.5; ADR-0512): readout `Status:` lines and the GATE DECISIONS
+rows are read through `docs/build/tools/gate_status.py`, the one reader the
+gap hunter and the `scripts/` consumers share (CC1, Phase-4 F-04). The grammar
+moved unchanged: 1.4.1's verdict, route, counts, digests and diagnostics equal
+1.4.0's, and both fixture batteries run unedited.
+
 Usage:
   supplement_guard.py [--root DIR] [--checker-json FILE | --no-checker] [--json]
 
@@ -70,7 +76,7 @@ import sys
 import tempfile
 
 GUARD_SCHEMA = "hh-supplement-guard/1"
-GUARD_VERSION = "1.4.0"
+GUARD_VERSION = "1.4.1"
 
 COVERAGE_MD = "docs/build/planning/2026-10-30_evidence-coverage.md"
 COVERAGE_JSON = "docs/build/planning/2026-10-30_evidence-coverage.json"
@@ -242,16 +248,17 @@ ACT_EXECUTED = re.compile(r"^- \*\*act-executed\*\* act: (" + ACT_ID + r") · ut
                           + r") · command: `([^`\n]+)`(?: · [^\n]*)?$")
 
 
-def _load_relocation():
-    """The one stdlib resolver beside this file (CC1; works under `python3 -I`)."""
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "relocation.py")
-    spec = importlib.util.spec_from_file_location("relocation", here)
+def _load_beside(name):
+    """A stdlib module beside this file (CC1; works under `python3 -I`)."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py")
+    spec = importlib.util.spec_from_file_location(name, here)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-relocation = _load_relocation()
+relocation = _load_beside("relocation")   # the one hh-docs-relocation/1 resolver
+gate_status = _load_beside("gate_status")  # the one Status / GATE DECISIONS reader (R9.5)
 
 
 def sha256_file(path):
@@ -324,34 +331,26 @@ class Guard:
 
     def load_decisions(self, text):
         """GATE DECISIONS rows: id -> {passed, quotes, line}."""
-        m = re.search(r"^## GATE DECISIONS\s*(.*?)\n## ", text, re.S | re.M)
-        if not m:
+        rows = gate_status.decision_rows(text)
+        if rows is None:
             self.err("gate-decisions", "LEDGER.md has no GATE DECISIONS region")
             return {}
         dec = {}
-        for line in m.group(1).splitlines():
-            if not line.startswith("|"):
-                continue
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) < 5 or cells[0] in ("---", "") or cells[0].startswith("-"):
-                continue
-            if cells[0].lower() == "date" or cells[1].lower() == "ticket":
-                continue
-            gid = cells[1]
-            body = " | ".join(cells[2:])
-            passed = "PASSED" in body and "NOT PASSABLE" not in body and "FAILED" not in body
+        for r in rows:
+            gid, line = r["id"], r["row"]
+            passed = gate_status.guard_passed(r)
             # every row, by its timestamp cell, for the Round-9 criterion and
             # amendment-authority legs (same parse; no second GATE DECISIONS reader)
-            self._decision_rows.append({"date": cells[0], "id": gid, "passed": passed,
-                                        "kind": cells[-1].lower(), "row": line})
+            self._decision_rows.append({"date": r["date"], "id": gid, "passed": passed,
+                                        "kind": r["kind"], "row": line})
             # a `correction`-kind row annotates an earlier decision row; it is
             # never the gate's decision record — indexing it (last-row-wins)
             # would hide a PASSED decision or mask a real non-PASSED one.
-            if cells[-1].lower() == "correction":
+            if r["kind"] == "correction":
                 continue
             quotes = re.findall(r'"([^"\n]+)"', line)
             dec[gid] = {"passed": passed, "quotes": quotes, "row": line,
-                        "date": cells[0]}
+                        "date": r["date"]}
         return dec
 
     def load_index(self, text):
@@ -1624,20 +1623,17 @@ class Guard:
                     if not re.search(pat, t, re.M):
                         self.err("human-marker",
                                  f"{r['id']}: contract lacks the {label} marker")
-                ro = self.path(os.path.join(READOUTS_DIR, f"{r['id']}.md"))
-                if os.path.isfile(ro):
-                    with open(ro, encoding="utf-8") as f:
-                        head = f.read(4096)
-                    st = re.search(r"^Status:\s*(\S+)", head, re.M)
-                    if st and st.group(1) == "DEFERRED":
-                        dfs = re.findall(r"DF-[A-Za-z0-9.-]+", head)
-                        deftext = self._deferrals or ""
-                        cited = [x for x in dfs
-                                 if x in deftext and r["id"] in deftext]
-                        if not cited:
-                            self.err("human-deferred",
-                                     f"{r['id']}: DEFERRED readout cites no "
-                                     "existing DEFERRALS row naming the HUMAN row")
+                head = gate_status.read_head(
+                    self.path(os.path.join(READOUTS_DIR, f"{r['id']}.md")))
+                if head is not None and gate_status.readout_status(head) == "DEFERRED":
+                    dfs = re.findall(r"DF-[A-Za-z0-9.-]+", head)
+                    deftext = self._deferrals or ""
+                    cited = [x for x in dfs
+                             if x in deftext and r["id"] in deftext]
+                    if not cited:
+                        self.err("human-deferred",
+                                 f"{r['id']}: DEFERRED readout cites no "
+                                 "existing DEFERRALS row naming the HUMAN row")
             if r["kind"] in ("ticket", "capstone", "reconcile", "docs"):
                 # a paid body in the active round is a window skeleton or a row
                 # decomposed after its gate (REQ-XH-001/024)
@@ -1992,24 +1988,22 @@ class Guard:
         if UNUSED_CELL.match(row.get("gate", "")):
             return True
         if k == "human" and (row.get("round") or 0) >= ROUND8:
-            ro = self.path(os.path.join(READOUTS_DIR, f"{row['id']}.md"))
-            if not os.path.isfile(ro):   # the readout is the landing record
+            head = gate_status.read_head(
+                self.path(os.path.join(READOUTS_DIR, f"{row['id']}.md")))
+            if head is None:   # the readout is the landing record
                 return False
-            with open(ro, encoding="utf-8") as f:
-                st = re.search(r"^Status:\s*(\S+)", f.read(4096), re.M)
-            return bool(st and st.group(1) in HUMAN_LANDED8)
+            return gate_status.readout_status(head) in HUMAN_LANDED8
         if k == "gate":
             d = decisions.get(row["id"])
             return bool(d and d["passed"])
         if k == "human":
             if row["id"] in decisions:
                 return True
-            ro = self.path(os.path.join(READOUTS_DIR, f"{row['id']}.md"))
-            if os.path.isfile(ro):
-                with open(ro, encoding="utf-8") as f:
-                    head = f.read(4096)
-                st = re.search(r"^Status:\s*(\S+)", head, re.M)
-                return bool(st and st.group(1) != "PENDING")
+            head = gate_status.read_head(
+                self.path(os.path.join(READOUTS_DIR, f"{row['id']}.md")))
+            if head is not None:
+                st = gate_status.readout_status(head)
+                return bool(st and st != "PENDING")
             return False
         return row["id"] in index_ids or row["seq"] in index_seqs
 

@@ -1571,7 +1571,7 @@ run_leg_carried_artifacts() {
     RESULT="skipped(carried-driver-absent:HH_CARRIED_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-carried.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1593,7 +1593,7 @@ run_leg_archive_upload() {
     RESULT="skipped(archive-upload-driver-absent:HH_ARCHIVE_UPLOAD_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-upload.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1608,7 +1608,7 @@ run_leg_reproof() {
     RESULT="skipped(prove-driver-absent:HH_W1_PROVE_CMD)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-reproof.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$cmd" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1648,7 +1648,7 @@ run_leg_ps0() {
     RESULT="skipped(ps0-driver-absent:HH_PS0_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-ps0.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1683,7 +1683,7 @@ run_leg_pp0() {
     RESULT="skipped(pp0-driver-absent:HH_PP0_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-pp0.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1717,7 +1717,7 @@ run_leg_corpus() {
     RESULT="skipped(corpus-driver-absent:HH_CORPUS_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-corpus.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else
@@ -1737,7 +1737,7 @@ run_leg_l1() {
     RESULT="skipped(l1-driver-absent:HH_L1_DRIVER)"
     return
   fi
-  TRANSCRIPT_RAW="$(mktemp "${TMPDIR:-/tmp}/hh-l1.XXXXXX")"
+  TRANSCRIPT_RAW="$TMPD_L/transcript.raw"  # under the run dir its EXIT trap removes (R9.5)
   if "$drv" >"$TRANSCRIPT_RAW" 2>&1; then
     RESULT="pass"
   else

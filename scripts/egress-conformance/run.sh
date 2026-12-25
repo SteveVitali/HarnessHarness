@@ -15,6 +15,11 @@
 # Default: HEAD. The policy bytes are rendered by the CHECKOUT's hh_w1
 # — the render path (admit_allowlist_mediated + kernel_default(0) +
 # phase_schedule) is freeze data, unchanged by the D8–D14 fixes.
+#
+# Temp files (R9.5, DF-R8.24a-1; ADR-0513): the build context is made under
+# $TMPDIR (not a literal /tmp) and removed at exit unless --keep. The
+# default --out is the run's result, so it is made under the checkout's
+# gitignored target/egress-conformance/, not in the temp directory.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 SUBJECT="HEAD"; SHAPES="s1 s2 s3 s4 s5"; FREEZE=""; OUT=""
@@ -32,9 +37,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -z "$FREEZE" ] && FREEZE="$(ls -1 "$REPO"/docs/build/reports/*-fp-egress-allowlist-freeze-epoch-*.json | sort | tail -1)"
-OUT="${OUT:-$(mktemp -d /tmp/egress-conformance-out.XXXXXX)}"
+if [ -z "$OUT" ]; then
+  mkdir -p "$REPO/target/egress-conformance"
+  OUT="$(mktemp -d "$REPO/target/egress-conformance/out.XXXXXX")"
+fi
 mkdir -p "$OUT"
-CTX="$(mktemp -d /tmp/egress-conformance-ctx.XXXXXX)"
+CTX="$(mktemp -d "${TMPDIR:-/tmp}/egress-conformance-ctx.XXXXXX")"
 [ -n "$KEEP" ] || trap 'rm -rf "$CTX"' EXIT
 
 say() { printf 'run.sh: %s\n' "$*"; }

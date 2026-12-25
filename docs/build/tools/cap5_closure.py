@@ -743,8 +743,25 @@ def r8_df_rows(text):
 
 
 def r8_status(text):
-    m = re.search(r"^Status: (\S+)", text, re.M)
-    return m.group(1) if m else ""
+    """The readout's first Status token through the one reader (R9.5,
+    ADR-0512); "" when it has none. Callers compare it to DONE / PASSED."""
+    return _gate_status().readout_status(text) or ""
+
+
+_GS = []
+
+
+def _gate_status():
+    """gate_status.py beside this file, loaded once by path."""
+    if not _GS:
+        import importlib.util
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "gate_status.py")
+        spec = importlib.util.spec_from_file_location("gate_status", here)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _GS.append(mod)
+    return _GS[0]
 
 
 def r8_base(v):

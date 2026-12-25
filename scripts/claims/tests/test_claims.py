@@ -95,7 +95,7 @@ def leg_register():
     errs = RG.check(ROOT, S.load(ROOT).templates)
     check("register", errs == [], "real register: %s" % errs[:3])
     doc = json.loads((ROOT / RG.REL).read_text())
-    spec = RG.appendix((ROOT / RG.SPEC_REL).read_text())
+    spec = RG.appendix(RG.spec_path(ROOT).read_text())
     check("register", [c["id"] for c in spec["claims"]] ==
           ["CL-%02d" % i for i in range(1, 20)] and len(spec["kit"]) == 13,
           "Appendix B parse: CL-01…CL-19, K1…K13")
@@ -151,7 +151,8 @@ def leg_register():
 
 
 _STDLIB = {"argparse", "ast", "copy", "datetime", "hashlib", "html", "json",
-           "re", "subprocess", "sys", "tempfile", "collections", "pathlib"}
+           "re", "subprocess", "sys", "tempfile", "collections", "pathlib",
+           "importlib"}  # importlib: register.py loads docs/build/tools/ by path (R9.5)
 
 
 def leg_imports():

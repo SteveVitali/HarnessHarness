@@ -14,6 +14,10 @@
 #     DECISIONS row recording PASSED; a PENDING readout fails even beside a
 #     decision row, and neither a pre-authorization row nor a legacy row
 #     reading PENDING passes a gate.
+#   HUMAN rows (DF-R8.26-1, R9.5): a cited HUMAN id lands on a readout whose
+#     first Status word is DONE or DECLINED (Round 8 on; earlier rounds also
+#     their resolved states, e.g. PASSED) or, without a Status line, on a
+#     GATE DECISIONS row; a WITHHELD readout never lands, beside a row or not.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 CAND="$ROOT/scripts/changelog-candidates.py"
@@ -43,6 +47,15 @@ cat > "$R/docs/tickets/00_MANIFEST.md" <<'EOF'
 | 21 | `21_GATE-G2__preauth.md` | Round 8 | gate | Only a pre-authorization row | STOP |
 | 22 | `22_GATE-G1__legacy-pending.md` | Round 6 | gate | Only a PENDING legacy row | STOP |
 | 23 | `23_GATE-ACCEPT__signed.md` | Round 8 | gate | A signed acceptance gate | STOP |
+| 24 | `24_HUMAN-H9__withheld.md` | Round 6 | human | A withheld checkpoint | STOP |
+| 25 | `25_HUMAN-H31__done.md` | Round 8 | human | A done act | STOP |
+| 26 | `26_HUMAN-H32__declined.md` | Round 8 | human | A declined act | STOP |
+| 27 | `27_HUMAN-H21__early.md` | Round 7 | human | An early signed readout | STOP |
+| 28 | `28_HUMAN-H40__r8-passed.md` | Round 8 | human | Round 8 PASSED, not DONE | STOP |
+| 29 | `29_HUMAN-H3__row.md` | Round 6 | human | No readout, a decision row | STOP |
+| 30 | `30_HUMAN-H2__preauth.md` | Round 6 | human | No readout, a pre-authorization row | STOP |
+| 31 | `31_HUMAN-H41__withheld-row.md` | Round 6 | human | WITHHELD beside a decision row | STOP |
+| 32 | `32_HUMAN-H33__bold.md` | Round 8 | human | A bolded DONE | STOP |
 EOF
 cat > "$R/docs/build/BUILD_INDEX.md" <<'EOF'
 | seq | ticket | kind | branch | PR | base | landed | ADRs | deferrals opened → closed | live verification | evidence |
@@ -55,6 +68,9 @@ printf '# GATE-G9\nStatus: PASSED   <!-- the ONLY line that may change -->\n' > 
 printf '# GATE-G7\nStatus: PENDING\n' > "$R/docs/build/readouts/GATE-G7.md"
 printf '# GATE-G3\nStatus: PENDING\n' > "$R/docs/build/readouts/GATE-G3.md"
 printf '# GATE-ACCEPT\nStatus: SIGNED   <!-- recorded at signature -->\n' > "$R/docs/build/readouts/GATE-ACCEPT.md"
+for h in H9:WITHHELD H31:DONE H32:DECLINED H21:PASSED H40:PASSED H41:WITHHELD 'H33:**DONE**'; do
+  printf '# HUMAN-%s\nStatus: %s   <!-- the ONLY line that may change -->\n' "${h%%:*}" "${h#*:}" > "$R/docs/build/readouts/HUMAN-${h%%:*}.md"
+done
 for g in GATE-G5 GATE-G4 GATE-G2 GATE-G1; do printf '# %s readout\n\nAppend-only.\n' "$g" > "$R/docs/build/readouts/$g.md"; done
 cat > "$R/docs/build/LEDGER.md" <<'EOF'
 # Build ledger
@@ -64,6 +80,9 @@ cat > "$R/docs/build/LEDGER.md" <<'EOF'
 | 2026-01-01 | GATE-G1 | early gate | disposition | PENDING — insert a gap-closure ticket first | gate stays STOPPED |
 | 2026-01-02T00:00:00Z | GATE-G3 | one act | item | "yes" (operator verbatim) | act confirmed; gate still PENDING | decision |
 | 2026-01-03T00:00:00Z | GATE-G2 | dispatch | items | "go" (operator verbatim) | the gate may be recorded PASSED later · expires: R8.9 | pre-authorization |
+| 2026-01-03T01:00:00Z | HUMAN-H3 | act | item | "done" (operator verbatim) | recorded | decision |
+| 2026-01-03T02:00:00Z | HUMAN-H2 | act | item | "go" (operator verbatim) | may run later | pre-authorization |
+| 2026-01-03T03:00:00Z | HUMAN-H41 | act | item | "later" (operator verbatim) | withheld | decision |
 
 ## RETURN PASS
 | 2026-01-04T00:00:00Z | GATE-G4 | not a decision table | x | **PASSED** | z | decision |
@@ -107,7 +126,8 @@ printf '%s\n' "$out" | grep -q '^R5\.1' && fail "a row outside the requested rou
 for row in $'GATE-G7\t8\tgate\tA pending gate\t-\tno' $'GATE-G5\t6\tgate\tAn early gate, no Status line\t-\tyes' \
            $'GATE-G4\t6\tgate\tNo Status line, no decision\t-\tno' $'GATE-G3\t8\tgate\tPENDING beside a decision row\t-\tno' \
            $'GATE-G2\t8\tgate\tOnly a pre-authorization row\t-\tno' $'GATE-G1\t6\tgate\tOnly a PENDING legacy row\t-\tno' \
-           $'GATE-ACCEPT\t8\tgate\tA signed acceptance gate\t-\tyes'; do
+           $'GATE-ACCEPT\t8\tgate\tA signed acceptance gate\t-\tyes' \
+           $'HUMAN-H9\t6\thuman\tA withheld checkpoint\t-\tno' $'HUMAN-H31\t8\thuman\tA done act\t-\tyes'; do
   printf '%s\n' "$out" | grep -qF "$row"$'\t' || fail "gate candidate row wrong (want '${row//$'\t'/ | }'): $out"
 done
 
@@ -149,6 +169,16 @@ gate_case fail "PENDING gate beside a decision row" GATE-G3 "GATE-G3: cited but 
 gate_case fail "no Status line and no GATE DECISIONS row" GATE-G4 "GATE-G4: cited but the gate has not passed at HEAD (readout without a Status line and no GATE DECISIONS row recording PASSED)"
 gate_case fail "legacy row reading PENDING" GATE-G1 "GATE-G1: cited but the gate has not passed"
 gate_case fail "only a pre-authorization row" GATE-G2 "GATE-G2: cited but the gate has not passed"
+# HUMAN rows (DF-R8.26-1): the same injection, one HUMAN id per case
+gate_case fail "WITHHELD HUMAN row cited" HUMAN-H9 "HUMAN-H9: cited but the HUMAN row has not landed at HEAD (readout Status WITHHELD"
+gate_case ok "Round-8 HUMAN row at DONE" HUMAN-H31
+gate_case ok "Round-8 HUMAN row at DECLINED" HUMAN-H32
+gate_case ok "early HUMAN row at PASSED" HUMAN-H21
+gate_case fail "Round-8 HUMAN row at PASSED" HUMAN-H40 "HUMAN-H40: cited but the HUMAN row has not landed at HEAD (readout Status PASSED"
+gate_case ok "HUMAN row without a readout, with a decision row" HUMAN-H3
+gate_case fail "HUMAN row with only a pre-authorization row" HUMAN-H2 "HUMAN-H2: cited but the HUMAN row has not landed at HEAD (no readout and no GATE DECISIONS row)"
+gate_case fail "WITHHELD HUMAN readout beside a decision row" HUMAN-H41 "HUMAN-H41: cited but the HUMAN row has not landed at HEAD (readout Status WITHHELD"
+gate_case ok "Round-8 HUMAN row at a bolded DONE" HUMAN-H33
 out="$(bash "$CHECK" 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 2 ] && say "ok  no arguments → usage (exit 2)" || fail "no-argument run not a usage error (rc=$rc): $out"
 out="$(bash "$CHECK" --root "$R" --changelog "$TMP/clean.md" 9.9.9 2>&1)" && rc=0 || rc=$?

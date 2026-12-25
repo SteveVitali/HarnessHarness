@@ -181,11 +181,18 @@ class Audit(object):
                                for n in N.numerals(t)}
         return self._vals[cid]
 
+    # an ``until`` gate holds when its readout's first Status word is one of
+    # these (an acceptance gate's signed state counts; ADR-0512)
+    GATE_HOLDS = ("PASSED", "SIGNED")
+
     def holds(self, cond):
         if "gate" in cond:
+            from hhsite import publication  # the one Status reader (ADR-0512)
+            gs = publication.gate_status()
             f = self.root / ("docs/build/readouts/%s.md" % cond["gate"])
-            return f.is_file() and bool(re.search(
-                r"(?m)^Status:\s*(PASSED|SIGNED)\b", f.read_text()))
+            tok = gs.readout_status(f.read_text()) if f.is_file() else None
+            return bool(tok) and not tok.startswith("*") and \
+                gs.status_word(tok) in self.GATE_HOLDS
         if "unit" in cond:
             return cond["unit"] in self.heads
         return self.pinned(cond["pinned"], None) is None

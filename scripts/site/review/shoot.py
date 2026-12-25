@@ -606,19 +606,9 @@ def cmd_record(args):
 
 
 def read_deploy(rel):
-    """A verified deploy record → the reference a deployment run carries."""
-    p = ROOT / rel
-    try:
-        d = json.loads(p.read_text())
-    except (OSError, ValueError) as e:
-        raise Refusal("--at-deploy %s: %s" % (rel, e))
-    if d.get("schema") != "hh-site-deploy-verify/1" or d.get("mode") != \
-            "deploy" or d.get("verdict") != "verified":
-        raise Refusal("--at-deploy %s is not a verified deploy record" % rel)
-    return {"path": rel, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-            "commit": d["commit"], "verdict": d["verdict"],
-            "fetched_at": d["fetched_at"],
-            "tree_sha256": d["remote_tree_sha256"]}
+    """A verified deploy record → the reference a deployment run carries
+    (records.deploy_reference, the one reader; R9.5)."""
+    return records.deploy_reference(ROOT, rel, where="--at-deploy")
 
 
 def clone_at(commit, dest):

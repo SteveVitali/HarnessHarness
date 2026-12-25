@@ -31,8 +31,9 @@ OG_SIZE = (1200, 630)
 OG_TEXT_WIDTH = 760  # the card's text column at scale 5 (raster.og_png)
 TOUCH_ICON = 180
 NOT_FOUND = "404.html"
-# REQ-LB-208: never on the site — the record does not support either
-FORBIDDEN = (("every call receipted", False), ("replicat", True))
+# REQ-LB-208: never on the site — the record does not support either. The
+# forms live in the lexicon's `site_forbidden` list (the one banned-phrase
+# source, ADR-0468; R9.5 moved them out of this module, ADR-0513).
 # REQ-LB-209 / REQ-XC-014 — the one HF label rule (check-site's labels leg
 # and the copy lint; CC1). Ruled reading, GATE DECISIONS
 # 2026-12-08T02:07:57Z "Keep spec text (Recommended)" (R8.22b, ADR-0481):
@@ -101,10 +102,24 @@ def _numerals(text):
     return _CACHE["numerals"](text)
 
 
-def forbidden_hits(text):
-    """REQ-LB-208's two forms on a visible string (prefix-aware)."""
+def forbidden_forms(root=None):
+    """REQ-LB-208's forms as (phrase, prefix) pairs, read from the
+    lexicon's `site_forbidden` (cached per checkout)."""
+    root = Path(root or _ROOT)
+    key = ("forbidden", str(root))
+    if key not in _CACHE:
+        lex = json.loads((root / LEXICON_REL).read_text())
+        _CACHE[key] = tuple(
+            (e, False) if isinstance(e, str)
+            else (e["phrase"], bool(e.get("prefix")))
+            for e in lex["site_forbidden"])
+    return _CACHE[key]
+
+
+def forbidden_hits(text, root=None):
+    """REQ-LB-208's forms on a visible string (prefix-aware)."""
     out = []
-    for phrase, prefix in FORBIDDEN:
+    for phrase, prefix in forbidden_forms(root):
         pat = r"(?i)\b%s%s" % (re.escape(phrase), r"\w*" if prefix else r"\b")
         out.extend(m.group(0) for m in re.finditer(pat, text))
     return out
