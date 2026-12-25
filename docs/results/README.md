@@ -55,6 +55,7 @@ corrections land as dated addenda, never in-place rewrites.
 | 2026-11-07 | 1 | [Execution-surface replay record — phase 1 (TB-core 0.1.1, $0 oracle)](phase1-execution-surface-replay.md) | recorded execution — internal record; not outside-verified <!-- cl:NR-03,NR-04 --> |
 | 2026-11-26 | 4 (second pass) | [P4-C held-out confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json) — `hh-p4-c-confirmation/1`, outcome `inconclusive{unresolved_cell}` verbatim | recorded execution — internal record; not outside-verified <!-- cl:NR-05 --> |
 | 2026-11-28 | 4 (completion) | [P4-C confirmation completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json) — the amended fold, labelled post-hoc; outcome `not confirmed; interval includes 0`; the 2026-11-26 packet is unchanged | recorded execution — internal record; not outside-verified <!-- cl:NR-06 --> |
+| 2026-12-22 | external | [GAP-DX1 network-access diagnostic results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json) — `hh-gap-dx-results/1`, frozen, outcome `inconclusive{unresolved_cell}` verbatim; it establishes no cause of the gap | recorded execution — internal record; not outside-verified |
 <!-- history:end -->
 
 ## Publication

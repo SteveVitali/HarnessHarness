@@ -244,7 +244,7 @@ of this one. The window setup and driver scripts under
 [`scripts/gce-backend/`](../scripts/gce-backend/) and the window records
 under `docs/build/reports/` show how each window was set up and run, and
 the
-[spend summary](build/reports/spend/2026-11-30-spend-summary.json)
+[spend summary](build/reports/spend/2026-12-22-spend-summary.json)
 records what it cost. A re-run on new hardware or a newer model version
 can differ, and the records would not tell you which of the two runs is
 right; they tell you exactly what each one did.

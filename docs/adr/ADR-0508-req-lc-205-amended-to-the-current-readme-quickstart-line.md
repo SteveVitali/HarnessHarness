@@ -38,3 +38,14 @@ with no ADR and no byte pin. The `quickstart-live` block is identical, and `chec
 ## Revisit trigger
 
 Reopen this ADR if the README `quickstart` or `quickstart-live` block changes again, or when the Round-9 byte-identity check lands.
+
+## Dated note — 2026-12-25T07:23:25Z (R9.4, manifest 406; the revisit trigger answered)
+
+The second revisit trigger fired: the Round-9 byte-identity check landed, as follows. Decisions 1 and 2 stand unchanged; the run record and the CI run that show decision 3's check are recorded in `docs/build/runs/R9.4.md`.
+
+- **Checker:** the `quickstart` leg of `scripts/check-reader-docs.sh` (logic `quickstart_errors` in `scripts/readerdocs.py`, pin table `QUICKSTART_PINS`). It compares the README's `quickstart` block, from its begin comment line through its end comment line, with the block at `c1f6aa8d` (`c1f6aa8da8e25f3b3b1c3d1410929233f425629a`; sha256 `88461ada7cb71f20fb8d524e94a42fea0241b023d302ed6812c618821dee8a49`), and the `quickstart-live` block with the block at `844f199d` (`844f199da1eaba0e3d93f18c63a8b5225499a81d`; sha256 `7dcc9d4feb193f6efde961736c9b5714d1ad53e2e5c2b5b613c266b43279c126`), as raw bytes (a CRLF line fails), and re-derives each pin from its commit's README whenever that commit is present.
+- **Mutation self-test:** `scripts/ci/test-check-reader-docs.sh` (one changed byte in each block; the `quickstart` line back at `844f199d`'s bytes, the `466afcf0` drift reversed; CRLF line ends; a second block; a committed drift under `--head`; a pin that does not derive from its commit). A pin changes only with its mutation in the same commit (RI-06).
+- **CI step:** `Reader docs static check` in `.github/workflows/ci.yml` runs the checker in working-tree and `--head` modes on every head (`ci-mode: both`); `CI scripts self-test` runs the battery. The CI checkout is shallow, so CI checks the pinned digests and the run record holds the derivation from the blobs.
+- **Commit:** the R9.4 content commit that adds this note; its sha, the run record and the CI run that shows the leg are in `docs/build/runs/R9.4.md` and in DF-CAP8.1-3's dated DONE disposition.
+
+No README byte changed. `check-quickstart.sh` stays the executed check of the block's assertions. Whether REQ-LC-205 and REQ-LC-003 are met is for CAP9.1 to verdict; this note claims only that the check exists.

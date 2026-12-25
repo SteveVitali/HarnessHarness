@@ -6,7 +6,7 @@
 <rect x="0.75" y="0.75" width="978.5" height="248.5" rx="10" fill="#FFFFFF" stroke="#D3D9D5" stroke-width="1.5"/>
 <rect x="20" y="40" width="196" height="160" rx="8" fill="none" stroke="#111A22" stroke-width="1.5"/>
 <text x="32" y="64" class="h">Harness definition</text>
-<text x="32" y="184" class="k">slots with swappable variants</text>
+<text x="32" y="177" class="k"><tspan x="32">slots with</tspan><tspan x="32" dy="14">swappable variants</tspan></text>
 <rect x="32" y="78" width="140" height="22" rx="4" fill="none" stroke="#45515B" stroke-width="1.5"/>
 <text x="42" y="93" class="m">context policy</text>
 <rect x="32" y="108" width="140" height="22" rx="4" fill="none" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -26,7 +26,7 @@
 <path d="M402 120 L436 120" stroke="#1E4FC2" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
 <rect x="440" y="40" width="160" height="160" rx="8" fill="none" stroke="#111A22" stroke-width="1.5"/>
 <text x="452" y="64" class="h">Run ledger</text>
-<text x="452" y="184" class="k">append-only, hash-chained</text>
+<text x="452" y="177" class="k"><tspan x="452">append-only,</tspan><tspan x="452" dy="14">hash-chained</tspan></text>
 <rect x="454" y="96" width="36" height="44" rx="4" fill="none" stroke="#111A22" stroke-width="1.5"/>
 <text x="463" y="122" class="m">e1</text>
 <rect x="502" y="96" width="36" height="44" rx="4" fill="none" stroke="#111A22" stroke-width="1.5"/>
