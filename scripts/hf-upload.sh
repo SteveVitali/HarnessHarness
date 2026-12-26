@@ -133,9 +133,12 @@ load_decl() {
 decl_lint() {
   local out rc=0
   out="$(mktemp "${TMPDIR:-/tmp}/hh-hf-lint.XXXXXX")"
-  python3 -I - "$DECL" "${HH_ACT_ROOT:-$REPO}" "${HOME:-/nonexistent}" > "$out" <<'PY' || rc=$?
-import json, os, re, sys
+  python3 -I - "$DECL" "${HH_ACT_ROOT:-$REPO}" "${HOME:-/nonexistent}" \
+    "$REPO/docs/build/tools/gate_status.py" > "$out" <<'PY' || rc=$?
+import importlib.util, json, os, re, sys
 d = json.load(open(sys.argv[1])); repo, home = sys.argv[2], sys.argv[3]
+_spec = importlib.util.spec_from_file_location("gate_status", sys.argv[4])
+GS = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(GS)  # the one Status reader
 def no(why):
     print(why); sys.exit(1)
 home_re = re.compile(r"^(/Users/|/home/|~)")
@@ -158,8 +161,7 @@ for cite in (ds.get("public_release"), (d.get("delete") or {}).get("act")):
     if rel.startswith("docs/build/readouts/") and rel.endswith(".md"):
         f = os.path.join(repo, rel)
         text = open(f).read() if os.path.isfile(f) else ""
-        m = re.search(r"^Status:\s*([A-Z-]+)", text, re.M)
-        if not m or m.group(1) != "PASSED":
+        if GS.readout_status(text) != "PASSED":
             no("act.readout_not_passed:" + rel)
 PY
   local why; why="$(tail -1 "$out")"; rm -f "$out"

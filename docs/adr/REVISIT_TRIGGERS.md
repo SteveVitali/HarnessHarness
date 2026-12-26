@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_295 ADRs: 243 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_298 ADRs: 246 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -279,6 +279,9 @@ _295 ADRs: 243 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0509 | Reopen this ADR if a later read finds an RI violation in R8.32f, R8.32g or R8.36a that CAP8.1's re-check missed. |
 | ADR-0510 | Reopen this ADR when Round 10 is registered (the round-keyed tables need a Round-10 entry), when an insert adds a Round-9 skeleton outside the frozen plan, when the amendments record needs an operation outside the four `op` values, or when R9.5 lifts the guard's `Status:` and GATE DECISIONS parsing into the shared module. |
 | ADR-0511 | Reopen this ADR when the external record gains a Wilson member or a P4-C chart (a) is drawn on `/phase-4/`, when the specimen is to show the external rows, when a new publication overlay is needed for an unlanded input set (the review tool would then regain a preview profile), or when a mutation helper other than `mutate`/`pmut` is added to the site battery. |
+| ADR-0512 | Reopen this ADR when a readout gains a second `Status:` line or a new status word, when the LEDGER's GATE DECISIONS table changes shape, or when a new consumer needs a token set outside the ones listed here. |
+| ADR-0513 | Reopen this ADR when the frontier page has two metered entries to draw, so that a kit port becomes observable, when a third deploy-record consumer appears, or when the mode map's vocabulary gains a mode that may be rewritten besides `living`. |
+| ADR-0514 | Reopen this ADR when another GAP-DX run writes results with disclosures, or when a consumer starts reading the disclosures as analysis. |
 
 ## Fired-and-answered triggers (BL-48)
 

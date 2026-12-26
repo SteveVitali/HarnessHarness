@@ -649,6 +649,35 @@ def validate_deploy_verify(doc):
     return errs
 
 
+def deploy_reference(repo_root, rel, base=None, where="deploy-verify record"):
+    """The reference a run carries to a committed, verified deploy record:
+    {path, sha256, commit, verdict, fetched_at, tree_sha256}. The record
+    must pass this codec, attest a deploy (``mode: "deploy"``) with verdict
+    ``verified`` and, when ``base`` is given, name that base. The one
+    reader of a deploy record for its consumers (R9.5, DF-CAP8.1-6 item c;
+    the screenshot review tool and the launch-kit images); anything else
+    refuses, ``where`` naming the caller's flag."""
+    p = Path(repo_root) / rel
+    try:
+        raw = p.read_bytes()
+        d = json.loads(raw)
+    except (OSError, ValueError) as e:
+        raise Refusal("%s %s: %s" % (where, rel, e))
+    errs = validate(d) if isinstance(d, dict) and d.get("schema") == \
+        DEPLOY_SCHEMA else ["schema is not %s" % DEPLOY_SCHEMA]
+    if errs or d["mode"] != "deploy" or d["verdict"] != "verified" or \
+            (base is not None and d["base"] != base):
+        raise Refusal("%s %s is not a verified deploy record%s (verdict %r, "
+                      "mode %r%s)" % (
+                          where, rel, "" if base is None else " of " + base,
+                          d.get("verdict") if isinstance(d, dict) else None,
+                          d.get("mode") if isinstance(d, dict) else None,
+                          "; " + errs[0] if errs else ""))
+    return {"path": rel, "sha256": sha256_hex(raw), "commit": d["commit"],
+            "verdict": d["verdict"], "fetched_at": d["fetched_at"],
+            "tree_sha256": d["remote_tree_sha256"]}
+
+
 # ── hh-site-review/1 (R8.18; REQ-LB-246/247; note 48 F19) ─────────────
 # The screenshot review record that scripts/site/review/shoot.py writes:
 # the probe findings of every shot (A1–A12, the breakpoint leg L, the

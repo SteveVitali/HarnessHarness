@@ -26,6 +26,11 @@
 # for anything still pending — the hook never outlives the leg, panic
 # path included.
 #
+# Temp files (R9.5, DF-R8.24a-1; ADR-0513): a GH_DIR this script makes
+# (HH_GH_DIR unset) is removed at exit, after the rollback trap has read
+# state.json; a caller's HH_GH_DIR (live-verify passes one under its own
+# run directory) is the caller's to remove.
+#
 # Exit: 0 when every cell passed (GH_RESULT pass + GH_PLUGIN_RESULT
 # pass); 2 when a leg skipped honestly or failed. NAMEs arrive exported
 # by the runner; values never print and never touch argv.
@@ -34,9 +39,13 @@ set -euo pipefail
 set +x
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-GH_DIR="${HH_GH_DIR:-$(mktemp -d)}"
+OWN_GH_DIR=""
+if [ -n "${HH_GH_DIR:-}" ]; then GH_DIR="$HH_GH_DIR"
+else GH_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hh-live-github.XXXXXX")"; OWN_GH_DIR="$GH_DIR"; fi
 export HH_GH_DIR="$GH_DIR"
 mkdir -p "$GH_DIR"
+drop_own_dir() { [ -z "$OWN_GH_DIR" ] || rm -rf "$OWN_GH_DIR"; }
+trap drop_own_dir EXIT
 
 say() { printf 'live-github: %s\n' "$*"; }
 
@@ -65,6 +74,7 @@ cleanup() {
   (cd "$REPO_ROOT" && HH_GH_DIR="$GH_DIR" \
     cargo test -q -p hharness-embed --test r4_7_live r47_github_cleanup \
       -- --ignored --nocapture) 2>&1 | sed 's/^/  [cleanup] /' || true
+  drop_own_dir
 }
 trap cleanup EXIT INT TERM
 

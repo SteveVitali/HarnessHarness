@@ -14,9 +14,13 @@
 # tracked tree: Markdown inline and reference links, HTML href/src
 # attributes and bare URLs whose target is the draft. Links are
 # discovered, never listed here, because the launch kit is written after
-# this row. Historical, frozen and append-only trees are never rewritten:
-# a link found there is reported as kept. Every change is staged, so a
-# plain `git commit` records all of it; nothing is committed.
+# this row. Only living pages are rewritten: a file whose mode in the
+# docs/README.md mode map is anything else (historical, frozen,
+# append-only, generated, redirect), or that the map does not cover, keeps
+# its link and the link is reported as kept. The map is read through
+# scripts/docmap.py, its one parser (R9.5, DF-CAP8.1-6 item f; ADR-0513).
+# Every change is staged, so a plain `git commit` records all of it;
+# nothing is committed.
 #
 # --check compares --base (default HEAD) with --rev, a commit, or without
 # --rev with the work tree (staged, unstaged and untracked files), and
@@ -29,10 +33,12 @@
 #
 # Exit 0 done/clean, 1 check failure, 2 usage or refusal. Stdlib only.
 set -euo pipefail
-exec python3 -I - "$@" <<'PY'
+HH_DOCMAP="$(cd "$(dirname "$0")/.." && pwd)/docmap.py" exec python3 -I - "$@" <<'PY'
 import argparse
 import datetime
 import difflib
+import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -48,14 +54,13 @@ DATED_LINE = ("*Dateline: %s, the date of the launch signature. This page is "
               "historical from that date: corrections are dated addenda at "
               "the end.*")
 DATELINE = re.compile(r"^\*Dateline: .*\*$")
-# never rewritten: historical, frozen and append-only records (the mode map
-# in docs/README.md); a link there is reported, not changed
-PROTECTED = ("docs/build/", "docs/tickets/", "docs/adr/", "docs/design/",
-             "docs/research/", "docs/program/", "docs/results/publication/",
-             "research/", "spec/", "CHANGELOG.md")
-PROTECTED_FILES = re.compile(r"^docs/launch-[\w-]+\.md$|^docs/[A-Za-z_]*"
-                             r"(?:spec|brief|ledger|OUTLINE_TRACE|prompt)"
-                             r"[\w-]*\.md$")
+# never rewritten: every file the mode map in docs/README.md does not mark
+# `living` (scripts/docmap.py reads the map; this recipe keeps no copy of
+# its classes); a link there is reported, not changed
+_spec = importlib.util.spec_from_file_location("docmap", os.environ["HH_DOCMAP"])
+docmap = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(docmap)
+MODES = {}  # the root's mode map, loaded by main()
 NAME = re.escape(DRAFT_NAME)
 TARGET = (r"[^\s()<>\"'\]]*%s(?:#[\w.-]*)?" % NAME)
 LINK = re.compile(
@@ -79,7 +84,7 @@ def git(root, *args, check=True):
 
 
 def protected(rel):
-    return rel.startswith(PROTECTED) or bool(PROTECTED_FILES.match(rel))
+    return docmap.mode_of(MODES, rel) != "living"
 
 
 def resolves(rel, target):
@@ -314,6 +319,10 @@ def main(argv):
     try:
         check_date(a.date)
         root = a.root or git(".", "rev-parse", "--show-toplevel").strip()
+        # the map of the tree being changed: --rev's commit, else the work
+        # tree; no map protects every file (fail closed)
+        text = read(root, {docmap.README}, a.rev if a.check else None)
+        MODES.update(docmap.mode_map(text.get(docmap.README, "")))
         if a.check:
             return check(root, a.date, a.base, a.rev)
         return apply(root, a.date, a.dry_run)

@@ -14,6 +14,7 @@ references templates by id and copies no rendered text or number.
     python3 scripts/claims/register.py --check | --write [ROOT]
 """
 import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -21,9 +22,10 @@ from pathlib import Path
 
 SCHEMA = "hh-claims-register/1"
 REL = "scripts/claims/register.json"
-# the launch spec at its program path since R8.30 (ADR-0460 D7; the old
-# path is a redirect stub); bytes unchanged
-SPEC_REL = "docs/program/launch/launch-spec.md"
+# the launch spec by its logical path, opened through the hh-docs-relocation/1
+# map (R8.30 moved it to docs/program/launch/, ADR-0460 D7; R9.5 resolves it
+# through docs/build/tools/relocation.py instead of naming the physical path)
+SPEC_REL = "docs/launch-spec.md"
 MANIFEST_REL = "docs/tickets/00_MANIFEST.md"
 _AMEND = re.compile(r"^- \d{4}-\d{2}-\d{2} · Appendix B\.1 \*\*(CL-\d\d(?:, "
                     r"CL-\d\d)*)\*\* \(amendment-line CL rows; `docs/"
@@ -41,6 +43,22 @@ _HEX = re.compile(r"^[0-9a-f]{64}$")
 
 def sha(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def _tool(name):
+    """A stdlib module of docs/build/tools/ (relocation.py, gate_status.py),
+    loaded by path from this checkout (CC1)."""
+    f = Path(__file__).resolve().parents[2] / "docs/build/tools" / (name + ".py")
+    spec = importlib.util.spec_from_file_location(name, f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def spec_path(root):
+    """The launch spec's physical path under ``root`` (the logical
+    ``SPEC_REL`` resolved through the relocation map)."""
+    return Path(_tool("relocation").Resolver(str(root)).path(SPEC_REL))
 
 
 def appendix(spec_text):
@@ -91,7 +109,7 @@ def spec_rows(spec_text, manifest_text=""):
 
 def _texts(root):
     m = Path(root) / MANIFEST_REL
-    return ((Path(root) / SPEC_REL).read_text(),
+    return (spec_path(root).read_text(),
             m.read_text() if m.is_file() else "")
 
 
@@ -156,13 +174,14 @@ def amend_errors(doc, root):
     """An amendment-line CL row names an ADR that exists and a GATE
     DECISIONS row of the ledger (R8.21d)."""
     f = Path(root) / LEDGER_REL
-    gd = f.read_text().partition("\n## GATE DECISIONS")[2].split(
-        "\n## ")[0] if f.is_file() else ""
+    rows = _tool("gate_status").decision_rows(f.read_text()) \
+        if f.is_file() else None
+    stamps = {r["date"] for r in rows or []}  # the one GATE DECISIONS reader
     return ["%s: amendment %s has no %s" % (r["id"], r["amendment"], what)
             for r in doc.get("claims", []) if r.get("amendment")
             for what, ok in (("ADR", list((Path(root) / "docs/adr").glob(
                 r["amendment"] + "-*.md"))), ("GATE DECISIONS row %s" % r.get(
-                    "approved"), "\n| %s |" % r.get("approved") in gd))
+                    "approved"), r.get("approved") in stamps))
             if not ok]
 
 

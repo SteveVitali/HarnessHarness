@@ -19,3 +19,4 @@ scripts/claims/tests/test_claims.py	                 "`docs/launch-spec.md` byte
 scripts/docmap.py	SPEC = "docs/launch-spec.md"           # logical path; resolved through the map	# SPEC: logical identity resolved through relocation.py's map before it is opened (the SPEC8 precedent, R8.30; ADR-0488)
 scripts/ci/test-check-frozen-refs.sh	cat > "$F/docs/launch-spec.md" <<'EOF'	# fixture tree: writes the logical spec path into a scratch repository with no relocation map, so docmap.py's map read returns it unchanged (ADR-0488)
 scripts/ci/test-check-frozen-refs.sh	mut appendix-h-missing input 'printf "# Spec\n" > "$d/docs/launch-spec.md"'	# fixture tree mutation: empties the scratch repository's logical spec path to remove Appendix H (ADR-0488)
+scripts/claims/register.py	SPEC_REL = "docs/launch-spec.md"	# SPEC_REL: logical identity resolved through relocation.py's map by spec_path() before it is opened (the SPEC8 precedent, R8.30; R9.5, ADR-0513)

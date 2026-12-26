@@ -38,12 +38,31 @@ early readouts) or no readout lands only with a GATE DECISIONS row in
 docs/build/LEDGER.md whose ticket cell is the gate id, whose kind is not
 `pre-authorization`, and which records the word PASSED.
 
+A HUMAN id (`HUMAN-…`) is landed only on a completed readout or a GATE
+DECISIONS row (DF-R8.26-1, ADR-0512). As for a gate, a readout with a
+`Status:` line decides: its first word must be DONE or DECLINED
+(REQ-LH-006's rule; a Round-8-or-later row accepts nothing else, so PARTIAL,
+PENDING and WITHHELD never land), or, for a row of an earlier round, also
+PASSED, SIGNED, COMPLETE, NOT_NEEDED or SKIPPED-BY-OPERATOR (the resolved
+states those readouts used; WITHHELD and NOT-PASSABLE never land). A HUMAN id whose
+readout has no `Status:` line, or no readout, lands only with a GATE
+DECISIONS row whose ticket cell is the id and whose kind is neither
+`pre-authorization` nor `correction`. A readout's mere presence no longer
+lands a HUMAN row: a WITHHELD checkpoint did not happen.
+
+Readout `Status:` lines and GATE DECISIONS rows are read through
+docs/build/tools/gate_status.py, the one reader the supplement guard and the
+gap hunter share (CC1, ADR-0512); this tool states only which tokens it
+accepts.
+
 A ticket id is cited as a bare token of a manifest id's shape — the families
 present in the manifest (`R8.5`, `R6.45q`, `S1.25`, `CAP7.1`, `REC.1`,
 `DOC6.1`, `L4.5`, `GATE-G38`, `GATE-ACCEPT`, `HUMAN-H21`). An unknown token of
 that shape is a violation, so prose must not use id-shaped tokens that are
 not ids.
 """
+import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -52,11 +71,33 @@ MANIFEST = "docs/tickets/00_MANIFEST.md"
 INDEX = "docs/build/BUILD_INDEX.md"
 LEDGER = "docs/build/LEDGER.md"
 GATE_PASSED = {"PASSED", "SIGNED"}
-STATUS_LINE = re.compile(r"^Status:\s*\**([A-Z][A-Z_-]*)", re.M)
+HUMAN_LANDED8 = {"DONE", "DECLINED"}            # REQ-LH-006 (Round 8 on)
+# earlier rounds' resolved readouts: signed, or disposed by the operator
+# (the vocabulary those readouts' "ONLY line that may change" comment and
+# their recorded states use); WITHHELD, NOT-PASSABLE, PENDING never land
+HUMAN_LANDED_EARLY = HUMAN_LANDED8 | GATE_PASSED | {
+    "COMPLETE", "NOT_NEEDED", "SKIPPED-BY-OPERATOR"}
+HUMAN_ROUND8 = 8
 PASSED_WORD = re.compile(r"(?<![A-Za-z])PASSED(?![A-Za-z])")
 ROW = re.compile(r"^\| (\d+[a-z]?) \| `([^`]+)` \| ([^|]+?) \| ([^|]+?) \|(.*)\| ([^|]*?) \|\s*$")
 HEADER_RE = r"^## \[{v}\] — \d{{4}}-\d{{2}}-\d{{2}}$"
 DEAD_GATE = re.compile(r"superseded-by-split|\bdropped\b", re.I)
+
+
+
+
+def _gate_status():
+    """docs/build/tools/gate_status.py beside this checkout (by path, so it
+    works under ``python3 -I`` and for any --root)."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs",
+                     "build", "tools", "gate_status.py")
+    spec = importlib.util.spec_from_file_location("gate_status", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+GS = _gate_status()
 
 
 def git(root, *args, check=True):
@@ -122,44 +163,75 @@ def index_rows(text):
 _GATE_ROWS = {}
 
 
+def decision_rows(root, ref):
+    """The GATE DECISIONS rows at ref (gate_status), cached per ref."""
+    key = (root, ref)
+    if key not in _GATE_ROWS:
+        text = show(root, ref, LEDGER) if exists_at(root, ref, LEDGER) else ""
+        _GATE_ROWS[key] = GS.decision_rows(text) or []
+    return _GATE_ROWS[key]
+
+
 def gate_decision_ids(root, ref):
     """Gate ids with a passing GATE DECISIONS row at ref: the ticket cell is
     the id, the kind is not `pre-authorization` (permission in advance, not a
-    decision), and the row records PASSED (an early gate's first reading can
-    be a PENDING disposition)."""
-    key = (root, ref)
-    if key not in _GATE_ROWS:
-        ids, inside = set(), False
-        text = show(root, ref, LEDGER) if exists_at(root, ref, LEDGER) else ""
-        for line in text.splitlines():
-            if line.startswith("## "):
-                inside = line.strip() == "## GATE DECISIONS"
-                continue
-            cells = split_cells(line) if inside and line.startswith("| ") else []
-            if (len(cells) > 2 and cells[-1] != "pre-authorization"
-                    and PASSED_WORD.search(line)):
-                ids.add(cells[1])
-        _GATE_ROWS[key] = ids
-    return _GATE_ROWS[key]
+    decision), and the row records PASSED as a word (an early gate's first
+    reading can be a PENDING disposition)."""
+    return {r["id"] for r in decision_rows(root, ref)
+            if r["kind"] != "pre-authorization" and PASSED_WORD.search(r["row"])}
+
+
+def human_decision_ids(root, ref):
+    """HUMAN ids with a GATE DECISIONS row at ref: the ticket cell is the id
+    and the kind is neither `pre-authorization` nor `correction`."""
+    return {r["id"] for r in decision_rows(root, ref)
+            if r["kind"] not in ("pre-authorization", "correction")}
+
+
+def readout_word(root, ref, rid):
+    """(has readout, its first Status word or None) at ref."""
+    ro = f"docs/build/readouts/{rid}.md"
+    if not exists_at(root, ref, ro):
+        return False, None
+    return True, GS.status_word(GS.readout_status(show(root, ref, ro)))
 
 
 def gate_state(root, ref, gid):
     """(passed, why) for a gate id at ref — see the module docstring."""
-    ro = f"docs/build/readouts/{gid}.md"
-    has_ro = exists_at(root, ref, ro)
-    m = STATUS_LINE.search(show(root, ref, ro)) if has_ro else None
-    if m:
-        return (m.group(1) in GATE_PASSED,
-                f"readout Status {m.group(1)}; the readout's Status must be PASSED")
+    has_ro, word = readout_word(root, ref, gid)
+    if word:
+        return (word in GATE_PASSED,
+                f"readout Status {word}; the readout's Status must be PASSED")
     if gid in gate_decision_ids(root, ref):
         return True, "GATE DECISIONS row"
     return False, (("readout without a Status line" if has_ro else "no readout")
                    + " and no GATE DECISIONS row recording PASSED")
 
 
-def landed(root, ref, tid):
+def human_state(root, ref, hid, rnd):
+    """(landed, why) for a HUMAN id of round ``rnd`` (None: not a Round
+    phase) at ref — see the module docstring (DF-R8.26-1)."""
+    has_ro, word = readout_word(root, ref, hid)
+    ok = HUMAN_LANDED8 if (rnd or 0) >= HUMAN_ROUND8 else HUMAN_LANDED_EARLY
+    if word:  # a readout Status decides, as for a gate
+        return (word in ok, f"readout Status {word}; a HUMAN readout lands at "
+                + "/".join(sorted(ok)))
+    if hid in human_decision_ids(root, ref):
+        return True, "GATE DECISIONS row"
+    return False, (("readout without a Status line" if has_ro else "no readout")
+                   + " and no GATE DECISIONS row")
+
+
+def row_round(row):
+    m = re.match(r"Round (\d+)\b", (row or {}).get("phase", ""))
+    return int(m.group(1)) if m else None
+
+
+def landed(root, ref, tid, row=None):
     if tid.startswith("GATE-"):
         return gate_state(root, ref, tid)[0]
+    if tid.startswith("HUMAN-"):
+        return human_state(root, ref, tid, row_round(row))[0]
     return (exists_at(root, ref, f"docs/build/runs/{tid}.md")
             or exists_at(root, ref, f"docs/build/readouts/{tid}.md"))
 
@@ -188,7 +260,7 @@ def candidates(root, from_tag, to_ref, rounds):
         mg = ",".join("#" + p for p in e["prs"] if p in merged) or "-"
         live = " ; ".join(e["live"]) or "-"
         print("\t".join([r["id"], m.group(1), r["kind"], r["scope"].replace("\t", " "),
-                         prs, "yes" if landed(root, to_ref, r["id"]) else "no", mg, live]))
+                         prs, "yes" if landed(root, to_ref, r["id"], r) else "no", mg, live]))
     return 0
 
 
@@ -239,6 +311,10 @@ def check(root, ref, changelog_file, version):
             ok, why = gate_state(root, ref, tid)
             if not ok:
                 bad.append(f"{tid}: cited but the gate has not passed at {ref} ({why})")
+        elif tid.startswith("HUMAN-"):
+            ok, why = human_state(root, ref, tid, row_round(r))
+            if not ok:
+                bad.append(f"{tid}: cited but the HUMAN row has not landed at {ref} ({why})")
         elif not landed(root, ref, tid):
             bad.append(f"{tid}: cited but not landed at {ref} (no runs/ or readouts/ record)")
     if bad:

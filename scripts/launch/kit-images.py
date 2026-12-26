@@ -49,10 +49,10 @@ sys.path.insert(0, str(ROOT / "scripts" / "site" / "review"))
 sys.path.insert(0, str(ROOT / "scripts" / "site"))
 
 import shoot  # noqa: E402  (the S-8 Chrome driver; CC1)
+from hhsite import records  # noqa: E402  (deploy_reference; CC1)
 from hhsite.values import Refusal  # noqa: E402
 
 SCHEMA = "hh-launch-kit-images/1"
-DEPLOY_SCHEMA = "hh-site-deploy-verify/1"
 BASE = "https://stevevitali.github.io/HarnessHarness/"
 OUT_DIR_REL = "docs/build/reports/launch"
 WIDTH, DPR, THEME = 1200, 2, "light"
@@ -204,20 +204,8 @@ def shoot_plan(exe, base, width, png_dir, plan, tag, commit=None):
 
 
 def read_deploy(rel, base):
-    p = ROOT / rel
-    try:
-        d = json.loads(p.read_text())
-    except (OSError, ValueError) as e:
-        raise Refusal("deploy-verify record %s: %s" % (rel, e))
-    if d.get("schema") != DEPLOY_SCHEMA or d.get("mode") != "deploy" or \
-            d.get("verdict") != "verified" or d.get("base") != base:
-        raise Refusal("%s is not a verified deploy record of %s (verdict "
-                      "%r, mode %r)" % (rel, base, d.get("verdict"),
-                                        d.get("mode")))
-    return {"path": rel, "sha256": sha(p.read_bytes()),
-            "commit": d["commit"], "verdict": d["verdict"],
-            "fetched_at": d["fetched_at"],
-            "tree_sha256": d["remote_tree_sha256"]}
+    """records.deploy_reference, the one deploy-record reader (R9.5)."""
+    return records.deploy_reference(ROOT, rel, base)
 
 
 def cmd_capture(args, exe):
