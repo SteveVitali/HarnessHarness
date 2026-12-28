@@ -50,6 +50,25 @@ impl Drop for MediatorProc {
     }
 }
 
+/// Read one whole request from an accepted fixture connection through the
+/// shared HTTP codec (`hharness_wire::http::read_request`; CC1, ADR-0364
+/// D1) and hand the stream back for the reply. A connection that closes
+/// before a complete request head is `None`: there is nobody to answer, and
+/// the loop-accept fixture serves the next connection (a raced early
+/// connection must not consume it). A read error or a short body panics the
+/// fixture thread with its cause — never a partial request answered as if
+/// complete (R9.6, DF-R8.21a-1: the old head loop ended on any read error).
+fn read_whole_request(s: std::net::TcpStream) -> Option<std::net::TcpStream> {
+    s.set_read_timeout(Some(Duration::from_secs(15)))
+        .expect("fixture: set the accepted stream's read bound");
+    let mut r = BufReader::new(s);
+    match hharness_wire::http::read_request(&mut r, 1 << 20) {
+        Ok(Some(_)) => Some(r.into_inner()),
+        Ok(None) => None,
+        Err(e) => panic!("fixture: incomplete request ({e:?})"),
+    }
+}
+
 /// A loop-accept HTTP fixture: replies `200` with a fixed body to every
 /// connection until the test ends — a raced early connection must not
 /// consume the fixture and reset the real forward.
@@ -59,21 +78,13 @@ fn http_fixture() -> (u16, thread::JoinHandle<()>) {
     let h = thread::spawn(move || {
         for conn in l.incoming() {
             let Ok(s) = conn else { break };
-            // Consume the request head to its blank-line terminator before
-            // replying — a single short `read` can return a partial head, and
-            // dropping the socket with request bytes still unread answers the
-            // client `RST` (`Connection reset by peer`), not a clean close.
-            let mut r = BufReader::new(s);
-            let mut line = String::new();
-            loop {
-                line.clear();
-                match r.read_line(&mut line) {
-                    Ok(0) | Err(_) => break,
-                    Ok(_) if line == "\r\n" => break,
-                    Ok(_) => {}
-                }
-            }
-            let mut s = r.into_inner();
+            // Consume the whole request before replying — a single short
+            // `read` can return a partial head, and dropping the socket with
+            // request bytes still unread answers the client `RST`
+            // (`Connection reset by peer`), not a clean close.
+            let Some(mut s) = read_whole_request(s) else {
+                continue;
+            };
             let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\nok!\n");
         }
     });
@@ -95,17 +106,9 @@ fn big_body_fixture(body_len: usize) -> (u16, thread::JoinHandle<()>) {
         let block = vec![b'x'; 1 << 20];
         for conn in l.incoming() {
             let Ok(s) = conn else { break };
-            let mut r = BufReader::new(s);
-            let mut line = String::new();
-            loop {
-                line.clear();
-                match r.read_line(&mut line) {
-                    Ok(0) | Err(_) => break,
-                    Ok(_) if line == "\r\n" => break,
-                    Ok(_) => {}
-                }
-            }
-            let mut w = r.into_inner();
+            let Some(mut w) = read_whole_request(s) else {
+                continue;
+            };
             if w.write_all(head.as_bytes()).is_err() {
                 continue;
             }

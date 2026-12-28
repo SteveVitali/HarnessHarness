@@ -24,7 +24,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_context::compact::{
@@ -54,6 +54,8 @@ use hharness_provenance::record::ProvenanceRecord;
 use hharness_provenance::PersistenceScope;
 use hharness_wire::json::Json;
 
+mod loopback_fixture;
+
 // ── the loopback fake provider (r4_5d's shape — head + body captured) ──
 
 struct FakeProvider {
@@ -79,19 +81,7 @@ fn fake_provider_n(response: String, n: usize) -> FakeProvider {
     std::thread::spawn(move || {
         for _ in 0..n {
             if let Ok((mut sock, _)) = listener.accept() {
-                let mut buf = Vec::new();
-                let mut tmp = [0u8; 8192];
-                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-                loop {
-                    if head_complete(&buf) || std::time::Instant::now() > deadline {
-                        break;
-                    }
-                    match sock.read(&mut tmp) {
-                        Ok(0) => break,
-                        Ok(n) => buf.extend_from_slice(&tmp[..n]),
-                        Err(_) => break,
-                    }
-                }
+                let buf = loopback_fixture::must_read_request(&mut sock);
                 *got2.lock().unwrap() = Some(buf);
                 *count2.lock().unwrap() += 1;
                 let _ = sock.write_all(response.as_bytes());
@@ -104,20 +94,6 @@ fn fake_provider_n(response: String, n: usize) -> FakeProvider {
         got,
         count,
     }
-}
-
-fn head_complete(buf: &[u8]) -> bool {
-    let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") else {
-        return false;
-    };
-    let head = String::from_utf8_lossy(&buf[..p]);
-    let mut want = 0usize;
-    for line in head.split("\r\n") {
-        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-            want = v.trim().parse().unwrap_or(0);
-        }
-    }
-    buf.len() >= p + 4 + want
 }
 
 impl FakeProvider {
@@ -1063,4 +1039,32 @@ fn armed_lane_serves_similarity_retrieval_through_kernel_memory() {
         "probe + corpus item each POST embeddings"
     );
     assert!(!evs.is_empty(), "the retrieve legs emit their durable rows");
+}
+
+/// DF-R8.21a-1 — the fake provider reads each request through the shared
+/// codec (`loopback_fixture::must_read_request`): a truncated body is a
+/// fixture failure — nothing captured, no answer — never a partial request
+/// answered as if complete. The old hand-rolled reader stopped at EOF,
+/// captured the partial request and answered `200`.
+#[test]
+fn fake_provider_fails_loudly_on_a_truncated_body() {
+    let provider = fake_provider("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".to_string());
+    let mut client =
+        std::net::TcpStream::connect(provider.endpoint.trim_start_matches("http://")).unwrap();
+    client
+        .write_all(
+            b"POST /v1/embeddings HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 11\r\n\r\nhello",
+        )
+        .unwrap();
+    client.shutdown(std::net::Shutdown::Write).unwrap();
+    let mut resp = String::new();
+    let _ = std::io::Read::read_to_string(&mut client, &mut resp);
+    assert!(
+        !resp.contains("200"),
+        "no answer to a truncated request: {resp:?}"
+    );
+    assert!(
+        provider.never_dialed(),
+        "a truncated request is never captured as if complete"
+    );
 }

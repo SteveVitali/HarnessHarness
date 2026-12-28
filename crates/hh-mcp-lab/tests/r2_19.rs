@@ -392,7 +392,12 @@ fn get_stream(
 }
 
 /// Read `stream` into `buf` until `needle` appears or the deadline
-/// passes — `true` when the needle showed.
+/// passes — `true` when the needle showed. This reads the server's live SSE
+/// *response* stream (raw, close-delimited `text/event-stream` bytes), so it
+/// is not a request reader and the request codec does not apply; a read
+/// error other than the poll's own timeout fails loudly with its cause
+/// instead of ending the read as if the stream were merely quiet
+/// (DF-R8.21a-1).
 fn read_until(stream: &mut TcpStream, buf: &mut String, needle: &str, within: Duration) -> bool {
     stream
         .set_read_timeout(Some(Duration::from_millis(50)))
@@ -409,7 +414,7 @@ fn read_until(stream: &mut TcpStream, buf: &mut String, needle: &str, within: Du
             Err(e)
                 if e.kind() == std::io::ErrorKind::WouldBlock
                     || e.kind() == std::io::ErrorKind::TimedOut => {}
-            Err(_) => break,
+            Err(e) => panic!("read_until({needle:?}): read error: {e}; read so far: {buf:?}"),
         }
     }
     buf.contains(needle)
@@ -632,5 +637,39 @@ fn sse_get_streams_pushed_notifications_and_resumes() {
     assert!(
         buf2.contains("id: 1") && !buf2.contains("id: 0"),
         "resume replays seq>cursor exactly once — no loss, no duplicate: {buf2}"
+    );
+}
+
+/// DF-R8.21a-1 — `read_until` fails loudly on a read error (here a reset:
+/// the peer closes with the client's bytes unread, so the kernel answers
+/// `RST`, while `read_until` is already polling — on macOS a socket option
+/// set after the reset fails `EINVAL`, so the reset must land mid-read)
+/// instead of ending the read as if the stream were merely quiet.
+/// The old catch-all error arm returned `false` without the cause.
+#[test]
+fn read_until_fails_loudly_on_a_read_error() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = std::thread::spawn(move || {
+        let (s, _) = listener.accept().unwrap();
+        // Wait until the client's bytes arrive, give the client time to
+        // start polling, then close with the bytes unread.
+        let mut one = [0u8; 1];
+        s.peek(&mut one).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        drop(s);
+    });
+    let mut client = TcpStream::connect(addr).unwrap();
+    client.write_all(b"unread").unwrap();
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let mut buf = String::new();
+        read_until(&mut client, &mut buf, "never", Duration::from_secs(5))
+    }));
+    server.join().unwrap();
+    let cause = outcome.expect_err("a read error must fail loudly, not return false");
+    let msg = cause.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(
+        msg.contains("read error"),
+        "the panic names the cause: {msg:?}"
     );
 }

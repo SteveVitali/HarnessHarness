@@ -20,7 +20,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_assembly::grammar::Assembly;
@@ -33,6 +33,8 @@ use hharness_hir::refs::{ComponentVariantRef, EnvironmentRef, ProfileRef, Ref};
 use hharness_provenance::{AuthorityClass, HumanRole, Origin, PersistenceScope, ProvenanceRecord};
 use hharness_wire::json::Json;
 use hharness_wire::jsonrpc::Request;
+
+mod loopback_fixture;
 
 // ── fixture: the conformance document + a bound `model_port` slot ────────────
 
@@ -339,20 +341,7 @@ fn fake_provider(response: String) -> FakeProvider {
     let got2 = got.clone();
     std::thread::spawn(move || {
         if let Ok((mut sock, _)) = listener.accept() {
-            let mut buf = Vec::new();
-            let mut tmp = [0u8; 8192];
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-            loop {
-                let done = head_complete(&buf);
-                if done || std::time::Instant::now() > deadline {
-                    break;
-                }
-                match sock.read(&mut tmp) {
-                    Ok(0) => break,
-                    Ok(n) => buf.extend_from_slice(&tmp[..n]),
-                    Err(_) => break,
-                }
-            }
+            let buf = loopback_fixture::must_read_request(&mut sock);
             *got2.lock().unwrap() = Some(buf);
             let _ = sock.write_all(response.as_bytes());
             let _ = sock.flush();
@@ -382,19 +371,11 @@ fn fake_provider_tls(response: String) -> FakeProvider {
             sock.set_read_timeout(Some(std::time::Duration::from_secs(15)))
                 .ok();
             if let Ok(mut s) = tls.accept(sock) {
-                let mut buf = Vec::new();
-                let mut tmp = [0u8; 8192];
-                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-                loop {
-                    if head_complete(&buf) || std::time::Instant::now() > deadline {
-                        break;
-                    }
-                    match s.read(&mut tmp) {
-                        Ok(0) => break,
-                        Ok(n) => buf.extend_from_slice(&tmp[..n]),
-                        Err(_) => break,
-                    }
-                }
+                // The TCP stream under the session carries the 15 s read
+                // bound set above; the shared reader fails loudly on a read
+                // error or a short body.
+                let buf =
+                    loopback_fixture::read_whole_request(&mut s).unwrap_or_else(|e| panic!("{e}"));
                 *got2.lock().unwrap() = Some(buf);
                 let _ = s.write_all(response.as_bytes());
                 let _ = s.flush();
@@ -410,20 +391,6 @@ fn fake_provider_tls(response: String) -> FakeProvider {
 fn pki(name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join(format!("../hh-tls/fixtures/pki/{name}"))
-}
-
-fn head_complete(buf: &[u8]) -> bool {
-    let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") else {
-        return false;
-    };
-    let head = String::from_utf8_lossy(&buf[..p]);
-    let mut want = 0usize;
-    for line in head.split("\r\n") {
-        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-            want = v.trim().parse().unwrap_or(0);
-        }
-    }
-    buf.len() >= p + 4 + want
 }
 
 impl FakeProvider {

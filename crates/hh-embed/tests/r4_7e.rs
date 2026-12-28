@@ -21,7 +21,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_control::loops::{JudgePort, RecordedJudge};
@@ -47,6 +47,8 @@ use hharness_verification::vocab::{
     EvidenceMode, OracleClass, Site, SnapshotIndependence, VerdictType,
 };
 use hharness_wire::json::Json;
+
+mod loopback_fixture;
 
 // ── the loopback fake provider (r4_7b's shape) ─────────────────────────
 
@@ -80,21 +82,10 @@ fn fake_provider_n(response: String, n: usize) -> FakeProvider {
     std::thread::spawn(move || {
         for _ in 0..n {
             if let Ok((mut sock, _)) = listener.accept() {
-                let mut buf = Vec::new();
-                let mut tmp = [0u8; 8192];
-                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-                loop {
-                    if buf.windows(4).any(|w| w == b"\r\n\r\n")
-                        || std::time::Instant::now() > deadline
-                    {
-                        break;
-                    }
-                    match sock.read(&mut tmp) {
-                        Ok(0) => break,
-                        Ok(n) => buf.extend_from_slice(&tmp[..n]),
-                        Err(_) => break,
-                    }
-                }
+                // The whole request (head and body) is consumed before the
+                // answer — the old loop stopped at the head, so a body still
+                // unread at close could reset the client.
+                loopback_fixture::must_read_request(&mut sock);
                 *count2.lock().unwrap() += 1;
                 let _ = sock.write_all(response.as_bytes());
                 let _ = sock.flush();
