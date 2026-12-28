@@ -59,3 +59,7 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 ## Operating clauses
 
 - Cited from `docs/tickets/00_MANIFEST.md § Operating rules` → `### Round 9 scope` and RI-01…RI-16 as read there. No code branch is created by a gate; credentials are recorded `provided: yes/no` only (RI-10); the project act after the answer is the coordinator's, USD 0, and names the project on every call.
+
+> Amended 2026-12-28: `unused{dx1_rerun_declined}` — GATE-G51 PASSED (LEDGER GATE DECISIONS 2026-12-24T18:27:58Z; item 2 "(d) No new window (Recommended)", operator verbatim, received 2026-12-24T18:27:21Z). No re-run window exists, so this row never runs. Its manifest gate cell carries the token (REQ-LH-012), which counts it as landed for routing; the body above is unchanged and is never implemented. In place of the re-run block, the offline rows R9.14 (manifest 410a: the fix, the pre-registration amendment and its ADR) and R9.15 (410b: the post hoc correction record and the exposure check) run before R9.7 (411), which mints the publication drafts and the GATE-G54 readout (GATE-G52 item 5; planning record `docs/build/planning/2026-12-26_round9-insert-g51g52.md`).
+
+> Amended 2026-12-28: this gate authorizes no spend and is never presented; its readout fields above stay as registered. CAP9.2's spend item reads `n/a{dx1_rerun_declined}` for the re-run.
