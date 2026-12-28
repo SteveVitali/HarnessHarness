@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-28T16:11:21Z
+updatedAt:       2026-12-28T16:42:02Z
 ```
 
 ## OPEN FINDINGS
@@ -2298,3 +2298,4 @@ updatedAt:       2026-12-28T16:11:21Z
 - 2026-12-26T17:37:53Z · GATE-G52 signed PASSED early (operator words 2026-12-26T17:09:02Z and 2026-12-26T17:37:15Z; readout docs/build/readouts/GATE-G52.md); lands at row 410 after R9.6. Dated note (REQ-XH-106): the retained P4-C final-window stores formerly at `~/hh-retained/p4c/` were moved to a private cloud bucket on 2026-12-14 with operator approval and the local copy deleted (host cleanup log); the committed records that place them in the local retained root are read with this note
 - 2026-12-28T14:41:54Z · Round-9 post-GATE-G51/GATE-G52 insert (decompose-spec mode=extend, planning only, offline, USD 0) on `claude/harnessharness-r9-insert` from `7c98052c`: rows 410a R9.14 (GAP-DX1 fix, regression tests, pre-registration amendment + ADR, runner pin, re-classification entry point) and 410b R9.15 (post hoc correction record + exposure check, operator stop rule) inserted; R9.7 (411) fleshed, run after R9.15, mints the drafts and the GATE-G54 readout (GATE-G52 item 5); rows 412–417 `unused{dx1_rerun_declined}`, R9.12 `unused{gh7_kept_off}`; HUMAN-H37 billing `n/a{dx1_rerun_declined}`, merge checkpoint kept; GATE-G54 depends on R9.7. DF-R8.16-1 and DF-CAP8.2-2 dispositioned deferred beyond Round 9; amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl` created (9 entries). Planning record `docs/build/planning/2026-12-26_round9-insert-g51g52.md`. chainTip → `claude/harnessharness-r9-insert`; nextTicket R9.6 and lastCompleted R9.5 unchanged; no GATE DECISIONS row; no PR; Phase-4 fresh-context review pending.
 - 2026-12-28T16:11:21Z · Insert review (fresh context, xhigh; 21 findings, 0 blocker, 6 major; accept with fixes) dispositioned by the operator at 2026-12-28T16:04:12Z and 2026-12-28T16:10:50Z: R9.6 re-authorized (its 2026-12-26T16:33:43Z row voided by inserted rows 410a/410b); F-01, F-04, F-05, F-16 ruled; F-02 confirmed: the insert ran at xhigh (coordinator dispatch record), the planning record's "high" is corrected by the fold-back; fold-back next
+- 2026-12-28T16:42:02Z · Insert Phase-4 fold-back: 21 findings dispositioned (planning record); ADR-0515 + prereg amendment written (F-01); 410a/410b/411 revised; notes on 408/418/419/425; amendments 4–9 retracted, re-appended; nextTicket R9.6
