@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9-insert
+chainTip:        claude/harnessharness-r9.6
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-28T16:42:02Z
+updatedAt:       2026-12-28T17:01:23Z
 ```
 
 ## OPEN FINDINGS
@@ -2299,3 +2299,4 @@ updatedAt:       2026-12-28T16:42:02Z
 - 2026-12-28T14:41:54Z · Round-9 post-GATE-G51/GATE-G52 insert (decompose-spec mode=extend, planning only, offline, USD 0) on `claude/harnessharness-r9-insert` from `7c98052c`: rows 410a R9.14 (GAP-DX1 fix, regression tests, pre-registration amendment + ADR, runner pin, re-classification entry point) and 410b R9.15 (post hoc correction record + exposure check, operator stop rule) inserted; R9.7 (411) fleshed, run after R9.15, mints the drafts and the GATE-G54 readout (GATE-G52 item 5); rows 412–417 `unused{dx1_rerun_declined}`, R9.12 `unused{gh7_kept_off}`; HUMAN-H37 billing `n/a{dx1_rerun_declined}`, merge checkpoint kept; GATE-G54 depends on R9.7. DF-R8.16-1 and DF-CAP8.2-2 dispositioned deferred beyond Round 9; amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl` created (9 entries). Planning record `docs/build/planning/2026-12-26_round9-insert-g51g52.md`. chainTip → `claude/harnessharness-r9-insert`; nextTicket R9.6 and lastCompleted R9.5 unchanged; no GATE DECISIONS row; no PR; Phase-4 fresh-context review pending.
 - 2026-12-28T16:11:21Z · Insert review (fresh context, xhigh; 21 findings, 0 blocker, 6 major; accept with fixes) dispositioned by the operator at 2026-12-28T16:04:12Z and 2026-12-28T16:10:50Z: R9.6 re-authorized (its 2026-12-26T16:33:43Z row voided by inserted rows 410a/410b); F-01, F-04, F-05, F-16 ruled; F-02 confirmed: the insert ran at xhigh (coordinator dispatch record), the planning record's "high" is corrected by the fold-back; fold-back next
 - 2026-12-28T16:42:02Z · Insert Phase-4 fold-back: 21 findings dispositioned (planning record); ADR-0515 + prereg amendment written (F-01); 410a/410b/411 revised; notes on 408/418/419/425; amendments 4–9 retracted, re-appended; nextTicket R9.6
+- 2026-12-28T17:01:23Z · Coordinator check of the insert fold-back (d3603223): 21 findings dispositioned; validator 0 violations; guard PASS, DISPATCH — R9.6. F-03 reading: the dated disk note on row 408 carries the operator's own 2026-12-28T16:32:38Z ruling, which names R9.6, so it is not a change that voids the 16:04:12Z re-authorization. claude/harnessharness-r9.6 fast-forwarded to this head; chainTip → claude/harnessharness-r9.6; R9.6 dispatches at ≥25 GiB free
