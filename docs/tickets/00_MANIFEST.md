@@ -1193,7 +1193,7 @@ Round-9 implementation mapping (the Round-8 register `2026-11-30_round8-coverage
 
 Track 2 owns no Round-8 unsatisfied id (REQ-LA-216…229 are MET for the Round-8 window); ids the post-GATE-G51 insert's amendment appends are owned at that insert through an amendments-record entry and verdicted by CAP9.1.
 
-> Dated note 2026-12-28 (post-GATE-G51/GATE-G52 insert; the table above is the registration-time map): through the amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl`, REQ-LA-206 and DF-R8.16-1 leave R9.7 (GATE-G52 item 1 (b)) and DF-CAP8.2-2 leaves R9.12 (item 4) for the deferred-beyond-Round-9 table. R9.7 keeps REQ-LA-009, REQ-LA-014, DF-R8.10-1 and DF-R8.10-2. R9.14 and R9.15 own no id. The effective counts are 12 ids mapped and 13 deferred; 15 DF rows mapped and 2 deferred.
+> Dated note 2026-12-28 (post-GATE-G51/GATE-G52 insert; the table above is the registration-time map): through the amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl`, REQ-LA-206 and DF-R8.16-1 leave R9.7 (GATE-G52 item 1 (b)) and DF-CAP8.2-2 leaves R9.12 (item 4) for the deferred-beyond-Round-9 table. R9.7 keeps REQ-LA-009, REQ-LA-014, DF-R8.10-1 and DF-R8.10-2. R9.14 and R9.15 own no id. The effective counts are 13 ids mapped and 13 deferred (26 in all); 15 DF rows mapped and 2 deferred (17 in all), as the guard's `coverage9` count reads them.
 
 ## Spec amendments applied
 (none — the spec is ratified v1.0-rc2, gate-passed PASS 7/7; amend via the protocol above.)
