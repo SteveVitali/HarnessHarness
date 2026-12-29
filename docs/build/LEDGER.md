@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.7
+nextTicket: R9.16
 lastCompleted:   R9.15
-blockedOn:       R9.15 list accepted 2026-12-29T14:03:06Z; scoped insert (H34 re-bind for post hoc GAP-DX1 result) before R9.7
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-29T14:03:40Z
+updatedAt:       2026-12-29T14:32:27Z
 ```
 
 ## OPEN FINDINGS
@@ -2305,3 +2305,4 @@ updatedAt:       2026-12-29T14:03:40Z
 - 2026-12-29T11:16:01Z — R9.14 done — claude/harnessharness-r9.14 · PR #528 (not public surface: merges on green CI after the coordinator's check) · base 6f7a2dfb · fix 38b8278c + § 6 note a81b14aa + reclassify aa26d9e6 + review fixes 54fec4cc + records c050a598 · GAP-DX1 classifier and settlement fix (410a), offline, USD 0, synthetic fixtures only: ctrf_facts via parse_provider; MediatorRow.source, non_public_guard deny kept in denied_hosts but not rule-4 evidence; settle per ADR-0515 decision 3 (a) graded, (b) budget_exhausted ungraded, (c) oracle_failure; hh-w1 reclassify → hh-reclassify/1; amendment § 6 note. **Verify:** fmt clean; runner 352/0/11 (base 338/0/11); clippy -D warnings clean (lib, all targets); 9 mutation checks bite; frozen records and ADR-0515 sha256 unchanged; disk lowest 30.59 GiB, runner peak 1.10 GiB, bins-only 0.77 GiB, scratch removed; 867/1,500 lines · **Deferrals:** none opened or closed · **Deviations:** none; r8_34 synthetic missingness row updated per decision 3(b) (disclosed) · chainTip → claude/harnessharness-r9.14 · next → R9.15 (410b) · ci: pass #528@c050a59 (cargo-deny (licenses · advisories · bans · sources) 52499277775; gitleaks (full history + PR diff) 52499277775; build · test · fmt · drift (ubuntu-latest) 52499277775; build · test · fmt · drift (macos-latest) 52499277775) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-29T12:38:04Z — R9.15 done — claude/harnessharness-r9.15 · PR #529 (not public surface: merges on green CI after the coordinator's check) · base ebcd20aa · correction 62e90616 + exposure c378def6 + records 776ba526 · GAP-DX1 dated post hoc correction and classifier exposure check (410b), offline, USD 0, read-only: changed set = R9.1's eight, 77 verification rows; post hoc fold n/a{the flag list is not the sealed window's} beside inconclusive{unresolved_cell}; exposure 41 rows (4 affected_published, 2 affected_unpublished, 1 not_examined, 34 unaffected), 152 reads, 9 changed; smoke1 own dated correction; frozen 11/11 sha256-equal · **Verify:** sidecars OK; hh-secret-scan scan exit 0; validator 0 violations; check-bm-tools, check-living-docs OK · **Deferrals:** opened DF-R9.15-1; closed none · **Deviations:** none · ci: pass #529@776ba52 (gitleaks (full history + PR diff) 52516025366; build · test · fmt · drift (ubuntu-latest) 52516025366; cargo-deny (licenses · advisories · bans · sources) 52516025366; build · test · fmt · drift (macos-latest) 52516025366) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent · chainTip → claude/harnessharness-r9.15 · next → R9.7 after the operator sees the close list (blockedOn)
 - 2026-12-29T14:03:40Z — R9.15 close boundary cleared by operator decision 2026-12-29T14:03:06Z (GATE DECISIONS): exposure list accepted as found for GATE-G54 (g49 + smoke1 corrections, DF-R9.15-1 limit); a scoped records-only insert re-binds HUMAN-H34 dispositions to the corrected g49 copy so the unchanged fold yields a post hoc result before R9.7. Recorded by the coordinator.
+- 2026-12-29T14:32:07Z · Round-9 H34 re-bind insert (decompose-spec mode=extend, planning only, offline, USD 0, xhigh) on `claude/harnessharness-r9-insert2` from `6c540035`, under the operator decision 2026-12-29T14:03:06Z: row 410c R9.16 inserted before R9.7 (post hoc g49 window copy + re-bound flag list carrying HUMAN-H34's 70 cleared one to one; in-ticket confirmation STOP, one question by sha256, a GATE DECISIONS confirmation row recorded by the coordinator; then the unchanged fold into a dated addendum beside R9.15's correction record); dated notes on 411 (`Depends on` gains R9.16) and 418 (smoke1 correction, DF-R9.15-1 limit, the addendum); amendments lines 23–25; planning record `docs/build/planning/2026-12-29_round9-insert-h34-rebind.md`; validator 0 violations (75 warnings); guard PASS, DISPATCH — R9.16; guard fixtures 135/0, dispatch fixtures 23/0, guard unit tests 18 OK; check-living-docs OK; nextTicket → R9.16, blockedOn (none). Open for the coordinator: PR #529 head 808164f9 macos-latest red (test-check-site budgets, 12289 gz > 12288; 776ba526 was green). Phase-4 review pending
