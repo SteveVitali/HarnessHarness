@@ -42,7 +42,7 @@ use hharness_wire::sha256::sha256_hex;
 
 fn usage() -> ! {
     eprintln!(
-        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 freeze --agent-open-from <freeze> --epoch <n> --out <f>\n  hh-w1 egress-probe --cfg <f> --work <dir> [--resolve h=ip,...]\n  hh-w1 gap-slot --cfg <f> --request <f>\n  hh-w1 reclassify --slot <dir> [--out <f>] [--run-id <id>] [--rebase <from>=<to>]\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
+        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 freeze --agent-open-from <freeze> --epoch <n> --out <f>\n  hh-w1 egress-probe --cfg <f> --work <dir> [--resolve h=ip,...]\n  hh-w1 gap-slot --cfg <f> --request <f>\n  hh-w1 reclassify --slot <dir> [--out <f>] [--run-id <id>] [--rebase <from>=<to>] [--unmediated]\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
     );
     std::process::exit(2)
 }
@@ -1086,16 +1086,27 @@ fn collect_denied(
 ) -> (Vec<String>, Vec<MediatorRow>) {
     if let Ok(store) = hharness_ledger::store::Store::open(store_root) {
         if store.has_run(run_id) {
-            if let Ok(events) = store.events(run_id) {
-                let pairs = || events.iter().map(|e| (e.class.as_str(), &e.payload));
-                return (
-                    verdict::denied_hosts(pairs(), verify_version_id),
-                    verdict::verify_deny_rows(pairs(), verify_version_id),
-                );
+            if let Some(both) = verify_layer_denies(&store, run_id, verify_version_id) {
+                return both;
             }
         }
     }
     (vec![], vec![])
+}
+
+/// One run's verify-layer denied hosts and rows; `None` when the run's
+/// events are unreadable. Shared by the cell builders and `reclassify`.
+fn verify_layer_denies(
+    store: &hharness_ledger::store::Store,
+    run_id: &str,
+    verify_version_id: Option<&str>,
+) -> Option<(Vec<String>, Vec<MediatorRow>)> {
+    let events = store.events(run_id).ok()?;
+    let pairs = || events.iter().map(|e| (e.class.as_str(), &e.payload));
+    Some((
+        verdict::denied_hosts(pairs(), verify_version_id),
+        verdict::verify_deny_rows(pairs(), verify_version_id),
+    ))
 }
 
 fn h_run_once(
@@ -2864,13 +2875,16 @@ fn run_events(store_root: &Path, run_id: &str) -> Result<Vec<(String, Json)>, St
 fn settle_receipts(
     q: &Json,
     slot_id: &str,
-    local: &dyn Fn(&str) -> PathBuf,
+    local: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Result<(Vec<gap_dx1::ReceiptFact>, Vec<String>), String> {
     let mut receipts = Vec::new();
     let mut bodies = Vec::new();
     let listed = q.get("receipts").and_then(Json::as_arr);
     for r in listed.into_iter().flatten() {
-        let text = |k: &str| jstr(r, k).and_then(|p| std::fs::read_to_string(local(p)).ok());
+        let text = |k: &str| {
+            let path = jstr(r, k).and_then(local)?;
+            std::fs::read_to_string(path).ok()
+        };
         // An unreadable receipt or body is a missing one, never a clean one.
         let (Some(doc), Some(body)) = (text("receipt"), text("body")) else {
             return Err(format!("{slot_id}: receipt blob unreadable"));
@@ -2897,7 +2911,7 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
     let need = |k: &str| jstr(&q, k).ok_or_else(|| format!("request.{k} required"));
     let (slot_id, dir) = (need("slot_id")?, PathBuf::from(need("slot_dir")?));
     let report = read_json(&dir.join("cell-report.json").display().to_string()).ok();
-    let (receipts, bodies) = settle_receipts(&q, slot_id, &|p| PathBuf::from(p))?;
+    let (receipts, bodies) = settle_receipts(&q, slot_id, &|p| Some(PathBuf::from(p)))?;
     let member = |k: &str| report.as_ref().and_then(|r| r.get(k));
     let text = |k: &str| member(k).and_then(Json::as_str);
     let unreceipted = q.get("unreceipted").and_then(Json::as_int).unwrap_or(0) as u64;
@@ -2960,10 +2974,14 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
 /// verify-layer decided rows) and, for a GAP-DX1 slot, `settle-request.json`
 /// plus `stop-facts.json` (the attempt's recorded `stop_facts`). A recorded
 /// receipt path is read through `--rebase <recorded-prefix>=<dir>` when given,
-/// a relative one under `--slot`. It applies the fixed `classify` and, with a
-/// settle request, the fixed `settle`; it writes only `--out`, when given.
-/// Work on a scratch copy: opening a store root that lacks `store.tag` creates
-/// it. A missing or unverifiable member refuses; nothing is guessed.
+/// a relative one under `--slot`, and any other path is refused. A cell
+/// without a mediator is named by `--unmediated`. It applies the fixed
+/// `classify` and, with a settle request, the fixed `settle`; it writes only
+/// `--out`, which must lie outside `--slot`. The verifier lapse is read from
+/// the recorded classification (rule 1 is its only source, and a lapse
+/// always yields it). A missing or unverifiable member refuses, and a store
+/// root `Store::open` would have to create parts of is refused unopened, so
+/// the members are never written; nothing is guessed.
 fn cmd_reclassify(args: &[String]) -> Result<String, String> {
     let dir = PathBuf::from(req(args, "--slot"));
     let member = |name: &str| dir.join(name);
@@ -2988,15 +3006,33 @@ fn cmd_reclassify(args: &[String]) -> Result<String, String> {
     // always yields it, so the recorded one carries the lapse exactly.
     let timed_out = recorded == Some("verifier_unavailable:verifier_timeout");
     let slot_id = request.as_ref().and_then(|q| jstr(q, "slot_id"));
-    let rows = match member("mediator-store").exists() {
-        false => vec![],
-        true => {
+    let unmediated = args.iter().any(|a| a == "--unmediated");
+    let store_root = member("mediator-store");
+    let rows = match (store_root.exists(), unmediated) {
+        (false, true) => vec![],
+        (false, false) => {
+            return Err("mediator-store absent (pass --unmediated for a cell without one)".into())
+        }
+        (true, true) => return Err("--unmediated given, but mediator-store is present".into()),
+        (true, false) => {
+            // `Store::open` creates these on a fresh root: refuse rather
+            // than write into the members.
+            for part in ["runs", "blobs", "store.tag"] {
+                if !store_root.join(part).exists() {
+                    return Err(format!("mediator-store/{part} absent: not a sealed store"));
+                }
+            }
             let run_id = arg(args, "--run-id")
                 .or_else(|| slot_id.map(|s| format!("ws1-{s}")))
                 .ok_or("mediator-store present: --run-id or settle-request.json required")?;
             let policy = read("policy.json")?;
             let vid = jstr(&policy, "version_id").ok_or("policy.json: version_id required")?;
-            let store = hharness_ledger::store::Store::open(member("mediator-store"))
+            // policy.json holds the last layer written; the agent layer's id
+            // there means the verify layer was never swapped in.
+            if jstr(&report, "agent_policy_version_id") == Some(vid) {
+                return Err("policy.json holds the agent layer, not the verify layer".into());
+            }
+            let store = hharness_ledger::store::Store::open(&store_root)
                 .map_err(|e| format!("mediator-store: {e}"))?;
             if !store.has_run(&run_id) {
                 return Err(format!("mediator-store: no run {run_id}"));
@@ -3004,9 +3040,9 @@ fn cmd_reclassify(args: &[String]) -> Result<String, String> {
             store
                 .verify(&run_id)
                 .map_err(|e| format!("unverified ledger {run_id}: {e}"))?;
-            let events = store.events(&run_id).map_err(|e| e.to_string())?;
-            let pairs = events.iter().map(|e| (e.class.as_str(), &e.payload));
-            verdict::verify_deny_rows(pairs, Some(vid))
+            let (_hosts, rows) = verify_layer_denies(&store, &run_id, Some(vid))
+                .ok_or_else(|| format!("mediator-store: run {run_id} unreadable"))?;
+            rows
         }
     };
     let fixed = verdict::classify(&files, &rows, timed_out);
@@ -3015,10 +3051,15 @@ fn cmd_reclassify(args: &[String]) -> Result<String, String> {
         .as_deref()
         .map(|r| r.split_once('=').ok_or("--rebase <from>=<to>"));
     let rebase = rebase.transpose()?;
-    let local = |p: &str| match rebase.and_then(|(from, to)| p.strip_prefix(from).map(|t| (to, t)))
-    {
-        Some((to, tail)) => Path::new(to).join(tail.trim_start_matches('/')),
-        None => dir.join(p),
+    // A recorded path is read through `--rebase`, or under `--slot` when
+    // relative; any other path is outside the members and is not read.
+    let local = |p: &str| {
+        let rebased = rebase.and_then(|(from, to)| p.strip_prefix(from).map(|t| (to, t)));
+        match rebased {
+            Some((to, tail)) => Some(Path::new(to).join(tail.trim_start_matches('/'))),
+            None if Path::new(p).is_relative() => Some(dir.join(p)),
+            None => None,
+        }
     };
     let settled = match &request {
         None => None,
@@ -3080,6 +3121,17 @@ fn cmd_reclassify(args: &[String]) -> Result<String, String> {
         ),
     ]);
     if let Some(out) = arg(args, "--out") {
+        let canon = |p: &Path| std::fs::canonicalize(p).ok();
+        let parent = Path::new(&out)
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty());
+        let out_dir = canon(parent.unwrap_or(Path::new(".")));
+        if out_dir
+            .zip(canon(&dir))
+            .is_some_and(|(o, d)| o.starts_with(d))
+        {
+            return Err("--out must lie outside --slot".into());
+        }
         write_json(Path::new(&out), &rec)?;
     }
     Ok(rec.to_canonical_string())

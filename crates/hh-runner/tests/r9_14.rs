@@ -313,7 +313,7 @@ fn slot_dir(tag: &str, ctrf_json: Option<Vec<u8>>) -> std::path::PathBuf {
     }
     write(
         "cell-report.json",
-        br#"{"agent_end_cause":"agent_timeout","classification":"verifier_unavailable:bootstrap:egress_denied","denied_hosts":["0.0.0.0"],"reward_ppm":null}"#,
+        br#"{"agent_end_cause":"agent_timeout","agent_policy_version_id":"sha256:agent-layer","classification":"verifier_unavailable:bootstrap:egress_denied","denied_hosts":["0.0.0.0"],"reward_ppm":null}"#,
     );
     write("policy.json", br#"{"version_id":"sha256:verify-layer"}"#);
     write(
@@ -392,5 +392,104 @@ fn reclassify_without_a_report_takes_rule_4s_fallback_and_refuses_missing_member
     std::fs::remove_file(dir.join("policy.json")).unwrap();
     let err = w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap_err();
     assert!(err.contains("policy.json"), "{err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Every file under `dir` with its bytes, for the members-unchanged check.
+fn tree(dir: &Path) -> BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).unwrap() {
+            let p = e.unwrap().path();
+            match p.is_dir() {
+                true => stack.push(p),
+                false => {
+                    out.insert(p.clone(), std::fs::read(&p).unwrap());
+                }
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn reclassify_never_writes_into_the_members() {
+    let dir = slot_dir("members", Some(ctrf(0)));
+    let slot = dir.display().to_string();
+    let rebase = format!("/recorded={slot}");
+    let before = tree(&dir);
+    w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap();
+    // `--out` inside the members is refused.
+    let inside = dir.join("out.json").display().to_string();
+    let err = w1(&[
+        "reclassify",
+        "--slot",
+        &slot,
+        "--rebase",
+        &rebase,
+        "--out",
+        &inside,
+    ]);
+    assert!(err.unwrap_err().contains("outside --slot"));
+    // A store root `Store::open` would complete is refused unopened.
+    let tag = dir.join("mediator-store/store.tag");
+    let tag_bytes = std::fs::read(&tag).unwrap();
+    std::fs::remove_file(&tag).unwrap();
+    let err = w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap_err();
+    assert!(err.contains("store.tag absent"), "{err}");
+    assert!(!tag.exists(), "the refusal wrote nothing");
+    std::fs::write(&tag, tag_bytes).unwrap();
+    assert_eq!(tree(&dir), before, "the members are byte-identical");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reclassify_refuses_what_it_would_have_to_guess() {
+    let dir = slot_dir("guess", None);
+    let slot = dir.display().to_string();
+    let rebase = format!("/recorded={slot}");
+    let run = |extra: &[&str]| {
+        let mut a = vec!["reclassify", "--slot", &slot, "--rebase", &rebase];
+        a.extend_from_slice(extra);
+        w1(&a)
+    };
+    // policy.json naming the agent layer is not the verify layer.
+    std::fs::write(
+        dir.join("policy.json"),
+        r#"{"version_id":"sha256:agent-layer"}"#,
+    )
+    .unwrap();
+    assert!(run(&[]).unwrap_err().contains("agent layer"));
+    // A missing mediator store is refused unless the cell had none.
+    std::fs::remove_dir_all(dir.join("mediator-store")).unwrap();
+    assert!(run(&[]).unwrap_err().contains("mediator-store absent"));
+    let doc = hharness_wire::json::parse(&run(&["--unmediated"]).unwrap()).unwrap();
+    let fixed = doc.get("fixed").unwrap();
+    let flags = fixed.get("flags").unwrap().to_canonical_string();
+    assert_eq!(flags, r#"["infra_suspected:verifier_no_report"]"#);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reclassify_keeps_a_recorded_verifier_lapse_and_settles_case_b() {
+    let dir = slot_dir("lapse", Some(ctrf(0)));
+    let report = std::fs::read_to_string(dir.join("cell-report.json")).unwrap();
+    let report = report.replace(
+        "verifier_unavailable:bootstrap:egress_denied",
+        "verifier_unavailable:verifier_timeout",
+    );
+    std::fs::write(dir.join("cell-report.json"), report).unwrap();
+    let slot = dir.display().to_string();
+    let rebase = format!("/recorded={slot}");
+    let doc = w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap();
+    let doc = hharness_wire::json::parse(&doc).unwrap();
+    let fixed = doc.get("fixed").unwrap().to_canonical_string();
+    let want = concat!(
+        r#"{"classification":"verifier_unavailable:verifier_timeout","flags":[],"pass":null,"#,
+        r#""reward_ppm":null,"settlement_cause":"verifier_unavailable:verifier_timeout","#,
+        r#""settlement_class":"budget_exhausted"}"#
+    );
+    assert_eq!(fixed, want);
     let _ = std::fs::remove_dir_all(&dir);
 }
