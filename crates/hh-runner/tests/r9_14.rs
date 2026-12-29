@@ -281,3 +281,116 @@ fn settle_case_c_a_scored_slot_without_a_verdict_is_oracle_failure() {
     assert_eq!((s.class, s.pass), (OutcomeClass::OracleFailure, None));
     assert_eq!(s.cause, c);
 }
+
+// ── decision 4: `hh-w1 reclassify` over a synthetic slot directory ────────
+
+fn w1(args: &[&str]) -> Result<String, String> {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_hh_w1"))
+        .args(args)
+        .output()
+        .unwrap();
+    match out.status.success() {
+        true => Ok(String::from_utf8(out.stdout)
+            .unwrap()
+            .trim_end()
+            .to_string()),
+        false => Err(String::from_utf8_lossy(&out.stderr).into_owned()),
+    }
+}
+
+/// A synthetic GAP-DX1 slot in the slot-dir layout: an agent timeout, the
+/// verifier's reward 0, a non-public verify-phase deny, and the recorded
+/// (pre-fix) classification and settlement.
+fn slot_dir(tag: &str, ctrf_json: Option<Vec<u8>>) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("hh-r914-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("collect")).unwrap();
+    std::fs::create_dir_all(dir.join("blobs")).unwrap();
+    let write = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).unwrap();
+    write("collect/reward.txt", b"0\n");
+    if let Some(c) = ctrf_json {
+        write("collect/ctrf.json", &c);
+    }
+    write(
+        "cell-report.json",
+        br#"{"agent_end_cause":"agent_timeout","classification":"verifier_unavailable:bootstrap:egress_denied","denied_hosts":["0.0.0.0"],"reward_ppm":null}"#,
+    );
+    write("policy.json", br#"{"version_id":"sha256:verify-layer"}"#);
+    write(
+        "stop-facts.json",
+        br#"{"cause":"verifier_unavailable:bootstrap:egress_denied","class":"oracle_failure","integrity":[],"replans":false}"#,
+    );
+    write(
+        "settle-request.json",
+        br#"{"slot_id":"s1","task":"t","slot_dir":"/recorded/slot","unreceipted":0,"receipts":[{"infra":false,"receipt":"/recorded/blobs/r1","body":"/recorded/blobs/b1","response":null}]}"#,
+    );
+    write(
+        "blobs/r1",
+        br#"{"proxy":{"disposition":"forwarded","upstream":{"status":200}}}"#,
+    );
+    write("blobs/b1", b"{}");
+    mediator_store(&dir.join("mediator-store"), "ws1-s1", &[local_deny()]);
+    dir
+}
+
+#[test]
+fn reclassify_rereads_a_slot_under_the_fixed_code_byte_identically() {
+    let dir = slot_dir("ctrf", Some(ctrf(1)));
+    let slot = dir.display().to_string();
+    let rebase = format!("/recorded={slot}");
+    let out = dir
+        .parent()
+        .unwrap()
+        .join(format!("hh-r914-out-{}.json", std::process::id()));
+    let out_s = out.display().to_string();
+    let args = [
+        "reclassify",
+        "--slot",
+        &slot,
+        "--rebase",
+        &rebase,
+        "--out",
+        &out_s,
+    ];
+    let first = w1(&args).expect("the subcommand exists and reads the slot");
+    let second = w1(&args).unwrap();
+    assert_eq!(first, second, "two runs are byte-identical");
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), first);
+    let doc = hharness_wire::json::parse(&first).unwrap();
+    assert_eq!(doc.to_canonical_string(), first, "canonical JSON");
+    let want = concat!(
+        r#"{"fixed":{"classification":"decided","flags":[],"pass":false,"reward_ppm":0,"#,
+        r#""settlement_cause":"agent_timeout","settlement_class":"budget_exhausted"},"#,
+        r#""recorded":{"classification":"verifier_unavailable:bootstrap:egress_denied","#,
+        r#""reward_ppm":null,"settlement_class":"oracle_failure"},"#,
+        r#""schema":"hh-reclassify/1","slot_id":"s1"}"#
+    );
+    assert_eq!(first, want);
+    let _ = std::fs::remove_file(&out);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reclassify_without_a_report_takes_rule_4s_fallback_and_refuses_missing_members() {
+    let dir = slot_dir("noctrf", None);
+    let slot = dir.display().to_string();
+    let rebase = format!("/recorded={slot}");
+    let doc = w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap();
+    let doc = hharness_wire::json::parse(&doc).unwrap();
+    let fixed = doc.get("fixed").unwrap();
+    let flags = fixed.get("flags").unwrap().to_canonical_string();
+    assert_eq!(flags, r#"["infra_suspected:verifier_no_report"]"#);
+    assert_eq!(
+        fixed.get("classification").and_then(Json::as_str),
+        Some("decided")
+    );
+    // Without the rebase the recorded receipt paths do not resolve: refused.
+    let err = w1(&["reclassify", "--slot", &slot]).unwrap_err();
+    assert!(err.contains("receipt blob unreadable"), "{err}");
+    // A mediator store without the verify layer's id is refused, never read
+    // unscoped.
+    std::fs::remove_file(dir.join("policy.json")).unwrap();
+    let err = w1(&["reclassify", "--slot", &slot, "--rebase", &rebase]).unwrap_err();
+    assert!(err.contains("policy.json"), "{err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

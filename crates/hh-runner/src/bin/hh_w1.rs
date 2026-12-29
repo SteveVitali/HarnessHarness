@@ -42,7 +42,7 @@ use hharness_wire::sha256::sha256_hex;
 
 fn usage() -> ! {
     eprintln!(
-        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 freeze --agent-open-from <freeze> --epoch <n> --out <f>\n  hh-w1 egress-probe --cfg <f> --work <dir> [--resolve h=ip,...]\n  hh-w1 gap-slot --cfg <f> --request <f>\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
+        "usage:\n  hh-w1 freeze --protocol <id> --epoch <n> --family <debian|ubuntu> --out <f> [--verify-extra a,b] [--withheld h=reason,...]\n  hh-w1 freeze --agent-open-from <freeze> --epoch <n> --out <f>\n  hh-w1 egress-probe --cfg <f> --work <dir> [--resolve h=ip,...]\n  hh-w1 gap-slot --cfg <f> --request <f>\n  hh-w1 reclassify --slot <dir> [--out <f>] [--run-id <id>] [--rebase <from>=<to>]\n  hh-w1 task-images --repo <ns> --tasks <csv> --out <f>\n  hh-w1 binary-set --bins <dir> --window <w> --out <dir>\n  hh-w1 image-export --role <bundle|layer_export|binary_set> --name <n> --image <name@sha256:..> --window <w> --out <dir> [--full]\n  hh-w1 image-build --kind <bundle|layer> --containerfile <f> --context <d> --tag <t> --out <dir>\n  hh-w1 observe --task <id> --mini-argv <tpl> --instruction <f> --responses <n> --out <dir>\n  hh-w1 o-run --task <id> --r <n> --cfg <f> --out <f>\n  hh-w1 h-run --task <id> --profile <pub|allow> --r <n> --cfg <f> --out <f>\n  hh-w1 prove --cfg <f> --tasks <csv> --r <n> --observe <mode> --out <dir> [--live-evidence-ref <ref>]\n  hh-w1 fault --cfg <f> --task <id> --out <f>\n  hh-w1 census --manifest <f> --work <dir> --out <f>\n  hh-w1 corpus-manifest --fixtures-dir <dir> --recordings-dir <dir> --census-tasks <csv> --out <f>\n  hh-w1 corpus-check --corpus <f> --tasks <csv> [--out <f>]\n  hh-w1 l1-fold --spec <f> --out <dir>\n  hh-w1 probe-run --cfg <f> --task <id> --out <f>\n  hh-w1 label-packet --packet <f> --ref <record-path>\n  hh-w1 index --artifacts <f> --out <f>\n  hh-w1 render-policy --freeze <f> --phase <setup|agent|verify> --out <f> [--model-port <n>] [--slot-token <t>] [--family <debian|ubuntu>]\n  hh-w1 scan-hosts [--files <a,b,…> | --list <f>]"
     );
     std::process::exit(2)
 }
@@ -2859,22 +2859,18 @@ fn run_events(store_root: &Path, run_id: &str) -> Result<Vec<(String, Json)>, St
         .collect())
 }
 
-/// `hh-w1 gap-slot` — settle one ended attempt (REQ-LA-222, REQ-LA-228).
-/// The request names the slot dir and the slot's proxy receipts by blob
-/// path. `stop_facts` carries what the driver may schedule on; the graded
-/// result sits apart under `outcome`, and the agent-phase hosts the
-/// manipulation check reads (REQ-LA-220) under `egress`.
-fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
-    let cfg = load_cfg(&req(args, "--cfg"))?;
-    let q = read_json(&req(args, "--request"))?;
-    let need = |k: &str| jstr(&q, k).ok_or_else(|| format!("request.{k} required"));
-    let (slot_id, dir) = (need("slot_id")?, PathBuf::from(need("slot_dir")?));
-    let report = read_json(&dir.join("cell-report.json").display().to_string()).ok();
+/// The settle request's receipts, reduced for `settle`, and their received
+/// bodies. `local` maps a recorded blob path to the file to read.
+fn settle_receipts(
+    q: &Json,
+    slot_id: &str,
+    local: &dyn Fn(&str) -> PathBuf,
+) -> Result<(Vec<gap_dx1::ReceiptFact>, Vec<String>), String> {
     let mut receipts = Vec::new();
     let mut bodies = Vec::new();
     let listed = q.get("receipts").and_then(Json::as_arr);
     for r in listed.into_iter().flatten() {
-        let text = |k: &str| jstr(r, k).and_then(|p| std::fs::read_to_string(p).ok());
+        let text = |k: &str| jstr(r, k).and_then(|p| std::fs::read_to_string(local(p)).ok());
         // An unreadable receipt or body is a missing one, never a clean one.
         let (Some(doc), Some(body)) = (text("receipt"), text("body")) else {
             return Err(format!("{slot_id}: receipt blob unreadable"));
@@ -2887,6 +2883,21 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
             &text("response").unwrap_or_default(),
         ));
     }
+    Ok((receipts, bodies))
+}
+
+/// `hh-w1 gap-slot` — settle one ended attempt (REQ-LA-222, REQ-LA-228).
+/// The request names the slot dir and the slot's proxy receipts by blob
+/// path. `stop_facts` carries what the driver may schedule on; the graded
+/// result sits apart under `outcome`, and the agent-phase hosts the
+/// manipulation check reads (REQ-LA-220) under `egress`.
+fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
+    let cfg = load_cfg(&req(args, "--cfg"))?;
+    let q = read_json(&req(args, "--request"))?;
+    let need = |k: &str| jstr(&q, k).ok_or_else(|| format!("request.{k} required"));
+    let (slot_id, dir) = (need("slot_id")?, PathBuf::from(need("slot_dir")?));
+    let report = read_json(&dir.join("cell-report.json").display().to_string()).ok();
+    let (receipts, bodies) = settle_receipts(&q, slot_id, &|p| PathBuf::from(p))?;
     let member = |k: &str| report.as_ref().and_then(|r| r.get(k));
     let text = |k: &str| member(k).and_then(Json::as_str);
     let unreceipted = q.get("unreceipted").and_then(Json::as_int).unwrap_or(0) as u64;
@@ -2941,6 +2952,139 @@ fn cmd_gap_slot(args: &[String]) -> Result<String, String> {
     .to_canonical_string())
 }
 
+/// `hh-w1 reclassify` — the offline re-classification of one slot's sealed
+/// members under the fixed code (ADR-0515 decision 4). `--slot` is a
+/// directory holding the slot's members in their slot-dir layout: `collect/`
+/// (the reward files, `ctrf.json`, test stdout and stderr), `cell-report.json`,
+/// `policy.json` (the verify layer's `version_id`), `mediator-store/` (its
+/// verify-layer decided rows) and, for a GAP-DX1 slot, `settle-request.json`
+/// plus `stop-facts.json` (the attempt's recorded `stop_facts`). A recorded
+/// receipt path is read through `--rebase <recorded-prefix>=<dir>` when given,
+/// a relative one under `--slot`. It applies the fixed `classify` and, with a
+/// settle request, the fixed `settle`; it writes only `--out`, when given.
+/// Work on a scratch copy: opening a store root that lacks `store.tag` creates
+/// it. A missing or unverifiable member refuses; nothing is guessed.
+fn cmd_reclassify(args: &[String]) -> Result<String, String> {
+    let dir = PathBuf::from(req(args, "--slot"));
+    let member = |name: &str| dir.join(name);
+    let read = |name: &str| read_json(&member(name).display().to_string());
+    let optional = |name: &str| match member(name).exists() {
+        true => read(name).map(Some),
+        false => Ok(None),
+    };
+    let report = read("cell-report.json")?;
+    let request = optional("settle-request.json")?;
+    let recorded_stop = optional("stop-facts.json")?;
+    let collected = |name: &str| std::fs::read(member("collect").join(name)).ok();
+    let files = RewardFileSet {
+        reward_json: collected("reward.json"),
+        reward_txt: collected("reward.txt"),
+        ctrf_json: collected("ctrf.json"),
+        test_stdout: collected("test-stdout.txt"),
+        test_stderr: collected("test-stderr.txt"),
+    };
+    let recorded = jstr(&report, "classification");
+    // Rule 1 is the only source of this classification, and a lapse
+    // always yields it, so the recorded one carries the lapse exactly.
+    let timed_out = recorded == Some("verifier_unavailable:verifier_timeout");
+    let slot_id = request.as_ref().and_then(|q| jstr(q, "slot_id"));
+    let rows = match member("mediator-store").exists() {
+        false => vec![],
+        true => {
+            let run_id = arg(args, "--run-id")
+                .or_else(|| slot_id.map(|s| format!("ws1-{s}")))
+                .ok_or("mediator-store present: --run-id or settle-request.json required")?;
+            let policy = read("policy.json")?;
+            let vid = jstr(&policy, "version_id").ok_or("policy.json: version_id required")?;
+            let store = hharness_ledger::store::Store::open(member("mediator-store"))
+                .map_err(|e| format!("mediator-store: {e}"))?;
+            if !store.has_run(&run_id) {
+                return Err(format!("mediator-store: no run {run_id}"));
+            }
+            store
+                .verify(&run_id)
+                .map_err(|e| format!("unverified ledger {run_id}: {e}"))?;
+            let events = store.events(&run_id).map_err(|e| e.to_string())?;
+            let pairs = events.iter().map(|e| (e.class.as_str(), &e.payload));
+            verdict::verify_deny_rows(pairs, Some(vid))
+        }
+    };
+    let fixed = verdict::classify(&files, &rows, timed_out);
+    let rebase = arg(args, "--rebase");
+    let rebase = rebase
+        .as_deref()
+        .map(|r| r.split_once('=').ok_or("--rebase <from>=<to>"));
+    let rebase = rebase.transpose()?;
+    let local = |p: &str| match rebase.and_then(|(from, to)| p.strip_prefix(from).map(|t| (to, t)))
+    {
+        Some((to, tail)) => Path::new(to).join(tail.trim_start_matches('/')),
+        None => dir.join(p),
+    };
+    let settled = match &request {
+        None => None,
+        Some(q) => {
+            let (receipts, _bodies) = settle_receipts(q, slot_id.unwrap_or("slot"), &local)?;
+            Some(gap_dx1::settle(&gap_dx1::AttemptFacts {
+                end_cause: jstr(&report, "agent_end_cause").and_then(EndCause::parse),
+                unreceipted: q.get("unreceipted").and_then(Json::as_int).unwrap_or(0) as u64,
+                classification: Some(fixed.classification.clone()),
+                reward_ppm: fixed.reward_ppm.map(|p| p as i64),
+                receipts,
+            }))
+        }
+    };
+    let text = |v: Option<&str>| v.map_or(Json::Null, Json::str);
+    let stop = recorded_stop.as_ref();
+    let rec = Json::obj([
+        ("schema", Json::str("hh-reclassify/1")),
+        ("slot_id", text(slot_id)),
+        (
+            "recorded",
+            Json::obj([
+                ("classification", text(recorded)),
+                (
+                    "reward_ppm",
+                    report.get("reward_ppm").cloned().unwrap_or(Json::Null),
+                ),
+                (
+                    "settlement_class",
+                    text(stop.and_then(|s| jstr(s, "class"))),
+                ),
+            ]),
+        ),
+        (
+            "fixed",
+            Json::obj([
+                ("classification", Json::str(&fixed.classification)),
+                (
+                    "reward_ppm",
+                    fixed.reward_ppm.map_or(Json::Null, |p| Json::Int(p as i64)),
+                ),
+                (
+                    "flags",
+                    Json::Arr(fixed.flags.iter().map(|f| Json::str(f.as_str())).collect()),
+                ),
+                (
+                    "settlement_class",
+                    text(settled.as_ref().map(|s| s.class.as_str())),
+                ),
+                (
+                    "settlement_cause",
+                    text(settled.as_ref().map(|s| s.cause.as_str())),
+                ),
+                (
+                    "pass",
+                    settled.and_then(|s| s.pass).map_or(Json::Null, Json::Bool),
+                ),
+            ]),
+        ),
+    ]);
+    if let Some(out) = arg(args, "--out") {
+        write_json(Path::new(&out), &rec)?;
+    }
+    Ok(rec.to_canonical_string())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first() else { usage() };
@@ -2957,6 +3101,7 @@ fn main() {
         "arm-run" => cmd_arm_run(rest),
         "egress-probe" => cmd_egress_probe(rest),
         "gap-slot" => cmd_gap_slot(rest),
+        "reclassify" => cmd_reclassify(rest),
         "prove" => cmd_prove(rest),
         "fault" => cmd_fault(rest),
         "census" => cmd_census(rest),
