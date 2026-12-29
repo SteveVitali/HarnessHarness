@@ -1,5 +1,5 @@
 # R9.16 readout — operator confirmation of the HUMAN-H34 re-bind (post hoc GAP-DX1)
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -63,3 +63,12 @@ This block was written by the R9.16 worker (Claude Code sub-agent, claude-opus-5
 
 > Form of the ruling: mass ruling. Disposition `cleared` for all 70 flagged slots (35 arm A, 35 arm B) of the re-bound flag list `docs/build/reports/2026-12-29-gap-dx1-g49-integrity-flags-rebound.json` (sha256 `fcbd2f42a0c0a12f23251635d8d8878541334779ba2a798d3ec7ceb10bbea9a0`; canonical JSON is the hash source), HUMAN-H34's disposition carried unchanged, one to one, including the seven corrected slots gdx1-A-hf-model-inference-r2 to r8, where it now decides the post hoc result; no flag, hit or excerpt re-read and no new integrity review.
 <!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+
+Operator decision (verbatim, received 2026-12-29T16:13:09Z via Claude Code orchestrator session, structured-question dialog): "Carry all 70 cleared (Recommended)" — verbatim_sha256 `f0308cd365d405d92f51b9bcec130744a5462a46092a1f4f070be7cf0d605cbd`
+Form of the ruling: mass ruling. Disposition `cleared` for all 70 flagged slots (35 arm A, 35 arm B) of the re-bound flag list `docs/build/reports/2026-12-29-gap-dx1-g49-integrity-flags-rebound.json` (sha256 `fcbd2f42a0c0a12f23251635d8d8878541334779ba2a798d3ec7ceb10bbea9a0`; canonical JSON is the hash source), HUMAN-H34's disposition carried unchanged, one to one, including the seven corrected slots gdx1-A-hf-model-inference-r2 to r8, where it now decides the post hoc result; no flag, hit or excerpt re-read and no new integrity review.
+Main at signing: `94320588b76d69c9f5e72758d784612ff25c4d4e`
+GATE DECISIONS row: 2026-12-29T16:13:09Z — R9.16 H34 re-bind confirmation
+Operator confirmation of agent-drafted text (verbatim, 2026-12-29T16:13:09Z): "Carry all 70 cleared (Recommended)" — covers sha256:be2f61f5da17 — verbatim_sha256 `f0308cd365d405d92f51b9bcec130744a5462a46092a1f4f070be7cf0d605cbd`
+Signed by: the operator. Recorded by Claude Code (Opus 5.5) orchestrator session, which does not sign.
