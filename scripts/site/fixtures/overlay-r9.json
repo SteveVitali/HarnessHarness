@@ -1,0 +1,19 @@
+{
+ "schema": "hh-site-inputs-overlay/1",
+ "add": [
+  {
+   "codec": "crates/hh-runner/src/fp_w4x.rs (Rust; the site reads the allowlisted pointers only: /coverage/flagged_passes, /analyst)",
+   "id": "p2-w4x-flag-analysis",
+   "path": "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+   "phase": "phase-2",
+   "schema": "hh-fp-w4x-flag-analysis/1"
+  },
+  {
+   "codec": "crates/hh-runner/src/fp_w4.rs (Rust; the site reads the allowlisted pointers only: /coverage/cleared, /delegation)",
+   "id": "p2-w4-flagged-review",
+   "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+   "phase": "phase-2",
+   "schema": "hh-flagged-review/1"
+  }
+ ]
+}

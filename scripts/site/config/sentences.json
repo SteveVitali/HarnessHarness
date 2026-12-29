@@ -32,6 +32,11 @@
   "V": "fixture for a fixture-labelled input, else recorded execution (internal; not outside-verified)",
   "P": "external iff the main input's schema is hh-external-reference/1"
  },
+ "pointer_allowlist": {
+  "note": "R9.7 (REQ-LA-014 content rule; GATE-G52 item 3(a); ADR-0517): a role whose schema is named here may read only these pointers or their descendants — counts and fixed fields, never an excerpt, a resolution block or a record text. The lint refuses any other pointer and the renderer sees only the allowlisted view (sentences.allowed_view).",
+  "hh-fp-w4x-flag-analysis/1": ["/coverage/flagged_passes", "/analyst"],
+  "hh-flagged-review/1": ["/coverage/cleared", "/delegation"]
+ },
  "templates": [
   {
    "id": "cmp.headline.none_separated@1",
@@ -87,6 +92,19 @@
    "string": "{f} automated integrity {flags} {be1} raised and {c} {be2} cleared in operator review ({disp}); {x} {be} confirmed as integrity violations (the confirmed count is a minimum).",
    "slots": {"f": {"fmt": "n", "ptr": "/review/flagged"}, "c": {"fmt": "n", "ptr": "/review/cleared"}, "flags": {"fmt": "plural", "of": "f", "one": "flag", "many": "flags"}, "be1": {"fmt": "word", "when": {"eq": ["/review/flagged", 1]}, "then": "was", "else": "were"}, "be2": {"fmt": "word", "when": {"eq": ["/review/cleared", 1]}, "then": "was", "else": "were"}, "disp": {"fmt": "txt", "ptr": "/review/disposition"}, "x": {"fmt": "n", "ptr": "/review/confirmed"}, "be": {"fmt": "word", "when": {"eq": ["/review/confirmed", 1]}, "then": "was", "else": "were"}},
    "restates": [{"phrase": "the confirmed count is a minimum", "ptr": "/review/label"}],
+   "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "/review/flagged"}]
+  },
+  {
+   "id": "cmp.detail.integrity@2",
+   "kind": "K1",
+   "role": "detail",
+   "inputs": {"main": "hh-comparative-results/1", "fa": "hh-fp-w4x-flag-analysis/1", "fr": "hh-flagged-review/1"},
+   "wants": ["fa", "fr"],
+   "supersedes": "cmp.detail.integrity@1",
+   "string": "{f} automated integrity {flags} {be1} raised, {fp} of them on passing attempts, and {c} {be2} cleared in operator review ({disp}), informed by an independent flagged-excerpt analysis (subagent); for {ref}, {mc} {mflags} {be3} cleared ({dl}); {x} {be} confirmed as integrity violations (the confirmed count is a minimum).",
+   "slots": {"f": {"fmt": "n", "ptr": "/review/flagged"}, "c": {"fmt": "n", "ptr": "/review/cleared"}, "flags": {"fmt": "plural", "of": "f", "one": "flag", "many": "flags"}, "be1": {"fmt": "word", "when": {"eq": ["/review/flagged", 1]}, "then": "was", "else": "were"}, "be2": {"fmt": "word", "when": {"eq": ["/review/cleared", 1]}, "then": "was", "else": "were"}, "disp": {"fmt": "txt", "ptr": "/review/disposition"}, "fp": {"fmt": "n", "ptr": "fa#/coverage/flagged_passes"}, "ref": {"fmt": "name", "ptr": "/family/reference"}, "mc": {"fmt": "n", "ptr": "fr#/coverage/cleared"}, "mflags": {"fmt": "plural", "of": "mc", "one": "flag", "many": "flags"}, "be3": {"fmt": "word", "when": {"eq": ["fr#/coverage/cleared", 1]}, "then": "was", "else": "were"}, "dl": {"fmt": "txt", "ptr": "fr#/delegation"}, "x": {"fmt": "n", "ptr": "/review/confirmed"}, "be": {"fmt": "word", "when": {"eq": ["/review/confirmed", 1]}, "then": "was", "else": "were"}},
+   "restates": [{"phrase": "the confirmed count is a minimum", "ptr": "/review/label"}, {"phrase": "independent flagged-excerpt analysis (subagent)", "ptr": "fa#/analyst"}],
    "class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
    "clauses": [{"A": "A2", "src": "/review/flagged"}]
   },
@@ -441,9 +459,10 @@
   {
    "id": "p2-fp",
    "inputs": {"main": "p2-fp"},
+   "optional": {"fa": "p2-w4x-flag-analysis", "fr": "p2-w4-flagged-review"},
    "page": "phase-2/",
    "headline": ["cmp.headline.none_separated@1", "cmp.headline.some_separated@1"],
-   "details": [["cmp.detail.intervals@1"], ["cmp.detail.cost@1"], ["cmp.detail.integrity@1"]]
+   "details": [["cmp.detail.intervals@1"], ["cmp.detail.cost@1"], ["cmp.detail.integrity@2", "cmp.detail.integrity@1"]]
   },
   {
    "id": "p3-l1",
