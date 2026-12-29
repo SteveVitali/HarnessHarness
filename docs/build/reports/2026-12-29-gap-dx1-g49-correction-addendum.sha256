@@ -1,0 +1,2 @@
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-29-gap-dx1-g49-correction-addendum.sha256 (run from the repo root; canonical JSON: sorted keys, compact separators, UTF-8)
+d8d8fb257d68eacbb6d1a66acc1e264085236b8d18f84f501d6f510903fccc26  docs/build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json
