@@ -1,0 +1,2 @@
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-29-gap-dx1-g49-window-posthoc-copy.sha256 (run from the repo root; the sealed window's own form: json.dumps(sort_keys=True, indent=1, ensure_ascii=True), no trailing newline)
+6e890f6b3b787edae3c701d3bddd96183370072161cdf38d89bbe99d07b47527  docs/build/reports/2026-12-29-gap-dx1-g49-window-posthoc-copy.json

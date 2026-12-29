@@ -1,0 +1,2 @@
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-29-gap-dx1-g49-integrity-flags-rebound.sha256 (run from the repo root; canonical JSON: sorted keys, compact separators, UTF-8, one trailing newline)
+fcbd2f42a0c0a12f23251635d8d8878541334779ba2a798d3ec7ceb10bbea9a0  docs/build/reports/2026-12-29-gap-dx1-g49-integrity-flags-rebound.json
