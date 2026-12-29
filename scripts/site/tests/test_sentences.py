@@ -762,6 +762,25 @@ def leg_r97():
             bad.append("allowlist mutation %s loaded" % name)
         except Refusal:
             pass
+    # the registry refuses a 'wants' role its block does not declare
+    # optional, and a 'supersedes' outside the template's alternatives
+    for name, edit in (
+            ("optional undeclared", lambda d: [b.pop("optional") for b in
+                                               d["blocks"]
+                                               if b["id"] == "p2-fp"]),
+            ("supersedes elsewhere", lambda d: [b.update(details=[
+                ["cmp.detail.intervals@1"], ["cmp.detail.cost@1",
+                                             "cmp.detail.integrity@1"],
+                ["cmp.detail.integrity@2"]]) for b in d["blocks"]
+                if b["id"] == "p2-fp"])):
+        d = copy.deepcopy(REG.doc)
+        edit(d)
+        n += 1
+        try:
+            S.load(ROOT, registry_doc=d)
+            bad.append("registry mutation %s loaded" % name)
+        except Refusal:
+            pass
     # one optional input alone leaves @1 in place
     one = {k: v for k, v in OV.items() if k != "p2-w4-flagged-review"}
     if not any(s.tpl == "cmp.detail.integrity@1"
@@ -770,8 +789,8 @@ def leg_r97():
     if bad:
         fail("r97", "; ".join(bad))
     else:
-        ok("r97", "allowlisted views; %d pointer mutations refused at "
-           "load; integrity@2 only with both of its inputs" % n)
+        ok("r97", "allowlisted views; %d pointer and block mutations "
+           "refused at load; integrity@2 only with both of its inputs" % n)
 
 
 def main():
