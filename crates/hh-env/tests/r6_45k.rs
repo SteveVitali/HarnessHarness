@@ -249,7 +249,7 @@ fn spawn_mediator(tag: &str) -> (PathBuf, PathBuf, MedKill) {
     let sock = root.join("egress.sock");
     let policy_file = root.join("policy.json");
     std::fs::write(&policy_file, policy().to_json().to_canonical_string()).unwrap();
-    let child = std::process::Command::new(env!("CARGO_BIN_EXE_hh-egress-mediator"))
+    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_hh-egress-mediator"))
         .args([
             "--store-root",
             store_root.to_str().unwrap(),
@@ -268,18 +268,35 @@ fn spawn_mediator(tag: &str) -> (PathBuf, PathBuf, MedKill) {
             "--resolve",
             "h.test=127.0.0.1",
         ])
-        .stdout(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .spawn()
         .unwrap();
-    for _ in 0..400 {
-        if sock.exists() {
-            break;
+    // Readiness is the mediator's `ready socket=…` line, printed after
+    // `UnixListener::bind` returned (socket bound *and* listening) and the
+    // effect scope opened — r6_45.rs's handshake. The socket file is not a
+    // readiness signal: it appears at bind(2), before listen(2), and a
+    // connect in between is refused (ECONNREFUSED, os error 61). Under
+    // induced CPU load the old file-exists poll connected inside that
+    // window (R9.6, DF-R8.29-1: run ledger § Root cause).
+    let mut out = BufReader::new(child.stdout.take().unwrap());
+    let child = MedKill(child);
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let mut ready = String::new();
+    while !ready.starts_with("ready ") {
+        ready.clear();
+        if out.read_line(&mut ready).unwrap() == 0 || Instant::now() > deadline {
+            panic!("mediator ready handshake failed: {ready:?}");
         }
-        thread::sleep(Duration::from_millis(25));
     }
-    assert!(sock.exists(), "mediator never bound {sock:?}");
-    (store_root, sock, MedKill(child))
+    // Keep draining stdout so the mediator never blocks on a full pipe.
+    thread::spawn(move || {
+        let mut sink = String::new();
+        while out.read_line(&mut sink).is_ok_and(|n| n > 0) {
+            sink.clear();
+        }
+    });
+    (store_root, sock, child)
 }
 
 // ── D8 — concurrent serving on the real binary ─────────────────────────────
