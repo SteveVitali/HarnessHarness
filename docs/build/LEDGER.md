@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.15
-lastCompleted:   R9.14
-blockedOn:       (none)
+nextTicket: R9.7
+lastCompleted:   R9.15
+blockedOn:       operator sees R9.15 list before R9.7: corrections g49 (window, results-disclosed) + smoke1 (1 cell, public dataset); limit DF-R9.15-1 (Wc harvest not local); runs/R9.15.md § Close
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.14
+chainTip:        claude/harnessharness-r9.15
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-29T11:16:01Z
+updatedAt:       2026-12-29T12:38:04Z
 ```
 
 ## OPEN FINDINGS
@@ -2302,3 +2302,4 @@ updatedAt:       2026-12-29T11:16:01Z
 - 2026-12-28T17:01:23Z · Coordinator check of the insert fold-back (d3603223): 21 findings dispositioned; validator 0 violations; guard PASS, DISPATCH — R9.6. F-03 reading: the dated disk note on row 408 carries the operator's own 2026-12-28T16:32:38Z ruling, which names R9.6, so it is not a change that voids the 16:04:12Z re-authorization. claude/harnessharness-r9.6 fast-forwarded to this head; chainTip → claude/harnessharness-r9.6; R9.6 dispatches at ≥25 GiB free
 - 2026-12-29T08:48:53Z — R9.6 done — claude/harnessharness-r9.6 · PR #527 (not public surface: merges on green CI after the coordinator's check) · base 98971d59 · deliverable 1 2bd6f50b + fixes 014f5062, 884ba2d1 + records d900c22c · Rust test robustness (408), offline, USD 0, local CPU load only: nine test request readers on hharness_wire::http::read_request through per-crate fixtures (r2_19's SSE client fails loudly; r4_7e, r6_45 classified and moved); r6_45k waits for the mediator's ready line (bind-before-listen race, ECONNREFUSED); r6_11 seeding lease 3,000 ms + wait for its own expiry. **Verify:** fmt clean; tests per package in a scratch target: embed 359/0/22, gateway 148/0/1, mcp-lab 45/0/3, env 343/0/1, hosting 97/0/0; clippy -D warnings clean (lib and --tests); 3 mutation checks bite; under load r6_45k old 2/831 + 16/368 failed, fix 0/712; r6_11 old 42/42 failed, fix 0/42; removability skipped(prerequisite); disk lowest 22.51 GiB, hh-embed peak 4.34 GiB, scratch removed; 743/1,500 lines · **Deferrals:** none opened → DF-R8.21a-1, DF-R8.29-1, DF-R8.30-1 DONE · **Deviations:** r2_19 met differently (ADR-0516) · chainTip stays claude/harnessharness-r9.6 · next → R9.14 (410a; GATE-G51 and GATE-G52 signed PASSED early) · ci: pass #527@d900c22 (gitleaks (full history + PR diff) 52473803592; build · test · fmt · drift (ubuntu-latest) 52473803592; cargo-deny (licenses · advisories · bans · sources) 52473803592; build · test · fmt · drift (macos-latest) 52473803592) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 - 2026-12-29T11:16:01Z — R9.14 done — claude/harnessharness-r9.14 · PR #528 (not public surface: merges on green CI after the coordinator's check) · base 6f7a2dfb · fix 38b8278c + § 6 note a81b14aa + reclassify aa26d9e6 + review fixes 54fec4cc + records c050a598 · GAP-DX1 classifier and settlement fix (410a), offline, USD 0, synthetic fixtures only: ctrf_facts via parse_provider; MediatorRow.source, non_public_guard deny kept in denied_hosts but not rule-4 evidence; settle per ADR-0515 decision 3 (a) graded, (b) budget_exhausted ungraded, (c) oracle_failure; hh-w1 reclassify → hh-reclassify/1; amendment § 6 note. **Verify:** fmt clean; runner 352/0/11 (base 338/0/11); clippy -D warnings clean (lib, all targets); 9 mutation checks bite; frozen records and ADR-0515 sha256 unchanged; disk lowest 30.59 GiB, runner peak 1.10 GiB, bins-only 0.77 GiB, scratch removed; 867/1,500 lines · **Deferrals:** none opened or closed · **Deviations:** none; r8_34 synthetic missingness row updated per decision 3(b) (disclosed) · chainTip → claude/harnessharness-r9.14 · next → R9.15 (410b) · ci: pass #528@c050a59 (cargo-deny (licenses · advisories · bans · sources) 52499277775; gitleaks (full history + PR diff) 52499277775; build · test · fmt · drift (ubuntu-latest) 52499277775; build · test · fmt · drift (macos-latest) 52499277775) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+- 2026-12-29T12:38:04Z — R9.15 done — claude/harnessharness-r9.15 · PR #529 (not public surface: merges on green CI after the coordinator's check) · base ebcd20aa · correction 62e90616 + exposure c378def6 + records 776ba526 · GAP-DX1 dated post hoc correction and classifier exposure check (410b), offline, USD 0, read-only: changed set = R9.1's eight, 77 verification rows; post hoc fold n/a{the flag list is not the sealed window's} beside inconclusive{unresolved_cell}; exposure 41 rows (4 affected_published, 2 affected_unpublished, 1 not_examined, 34 unaffected), 152 reads, 9 changed; smoke1 own dated correction; frozen 11/11 sha256-equal · **Verify:** sidecars OK; hh-secret-scan scan exit 0; validator 0 violations; check-bm-tools, check-living-docs OK · **Deferrals:** opened DF-R9.15-1; closed none · **Deviations:** none · ci: pass #529@776ba52 (gitleaks (full history + PR diff) 52516025366; build · test · fmt · drift (ubuntu-latest) 52516025366; cargo-deny (licenses · advisories · bans · sources) 52516025366; build · test · fmt · drift (macos-latest) 52516025366) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent · chainTip → claude/harnessharness-r9.15 · next → R9.7 after the operator sees the close list (blockedOn)
