@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.6
-lastCompleted:   R9.5
+nextTicket: R9.14
+lastCompleted:   R9.6
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-28T17:01:23Z
+updatedAt:       2026-12-29T08:48:53Z
 ```
 
 ## OPEN FINDINGS
@@ -2300,3 +2300,4 @@ updatedAt:       2026-12-28T17:01:23Z
 - 2026-12-28T16:11:21Z · Insert review (fresh context, xhigh; 21 findings, 0 blocker, 6 major; accept with fixes) dispositioned by the operator at 2026-12-28T16:04:12Z and 2026-12-28T16:10:50Z: R9.6 re-authorized (its 2026-12-26T16:33:43Z row voided by inserted rows 410a/410b); F-01, F-04, F-05, F-16 ruled; F-02 confirmed: the insert ran at xhigh (coordinator dispatch record), the planning record's "high" is corrected by the fold-back; fold-back next
 - 2026-12-28T16:42:02Z · Insert Phase-4 fold-back: 21 findings dispositioned (planning record); ADR-0515 + prereg amendment written (F-01); 410a/410b/411 revised; notes on 408/418/419/425; amendments 4–9 retracted, re-appended; nextTicket R9.6
 - 2026-12-28T17:01:23Z · Coordinator check of the insert fold-back (d3603223): 21 findings dispositioned; validator 0 violations; guard PASS, DISPATCH — R9.6. F-03 reading: the dated disk note on row 408 carries the operator's own 2026-12-28T16:32:38Z ruling, which names R9.6, so it is not a change that voids the 16:04:12Z re-authorization. claude/harnessharness-r9.6 fast-forwarded to this head; chainTip → claude/harnessharness-r9.6; R9.6 dispatches at ≥25 GiB free
+- 2026-12-29T08:48:53Z — R9.6 done — claude/harnessharness-r9.6 · PR #527 (not public surface: merges on green CI after the coordinator's check) · base 98971d59 · deliverable 1 2bd6f50b + fixes 014f5062, 884ba2d1 + records d900c22c · Rust test robustness (408), offline, USD 0, local CPU load only: nine test request readers on hharness_wire::http::read_request through per-crate fixtures (r2_19's SSE client fails loudly; r4_7e, r6_45 classified and moved); r6_45k waits for the mediator's ready line (bind-before-listen race, ECONNREFUSED); r6_11 seeding lease 3,000 ms + wait for its own expiry. **Verify:** fmt clean; tests per package in a scratch target: embed 359/0/22, gateway 148/0/1, mcp-lab 45/0/3, env 343/0/1, hosting 97/0/0; clippy -D warnings clean (lib and --tests); 3 mutation checks bite; under load r6_45k old 2/831 + 16/368 failed, fix 0/712; r6_11 old 42/42 failed, fix 0/42; removability skipped(prerequisite); disk lowest 22.51 GiB, hh-embed peak 4.34 GiB, scratch removed; 743/1,500 lines · **Deferrals:** none opened → DF-R8.21a-1, DF-R8.29-1, DF-R8.30-1 DONE · **Deviations:** r2_19 met differently (ADR-0516) · chainTip stays claude/harnessharness-r9.6 · next → R9.14 (410a; GATE-G51 and GATE-G52 signed PASSED early) · ci: pass #527@d900c22 (gitleaks (full history + PR diff) 52473803592; build · test · fmt · drift (ubuntu-latest) 52473803592; cargo-deny (licenses · advisories · bans · sources) 52473803592; build · test · fmt · drift (macos-latest) 52473803592) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
