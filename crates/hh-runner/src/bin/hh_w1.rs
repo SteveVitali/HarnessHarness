@@ -1076,18 +1076,26 @@ impl Drop for MediatorGuard {
 /// [`verdict::denied_hosts`]; `verify_version_id` is the verify
 /// layer's policy `version_id` — only denies decided under it are
 /// verifier-bootstrap evidence).
-fn collect_denied(store_root: &Path, run_id: &str, verify_version_id: Option<&str>) -> Vec<String> {
+/// The verify layer's denied hosts and the [`MediatorRow`]s the classifier
+/// reads, both folded from the same durable decided rows: each row carries
+/// its decided row's `source` (ADR-0515 decision 2).
+fn collect_denied(
+    store_root: &Path,
+    run_id: &str,
+    verify_version_id: Option<&str>,
+) -> (Vec<String>, Vec<MediatorRow>) {
     if let Ok(store) = hharness_ledger::store::Store::open(store_root) {
         if store.has_run(run_id) {
             if let Ok(events) = store.events(run_id) {
-                return verdict::denied_hosts(
-                    events.iter().map(|e| (e.class.as_str(), &e.payload)),
-                    verify_version_id,
+                let pairs = || events.iter().map(|e| (e.class.as_str(), &e.payload));
+                return (
+                    verdict::denied_hosts(pairs(), verify_version_id),
+                    verdict::verify_deny_rows(pairs(), verify_version_id),
                 );
             }
         }
     }
-    vec![]
+    (vec![], vec![])
 }
 
 fn h_run_once(
@@ -1351,18 +1359,11 @@ fn h_run_once(
         .map(|v| v.files.clone())
         .unwrap_or_default();
     let timed_out = report.verify.as_ref().map(|v| v.timed_out).unwrap_or(false);
-    let denied = if mediated {
+    let (denied, rows) = if mediated {
         collect_denied(&store_root, &run_id, verify_version_id.as_deref())
     } else {
-        vec![]
+        (vec![], vec![])
     };
-    let rows: Vec<MediatorRow> = denied
-        .iter()
-        .map(|_| MediatorRow {
-            phase: "verify".to_string(),
-            decision: "deny".to_string(),
-        })
-        .collect();
     let v = verdict::classify(&files, &rows, timed_out);
     let passed = v.success.unwrap_or(false);
     // record the cell drive report
@@ -1917,12 +1918,7 @@ fn arm_run_once(
     let report = run_cell(&mut dc, &plan).map_err(|e| format!("run_cell: {e}"))?;
     let _ = backend.stop();
     drop(guard);
-    let denied = collect_denied(&store_root, &run_id, verify_version_id.as_deref());
-    let deny = |_| MediatorRow {
-        phase: "verify".to_string(),
-        decision: "deny".to_string(),
-    };
-    let rows: Vec<MediatorRow> = denied.iter().map(deny).collect();
+    let (denied, rows) = collect_denied(&store_root, &run_id, verify_version_id.as_deref());
     let verify = report.verify.as_ref();
     let files = verify.map(|v| v.files.clone()).unwrap_or_default();
     let v = verdict::classify(&files, &rows, verify.is_some_and(|v| v.timed_out));

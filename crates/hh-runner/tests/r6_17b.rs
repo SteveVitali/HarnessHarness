@@ -312,6 +312,7 @@ fn fault_injection_classifies_egress_denied() {
     let rows = vec![MediatorRow {
         phase: "verify".into(),
         decision: "deny".into(),
+        source: None,
     }];
     let observed = hharness_runner::reproof::run_fault_injection(&files, &rows);
     assert_eq!(
