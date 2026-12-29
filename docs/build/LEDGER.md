@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.7
-lastCompleted:   R9.16
-blockedOn:       (none)
+nextTicket: GATE-G54
+lastCompleted:   R9.7
+blockedOn:       GATE-G52 item 2 returns to the operator (REQ-LA-009 name part has no pinned home: reword or stay PARTIAL); scoped decompose-spec insert for R9.7 seam (b), deliverables 3-7
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.16
+chainTip:        claude/harnessharness-r9.7
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-29T16:57:51Z
+updatedAt:       2026-12-29T23:34:06Z
 ```
 
 ## OPEN FINDINGS
@@ -2312,3 +2312,4 @@ updatedAt:       2026-12-29T16:57:51Z
 - 2026-12-29T15:35:35Z · R9.16 insert Phase-4 fold-back (same planner, xhigh) on `claude/harnessharness-r9-insert2` over `4b099463`: 15 findings dispositioned (planning record); F-01 per the 15:30:02Z ruling (question names the seven corrected flagged slots, the 39/24/7 split and their effect; options "Carry all 70 cleared (Recommended)" / "Decline"); F-02…F-14 applied; 410c revised, second note on 411; nextTicket R9.16, blockedOn (none); route DISPATCH — R9.16
 - 2026-12-29T16:13:37Z — R9.16 confirmation STOP cleared: operator confirmed "Carry all 70 cleared (Recommended)" (2026-12-29T16:13:09Z; GATE DECISIONS confirmation row; Signature appended to the confirmation record, Status DONE). Coordinator judged the stage-1 aborted-setup runs (empty fold repo, exit 2 at the inputs list, no record read, nothing computed; run ledger "Aborted setup") not a stop. Recorded by the coordinator.
 - 2026-12-29T16:57:51Z — R9.16 done — claude/harnessharness-r9.16 · PR #530 (not public surface: merges on green CI after the coordinator's check) · base 667a0904 · stage 1 03a67296 + STOP 54b80139 + confirmation 2f130c60 (coordinator) + addendum d68600ee + records 65a7b63e · GAP-DX1 post hoc result under a re-bound HUMAN-H34 flag list (410c), offline, USD 0, committed records only: post hoc window copy (32 leaves) and re-bound flag list (70 cleared one to one; 39/24/7; seven corrected flagged slots named); confirmation "Carry all 70 cleared (Recommended)" (2026-12-29T16:13:09Z), resume checks 1-8 hold; unchanged fold twice byte-identical: post hoc, not confirmatory, separated (reasons []) beside the result of record inconclusive{unresolved_cell}; addendum 2026-12-29-gap-dx1-g49-correction-addendum (d8d8fb25) · **Verify:** v1 byte-exact both stages; v2-v5 refusals verbatim; frozen 25/25 equal; hh-secret-scan exit 0; validator 0 violations; check-bm-tools, check-living-docs OK; disk lowest polls 25.21 / 33.70 GiB, scratch removed · **Deferrals:** none opened or closed · **Deviations:** stage-1 aborted setup (empty fold repo; judged not a stop by the coordinator) · ci: pass #530@65a7b63 (gitleaks (full history + PR diff) 52562783413; cargo-deny (licenses · advisories · bans · sources) 52562783413; build · test · fmt · drift (ubuntu-latest) 52562783413; build · test · fmt · drift (macos-latest) 52562783413) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent · chainTip → claude/harnessharness-r9.16 · next → R9.7 (411)
+- 2026-12-29T23:34:06Z — R9.7 seam (a) landed, stopped at the hard stop — claude/harnessharness-r9.7 · PR #531 (public surface: merges only on the operator's words for it) · base fd02d884 · stage 0 965be4b7 + integrity@2 27b01046 + tests 6da85853 + records 463953af · offline, USD 0: Stage 0 FIRED ("verdict-level parity with the original untested" has no pinned home in the 30 inputs), deliverable 1 skipped per F-04, DF-R8.10-1 OPEN (dated), GATE-G52 item 2 returns to the operator; cmp.detail.integrity@2 (34 on passes, mini 32 cleared, review form) supersedes @1 once both integrity records are inputs, read only through the registry pointer_allowlist (ADR-0517), inputs previewed in overlay-r9.json, inputs.json unchanged, DF-R8.10-2 PARTIAL (R9.11 flips DONE); working set ~355K at the Notes seam > 200K, so deliverables 3-7 (correction sentence, drafts, overlay trees and rehearsal, GATE-G54 readout, DF-R9.15-1) return for a scoped decompose-spec insert under a new id; ci pass #531@463953a (4 jobs); blockedOn set
