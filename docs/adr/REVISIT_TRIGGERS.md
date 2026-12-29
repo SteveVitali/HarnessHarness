@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_298 ADRs: 246 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_300 ADRs: 248 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -282,6 +282,8 @@ _298 ADRs: 246 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0512 | Reopen this ADR when a readout gains a second `Status:` line or a new status word, when the LEDGER's GATE DECISIONS table changes shape, or when a new consumer needs a token set outside the ones listed here. |
 | ADR-0513 | Reopen this ADR when the frontier page has two metered entries to draw, so that a kit port becomes observable, when a third deploy-record consumer appears, or when the mode map's vocabulary gains a mode that may be rewritten besides `living`. |
 | ADR-0514 | Reopen this ADR when another GAP-DX run writes results with disclosures, or when a consumer starts reading the disclosures as analysis. |
+| ADR-0515 | Reopen if: - a window produces a CTRF report that `parse_provider` refuses; - the egress decision row's `source` vocabulary changes (the non-public guard renamed or split); - a later window reaches a Missingness case that decision 3 (a)–(c) does not cover; - the operator authorizes a new GAP-DX1 window (its runner pin and the Missingness reading are then re-checked). |
+| ADR-0516 | Reopen this ADR if a third package needs the loopback request reader, if the mediator's `ready` line changes or a product caller starts relying on the socket file for readiness, or if `crash_recovery_settles_orphans_bounded` is fenced again under load. |
 
 ## Fired-and-answered triggers (BL-48)
 

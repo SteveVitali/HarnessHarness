@@ -9,7 +9,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_gateway::codec::{self, WireFrame};
@@ -27,6 +27,8 @@ use hharness_secrets::channel::SecretSource;
 use hharness_secrets::StaticVault;
 use hharness_wire::json::Json;
 
+mod loopback_fixture;
+
 const NORM: &str = "test#usage_mapping";
 
 // ── loopback fixture (the r4_5b discipline — one-shot HTTP/1.1 server) ────
@@ -41,53 +43,14 @@ fn serve_once(
     let port = listener.local_addr().unwrap().port();
     let h = std::thread::spawn(move || {
         let (mut sock, _) = listener.accept().unwrap();
-        let mut buf = Vec::new();
-        let mut tmp = [0u8; 4096];
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        let (mut head_end, mut want) = (None, 0usize);
-        loop {
-            match sock.read(&mut tmp) {
-                Ok(0) => break,
-                Ok(n) => {
-                    buf.extend_from_slice(&tmp[..n]);
-                    if head_end.is_none() {
-                        if let Some(p) = find_head_end(&buf) {
-                            head_end = Some(p);
-                            want = content_length(&String::from_utf8_lossy(&buf[..p]));
-                        }
-                    }
-                    if let Some(p) = head_end {
-                        if buf.len() >= p + want {
-                            break;
-                        }
-                    }
-                    if std::time::Instant::now() > deadline {
-                        break;
-                    }
-                }
-                Err(_) => break,
-            }
-        }
+        let buf = loopback_fixture::must_read_request(&mut sock);
         sock.write_all(response.as_bytes()).unwrap();
         let _ = sock.flush();
-        let head_end = head_end.unwrap_or(buf.len());
+        let head_end = loopback_fixture::head_end(&buf);
         let head = String::from_utf8_lossy(&buf[..head_end]).to_string();
-        (head, String::new(), buf[head_end.min(buf.len())..].to_vec())
+        (head, String::new(), buf[head_end..].to_vec())
     });
     (format!("http://127.0.0.1:{port}"), h)
-}
-
-fn find_head_end(buf: &[u8]) -> Option<usize> {
-    buf.windows(4).position(|w| w == b"\r\n\r\n").map(|p| p + 4)
-}
-
-fn content_length(head: &str) -> usize {
-    for line in head.split("\r\n") {
-        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-            return v.trim().parse().unwrap_or(0);
-        }
-    }
-    0
 }
 
 fn plan(endpoint: &str, dialect: &hharness_gateway::WireDialect, body: Json) -> Vec<u8> {

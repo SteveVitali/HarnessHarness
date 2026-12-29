@@ -525,7 +525,19 @@ fn client_gone_is_receipted_and_charged() {
 /// `mc:seed-1` reservation with requested/started markers — the crash
 /// artifact REQ-XC-124 settles. The writer lease expires at once so
 /// the resumed proxy's takeover is a `lifecycle.lease.fenced` row.
-fn seed_orphan(store_root: &PathBuf, reserved_micros: i64) -> (String, String) {
+/// The seeding writer's lease TTL. The seed writes five durable records
+/// under this lease (open, turn, call, two allocations, the reservation), so
+/// the TTL must outlast them on a loaded host: at the old 400 ms, induced CPU
+/// load expired the lease mid-seed and the last write was fenced "lease
+/// expired" (R9.6, DF-R8.30-1: run ledger § Root cause — seeds of 97–397 ms
+/// after `open_run` under a 60-way load, two of 266 runs fenced). The writer
+/// still "dies" holding the lease: the test waits for this lease's own expiry
+/// before the proxy's takeover, instead of a fixed sleep.
+const SEED_LEASE_MS: u64 = 3_000;
+
+/// Seed the orphaned model call; returns the root and reservation ids and
+/// the seeding writer lease's expiry (wall ms, the store's clock).
+fn seed_orphan(store_root: &PathBuf, reserved_micros: i64) -> (String, String, u64) {
     let mut store = Store::open(store_root).unwrap();
     let mut manifest = RunManifest::minimal(RunKind::Experiment);
     manifest.configuration_id = None;
@@ -533,7 +545,7 @@ fn seed_orphan(store_root: &PathBuf, reserved_micros: i64) -> (String, String) {
     manifest.environment_ref = None;
     manifest.environment_version_id = None;
     manifest.participant_class = ParticipantClass::Native;
-    manifest.lease_ttl.writer_ms = 400;
+    manifest.lease_ttl.writer_ms = SEED_LEASE_MS;
     let (_m, lease) = store.open_run_with_id(RUN, manifest, COMPONENT).unwrap();
     let mk = |store: &mut Store, class: &str, payload: Json, scope: Scope| Event {
         event_id: store.alloc_id("evt"),
@@ -613,17 +625,31 @@ fn seed_orphan(store_root: &PathBuf, reserved_micros: i64) -> (String, String) {
     let rid = acct
         .reserve(&lease, &slice_id, &q, "mc:seed-1", 300_000)
         .unwrap();
-    (root_id, rid)
+    (root_id, rid, lease.expires_at_ms)
+}
+
+/// Sleep until the wall clock (the store's `SystemClock`) is past `expiry_ms`.
+fn wait_past(expiry_ms: u64) {
+    loop {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64;
+        if now > expiry_ms {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis((expiry_ms - now).min(100) + 1));
+    }
 }
 
 #[test]
 fn crash_recovery_settles_orphans_bounded() {
     let store_root = root("recover");
     let (endpoint, _seen) = chat_fixture();
-    let (_root_id, _rid) = seed_orphan(&store_root, 300_000);
+    let (_root_id, _rid, seed_lease_expiry) = seed_orphan(&store_root, 300_000);
     // The dead writer's lease expires; the resumed writer's takeover
     // is a recorded lifecycle.lease.fenced row.
-    std::thread::sleep(Duration::from_millis(450));
+    wait_past(seed_lease_expiry + 50);
     let lane = formula_lane(&endpoint);
     let cfg = ProxyConfig {
         store_root: store_root.clone(),

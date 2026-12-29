@@ -8,7 +8,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_gateway::codec::WireFrame;
@@ -19,6 +19,8 @@ use hharness_gateway::openai;
 use hharness_gateway::plan::{CachePlan, Capabilities, ProviderRequestPlan};
 use hharness_gateway::vocab::ModelErrorClass;
 use hharness_wire::json::Json;
+
+mod loopback_fixture;
 
 // ── loopback fixture ─────────────────────────────────────────────────────────
 
@@ -33,41 +35,12 @@ fn serve_once(
     let port = listener.local_addr().unwrap().port();
     let h = std::thread::spawn(move || {
         let (mut sock, _) = listener.accept().unwrap();
-        let mut buf = Vec::new();
-        let mut tmp = [0u8; 4096];
-        // Read until the head + `content-length` body are complete.
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        let (mut head_end, mut want) = (None, 0usize);
-        loop {
-            match sock.read(&mut tmp) {
-                Ok(0) => break,
-                Ok(n) => {
-                    buf.extend_from_slice(&tmp[..n]);
-                    if head_end.is_none() {
-                        if let Some(p) = find_head_end(&buf) {
-                            head_end = Some(p);
-                            let head = String::from_utf8_lossy(&buf[..p]).to_string();
-                            want = content_length(&head);
-                        }
-                    }
-                    if let Some(p) = head_end {
-                        if buf.len() >= p + want {
-                            break;
-                        }
-                    }
-                    if std::time::Instant::now() > deadline {
-                        break;
-                    }
-                }
-                Err(_) => break,
-            }
-        }
+        // The head and its `content-length` body, through the shared codec.
+        let buf = loopback_fixture::must_read_request(&mut sock);
         sock.write_all(response.as_bytes()).unwrap();
         let _ = sock.flush();
         let (method, target) = first_line(&buf);
-        let body = head_end
-            .map(|p| buf[p + want.min(buf.len() - p) - want..p + want.min(buf.len() - p)].to_vec())
-            .unwrap_or_default();
+        let body = buf[loopback_fixture::head_end(&buf)..].to_vec();
         (method, target, body)
     });
     (format!("http://127.0.0.1:{port}"), h)
@@ -75,15 +48,6 @@ fn serve_once(
 
 fn find_head_end(buf: &[u8]) -> Option<usize> {
     buf.windows(4).position(|w| w == b"\r\n\r\n").map(|p| p + 4)
-}
-
-fn content_length(head: &str) -> usize {
-    for line in head.split("\r\n") {
-        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-            return v.trim().parse().unwrap_or(0);
-        }
-    }
-    0
 }
 
 fn first_line(buf: &[u8]) -> (String, String) {
@@ -313,4 +277,29 @@ fn written_request_is_wire_parseable() {
     let (method, _, _) = join.join().unwrap();
     assert_eq!(method, "GET");
     let _: Vec<WireFrame> = Vec::new();
+}
+
+/// DF-R8.21a-1 — the one-shot upstream reads each request through the
+/// shared codec (`loopback_fixture`): a truncated body fails the fixture
+/// loudly (its `join` reports the panic) and the client gets no answer —
+/// never a partial request answered as if complete. The old hand-rolled
+/// reader stopped at EOF, answered `200` and joined `Ok`.
+#[test]
+fn upstream_fixture_fails_loudly_on_a_truncated_body() {
+    let (endpoint, join) = serve_once("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+    let mut client = std::net::TcpStream::connect(endpoint.trim_start_matches("http://")).unwrap();
+    client
+        .write_all(b"POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 11\r\n\r\nhello")
+        .unwrap();
+    client.shutdown(std::net::Shutdown::Write).unwrap();
+    let mut resp = String::new();
+    let _ = std::io::Read::read_to_string(&mut client, &mut resp);
+    assert!(
+        join.join().is_err(),
+        "a truncated body must fail the fixture loudly"
+    );
+    assert!(
+        !resp.contains("200"),
+        "no answer to a truncated request: {resp:?}"
+    );
 }

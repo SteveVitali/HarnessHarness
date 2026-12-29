@@ -22,7 +22,7 @@
 
 #![allow(clippy::unwrap_used)]
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 
 use hharness_gateway::codec::WireFrame;
@@ -35,6 +35,8 @@ use hharness_secrets::channel::SecretSource;
 use hharness_secrets::StaticVault;
 use hharness_wire::json::Json;
 
+mod loopback_fixture;
+
 const SECRET: &str = "ollama-fixture-secret-9f2ac5d1";
 
 /// One-shot HTTP/1.1 fixture upstream: accept one connection, read the
@@ -46,48 +48,13 @@ fn serve_once(response: &'static str) -> (String, std::thread::JoinHandle<(Strin
     let port = listener.local_addr().unwrap().port();
     let h = std::thread::spawn(move || {
         let (mut sock, _) = listener.accept().unwrap();
-        let mut buf = Vec::new();
-        let mut tmp = [0u8; 4096];
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        let (mut head_end, mut want) = (None, 0usize);
-        loop {
-            match sock.read(&mut tmp) {
-                Ok(0) => break,
-                Ok(n) => {
-                    buf.extend_from_slice(&tmp[..n]);
-                    if head_end.is_none() {
-                        if let Some(p) =
-                            buf.windows(4).position(|w| w == b"\r\n\r\n").map(|p| p + 4)
-                        {
-                            head_end = Some(p);
-                            want = String::from_utf8_lossy(&buf[..p])
-                                .split("\r\n")
-                                .find_map(|l| {
-                                    l.to_ascii_lowercase()
-                                        .strip_prefix("content-length:")
-                                        .and_then(|v| v.trim().parse().ok())
-                                })
-                                .unwrap_or(0);
-                        }
-                    }
-                    if let Some(p) = head_end {
-                        if buf.len() >= p + want {
-                            break;
-                        }
-                    }
-                    if std::time::Instant::now() > deadline {
-                        break;
-                    }
-                }
-                Err(_) => break,
-            }
-        }
+        let buf = loopback_fixture::must_read_request(&mut sock);
         sock.write_all(response.as_bytes()).unwrap();
         let _ = sock.flush();
-        let head_end = head_end.unwrap_or(buf.len());
+        let head_end = loopback_fixture::head_end(&buf);
         (
             String::from_utf8_lossy(&buf[..head_end]).to_string(),
-            buf[head_end.min(buf.len())..].to_vec(),
+            buf[head_end..].to_vec(),
         )
     });
     (format!("http://127.0.0.1:{port}/v1"), h)

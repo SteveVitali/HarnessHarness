@@ -20,7 +20,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -57,6 +57,8 @@ use hharness_provenance::label::Label;
 use hharness_provenance::origin::Origin;
 use hharness_provenance::record::ProvenanceRecord;
 use hharness_wire::json::Json;
+
+mod loopback_fixture;
 
 // ── prefix envelopes (the durable rows the render reads) ────────────────────
 
@@ -274,20 +276,6 @@ struct FakeProvider {
     got: std::sync::Arc<std::sync::Mutex<Option<Vec<u8>>>>,
 }
 
-fn head_complete(buf: &[u8]) -> bool {
-    let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") else {
-        return false;
-    };
-    let head = String::from_utf8_lossy(&buf[..p]);
-    let mut want = 0usize;
-    for line in head.split("\r\n") {
-        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-            want = v.trim().parse().unwrap_or(0);
-        }
-    }
-    buf.len() >= p + 4 + want
-}
-
 fn fake_provider(response: String) -> FakeProvider {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -295,16 +283,7 @@ fn fake_provider(response: String) -> FakeProvider {
     let got2 = got.clone();
     std::thread::spawn(move || {
         if let Ok((mut sock, _)) = listener.accept() {
-            let mut buf = Vec::new();
-            let mut tmp = [0u8; 8192];
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-            while !head_complete(&buf) && std::time::Instant::now() <= deadline {
-                match sock.read(&mut tmp) {
-                    Ok(0) => break,
-                    Ok(n) => buf.extend_from_slice(&tmp[..n]),
-                    Err(_) => break,
-                }
-            }
+            let buf = loopback_fixture::must_read_request(&mut sock);
             *got2.lock().unwrap() = Some(buf);
             let _ = sock.write_all(response.as_bytes());
             let _ = sock.flush();
