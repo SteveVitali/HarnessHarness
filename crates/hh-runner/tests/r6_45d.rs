@@ -169,6 +169,7 @@ fn completed_cell_produces_a_findable_reward() {
     let deny = MediatorRow {
         phase: "verify".into(),
         decision: "deny".into(),
+        source: None,
     };
     let v = verdict::classify(files, &[deny], false);
     assert_eq!(
@@ -259,6 +260,7 @@ fn the_recorded_signature_resolves_to_bootstrap_egress_denied() {
         .map(|_| MediatorRow {
             phase: "verify".to_string(),
             decision: "deny".to_string(),
+            source: None,
         })
         .collect();
     let files = verdict::RewardFileSet {

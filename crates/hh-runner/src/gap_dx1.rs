@@ -136,6 +136,13 @@ impl Settlement {
 /// [`crate::facts::map_slot_facts`] (§3.3), which scores a valid reward under
 /// any end cause: here a non-zero agent exit is infrastructure even when the
 /// verifier produced a reward (ADR-0498).
+///
+/// The class is computed first, in ADR-0498 decision 6's order. The verdict
+/// step then follows ADR-0515 decision 3: (a) `decided` with a reward keeps
+/// the class, graded; (b) any other classification on a `budget_exhausted`
+/// slot keeps `budget_exhausted`, ungraded (`pass: None`, the classification
+/// as the cause), so the fold counts it unresolved and no grade is invented;
+/// (c) any other classification on a `scored` slot is `OracleFailure`.
 pub fn settle(f: &AttemptFacts) -> Settlement {
     let infra = |c: InfraCause| Settlement {
         class: OutcomeClass::InfrastructureFailure,
@@ -182,7 +189,12 @@ pub fn settle(f: &AttemptFacts) -> Settlement {
             pass: Some(ppm >= 1_000_000),
         },
         (c, _) => Settlement {
-            class: OutcomeClass::OracleFailure,
+            // (b) a timed-out or budget-spent slot keeps its class; (c) only
+            // a `scored` slot without a verdict is the verifier's failure.
+            class: match class {
+                OutcomeClass::BudgetExhausted => OutcomeClass::BudgetExhausted,
+                _ => OutcomeClass::OracleFailure,
+            },
             cause: c.unwrap_or("verifier_unavailable:no_verdict").to_string(),
             pass: None,
         },

@@ -122,6 +122,7 @@ fn verify_streams_land_in_collect_and_classify_bootstrap() {
         &[MediatorRow {
             phase: "verify".into(),
             decision: "deny".into(),
+            source: None,
         }],
         false,
     );

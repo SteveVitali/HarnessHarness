@@ -296,10 +296,12 @@ fn bootstrap_truth_table() {
     let deny = MediatorRow {
         phase: "verify".into(),
         decision: "deny".into(),
+        source: None,
     };
     let error = MediatorRow {
         phase: "verify".into(),
         decision: "error".into(),
+        source: None,
     };
     // reward 0 + no ctrf + deny → bootstrap:egress_denied
     let v = classify(
@@ -340,6 +342,7 @@ fn bootstrap_truth_table() {
     let stray = MediatorRow {
         phase: "agent".into(),
         decision: "deny".into(),
+        source: None,
     };
     let v = classify(&files(Some("0"), None, None, None), &[stray], false);
     assert_eq!(v.classification, "decided");

@@ -20,6 +20,6 @@
 {"case":"a 400 that is not about context","end":"exited{1}","status":400,"response":"bad tool schema","class":"infrastructure_failure","cause":"agent_exited:1","classification":"decided"},
 {"case":"verifier timeout","end":"exited{0}","classification":"verifier_unavailable:verifier_timeout","class":"oracle_failure","cause":"verifier_unavailable:verifier_timeout"},
 {"case":"missing reward","end":"exited{0}","classification":"verifier_unavailable:no_reward","class":"oracle_failure","cause":"verifier_unavailable:no_reward"},
-{"case":"verifier bootstrap failure after a timeout","end":"agent_timeout","classification":"verifier_unavailable:bootstrap:egress_denied","class":"oracle_failure","cause":"verifier_unavailable:bootstrap:egress_denied"},
+{"case":"verifier bootstrap failure after a timeout (ADR-0515 decision 3(b))","end":"agent_timeout","classification":"verifier_unavailable:bootstrap:egress_denied","class":"budget_exhausted","cause":"verifier_unavailable:bootstrap:egress_denied"},
 {"case":"no classification recorded","end":"exited{0}","classification":null,"class":"oracle_failure","cause":"verifier_unavailable:no_verdict"}
 ]

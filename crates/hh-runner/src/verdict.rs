@@ -157,6 +157,65 @@ pub struct MediatorRow {
     pub phase: String,
     /// `allow | deny | error` — the recorded decision.
     pub decision: String,
+    /// The decided row's `source` (`EgressDecision.source`), when the
+    /// builder read one (ADR-0515 decision 2). `None` is today's
+    /// behaviour: the row counts as bootstrap evidence.
+    pub source: Option<String>,
+}
+
+impl MediatorRow {
+    /// Whether rule 4's deny leg may read this row as bootstrap egress
+    /// evidence: a verify-phase deny not decided by the non-public
+    /// guard (ADR-0515 decision 2). No allow list can grant a
+    /// non-public deny, so it is kept in the rows and in
+    /// `denied_hosts`, never counted here.
+    pub fn is_bootstrap_deny(&self) -> bool {
+        let guard = hharness_containment::egress::EgressSource::NonPublicGuard.as_str();
+        self.phase == "verify" && self.decision == "deny" && self.source.as_deref() != Some(guard)
+    }
+}
+
+/// Whether `(class, payload)` is a `security.egress.decided` deny, decided
+/// under the verify layer when `verify_version_id` names it: the one filter
+/// [`denied_hosts`] and [`verify_deny_rows`] share.
+fn is_verify_deny(class: &str, payload: &Json, verify_version_id: Option<&str>) -> bool {
+    let text = |k: &str| payload.get(k).and_then(Json::as_str);
+    class == "security.egress.decided"
+        && text("decision") == Some("deny")
+        && verify_version_id.is_none_or(|vid| text("policy_version_id") == Some(vid))
+}
+
+/// `verify_deny_rows(events, verify_version_id)` — the verify-phase
+/// [`MediatorRow`]s a slot's durable decided rows yield: one per
+/// distinct `(host, source)` pair of the deny rows [`denied_hosts`]
+/// folds, each carrying its decided row's `source` (ADR-0515 decision
+/// 2). The `hh-w1` verify-phase builders and `hh-w1 reclassify` mint
+/// their rows here, never by hand.
+pub fn verify_deny_rows<'a, I>(events: I, verify_version_id: Option<&str>) -> Vec<MediatorRow>
+where
+    I: IntoIterator<Item = (&'a str, &'a Json)>,
+{
+    let mut pairs = BTreeSet::new();
+    for (class, payload) in events {
+        if !is_verify_deny(class, payload, verify_version_id) {
+            continue;
+        }
+        let mut hosts = BTreeSet::new();
+        collect_host_names(payload, &mut hosts);
+        let source = payload
+            .get("source")
+            .and_then(Json::as_str)
+            .map(str::to_string);
+        pairs.extend(hosts.into_iter().map(|h| (h, source.clone())));
+    }
+    pairs
+        .into_iter()
+        .map(|(_, source)| MediatorRow {
+            phase: "verify".to_string(),
+            decision: "deny".to_string(),
+            source,
+        })
+        .collect()
 }
 
 /// `denied_hosts(events, verify_version_id)` — the denied hosts a
@@ -177,18 +236,9 @@ where
 {
     let mut hosts = BTreeSet::new();
     for (class, payload) in events {
-        if class != "security.egress.decided" {
-            continue;
+        if is_verify_deny(class, payload, verify_version_id) {
+            collect_host_names(payload, &mut hosts);
         }
-        if payload.get("decision").and_then(Json::as_str) != Some("deny") {
-            continue;
-        }
-        if let Some(vid) = verify_version_id {
-            if payload.get("policy_version_id").and_then(Json::as_str) != Some(vid) {
-                continue;
-            }
-        }
-        collect_host_names(payload, &mut hosts);
     }
     hosts.into_iter().collect()
 }
@@ -262,11 +312,15 @@ pub struct CtrfFacts {
 
 /// `ctrf_facts(bytes)` — a `ctrf.json` with ≥ 1 collected test;
 /// `None` for absent/unparseable/empty reports (the bootstrap rule's
-/// "no parseable ctrf" leg).
+/// "no parseable ctrf" leg). The report is provider bytes, so it is
+/// read through the codec's provider projection, which folds a
+/// non-integer number (a CTRF duration) to a string and leaves the
+/// integer counts read here unchanged (ADR-0515 decision 1; CC1). A
+/// report the codec still refuses stays `None`.
 pub fn ctrf_facts(bytes: Option<&[u8]>) -> Option<CtrfFacts> {
     let bytes = bytes?;
     let text = String::from_utf8_lossy(bytes);
-    let j = hharness_wire::json::parse(&text).ok()?;
+    let j = hharness_wire::json::parse_provider(&text).ok()?;
     let results = j.get("results")?;
     let (mut tests, mut failed) = (0i64, 0i64);
     if let Some(s) = results.get("summary") {
@@ -321,8 +375,10 @@ pub struct ChannelVerdict {
 ///    = 1` with ctrf failures flags `reward_ctrf_inconsistent`);
 /// 4. `reward_ppm == 0` with no parseable ctrf ⇒
 ///    `verifier_unavailable:bootstrap:<egress_denied|upstream_error|
-///    signature>` when the verify-phase rows or stdout carry evidence;
-///    scored 0 flagged `infra_suspected:verifier_no_report` otherwise.
+///    signature>` when the verify-phase rows or stdout carry evidence
+///    (a non-public-guard deny is not egress evidence — ADR-0515
+///    decision 2); scored 0 flagged `infra_suspected:verifier_no_report`
+///    otherwise.
 pub fn classify(
     files: &RewardFileSet,
     mediator_rows: &[MediatorRow],
@@ -360,7 +416,7 @@ pub fn classify(
                 .iter()
                 .any(|r| r.phase == "verify" && r.decision == d)
         };
-        if verify("deny") {
+        if mediator_rows.iter().any(MediatorRow::is_bootstrap_deny) {
             return unavailable("bootstrap:egress_denied");
         }
         if verify("error") {
