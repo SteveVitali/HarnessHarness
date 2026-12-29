@@ -1,0 +1,2 @@
+# recompute: shasum -a 256 -c docs/build/reports/2026-12-29-classifier-exposure-check.sha256 (run from the repo root; canonical JSON: sorted keys, compact separators, UTF-8)
+08728ac37a5a49107afcef2bcc453f2ced2dcb33268253c0a738e97c2e5786ca  docs/build/reports/2026-12-29-classifier-exposure-check.json

@@ -1,0 +1,2 @@
+# recompute: shasum -a 256 -c docs/build/reports/smoke/2026-12-29-smoke1-correction.sha256 (run from the repo root; canonical JSON: sorted keys, compact separators, UTF-8)
+99fd0ba886da50865cd9702746a8bf13761b6d76edf93774e1061846c5930869  docs/build/reports/smoke/2026-12-29-smoke1-correction.json
