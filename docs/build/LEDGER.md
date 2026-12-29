@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-29T15:30:19Z
+updatedAt:       2026-12-29T15:35:35Z
 ```
 
 ## OPEN FINDINGS
@@ -2308,3 +2308,4 @@ updatedAt:       2026-12-29T15:30:19Z
 - 2026-12-29T14:03:40Z — R9.15 close boundary cleared by operator decision 2026-12-29T14:03:06Z (GATE DECISIONS): exposure list accepted as found for GATE-G54 (g49 + smoke1 corrections, DF-R9.15-1 limit); a scoped records-only insert re-binds HUMAN-H34 dispositions to the corrected g49 copy so the unchanged fold yields a post hoc result before R9.7. Recorded by the coordinator.
 - 2026-12-29T14:32:07Z · Round-9 H34 re-bind insert (decompose-spec mode=extend, planning only, offline, USD 0, xhigh) on `claude/harnessharness-r9-insert2` from `6c540035`, under the operator decision 2026-12-29T14:03:06Z: row 410c R9.16 inserted before R9.7 (post hoc g49 window copy + re-bound flag list carrying HUMAN-H34's 70 cleared one to one; in-ticket confirmation STOP, one question by sha256, a GATE DECISIONS confirmation row recorded by the coordinator; then the unchanged fold into a dated addendum beside R9.15's correction record); dated notes on 411 (`Depends on` gains R9.16) and 418 (smoke1 correction, DF-R9.15-1 limit, the addendum); amendments lines 23–25; planning record `docs/build/planning/2026-12-29_round9-insert-h34-rebind.md`; validator 0 violations (75 warnings); guard PASS, DISPATCH — R9.16; guard fixtures 135/0, dispatch fixtures 23/0, guard unit tests 18 OK; check-living-docs OK; nextTicket → R9.16, blockedOn (none). Open for the coordinator: PR #529 head 808164f9 macos-latest red (test-check-site budgets, 12289 gz > 12288; 776ba526 was green). Phase-4 review pending
 - 2026-12-29T15:30:19Z — R9.16 insert review (fresh context, xhigh; 15 findings, accept with fixes): F-01 disclosed to the operator, who re-ruled 2026-12-29T15:30:02Z to re-bind carrying all 70 cleared (GATE DECISIONS). Fold-back of F-01…F-15 follows. Recorded by the coordinator.
+- 2026-12-29T15:35:35Z · R9.16 insert Phase-4 fold-back (same planner, xhigh) on `claude/harnessharness-r9-insert2` over `4b099463`: 15 findings dispositioned (planning record); F-01 per the 15:30:02Z ruling (question names the seven corrected flagged slots, the 39/24/7 split and their effect; options "Carry all 70 cleared (Recommended)" / "Decline"); F-02…F-14 applied; 410c revised, second note on 411; nextTicket R9.16, blockedOn (none); route DISPATCH — R9.16
