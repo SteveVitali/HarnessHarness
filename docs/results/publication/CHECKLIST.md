@@ -15,11 +15,12 @@ None of the rows below is an agent act (REQ-XF-130).
 - [ ] The unit's manifest **gate row is `PASSED` by the operator** —
       GATE-G22 (phase-1) / GATE-G31 (first pass — phases 2–4) /
       GATE-G38 (phase-4 second pass) / GATE-G43 (batch 1: phases 2–4,
-      `external`, `spend`) / GATE-G47 (batch 2: `external`, `spend`) —
+      `external`, `spend`) / GATE-G47 (batch 2: `external`, `spend`) /
+      GATE-G54 (Round 9: phase-2, `external`) —
       and the readout under `docs/build/readouts/` names the gate and
       carries the operator's verbatim decision. The record references
       the readout; it never copies it.
-- [ ] Launch gates (GATE-G43/G47): the readout's records table lists
+- [ ] Launch gates (GATE-G43/G47, GATE-G54): the readout's records table lists
       each record's path with its exact file sha256 on one line, and the
       readout reads `Status: PASSED` before the records land (REQ-LB-316).
 - [ ] The gated render was previewed with
