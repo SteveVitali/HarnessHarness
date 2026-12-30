@@ -595,13 +595,15 @@ def correction_html(c):
     """R9.17 (REQ-LA-227; RI-01): beneath the frozen result, which stays of
     record, the dated correction's registered sentence, then the post hoc
     value, its label and its basis, verbatim and cited. Empty while the
-    correction records are not site inputs."""
+    correction records are not site inputs. The value is a cited text
+    span, as in the sentence, not a typed token: a token needs a glossary
+    entry (check-site [gloss]) and none defines it (R9.18's rehearsal)."""
     if c is None:
         return ""
     s = c["sentence"]["value"]
     return ('<p class="prose" data-tpl="%s">%s</p><p class="small">Post hoc '
             'value %s (%s). Basis: %s</p>' % (
-                ESC(s["tpl"]), ESC(s["text"]), _tok(c["value"]),
+                ESC(s["tpl"]), ESC(s["text"]), _span(c["value"]),
                 _span(c["label"]), _span(c["basis"])))
 
 

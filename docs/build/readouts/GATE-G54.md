@@ -5,7 +5,7 @@ Status: PENDING
 
 Drafted by R9.18 (claude-code/claude-opus-5-6/subagent), second run, 2026-12-30. The drafts are build records, not publication. Run ledger: `docs/build/runs/R9.18.md`.
 
-<!-- agent-drafted:begin sha256=71d068ea40a2986e62c9cd7411b8707e9be1f63cc9e7eb48bead7a883b40878a -->
+<!-- agent-drafted:begin sha256=b71b99e9b9826617e1b52ca635eeacb1f9344fd5e4e264cf46eaebfc7d358668 -->
 ## Summary
 
 This gate decides whether two draft publication records may be published: one for the external-comparison page (`external`), one for the phase-2 page (`phase-2`). Until you sign, nothing is published. After a signature, a later row (R9.11) lands the records and opens a pull request, and that merge needs your words too.
@@ -85,6 +85,8 @@ New note under it:
 > Post hoc value separated (post hoc correction, not confirmatory). Basis: The result is post hoc on two counts. (1) The classifier fix: the eight arm-A hf-model-inference attempts are re-settled from the sealed outputs under the fixed classifier (GATE-G51 item 4, LEDGER GATE DECISIONS 2026-12-24T18:27:21Z; R9.15). (2) The re-bound review: HUMAN-H34's mass ruling was re-bound to the corrected copy after the eight fixed values were known (GATE DECISIONS 2026-12-29T14:03:06Z and 15:30:02Z, confirmed 2026-12-29T16:13:09Z). Its departure from inconclusive{unresolved_cell} runs through the carried cleared on the seven corrected flagged slots gdx1-A-hf-model-inference-r2 to r8.
 
 The note quotes the addendum word for word, so readers will see internal ids such as GATE-G51, HUMAN-H34 and R9.15, and dates of ledger rows.
+
+The page does not explain the word `separated`. The site's glossary has no entry for it, so it shows as plain text with no glossary link. Adding an entry would change `/glossary/` and `docs/glossary.md`, which item 4 does not list.
 
 #### `phase-2`: `phase-2-2026-12-30.json`
 

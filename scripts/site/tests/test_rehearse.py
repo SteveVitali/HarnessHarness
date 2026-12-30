@@ -65,6 +65,8 @@ SITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SITE))
 
 from hhsite import packets  # noqa: E402
+sys.path.insert(0, str(SITE.parent / "claims"))
+import numerals  # noqa: E402
 from hhsite.values import Refusal  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -256,6 +258,16 @@ def leg_listed(tmp):
             (root / R.REGISTER_REL).read_text() != register([NR04]).replace(
                 OLD_SHA, new):
         bad.append("register is not NR-04 alone re-pinned in place")
+    # R9.18: a phase unit's row carries no figure the claims trace would
+    # find bound to no claim
+    doc = json.loads((drafts / "spend-2026-12-07.json").read_text())
+    prow = R.readme_row(root, "x/phase-2-2026-12-07.json",
+                        dict(doc, phase="phase-2"))
+    found = [n.raw for p in numerals.paragraphs(prow)
+             for n in numerals.numerals(p.ntext)]
+    if found or not prow.startswith("| 2026-12-07 | phase-2 | "):
+        bad.append("a phase row reads %r with figure(s) %s" % (
+            prow[:30], found))
     (fail("listed", "; ".join(bad)) if bad else
      ok("listed", "one generated README row appended to the publication "
         "table; NR-04 re-pinned in place"))

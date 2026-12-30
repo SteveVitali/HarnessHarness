@@ -265,7 +265,8 @@ def _change_shas(root):
 
 def readme_row(root, rel, doc):
     """One publication-table row for a landed record, from its own members
-    (the LP1 rows' form; no ``cl`` marker): the record linked, the head it
+    (no ``cl`` marker): the unit's name — ``phase-2``, not a bare ``2``,
+    which the claims trace reads as a figure (R9.18) —, the record linked, the head it
     supersedes, the dataset revision and ``inputs_digest`` prefixes, and
     the gate readout linked with its ``Status:`` word, which must be
     PASSED — the readout leg's token, read by publication.readout_status
@@ -277,15 +278,13 @@ def readme_row(root, rel, doc):
         raise Refusal("%s: readout %s Status %s, not PASSED"
                       % (rel, doc["readout"], st or "absent"))
     name = rel.rsplit("/", 1)[1]
-    phase = doc["phase"]
     sup = (" — supersedes `%s`;" % doc["supersedes"]) \
         if doc.get("supersedes") else " —"
     gate = Path(doc["readout"]).stem
     link = os.path.relpath(doc["readout"], str(Path(README_REL).parent))
     return ("| %s | %s | [%s](publication/%s)%s dataset revision `%s…` "
             "(`inputs_digest` `%s…`) | [%s](%s) PASSED |"
-            % (doc["recorded_at"], phase[len("phase-"):]
-               if phase.startswith("phase-") else phase, name, name, sup,
+            % (doc["recorded_at"], doc["phase"], name, name, sup,
                doc["dataset"]["revision"][:8], doc["inputs_digest"][:23],
                gate, link))
 
