@@ -5,7 +5,7 @@ Status: PENDING
 
 Drafted by R9.18 (claude-code/claude-opus-5-6/subagent), second run, 2026-12-30. The drafts are build records, not publication. Run ledger: `docs/build/runs/R9.18.md`.
 
-<!-- agent-drafted:begin sha256=b71b99e9b9826617e1b52ca635eeacb1f9344fd5e4e264cf46eaebfc7d358668 -->
+<!-- agent-drafted:begin sha256=a9c0cfe3d602642a93a16f284bd838c4fddfe9b840abd2103dfe3100679dcbf6 -->
 ## Summary
 
 This gate decides whether two draft publication records may be published: one for the external-comparison page (`external`), one for the phase-2 page (`phase-2`). Until you sign, nothing is published. After a signature, a later row (R9.11) lands the records and opens a pull request, and that merge needs your words too.
@@ -21,7 +21,7 @@ This gate decides whether two draft publication records may be published: one fo
 
 **What you are asked:** to authorize or refuse each record, to accept the readout's contents, and to answer two questions (where the smoke1 correction and the Wc limit are stated; what happens to deferral DF-R9.15-1). They are listed under "Decisions requested". None is answered here.
 
-**Not ready yet:** the landing rehearsal, the page trees and the secret scan. Each missing part is marked "TO BE FILLED (stage 2)". This readout should not be presented until none is left.
+**Checks:** the landing rehearsal is green, the secret scan found nothing, and every check in item 3 passed. The rehearsal simulated this gate's status in a scratch clone; the gate is PENDING.
 
 ## Records table
 
@@ -42,7 +42,7 @@ All reads by R9.18 in its worktree (branch `claude/harnessharness-r9.18`), 2026-
 - The two drafts in the records table, minted from that plan. Layer: engineered; nothing is published.
 - Public sentences: rendered from their registered templates over the overlay, not typed by hand. Layer: engineered.
 - The GAP-DX1 results record and its correction and addendum. Layer: recorded execution; the correction and addendum are post hoc.
-- Rehearsal, trees and scan. **TO BE FILLED (stage 2):** source, time and layer.
+- Rehearsal, trees and scan. the rehearsal below, run by R9.18 from commit `d999ca35`, 2026-12-30T09:40:53Z to 10:07:42Z. Layer: engineered, with a simulated gate status.
 
 ## Items
 
@@ -101,7 +101,7 @@ The page does not explain the word `separated`. The site's glossary has no entry
 
 - Old scan reference: `docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json`, sha256 `d922240922b0f97f518a864f8dfb90cc035cba6e3cc7a6c8187f56af35eb609c`.
 - New scan reference: `docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json`, sha256 `610becdd4aff9e1596ae90b4d704ce9bf3ca81c99a24d58e1e10bd53baf094de`.
-- **TO BE FILLED (stage 2):** which links or text on `/phase-2/` change because of the pin, from the base-against-landed page comparison; if none, say so.
+- nothing visible changes because of the pin. No file of the base trees or of the landed trees, pages and site data, shows either revision.
 
 **Public text on `/phase-2/` and in `docs/status.md`.** Old sentence (`cmp.detail.integrity@1`):
 
@@ -124,11 +124,15 @@ New sentence (`cmp.detail.integrity@2`):
 
 #### What else on the site changes
 
-An internal preview with the four new inputs, compared with the same commit without them (2026-12-30, normalized for the preview banner), shows this beyond the texts above:
+Beyond the texts above:
 
 - `/data/` lists the four new input files with their short hashes.
 - The footer of every page shows the new input-set digest and "34 file(s)" instead of 30.
-- **TO BE FILLED (stage 2):** what the two landed records add, from the base-against-landed comparison: the "current publication record" line of both pages (record date and gate), the changelog, the archive pages, and any other page.
+- the landed trees, compared with trees built from the same commit without the landing, add this and nothing else:
+  - `/external/` and `/phase-2/` name the new record, and `/phase-2/`, `/how-to-read/` and `/method/` show its date, 2026-12-30, and "418 GATE-G54" as its gate. The home page reads "published — GATE-G54" where it read GATE-G43.
+  - The changelog gains two entries, and the two superseded records read "superseded". Two archive pages are new, one per record. They list the pinned input files, not the draft's reason, so no page shows the smoke1 correction or the Wc limit.
+  - The sitemap dates `/external/` and the phase-2 pages 2026-12-30.
+  - Every page's commit id changes, in the footer and in source links, as it does at any commit.
 
 ### Item 2: each outcome with its class and reasons
 
@@ -159,11 +163,12 @@ Under the sealed records, arm A had unresolved slots (its eight `hf-model-infere
 
 The rehearsal lands both records in a scratch clone and runs the checks there. Because this gate is PENDING, the clone's copy of this readout is set to read PASSED. That status is **simulated; the gate is PENDING**. It is not a signature, and nothing outside the clone changes.
 
-- **TO BE FILLED (stage 2):** rehearsal: the rehearsed commit, the clone commit, every step with its exit code, any failure met and its fix.
-- **TO BE FILLED (stage 2):** internal tree: sha256 (`rehearse-landing.py` `tree_sha256`) and file count.
-- **TO BE FILLED (stage 2):** public tree: sha256 (`rehearse-landing.py` `tree_sha256`) and file count. The footer prints the commit id, so both values are dated reads, not pins.
-- **TO BE FILLED (stage 2):** secret scan: exit code, files scanned, files it could not scan, by name; and the second scan, over this readout's final text.
-- **TO BE FILLED (stage 2):** checker transcript (REQ-LB-321), with counts passed, failed and skipped.
+- **Rehearsal: green, 38 of 38 steps exit 0**, from commit `d999ca35`, landed in the clone as `4974c493979aaf3c8f6aa115d9641ad0bcd75a75`, never pushed. Steps, each exit 0: `build-check`, `check-publication`, `mint-check`, `test_charts`, `test_dataset_scan`, `test_external`, `test_extpages`, `test_fp_seal`, `test_glossary`, `test_mint`, `test_phase2`, `test_phase2b`, `test_phase34`, `test_phase4c`, `test_phasepages`, `test_publication_relocations`, `test_reader`, `test_records`, `test_rehearse`, `test_scope`, `test_sentences`, `test_single_sources`, `test_site`, `test_sitedata`, `test_sitepages`, `test_tokens`, `test_units`, `test_verify_deploy`, `test-check-site`, `check-site-internal`, `check-site-public`, `check-reader-docs`, `check-reader-docs-head`, `test-check-reader-docs`, `register-check`, `test_claims`, `test-check-claims-trace`, `check-claims-trace`.
+  - A first run, from `5e1796b6`, was red: 5 of 38 steps, two causes. The note on `/external/` showed `separated` as a token that the glossary does not define; it is now plain cited text, with the same words. The generated `docs/results/README.md` row printed a bare `2` that no claim covers; it now prints `phase-2`. Both fixes have tests. The run ledger has the details.
+- Internal tree: sha256 `9659740bbb69b040ce619db185d64d3adb693b7bbfa4322e1db67b79b3cd318e` (`rehearse-landing.py` `tree_sha256`), 100 files, simulated status.
+- Public tree: sha256 `c8b7947a6bd6de8835a3f63a102a85e190e5dfb78090d2561c2963d3737eb62a` (`rehearse-landing.py` `tree_sha256`), 100 files, simulated status. The footer prints the commit id, so both values are dated reads, not pins.
+- Secret scan: exit 0, no leak, over 202 files: the plan, both drafts, the listed-edit texts, the overlay, R9.17's golden file, this readout and the 195 text files of the two copied trees with their marker file. Not scanned, because they are images: `apple-touch-icon.png`, `favicon.png` and `og.png` under `assets/`, in each tree. This readout's final text is scanned again before its commit, and the run ledger records that result.
+- Checker transcript (REQ-LB-321), in this row's worktree on 2026-12-30, at `d999ca35`: 49 commands passed, 0 failed, 0 skipped. `test-check-site.sh`; `check-site.sh` in both profiles, working tree and `--head`; `check-publication.sh` and its self-test; `check-reader-docs.sh`, its `--head` pass and its self-test; `check-claims-trace.sh`, its `--head` pass and its self-test; `register.py --check` and `test_claims.py`; `build.py --check`; all 25 site tests; the offline recomputes (`spend_summary.py`, `hf_reference.py`, `hf_reference_v2.py`, `gap_extract.py`, `gap_analysis.py`, `gap_analysis_v2.py`); `dataset-scan.py --check`; `check-living-docs.sh`. `check-ci-gating.sh` does not apply: `ci.yml` is unchanged.
 
 **Dataset scan references and card.** Both drafts name `docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json` (`610becdd4aff…`) as secret scan and contamination scan. Its verdict reads `findings{unregistered_hits:37279}`, the same count as at revision `8803d5ef`; GATE-G42 reviewed and accepted that count. Card: `docs/results/dataset/2026-12-07-dataset-card.md`, sha256 `878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0`, unchanged.
 
@@ -172,7 +177,13 @@ The rehearsal lands both records in a scratch clone and runs the checks there. B
 1. `scripts/site/config/inputs.json`: four entries added, none removed or changed. `p2-w4x-flag-analysis`, `p2-w4-flagged-review`, `dx1-correction` and `dx1-correction-addendum`, as in the overlay file named under Evidence.
 2. `docs/results/site-data/`: re-emitted by the generator.
 3. `docs/results/publication/external-2026-12-30.json` and `phase-2-2026-12-30.json`, byte-equal to the drafts, each with its `.sha256` sidecar.
-4. `docs/results/README.md`: one publication-table row per record (ruled 2026-12-22T21:52:32Z). **TO BE FILLED (stage 2):** the two rows as the rehearsal prints them.
+4. `docs/results/README.md`: one publication-table row per record (ruled 2026-12-22T21:52:32Z). The rows as the rehearsal generated them (PASSED is the simulated word). The Phase column prints `phase-2`, where older rows print `2`:
+
+   | Date | Phase | Publication record | Gate |
+   |---|---|---|---|
+   | 2026-12-30 | external | [external-2026-12-30.json](publication/external-2026-12-30.json) — supersedes `external-2026-12-22.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:5f9ca87b8617de8b…`) | [GATE-G54](../build/readouts/GATE-G54.md) PASSED |
+   | 2026-12-30 | phase-2 | [phase-2-2026-12-30.json](publication/phase-2-2026-12-30.json) — supersedes `phase-2-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:c830b5bc84a15d6b…`) | [GATE-G54](../build/readouts/GATE-G54.md) PASSED |
+
 5. `scripts/claims/register.json`: row `NR-04`'s hash, re-pinned to the re-emitted `docs/results/site-data/phase1.json` (same ruling).
 6. `docs/status.md`: the integrity sentence of its generated `p2-fp` block (ruled 2026-12-30T01:24:26Z, "Yes, all three (Recommended)").
 7. `docs/results/publication/README.md` and `CHECKLIST.md`: GATE-G54 entries only (same ruling). The exact texts, with ⏎ for a line break:
@@ -186,7 +197,7 @@ The rehearsal lands both records in a scratch clone and runs the checks there. B
 | `docs/results/publication/CHECKLIST.md` | GATE-G47 (batch 2: `external`, `spend`) — | GATE-G47 (batch 2: `external`, `spend`) / ⏎       GATE-G54 (Round 9: phase-2, `external`) — |
 | `docs/results/publication/CHECKLIST.md` | Launch gates (GATE-G43/G47) | Launch gates (GATE-G43/G47, GATE-G54) |
 
-Nothing else, apart from R9.11's own build-memory records. **TO BE FILLED (stage 2):** the paths the rehearsal touched, compared with this list. The landing pull request still needs your words.
+Nothing else, apart from R9.11's own build-memory records. The rehearsal touched 22 files, all in this list: the inputs file, 12 site-data files, two records with two sidecars, `docs/results/README.md`, the register, `docs/status.md`, and the publication README and checklist. The write-up was not touched.
 
 ### Item 5: what a decline does
 
