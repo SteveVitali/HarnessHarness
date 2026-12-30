@@ -807,6 +807,10 @@ def leg_correction(tmp, frozen):
         at = [h.find(w) for w in want]
         if -1 in at or at != sorted(at):
             bad.append("the panel lacks or misorders one of %s" % want[:5])
+        # check-site's [gloss] rule: every typed token has its entry
+        if h.count('<code class="tok"') != len(re.findall(
+                r'<a class="gloss"[^>]*><code class="tok"', h)):
+            bad.append("a typed token without its glossary anchor")
         cited = {p: set() for p in RULE6}
         for p, ptr in _refs(json.loads(x)["body"]):
             cited.get(p, set()).add(re.sub(r"/reasons/[0-9]+$", "/reasons",

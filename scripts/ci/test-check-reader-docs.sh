@@ -382,6 +382,42 @@ out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --
   || { printf '%s\n' "$out" | grep -q 'docs/status.md' && say "ok  build.py --check reports the drifted block" \
        || bad "build.py --check failed without naming docs/status.md: $(printf '%s\n' "$out" | tail -2)"; }
 
+# R9.18 (ADR-0519): the frozen-block rule, before and after the Round-9
+# landing. The write-up's p2-fp block is held to its signed bytes and never
+# rewritten; its other blocks and docs/status.md keep the export check.
+W=docs/results/2026-12-16-first-results.md
+for state in pre post; do
+  D=$(seed "frozen-$state")
+  python3 "$ROOT/scripts/ci/landing-state.py" "$D" "$state" >/dev/null || bad "landing-state $state"
+  want=$([ "$state" = pre ] && echo 1 || echo 2)
+  grep -q "p2-fp · cmp.detail.integrity@$want " "$D/docs/status.md" \
+    && say "ok  $state: docs/status.md shows cmp.detail.integrity@$want" \
+    || bad "$state: docs/status.md does not show cmp.detail.integrity@$want"
+  expect_ok "$state-landing tree: the signed block passes [results]" "$D"
+  (cd "$D" && python3 scripts/site/build.py --check >/dev/null 2>&1) \
+    && say "ok  $state: build.py --check passes the signed block" || bad "$state: build.py --check failed"
+  (cd "$D" && python3 scripts/site/build.py --result-blocks >/dev/null 2>&1) \
+    && cmp -s "$ROOT/$W" "$D/$W" && say "ok  $state: --result-blocks leaves the write-up byte-unchanged" \
+    || bad "$state: --result-blocks failed or changed the write-up"
+  cp "$D/$W" "$TMP/writeup"; cp "$D/docs/status.md" "$TMP/status"
+  region "$D/$W" '<!--\s*result:p2-fp:begin\s*-->' '0 were confirmed' '1 were confirmed'
+  expect_msg results "is not its signed text" "$state: the frozen block edited" "$D"
+  (cd "$D" && python3 scripts/site/build.py --check >/dev/null 2>&1) \
+    && bad "$state: build.py --check passed an edited frozen block" || say "ok  $state: build.py --check refuses an edited frozen block"
+  (cd "$D" && python3 scripts/site/build.py --result-blocks >/dev/null 2>&1) \
+    && bad "$state: --result-blocks accepted an edited frozen block" || say "ok  $state: --result-blocks refuses an edited frozen block"
+  cp "$TMP/writeup" "$D/$W"
+  sub "$D/$W" '<!-- result:p2-fp:begin -->' '<!-- was p2-fp -->'
+  expect_msg results "found 0 time(s), want 1" "$state: the frozen block's marker removed" "$D"
+  cp "$TMP/writeup" "$D/$W"
+  region "$D/$W" '<!--\s*result:p3-l1:begin\s*-->' 'on all 8 recorded' 'on all 9 recorded'
+  expect_msg results "block result:p3-l1 drifted" "$state: another block of the write-up edited" "$D"
+  cp "$TMP/writeup" "$D/$W"
+  region "$D/docs/status.md" '<!--\s*result:p2-fp:begin\s*-->' 'integrity flags were raised' 'integrity flags were seen'
+  expect_msg results "docs/status.md: block result:p2-fp drifted" "$state: a stale p2-fp block in docs/status.md" "$D"
+  cp "$TMP/status" "$D/docs/status.md"
+done
+
 # R8.24 (REQ-LC-208; ADR-0482): the README findings block is the home's
 # cards over the export — registered title, picked line — then the caption
 D=$(seed findings-title)

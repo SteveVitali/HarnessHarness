@@ -18,7 +18,17 @@ registered title as a bold line and the one export line the card picks
 (its block's headline, or the line of its template id) verbatim — then
 the copy table's registered caption. ``findings_lines`` is the one
 implementation; the claims trace imports it (CC1).
+
+R9.18 (ADR-0519; operator ruling "Leave the write-up as signed
+(Recommended)", GATE DECISIONS 2026-12-30T01:24:26Z): the frozen-block
+rule. A block named in ``FROZEN`` passes only while its bytes, from the
+begin marker through the end marker, hash to their pin. It is never
+compared with the export and never rewritten; every other block of the
+same file keeps the export check. The four callers (``build.py --check``
+and ``--result-blocks``, check-reader-docs.sh's ``results`` leg, the
+claims trace) obey this one rule.
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -31,7 +41,20 @@ READER_KINDS = ("readme", "reader", "write_up")
 RECORD_BOUND = "· record-bound -->"
 # problems after which ``--result-blocks`` refuses and writes nothing
 REFUSE = ("unknown block", "picks", "no findings caption",
-          "without the copy table")
+          "without the copy table", "frozen block")
+# (doc, block id) → sha256 of the signed block, begin marker through end
+FROZEN = {
+    ("docs/results/2026-12-16-first-results.md", "p2-fp"):
+        "e2535cf09ff3dd129f52c659fb4509fd238c4b663c36de36d4a012fba0e88c24",
+}
+
+
+def frozen(rel, bid, block):
+    """None when block ``bid`` of the doc ``rel`` is not frozen; else
+    whether ``block`` (its markers included) still is the signed text."""
+    pin = FROZEN.get((rel, bid))
+    return None if pin is None else \
+        hashlib.sha256(block.encode("utf-8")).hexdigest() == pin
 
 
 def reader_set(root):
@@ -92,14 +115,23 @@ def findings_lines(root, export):
     return [ln for g in groups for ln in g], problems
 
 
-def sync(text, export, root=None):
+def sync(text, export, root=None, rel=None):
     """(text with every block rewritten from the export, [problem]) — a
     problem names a block that drifted or that the export does not know.
     A ``findings`` block needs ``root`` (its titles and caption are the
-    copy table's); its groups are written one blank line apart."""
-    problems = []
+    copy table's); its groups are written one blank line apart. ``rel``
+    names the doc, so that its ``FROZEN`` blocks are held to their pins
+    and left as they are."""
+    problems, held = [], []
 
     def one(m):
+        intact = frozen(rel, m.group(3), m.group(0))
+        if intact is not None:
+            held.append(m.group(3))
+            if not intact:
+                problems.append("frozen block %s is not its signed text"
+                                % m.group(2))
+            return m.group(0)
         if m.group(3) is None:
             if root is None:
                 problems.append("findings block checked without the copy "
@@ -123,7 +155,11 @@ def sync(text, export, root=None):
             problems.append("block %s drifted from its export" % m.group(2))
         return "%s\n%s\n%s" % (m.group(1), body, m.group(5))
 
-    return GEN.sub(one, text), problems
+    new = GEN.sub(one, text)
+    problems.extend("frozen block result:%s found %d time(s), want 1"
+                    % (b, held.count(b)) for r, b in sorted(FROZEN)
+                    if r == rel and held.count(b) != 1)
+    return new, problems
 
 
 def sync_reader_docs(root, export, check=False):
@@ -133,7 +169,7 @@ def sync_reader_docs(root, export, check=False):
     for rel in reader_set(root)[0]:
         p = Path(root) / rel
         text = p.read_text()
-        new, problems = sync(text, export, root)
+        new, problems = sync(text, export, root, rel)
         out.extend("%s: %s" % (rel, x) for x in problems)
         if not check and new != text:
             p.write_text(new)

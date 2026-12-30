@@ -324,6 +324,37 @@ for n in $(seq 12 31); do
     || bad "R8.31a NR-$n: a missing record not refused on untraced"
 done
 
+# R9.18 (ADR-0519; REQ-LC-258): the frozen-block rule and CL-08's two
+# sentence versions, before and after the Round-9 landing
+W=docs/results/2026-12-16-first-results.md
+block() {  # $1 = file, $2 = old, $3 = new — inside its p2-fp block
+  edit "$1" "(lambda a, b: a + b.replace('$2', '$3', 1))(*(lambda i: (s[:i], s[i:]))(s.index('<!-- result:p2-fp:begin -->')))"
+}
+r918_seed() {  # $1 = dir name, $2 = pre|post
+  local d; d=$(seed "$1")
+  printf '\n<!-- result:p2-fp:begin -->\n<!-- result:p2-fp:end -->\n' >> "$d/docs/status.md"
+  python3 "$ROOT/scripts/ci/landing-state.py" "$d" "$2" >/dev/null || bad "landing-state $1"
+  printf '%s' "$d"
+}
+for state in pre post; do
+  M=$(r918_seed "frozen-$state" "$state")
+  cmp -s "$M/$W" "$ROOT/$W" || bad "R9.18 $state: the landing changed the write-up"
+  out=$(run "$M" 2>&1) && say "ok  R9.18 $state: the signed block and both CL-08 versions trace" \
+    || bad "R9.18 $state: $(grep FAIL <<<"$out" | head -3)"
+  block "$M/$W" '0 were confirmed' '1 were confirmed'
+  expect_leg drift "R9.18 $state: the frozen block edited" "$M"
+  expect_leg recompute "R9.18 $state: the edited line is no registered render" "$M"
+  cp "$ROOT/$W" "$M/$W"
+  edit "$M/$W" 's.replace("on all 8 recorded", "on all 9 recorded")'
+  expect_leg drift "R9.18 $state: another block of the write-up edited" "$M"
+  cp "$ROOT/$W" "$M/$W"
+  block "$M/docs/status.md" 'flags were raised' 'flags were seen'
+  expect_leg drift "R9.18 $state: a stale p2-fp block in docs/status.md" "$M"
+done
+M=$(r918_seed frozen-cl08 post)
+edit "$M/scripts/claims/register.json" 's.replace("\"cmp.detail.integrity@1\", \"cmp.detail.integrity@2\"", "\"cmp.detail.integrity@1\"")'
+expect_leg untraced "R9.18 post: CL-08 without cmp.detail.integrity@2" "$M"
+
 if [ "$fails" -ne 0 ]; then
   echo "test-check-claims-trace: FAIL ($fails)" >&2
   exit 1

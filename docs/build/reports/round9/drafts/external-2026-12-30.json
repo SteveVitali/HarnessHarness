@@ -1,0 +1,110 @@
+{
+  "dataset": {
+    "contamination_scan_ref": "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json",
+    "revision": "e76a2a77895b32fd154cd3c53b7e24506ff81bfc",
+    "secret_scan_ref": "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json",
+    "visibility": "public"
+  },
+  "dataset_card_ref": {
+    "path": "docs/results/dataset/2026-12-07-dataset-card.md",
+    "sha256": "878b92ccb121910ac40af2faea2a0b1d0c305365c1c57e5a9c3e907f2b63f8c0"
+  },
+  "gate_row": "418 GATE-G54 (418_GATE-G54__publication.md)",
+  "inputs": [
+    {
+      "path": "docs/build/reports/2026-12-02-gap-extract.json",
+      "sha256": "75c82dd7970b5502173c09131dab009a63515c08e1b7208f521a414fc637c6a9"
+    },
+    {
+      "path": "docs/build/reports/2026-12-05-hf-external-reference.json",
+      "sha256": "d44204ca149f11b09299bc89cc4e8c2022173061b52a51f7809f9f515d487731"
+    },
+    {
+      "path": "docs/build/reports/2026-12-22-gap-analysis.json",
+      "sha256": "dd1409947a620341955ebe755bafa0ba137063dde34f778a8d4a7274e741454f"
+    },
+    {
+      "path": "docs/build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json",
+      "sha256": "c125122e26f5bf2cc11ed1f30d241b0e1c29ea3491a25543572f41b576953fba"
+    },
+    {
+      "path": "docs/build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json",
+      "sha256": "d8d8fb257d68eacbb6d1a66acc1e264085236b8d18f84f501d6f510903fccc26"
+    },
+    {
+      "path": "docs/build/reports/2026-12-29-gap-dx1-g49-correction.json",
+      "sha256": "a932943c500ad5a4c10cabe32869d37068c6937d8001637fb9ce2a8f0c654eaa"
+    }
+  ],
+  "inputs_digest": "sha256:5f9ca87b8617de8be68ac19f18a742015f6c1ac0e77b8be2b9732dc4da55919d",
+  "labels": {
+    "evidence_class": "recorded execution",
+    "outside_verified": false
+  },
+  "pages": [
+    "/external/"
+  ],
+  "phase": "external",
+  "readout": "docs/build/readouts/GATE-G54.md",
+  "recorded_at": "2026-12-30",
+  "scan_refs": [
+    {
+      "path": "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json",
+      "sha256": "51669f9c1c9206c0ab801a9d5afebc32706c2dc05e0719f64ae57454818715dd"
+    },
+    {
+      "path": "docs/build/reports/2026-12-22-gap-dx1-g49-flag-analysis.json",
+      "sha256": "851fe7a6bd82a1b0757a64e9542889af73786bff57a3d77c62f4f257a0f6d228"
+    },
+    {
+      "path": "docs/build/reports/2026-12-28-gap-dx1-prereg-amendment.md",
+      "sha256": "ffd094d77f3dbee604bb631339b639497e1e969bfda91cf5aecac4aefe93c1a0"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+      "sha256": "43da1387fa0756411ada7577def7b27a78fd51dd5086dda306b9f0c71b621b07"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+      "sha256": "e3cd57d4cb35c72bfc698b4477446b936e2da5c34c95dd00670bb7d17bde2803"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+      "sha256": "97bffb93997a2b72a59bbf311f20a0fa70d2aa57bebb7408bfaf658317e85403"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json",
+      "sha256": "59181e67a04e606a3860a59b80f7cf989bf77de5150ba91e3dfed9e843e870e7"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json",
+      "sha256": "4a375088405ee5b4a215f78c2c6eabe990571036e3a4b2e107b68e15071ba2cc"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+      "sha256": "d922240922b0f97f518a864f8dfb90cc035cba6e3cc7a6c8187f56af35eb609c"
+    },
+    {
+      "path": "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json",
+      "sha256": "610becdd4aff9e1596ae90b4d704ce9bf3ca81c99a24d58e1e10bd53baf094de"
+    }
+  ],
+  "schema": "hh-site-publication/1",
+  "supersedes": "external-2026-12-22.json",
+  "supersession": {
+    "corrections": [
+      {
+        "path": "docs/build/reports/smoke/2026-12-29-smoke1-correction.json",
+        "sha256": "99fd0ba886da50865cd9702746a8bf13761b6d76edf93774e1061846c5930869"
+      }
+    ],
+    "gate": "docs/build/readouts/GATE-G54.md",
+    "reason": "GATE-G54 (Round 9) supersession (REQ-LB-323 form; GATE-G51 item 5(b); GATE-G52 item 5): the external input set adds two dated records beside the frozen GAP-DX1 result. The first is the g49 correction (hh-gap-dx-correction/1), whose own fold was refused under the sealed flag list and gives no result. The second is its addendum (hh-gap-dx-correction-addendum/1), whose result `separated` is post hoc on two counts: the classifier fix was applied to the sealed outputs, and the HUMAN-H34 review was re-bound to the corrected copy after the fixed values were known. The frozen inconclusive{unresolved_cell} stays the result of record for Round 8 and stays the page's headline. Every other external input is unchanged, and so is the dataset pin. scan_refs keep the superseded head's integrity flag list and flag analysis and add the dated pre-registration amendment; ADR-0515 (the classifier fix) is cited here and not pinned, because an ADR may still take a dated note. corrections pin the smoke1 one-cell correction (label: post hoc correction, not confirmatory): one cell of the first smoke window reads decided at reward 0 instead of verifier_unavailable:bootstrap:egress_denied; the smoke1 record, its outcome and its published file in the archive dataset stay unchanged, and no page names smoke1. Disclosed limit (DF-R9.15-1, verbatim): \"The classifier exposure check could not re-read the Wc calibration window's 141 cell reports, because that window's sealed run archive is not held locally. Wc's published results, its re-proof discordance classes, do not depend on the classifier defect. Whether any of its per-cell classifications, which no published file carries, would differ under the fixed classifier is not established.\"",
+    "review": {
+      "readout": "docs/build/readouts/HUMAN-H34.md",
+      "record": "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json",
+      "sha256": "51669f9c1c9206c0ab801a9d5afebc32706c2dc05e0719f64ae57454818715dd"
+    },
+    "ticket": "R9.18"
+  }
+}

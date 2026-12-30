@@ -154,7 +154,15 @@ them.
   (`listed_edits`/`apply_listed`): one `docs/results/README.md`
   publication row per landed record, generated from the record's members,
   and the claims register's `NR-04` re-pin. It refuses a second rewritten
-  register pin and any listed edit outside those two files. The steps are
+  register pin and any listed edit outside `LISTED_PATHS`. R9.18 (ADR-0519)
+  adds three listed paths: `docs/status.md`'s generated `p2-fp` block
+  (`block_edits`; a landing that would change another reader-doc block
+  refuses), and `docs/results/publication/README.md` and `CHECKLIST.md`
+  through the insertions in `<recorded_at>-listed-edits.json` beside the
+  drafts (`text_edits`). `--pre-gate` rehearses while the gate is PENDING:
+  the readout reads PASSED in the scratch clone only, every status line is
+  labelled simulated, and `--keep-trees DIR` copies the two hashed trees
+  out for a scan. The steps are
   `build.py --check`, `check-publication.sh`, `mint-publication.py --check`,
   every `tests/test_*.py`, `test-check-site.sh`, `check-site.sh` in both
   profiles and the reader-docs and claims-trace legs (`check-reader-docs.sh`
@@ -187,7 +195,7 @@ python3 scripts/external/gap_analysis.py --check           # hh-gap-analysis/1 r
 python3 scripts/site/tests/test_external.py   # R8.16 battery: the three codecs, producers, gap_language
 python3 scripts/site/tests/test_records.py    # records.py codec + spend producer battery
 python3 scripts/site/tests/test_extpages.py   # R8.17 battery (--update-goldens rewrites golden/r817/)
-python3 scripts/site/rehearse-landing.py --plan <plan> --drafts <dir> --table-heading '<heading>'  # landing rehearsal (scratch clone; not CI)
+python3 scripts/site/rehearse-landing.py --plan <plan> --drafts <dir> --table-heading '<heading>'  # landing rehearsal (scratch clone; not CI); add --pre-gate [--keep-trees DIR] while the gate is PENDING
 python3 scripts/site/review/shoot.py shoot --work <dir>     # review run: PNGs + run.json (public + internal)
 python3 scripts/site/review/shoot.py record --work <dir> --rubric <file> [--png <shot id>]…  # the record
 python3 scripts/site/review/test_shoot.py                    # tool battery + fixture self-test (local)
