@@ -7,7 +7,11 @@ golden/sentences.json) · packets (REQ-LA-007/008/009/014/015, REQ-LB-133/
 lattice (REQ-LB-111/132, M3) · absence (REQ-LB-105/106, M5–M7) ·
 unpinned (REQ-LB-134) · sitedata (REQ-LB-114) · export (REQ-LB-130) ·
 shorts (REQ-LE-114; R8.12) · r97 (R9.7: the pointer allowlist and the
-superseding integrity@2; ADR-0517).
+superseding integrity@2; ADR-0517) · correction (R9.17: the post hoc
+GAP-DX1 correction beside the frozen result; contract 411a).
+The legs that read site inputs run in both states of the Round-9 batch,
+each derived from the committed config and the committed overlay
+(``packets.state_config``), so they hold before and after its landing.
 """
 import copy
 import hashlib
@@ -21,20 +25,22 @@ SITE = Path(__file__).resolve().parent.parent
 ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
-from hhsite import packets, publication, sentences as S  # noqa: E402
+from hhsite import packets, publication, sentences as S, unitdata  # noqa: E402
 from hhsite.values import Refusal  # noqa: E402
 
 M = "−"
 fails = []
+STATE = ""  # the state the running leg reads ("" outside use())
 
 
 def ok(name, msg=""):
-    print("test_sentences: ok [%s] %s" % (name, msg))
+    print("test_sentences: ok [%s%s] %s" % (name, STATE, msg))
 
 
 def fail(name, msg):
     fails.append(name)
-    print("test_sentences: FAIL [%s] %s" % (name, msg), file=sys.stderr)
+    print("test_sentences: FAIL [%s%s] %s" % (name, STATE, msg),
+          file=sys.stderr)
 
 
 class Fake(object):
@@ -47,18 +53,37 @@ class Fake(object):
         self.path = "scripts/site/tests/test_sentences.py#fixture/%s" % iid
         self.sha256 = hashlib.sha256(raw).hexdigest()
 
+    format, resolve = "json", packets.Input.resolve
+
 
 REG = S.load(ROOT)
-_, _INP = packets.load_inputs(SITE / "config" / "inputs.json", ROOT)
-INPUTS = {i.id: i for i in _INP}
 _RECS, _ = publication.load_dir(ROOT)
-RECORDS = S.publication_records(ROOT, INPUTS, _RECS)
-# R9.7: the Round-9 batch's inputs as R9.11 would pin them, previewed
-# through the committed overlay (never a change to inputs.json)
+# R9.7: the Round-9 batch's inputs as R9.11 pins them, read through the
+# committed overlay (never a change to inputs.json)
 OVERLAY_R9 = json.loads((SITE / "fixtures" / "overlay-r9.json").read_text())
-_, _OV = packets.load_inputs(SITE / "config" / "inputs.json", ROOT,
-                             overlay=OVERLAY_R9)
-OV = {i.id: i for i in _OV}
+COMMITTED = packets.committed_config(ROOT)
+
+
+def load_cfg(cfg):
+    _, inputs = packets.load_inputs(
+        SITE / "config" / "inputs.json", ROOT,
+        overlay=packets.config_overlay(COMMITTED, cfg))
+    return {i.id: i for i in inputs}
+
+
+def use(cfg, state=""):
+    """Read ``cfg`` as the tree's config: TREE its inputs, INPUTS and OV
+    the same tree without and with the Round-9 batch. ``cfg`` may be in
+    either state; a part-applied batch refuses (packets.landed_count)."""
+    global TREE_CFG, TREE, INPUTS, OV, RECORDS, STATE
+    TREE_CFG, TREE = cfg, load_cfg(cfg)
+    INPUTS, OV = (load_cfg(packets.state_config(cfg, [OVERLAY_R9], j))
+                  for j in (0, 1))
+    RECORDS = S.publication_records(ROOT, INPUTS, _RECS)
+    STATE = state
+
+
+use(COMMITTED)
 
 
 def docs_of(main, **roles):
@@ -245,8 +270,8 @@ def leg_goldens():
     if not got.endswith("HarnessHarness's arm here is its native HIR port, "
                         "not the original harness."):
         fail("goldens", "ext.p4c@1: %r" % got)
-    # R9.7: integrity@2 over its optional inputs, from the committed
-    # records through the overlay preview
+    # R9.7, R9.17: the two templates over optional inputs, from the
+    # committed records through the overlay
     for tid, got in r97_renders().items():
         rendered.add(tid)
         if got != GOLD["r97"].get(tid):
@@ -268,10 +293,19 @@ def leg_goldens():
            "committed packets or a fixture" % (n + 2))
 
 
+def correction_text(**fakes):
+    """dx.correction@1 over the overlay's records, or a fake in a role."""
+    docs = {r: S.doc_of(REG, fakes.get(r) or OV[iid]) for r, iid in (
+        ("main", "dx1-results"), ("corr", "dx1-correction"),
+        ("add", "dx1-correction-addendum"))}
+    return S.render_template(REG, "dx.correction@1", docs).text
+
+
 def r97_renders():
     integ = [s for s in S.render_block(REG, "p2-fp", OV, RECORDS)
              if s.tpl.startswith("cmp.detail.integrity")]
-    return {integ[0].tpl: integ[0].text}
+    return {integ[0].tpl: integ[0].text,
+            "dx.correction@1": correction_text()}
 
 
 def leg_packets():
@@ -647,12 +681,16 @@ def leg_unpinned():
 
 
 def leg_sitedata():
+    import build
+    # the committed config's body is the committed file (build.py --check)
+    ov = packets.config_overlay(COMMITTED, TREE_CFG)
     body = json.loads((ROOT / "docs/results/site-data/plain.json")
-                      .read_text())["body"]
+                      .read_text() if ov is None else
+                      build.emit_bodies(overlay=ov)[2]["plain.json"])["body"]
     bad = []
     for bid in GOLD_BLOCKS:
         got = body["blocks"].get(bid)
-        want = S.render_block(REG, bid, INPUTS, with_records=False)
+        want = S.render_block(REG, bid, TREE, with_records=False)
         objs = [got["headline"], *got["details"]] if got else []
         if len(objs) != len(want):
             bad.append("%s: %d objects, %d sentences" % (bid, len(objs),
@@ -730,11 +768,19 @@ def leg_r97():
     bad = []
     # AC-3: the allowlisted views carry no other member of the record
     views = {iid: S.doc_of(REG, OV[iid])["doc"] for iid in (
-        "p2-w4x-flag-analysis", "p2-w4-flagged-review")}
+        "p2-w4x-flag-analysis", "p2-w4-flagged-review", "dx1-correction",
+        "dx1-correction-addendum")}
     want = {"p2-w4x-flag-analysis": {"schema": None, "analyst": None,
                                      "coverage": ["flagged_passes"]},
             "p2-w4-flagged-review": {"schema": None, "delegation": None,
-                                     "coverage": ["cleared"]}}
+                                     "coverage": ["cleared"]},
+            "dx1-correction": {"schema": None, "label_text": None,
+                               "post_hoc_result": ["value"],
+                               "result_of_record": ["outcome",
+                                                    "statement"]},
+            "dx1-correction-addendum": {
+                "schema": None, "post_hoc_basis": None,
+                "post_hoc_result": ["reasons", "value"]}}
     for iid, w in want.items():
         v = views[iid]
         if sorted(v) != sorted(w) or any(
@@ -751,7 +797,13 @@ def leg_r97():
         ("records", "fr#/delegation", "fr#/records/0"),
         ("restates", "fa#/analyst", "fa#/resolution"),
         ("predicate", '"eq": ["fr#/coverage/cleared"',
-         '"eq": ["fr#/records/0/text"'))
+         '"eq": ["fr#/records/0/text"'),
+        # R9.17: the correction records' other members
+        ("fold_output", "add#/post_hoc_result/value",
+         "add#/post_hoc_result/fold_output"),
+        ("archive", "corr#/post_hoc_result/value",
+         "corr#/pins/harvest/archive"),
+        ("corrections", "corr#/post_hoc_result/value", "corr#/corrections"))
     n = len(muts)
     for name, old, new in muts:
         d = json.loads(json.dumps(REG.doc).replace(old, new, 1))
@@ -760,8 +812,9 @@ def leg_r97():
         try:
             S.load(ROOT, registry_doc=d)
             bad.append("allowlist mutation %s loaded" % name)
-        except Refusal:
-            pass
+        except Refusal as e:
+            if "pointer allowlist" not in e.reason:
+                bad.append("allowlist mutation %s: %s" % (name, e.reason))
     # the registry refuses a 'wants' role its block does not declare
     # optional, and a 'supersedes' outside the template's alternatives
     for name, edit in (
@@ -793,19 +846,150 @@ def leg_r97():
            "refused at load; integrity@2 only with both of its inputs" % n)
 
 
+# the members the site may read of each correction record (contract 411a
+# rule 6), stated here so a widened reader or allowlist fails
+RULE6 = {"hh-gap-dx-correction/1": (unitdata.CORR_READ, [
+            "/label_text", "/post_hoc_result/value",
+            "/result_of_record/outcome", "/result_of_record/statement"]),
+         "hh-gap-dx-correction-addendum/1": (unitdata.ADD_READ, [
+             "/post_hoc_basis", "/post_hoc_result/reasons",
+             "/post_hoc_result/value"])}
+
+
+def leg_correction():
+    """R9.17 (contract 411a rules 1–8; REQ-LA-227, RI-01): the
+    post hoc correction beside the frozen GAP-DX1 result."""
+    bad = []
+    corr, add = (committed(OV[i].path) for i in (
+        "dx1-correction", "dx1-correction-addendum"))
+
+    def fake(schema, doc, path, val):
+        d = copy.deepcopy(doc)
+        *up, last = path.split("/")
+        node = d
+        for k in up:
+            node = node[k]
+        node[last] = val
+        return Fake("fake", d, schema)
+
+    def fcorr(path, val):
+        return fake("hh-gap-dx-correction/1", corr, path, val)
+
+    def fadd(path, val):
+        return fake("hh-gap-dx-correction-addendum/1", add, path, val)
+
+    def refuses(what, reason, fn, *a, **k):
+        try:
+            fn(*a, **k)
+            bad.append("%s did not refuse" % what)
+        except Refusal as e:
+            if reason not in e.reason:
+                bad.append("%s: refused as %r" % (what, e.reason))
+
+    # rule 6: one member list per schema, the readers' and the registry's
+    for schema, (reader, want) in RULE6.items():
+        if sorted(reader.values()) != want or sorted(
+                REG.doc["pointer_allowlist"][schema]) != want:
+            bad.append("%s: read outside its rule-6 members" % schema)
+    # rule 3: a dropped label or a confirmatory class fails at load
+    for what, reason, edit in (
+            ("the addendum's label dropped", "restates 'post hoc' not in",
+             lambda t: t.update(string=t["string"].replace(
+                 "a post hoc result", "a result"))),
+            ("the post_hoc_basis binding dropped", "addendum's post hoc",
+             lambda t: t.update(restates=[
+                 r for r in t["restates"] if r != {
+                     "phrase": "post hoc", "ptr": "add#/post_hoc_basis"}])),
+            ("the correction's label_text dropped", "(label_text) is not",
+             lambda t: (t.update(string=t["string"].replace(
+                 " labelled “{lbl}”", "")), t["slots"].pop("lbl"))),
+            ("class confirmatory", "never confirmatory",
+             lambda t: t["class"].update(E="confirmatory"))):
+        d = copy.deepcopy(REG.doc)
+        edit([t for t in d["templates"] if t["id"] == "dx.correction@1"][0])
+        refuses(what, reason, S.load, ROOT, registry_doc=d)
+    # rules 1 and 7: the frozen headline is unmoved, and the correction is
+    # there only with both records
+    got, frozen = unitdata.diagnostic(OV), unitdata.diagnostic(INPUTS)
+    c = got.pop("correction", None)
+    if got != frozen or frozen["headline"]["value"]["tpl"] != \
+            "dx.inconclusive@1":
+        bad.append("the result of record moved")
+    for gone in ("dx1-correction", "dx1-correction-addendum"):
+        if "correction" in unitdata.diagnostic(
+                {k: v for k, v in OV.items() if k != gone}):
+            bad.append("the correction renders without %s" % gone)
+    # rules 2–5: the records' words, no numeral, no banned phrase
+    txt = c["sentence"]["value"]["text"] if c else ""
+    for frag in (corr["label_text"], "stays the result of record",
+                 " as %s, a post hoc result;" % add["post_hoc_result"][
+                     "value"],
+                 "was refused and gives no result (%s)" % corr[
+                     "post_hoc_result"]["value"]):
+        if frag not in txt:
+            bad.append("the sentence lacks %r" % frag)
+    if re.search(r"[0-9]", txt) or S.banned_errors(REG, txt, True):
+        bad.append("a numeral or a banned phrase: %r" % txt)
+    if not c or c["basis"]["text"] != add["post_hoc_basis"]:
+        bad.append("the basis note is not the addendum's, verbatim")
+    # rule 5: a typed value renders verbatim with no number; rule 2:
+    # reasons render with the value
+    for v in ("n/a{no_fold}", "not_computed{fold_refused}"):
+        t = correction_text(add=fadd("post_hoc_result/value", v))
+        if " as %s, a post hoc result;" % v not in t or \
+                re.search(r"[0-9]", t):
+            bad.append("typed value %s: %r" % (v, t))
+    t = correction_text(add=fadd("post_hoc_result/reasons",
+                                 ["one reason", "another"]))
+    if "a post hoc result (one reason and another);" not in t:
+        bad.append("reasons: %r" % t)
+    # rule 8: a correction of another outcome is refused, and says why
+    refuses("a correction of another outcome",
+            "corrects a result of record 'separated', not this results "
+            "record's outcome 'inconclusive{unresolved_cell}'",
+            unitdata.diagnostic, dict(OV, **{"dx1-correction": fcorr(
+                "result_of_record/outcome", "separated")}))
+    # the readers refuse a record of another shape or without its label
+    for what, reason, fn, rec in (
+            ("reasons not a list", "not a list of strings",
+             unitdata.read_addendum, fadd("post_hoc_result/reasons", "x")),
+            ("value not a string", "not a string",
+             unitdata.read_addendum, fadd("post_hoc_result/value", 1)),
+            ("basis without its label", "does not say post hoc",
+             unitdata.read_addendum, fadd("post_hoc_basis", "x")),
+            ("label without its label", "does not say post hoc",
+             unitdata.read_correction, fcorr("label_text", "x")),
+            ("another schema", "not hh-gap-dx-correction/1",
+             unitdata.read_correction, OV["dx1-correction-addendum"])):
+        refuses(what, reason, fn, rec)
+    if bad:
+        fail("correction", "; ".join(bad))
+    else:
+        ok("correction", "post hoc and beside the unmoved result of record, "
+           "from rule 6's members only; dropped labels, another outcome "
+           "and malformed records refused")
+
+
 def main():
     leg_schema()
-    leg_goldens()
-    leg_packets()
     leg_lint()
     leg_phrases()
     leg_lattice()
     leg_absence()
-    leg_unpinned()
-    leg_sitedata()
     leg_export()
-    leg_shorts()
-    leg_r97()
+    # one of the two states is the committed tree's own, at every commit
+    for j, state in enumerate((packets.PRE_LANDING, packets.LANDED)):
+        cfg = packets.state_config(COMMITTED, [OVERLAY_R9], j)
+        if packets.overlay_state(cfg, OVERLAY_R9) != state:
+            fail("states", "state %d is not %s" % (j, state))
+        use(cfg, " · R9 %s" % state)
+        leg_goldens()
+        leg_packets()
+        leg_unpinned()
+        leg_sitedata()
+        leg_shorts()
+        leg_r97()
+        leg_correction()
     print("test_sentences: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

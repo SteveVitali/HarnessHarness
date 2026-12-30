@@ -19,6 +19,7 @@ import json
 import re
 
 from .packets import field
+from .sentences import ADD_SCHEMA, CORR_SCHEMA
 from .values import Refusal, absent, derived, text, value
 
 LP1 = "GATE-G43"
@@ -178,6 +179,77 @@ def hh_effort(ref, hh_pkts):
 DX_ID = "dx1-results"
 DX_TEMPLATES = ("dx.positive@1", "dx.negative@1", "dx.inconclusive@1",
                 "dx.pending@1", "dx.declined@1")
+# R9.17 (GATE-G51 item 5(b); contract 411a): the dated GAP-DX1 correction
+# and its addendum. R9.11 pins them after GATE-G54; until then nothing renders.
+DX_CORR_ID, DX_ADD_ID = "dx1-correction", "dx1-correction-addendum"
+# the only members each reader takes, by site-data key; the registry's
+# pointer_allowlist holds a template to the same pointers
+CORR_READ = {"label": "/label_text", "refusal": "/post_hoc_result/value",
+             "of_record": "/result_of_record/outcome",
+             "statement": "/result_of_record/statement"}
+ADD_READ = {"value": "/post_hoc_result/value",
+            "reasons": "/post_hoc_result/reasons",
+            "basis": "/post_hoc_basis"}
+
+
+def _read(inp, schema, members, label):
+    """The named members of one correction record as cited objects (each a
+    non-empty string, ``reasons`` a list of them), and nothing else of the
+    record. Refuses another schema, a member of another shape, and a
+    ``label`` member that does not say "post hoc"."""
+    if inp.schema != schema or inp.doc.get("schema") != schema:
+        raise Refusal("%s: schema %r, not %s" % (inp.path, inp.schema,
+                                                 schema))
+    out = {}
+    for key, ptr in members.items():
+        many = key == "reasons"
+        raws = inp.resolve(ptr) if many else [inp.resolve(ptr)]
+        if not isinstance(raws, list) or not all(
+                isinstance(x, str) and x for x in raws):
+            raise Refusal("%s#%s: not %s" % (
+                inp.path, ptr, "a list of strings" if many else "a string"))
+        # field, not leaf: a member hygiene refuses is a refusal here
+        got = [text(*field(inp, p)) for p in (
+            ["%s/%d" % (ptr, n) for n in range(len(raws))]
+            if many else [ptr])]
+        out[key] = got if many else got[0]
+    if "post hoc" not in out[label]["text"]:
+        raise Refusal("%s#%s does not say post hoc" % (inp.path,
+                                                       members[label]))
+    return out
+
+
+def read_correction(inp):
+    """The one site reader of ``hh-gap-dx-correction/1`` (R9.15)."""
+    return _read(inp, CORR_SCHEMA, CORR_READ, "label")
+
+
+def read_addendum(inp):
+    """The one site reader of ``hh-gap-dx-correction-addendum/1`` (R9.16).
+    Its embedded ``fold_output`` is not a results record: never read."""
+    return _read(inp, ADD_SCHEMA, ADD_READ, "basis")
+
+
+def correction(i, dx, reg):
+    """The post hoc correction beside the frozen result, which stays of
+    record (REQ-LA-227; RI-01): ``dx.correction@1`` and the readers'
+    members, or None while either record is not a site input."""
+    from . import sentences
+    if DX_CORR_ID not in i or DX_ADD_ID not in i:
+        return None
+    corr, add = i[DX_CORR_ID], i[DX_ADD_ID]
+    members = dict(read_correction(corr), **read_addendum(add))
+    docs = {"main": sentences.doc_of(reg, dx),
+            "corr": sentences.doc_of(reg, corr),
+            "add": sentences.doc_of(reg, add)}
+    if sentences.select(reg, ["dx.correction@1"], docs) is None:
+        raise Refusal("diagnostic: the correction corrects a result of "
+                      "record %r, not this results record's outcome %r"
+                      % (members["of_record"]["text"],
+                         dx.doc.get("outcome")))
+    s = sentences.render_template(reg, "dx.correction@1", docs)
+    return dict(members,
+                sentence=derived("D-12", s.srcs(), s.plain_object()))
 
 
 def diagnostic(i):
@@ -201,7 +273,10 @@ def diagnostic(i):
                       % dx.doc.get("outcome"))
     s = sentences.render_template(reg, tid, docs)
     m = lambda ptr: leaf(dx, ptr)  # noqa: E731
-    return {"outcome": m("/outcome"),
+    corr = correction(i, dx, reg)
+    # no correction, no key: a site without the records does not name it
+    return {**({} if corr is None else {"correction": corr}),
+            "outcome": m("/outcome"),
             "headline": derived("D-12", s.srcs(), s.plain_object()),
             "frozen_at": m("/freeze/frozen_at"), "gate": m("/freeze/gate"),
             # R8.37a: the all-planned bounds in the site's estimate shape

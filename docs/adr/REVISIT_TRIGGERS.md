@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_301 ADRs: 249 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_302 ADRs: 250 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -285,6 +285,7 @@ _301 ADRs: 249 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0515 | Reopen if: - a window produces a CTRF report that `parse_provider` refuses; - the egress decision row's `source` vocabulary changes (the non-public guard renamed or split); - a later window reaches a Missingness case that decision 3 (a)–(c) does not cover; - the operator authorizes a new GAP-DX1 window (its runner pin and the Missingness reading are then re-checked). |
 | ADR-0516 | Reopen this ADR if a third package needs the loopback request reader, if the mediator's `ready` line changes or a product caller starts relying on the socket file for readiness, or if `crash_recovery_settles_orphans_bounded` is fenced again under load. |
 | ADR-0517 | GATE-G54 refuses either integrity input; or R9.11's landing changes an input id, path or pin named in decision 1; or a template needs a pointer outside `pointer_allowlist`. |
+| ADR-0518 | GATE-G54 refuses either correction input or the sentence; or R9.11's landing changes an id, path or pin named in decision 1; or a template needs a correction member outside decision 2; or a page comes to name smoke1 or a Wc per-cell classification. |
 
 ## Fired-and-answered triggers (BL-48)
 

@@ -35,7 +35,9 @@
  "pointer_allowlist": {
   "note": "R9.7 (REQ-LA-014 content rule; GATE-G52 item 3(a); ADR-0517): a role whose schema is named here may read only these pointers or their descendants — counts and fixed fields, never an excerpt, a resolution block or a record text. The lint refuses any other pointer and the renderer sees only the allowlisted view (sentences.allowed_view).",
   "hh-fp-w4x-flag-analysis/1": ["/coverage/flagged_passes", "/analyst"],
-  "hh-flagged-review/1": ["/coverage/cleared", "/delegation"]
+  "hh-flagged-review/1": ["/coverage/cleared", "/delegation"],
+  "hh-gap-dx-correction/1": ["/label_text", "/post_hoc_result/value", "/result_of_record/outcome", "/result_of_record/statement"],
+  "hh-gap-dx-correction-addendum/1": ["/post_hoc_result/value", "/post_hoc_result/reasons", "/post_hoc_basis"]
  },
  "templates": [
   {
@@ -453,6 +455,19 @@
    "slots": {"tk": {"fmt": "tok", "ptr": "/outcome"}},
    "class": {"A": "A0", "E": "confirmatory", "V": "recorded", "P": "hh"},
    "clauses": [{"A": "A0", "src": "/outcome"}]
+  },
+  {
+   "id": "dx.correction@1",
+   "kind": "K11",
+   "role": "detail",
+   "inputs": {"main": "hh-gap-dx-results/1", "corr": "hh-gap-dx-correction/1", "add": "hh-gap-dx-correction-addendum/1"},
+   "wants": ["corr", "add"],
+   "when": {"eq": ["corr#/result_of_record/outcome", {"ptr": "/outcome"}]},
+   "string": "Beside this frozen result, which stays the result of record, a dated correction labelled \u201c{lbl}\u201d reads the diagnostic under the fixed classifier and the re-bound review as {v}, a post hoc result{rs}; under the sealed flag list, before that review was re-bound, the same correction was refused and gives no result ({rf}).",
+   "slots": {"lbl": {"fmt": "txt", "ptr": "corr#/label_text"}, "v": {"fmt": "tok", "ptr": "add#/post_hoc_result/value"}, "rs": {"fmt": "list", "over": "add#/post_hoc_result/reasons", "item": "{r}", "slots": {"r": {"fmt": "txt", "ptr": ""}}, "prefix": " (", "suffix": ")"}, "rf": {"fmt": "tok", "ptr": "corr#/post_hoc_result/value"}},
+   "restates": [{"phrase": "result of record", "ptr": "corr#/result_of_record/statement"}, {"phrase": "post hoc", "ptr": "corr#/label_text"}, {"phrase": "post hoc", "ptr": "add#/post_hoc_basis"}, {"phrase": "fixed classifier", "ptr": "add#/post_hoc_basis"}, {"phrase": "re-bound review", "ptr": "add#/post_hoc_basis"}],
+   "class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "add#/post_hoc_result/value"}]
   }
  ],
  "blocks": [

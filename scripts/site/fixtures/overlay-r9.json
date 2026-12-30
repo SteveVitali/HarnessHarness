@@ -14,6 +14,20 @@
    "path": "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
    "phase": "phase-2",
    "schema": "hh-flagged-review/1"
+  },
+  {
+   "codec": "scripts/site/hhsite/unitdata.py read_correction (the one site reader; R9.15's producer has no codec)",
+   "id": "dx1-correction",
+   "path": "docs/build/reports/2026-12-29-gap-dx1-g49-correction.json",
+   "phase": "external",
+   "schema": "hh-gap-dx-correction/1"
+  },
+  {
+   "codec": "scripts/site/hhsite/unitdata.py read_addendum (the one site reader; the embedded fold_output is never read)",
+   "id": "dx1-correction-addendum",
+   "path": "docs/build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json",
+   "phase": "external",
+   "schema": "hh-gap-dx-correction-addendum/1"
   }
  ]
 }
