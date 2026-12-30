@@ -86,3 +86,49 @@ Results are in the LEDGER PHASE LOG bullet for this insert.
 ## Change log
 
 - 2026-12-30: written with the insert.
+
+## Phase-4 review dispositions (2026-12-30)
+
+An independent fresh-context review read `a8ff37ad..1784172e` (`~/hh-launch/drafts/insert-r97b-review.md`, operator-local, not committed): 17 findings, accept with fixes. The operator ruled on four points (LEDGER GATE DECISIONS 2026-12-30T01:24:26Z). This section supersedes the earlier text where they differ.
+
+| Id | Severity | Disposition | Where |
+|---|---|---|---|
+| F-01 | blocker | Applied as ruled, not as proposed: `docs/status.md` is regenerated, the write-up is frozen | 411b deliverable 4, item 4, AC-4a; notes on 418, 419, 425; amendments line 34 |
+| F-02 | major | Applied | 411a rule 9, deliverable 4, AC-7a |
+| F-03 | major | Applied | 411b deliverable 5, AC-4 |
+| F-04 | major | Applied | 411b deliverable 7 item 2, AC-6 |
+| F-05 | major | Applied as a question for the operator at the gate | 411b deliverable 7; note on 418 |
+| F-06 | major | Applied as ruled, after checking the commits here | RC-15; 411b deliverable 7 |
+| F-07 | major | Applied; the claim about the run ledger was confirmed first | 411b Load, deliverable 7, AC-6; dated correction in `docs/build/runs/R9.7.md` |
+| F-08 | minor | Applied as a question for the operator at the gate | 411b deliverable 7; note on 418 |
+| F-09 | minor | Applied as ruled: both files join the landing | 411b deliverable 4 and item 4; note on 419 |
+| F-10 | minor | Applied | Note on 419 |
+| F-11 | minor | Applied | 411b deliverables 2 and 7, AC-3, AC-6 |
+| F-12 | minor | Applied | 411b deliverable 6, AC-5 |
+| F-13 | minor | Applied | 411b AC-8 |
+| F-14 | minor | Applied; the estimate rises with the added work | 411b size budget and seam |
+| F-15 | minor | Applied | 411a § Operating clauses, Scanning |
+| F-16 | minor | Applied as ruled | Dated note on DF-R8.10-1 |
+| F-17 | nit | No change: amendments lines 17, 18, 23 and 24 are append-only and the note on 411 redirects their reader; `nextTicket` stays R9.17 as the coordinator directed | — |
+
+**F-01, checked in memory at `62bd43d5`.** The real claims trace was run over the committed text surfaces with patched reads; nothing was written, and the built site and the public tree were not audited.
+
+| State | Findings |
+|---|---|
+| Before the landing, CL-08 with `@1` and `@2`, frozen rule on | 0 |
+| Landed, same register, today's trace | 2: the write-up block drifts, and its `@1` line is "not a registered render" |
+| Landed, same register, frozen rule on | 0 |
+| Landed, frozen rule on, frozen block edited | 2 |
+| Landed, frozen rule on, another write-up block edited | 2 |
+| Landed, frozen rule on, `docs/status.md` left at `@1` | 2 |
+| Landed, frozen rule on, CL-08 without `@2` | 1: untraced |
+
+So the ruling works, on two conditions the contract now fixes: the trace needs the rule as well as `docblocks`, and it must render `@1` directly for the frozen line. `register.py --check` passes with both ids.
+
+**W4x hash.** The section above says that nothing on record establishes the cause and suggests a copying error. RC-15 replaces it. One detail differs from the review's wording: `3801f5f1` does not descend from `c3cabd95`. Main's history first gets the readout in `3801f5f1`, already printing the new value. The two versions also differ on line 24, whose earlier text is not quoted.
+
+**Sizing.** R9.18 is now estimated at 220–310K tokens and 400–700 source and test lines. It stays one row, with a stop after seam (a) at 200K and one after the first full rehearsal at 280K. The first stop may well be reached, because (a) now holds all the code.
+
+**Open questions 1–6** are answered: 1 yes, with F-03's limits; 2 and part of 5 go to the operator at the gate or are settled by the notes on 425; 3 yes; 4 confirmed by ruling; 6 done as RC-15.
+
+- 2026-12-30: change log — Phase-4 fold-back applied.
