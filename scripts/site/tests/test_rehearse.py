@@ -22,7 +22,22 @@ Legs:
               file, nothing else in the register changed
   repin       a second register row whose pinned file the change set
               rewrote refuses
-  outside     a listed edit outside the README and the register refuses
+  outside     a listed edit outside the five listed paths refuses
+  blocks      (R9.18; ADR-0519) the landing rewrites docs/status.md's p2-fp
+              block from the landed export, leaves the write-up's signed
+              block byte-unchanged, and refuses when any other block of any
+              reader doc would change or the signed block was edited
+  texts       (R9.18) the publication README's and CHECKLIST's committed
+              edits land; an edit of another path, an old text not found
+              once, a change that is no insertion, an insertion that does
+              not name the gate, another gate and an absent file refuse
+  pre-gate    (R9.18) without the flag a PENDING readout refuses; with it a
+              synthetic repository rehearses, every status line, the README
+              row, the last line and both clone commits say the status is
+              simulated, the worktree is unchanged and the kept trees hash
+              as printed; a signed, passed, or decided gate refuses, and so
+              does a tree directory inside the repository or not empty; no
+              workflow or shell script passes the flag
   steps       the rehearsal's steps keep every existing leg and add the
               reader-docs and claims-trace legs
   order       the plan-agnostic landing reading (R8.37a; DF-R8.22b-1) over a
@@ -36,9 +51,12 @@ Legs:
 
 Exit 0 green, 1 a leg failed.
 """
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -107,6 +125,50 @@ README = "\n".join([
     "2026-11-30.json) — first | [GATE-GW](../build/readouts/GATE-GW.md) "
     "PASSED |", "", "Prose after the table.", ""])
 NR04 = ("NR-04", R.SITE_DATA_REL + "/keep.json")
+# R9.18: the reader docs, the landed export and the two listed texts
+WRITE_UP, _BLOCK = next(iter(R.docblocks.FROZEN))
+SIGNED = next(m.group(0) for m in R.docblocks.GEN.finditer(
+    (R.ROOT / WRITE_UP).read_text(encoding="utf-8"))
+    if m.group(3) == _BLOCK)
+LINES = {"p2-fp": "- new  <!-- p2-fp · x@2 -->", "p4": "- four  <!-- p4 · y@1 -->"}
+
+
+def blk(bid, line=None):
+    return "<!-- result:%s:begin -->\n%s\n<!-- result:%s:end -->\n" % (
+        bid, line or LINES[bid], bid)
+
+
+STATUS = "# s\n" + blk("p2-fp", "- old  <!-- p2-fp · x@1 -->") + blk("p4")
+DOCS = {R.STATUS_REL: STATUS, WRITE_UP: SIGNED + "\n" + blk("p4"),
+        "docs/other.md": blk("p4"),
+        R.TEXT_PATHS[0]: "gates (GATE-GW)\n",
+        R.TEXT_PATHS[1]: "- [ ] GATE-GW / rest\n",
+        R.LEDGER_REL: "## GATE DECISIONS\n\n| date | ticket | a | b | kind |"
+        "\n|---|---|---|---|---|\n| 2026-01-01 | GATE-GW | x | PASSED | "
+        "decision |\n\n## NEXT\n",
+        "scripts/site/build.py": """import sys
+from pathlib import Path
+a = sys.argv
+if "--readme-findings" in a:
+    sys.stdout.write(%r)
+if "--emit" in a:
+    for n in ("keep.json", "old.json", "wide.json", "manifest.json",
+              "changelog.json"):
+        Path("docs/results/site-data", n).write_text("{}")
+if "--out" in a:
+    d = Path(a[a.index("--out") + 1])
+    d.mkdir()
+    (d / "index.html").write_text(a[a.index("--profile") + 1])
+""" % ("\n".join(LINES.values()) + "\n")}
+EDITS = [{"path": R.TEXT_PATHS[0], "old": "GATE-GW)", "new":
+          "GATE-GW, GATE-GX)"},
+         {"path": R.TEXT_PATHS[1], "old": "GATE-GW /", "new":
+          "GATE-GW / GATE-GX /"}]
+
+
+def write_edits(root, edits=EDITS, **kw):
+    (root / "2026-12-07-listed-edits.json").write_text(json.dumps(dict(
+        {"schema": R.EDITS_SCHEMA, "gate": "GATE-GX", "edits": edits}, **kw)))
 
 
 def register(nr):
@@ -115,7 +177,9 @@ def register(nr):
     ``emit``'s files' old content."""
     rows = ",\n".join('  {"id": "%s", "record": "%s", "sha256": "%s"}'
                       % (i, path, OLD_SHA) for i, path in nr)
-    return '{\n "claims": [],\n "nr": [\n%s\n ]\n}\n' % rows
+    return ('{\n "claims": [],\n "nr": [\n%s\n ],\n "surfaces": '
+            '{"reader": ["docs/status.md", "docs/other.md"], "write_up": '
+            '["docs/results/*-first-results.md"]}\n}\n' % rows)
 
 
 OLD_SHA = hashlib.sha256(b"old").hexdigest()
@@ -144,6 +208,10 @@ def tree(tmp, name, cfg=BASE, project=PROJECT, table_sha=None,
     (root / R.README_REL).write_text(README)
     (root / R.REGISTER_REL).parent.mkdir(parents=True)
     (root / R.REGISTER_REL).write_text(register(nr))
+    for rel, text in DOCS.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    write_edits(root)
     plan = {"units": {"spend": {}}, "recorded_at": "2026-12-07",
             "readout": DRAFT["readout"], "retire": ["old"]}
     return root, plan, drafts
@@ -208,6 +276,162 @@ def leg_listed(tmp):
     (fail("steps", "missing %s" % miss) if miss else
      ok("steps", "%d steps: the existing legs plus the reader-docs and "
         "claims-trace legs" % len(names)))
+
+
+def leg_blocks(tmp):
+    root, plan, drafts = tree(tmp, "blocks")
+    R.land(root, plan, drafts, emit=emit, mint=Mint)
+    want = dict(DOCS, **{
+        R.STATUS_REL: STATUS.replace("- old  <!-- p2-fp · x@1 -->",
+                                     LINES["p2-fp"]),
+        R.TEXT_PATHS[0]: "gates (GATE-GW, GATE-GX)\n",
+        R.TEXT_PATHS[1]: "- [ ] GATE-GW / GATE-GX / rest\n"})
+    bad = [rel for rel, text in want.items()
+           if (root / rel).read_text(encoding="utf-8") != text]
+    if R.LISTED_PATHS != (R.README_REL, R.REGISTER_REL, "docs/status.md",
+                          "docs/results/publication/README.md",
+                          "docs/results/publication/CHECKLIST.md"):
+        bad.append("LISTED_PATHS %s" % (R.LISTED_PATHS,))
+    (fail("blocks", "not as landed: %s" % bad) if bad else
+     ok("blocks", "status p2-fp rewritten; the signed block and every other "
+        "doc byte-unchanged; both texts edited"))
+    stale = blk("p4", "- stale  <!-- p4 · y@1 -->")
+    for n, (rel, text, needle) in enumerate((
+            (R.STATUS_REL, STATUS.replace(blk("p4"), stale), "would change"),
+            ("docs/other.md", stale, "would change docs/other.md"),
+            (WRITE_UP, SIGNED + "\n" + stale, "would change " + WRITE_UP),
+            (WRITE_UP, SIGNED.replace("0 were", "1 were") + "\n",
+             "not its signed text"))):
+        root, plan, drafts = tree(tmp, "blocks-%d" % n)
+        (root / rel).write_text(text, encoding="utf-8")
+        refuses("blocks", lambda: R.land(root, plan, drafts, emit=emit,
+                                         mint=Mint), needle)
+    path, old, new = (EDITS[0][k] for k in ("path", "old", "new"))
+    root, plan, drafts = tree(tmp, "texts")
+    for edits, kw, needle in (
+            ([dict(EDITS[0], path=R.STATUS_REL)], {}, "outside"),
+            ([dict(EDITS[0], old="absent", new="absent GATE-GX")], {},
+             "0 time(s)"),
+            ([dict(EDITS[0], old="GATE-GW", new="GATE-GX")], {},
+             "not an insertion"),
+            ([dict(EDITS[0], old="gates (GATE-GW)", new="GATE-GX is the "
+                   "only gate from now on")], {}, "not an insertion"),
+            ([dict(EDITS[0], new="GATE-GW, or others)")], {},
+             "not an insertion naming"),
+            (EDITS, {"gate": "GATE-GY"}, "schema or gate"),
+            (None, {}, "unreadable")):
+        write_edits(root, edits, **kw)
+        refuses("texts", lambda: R.text_edits(root, plan, drafts), needle)
+    (root / path).write_text("%s %s\n" % (old, old))
+    write_edits(root)
+    refuses("texts", lambda: R.text_edits(root, plan, drafts), "2 time(s)")
+    (root / "2026-12-07-listed-edits.json").unlink()
+    refuses("texts", lambda: R.text_edits(root, plan, drafts), "unreadable")
+
+
+def git(root, *args):
+    return subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=t", "-c",
+         "user.email=t@invalid", *args], capture_output=True, text=True,
+        check=True).stdout
+
+
+def repo(tmp, name, ro=lambda s: s, ledger=lambda s: s):
+    """``tree`` committed as a repository whose readout is PENDING."""
+    root, plan, drafts = tree(tmp, name)
+    f = root / plan["readout"]
+    f.write_text(ro(f.read_text().replace("PASSED", "PENDING")))
+    f = root / R.LEDGER_REL
+    f.write_text(ledger(f.read_text()))
+    (root / "plan.json").write_text(json.dumps(plan))
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "seed")
+    return root, plan, drafts
+
+
+def rehearse(root, **kw):
+    """``R.rehearse`` over a synthetic repository, no check steps run."""
+    class M(Mint):
+        load_plan = staticmethod(lambda p: json.loads(Path(p).read_text()))
+    was, out = (R.ROOT, R._mint_module), io.StringIO()
+    R.ROOT, R._mint_module = root.resolve(), lambda: M
+    try:
+        with contextlib.redirect_stdout(out):
+            rc = R.rehearse(root / "plan.json", root / "drafts",
+                            R.TABLE_HEADING, only=("no-step",), **kw)
+    finally:
+        R.ROOT, R._mint_module = was
+    return rc, out.getvalue()
+
+
+def leg_pre_gate(tmp):
+    root, plan, _d = repo(tmp, "gate")
+    refuses("pre-gate", lambda: rehearse(root), "Status PENDING, not PASSED")
+    keep, bad = Path(tmp) / "trees", []
+    messages, real = [], R._commit
+    R._commit = lambda c, m: messages.append(m) or real(c, m)
+    try:
+        rc, out = rehearse(root, pre_gate=True, keep_trees=keep)
+    finally:
+        R._commit = real
+    lines = out.strip().split("\n")
+    want = [ln for ln in lines if "PASSED" in ln or "Status" in ln
+            or "README rows" in ln or "committed locally" in ln] + lines[-1:]
+    if rc or len(want) < 5 or any(R.SIMULATED not in ln for ln in want):
+        bad.append("rc %d; unlabelled: %s" % (rc, [
+            ln for ln in want if R.SIMULATED not in ln]))
+    if len(messages) != 2 or any(R.SIMULATED not in m for m in messages):
+        bad.append("clone commit messages %s" % messages)
+    if any(plan["readout"] in ln for ln in lines[lines.index(
+            "rehearse: touched paths"):]):
+        bad.append("the readout is listed as a touched path")
+    if git(root, "status", "--porcelain") or \
+            git(root, "rev-list", "--all", "--count").strip() != "1":
+        bad.append("the worktree or its history changed")
+    for prof in ("internal", "public"):
+        if "tree %s sha256 %s (1 files" % (
+                prof, R.tree_sha256(keep / prof)[0]) not in out:
+            bad.append("the kept %s tree is not the hashed one" % prof)
+    if R.SIMULATED not in (keep / "SIMULATED.txt").read_text() or \
+            sorted(f.name for f in keep.iterdir()) != [
+                "SIMULATED.txt", "internal", "public"]:
+        bad.append("the marker file is missing or misplaced")
+    (fail("pre-gate", "; ".join(bad)) if bad else
+     ok("pre-gate", "%d status lines and both clone commits labelled; the "
+        "worktree unchanged; the kept trees hash as printed" % len(want)))
+
+    row = "| 2026-01-02 | %s | x | PASSED | decision |\n\n## NEXT"
+    for name, kw, needle in (
+            ("passed", {"ro": lambda s: s.replace("PENDING", "PASSED")},
+             "not PENDING"),
+            ("signed", {"ro": lambda s: s + "\n## Signature\n"},
+             "Signature block"),
+            ("signed-by", {"ro": lambda s: s + "\nSigned by: x\n"},
+             "Signature block"),
+            ("decided", {"ledger": lambda s: s.replace(
+                "\n## NEXT", row % "GATE-GX")}, "row passes GATE-GX"),
+            ("no-region", {"ledger": lambda s: "# none\n"}, "no GATE")):
+        other = repo(tmp, "gate-" + name, **kw)[0]
+        refuses("pre-gate", lambda: rehearse(other, pre_gate=True), needle)
+    other = repo(tmp, "gate-token", ledger=lambda s: s.replace(
+        "\n## NEXT", row % "GATE-GX2"))[0]
+    if rehearse(other, pre_gate=True)[0]:
+        fail("pre-gate", "another gate's row blocked the rehearsal")
+    refuses("pre-gate", lambda: rehearse(root, keep_trees=Path(tmp) / "n"),
+            "--pre-gate only")
+    for d, needle in ((root / "trees", "outside the repository"),
+                      (Path(tmp), "outside the repository"),
+                      (keep, "not new or empty")):
+        refuses("pre-gate", lambda: rehearse(root, pre_gate=True,
+                                             keep_trees=d), needle)
+    top = R.ROOT
+    users = [str(f.relative_to(top)) for d, g in (
+        (".github", "**/*.y*ml"), ("scripts", "**/*.sh"))
+        for f in sorted((top / d).glob(g))
+        if "--pre-gate" in f.read_text(encoding="utf-8")]
+    (fail("pre-gate", "passed by %s" % users) if users else
+     ok("pre-gate", "no workflow or shell script passes the flag"))
 
 
 B1 = {"schema": packets.OVERLAY_SCHEMA,
@@ -310,8 +534,8 @@ def main():
                               .hexdigest(), rel):
             bad.append("draft or sidecar wrong")
         if set(touched) != {R.INPUTS_REL, R.PROJECT_REL, rel, rel + ".sha256",
-                            R.SITE_DATA_REL + "/old.json", R.README_REL,
-                            R.REGISTER_REL}:
+                            R.SITE_DATA_REL + "/old.json",
+                            *R.LISTED_PATHS}:
             bad.append("touched %s" % touched)
         if packets.overlay_state(cfg, Mint.batch_overlay(root, plan)) != \
                 packets.LANDED:
@@ -349,6 +573,8 @@ def main():
         refuses("files", lambda: R.land(root, plan, drafts, emit=emit,
                                         mint=Mint), "want exactly 1")
         leg_listed(tmp)
+        leg_blocks(tmp)
+        leg_pre_gate(tmp)
         leg_order(Path(tmp) / "order")
     print("test_rehearse: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0

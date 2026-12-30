@@ -1,0 +1,78 @@
+{
+ "batch": "Round 9 (batch 3)",
+ "dataset": {
+  "card": "docs/results/dataset/2026-12-07-dataset-card.md",
+  "revision": "e76a2a77895b32fd154cd3c53b7e24506ff81bfc",
+  "scan": "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json",
+  "scan_refs": [
+   "docs/build/reports/archive/2026-12-04-dataset-scan-65d470e5.json",
+   "docs/build/reports/archive/2026-12-04-dataset-review-65d470e5.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-ruled-dataset-scan-18191dc1.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-a1dc23f6.json",
+   "docs/build/reports/archive/2026-12-07-dataset-scan-8803d5ef.json",
+   "docs/build/reports/archive/2026-12-22-dataset-scan-e76a2a77.json"
+  ]
+ },
+ "gate": "GATE-G54",
+ "gate_row": "418 GATE-G54 (418_GATE-G54__publication.md)",
+ "labels": {
+  "evidence_class": "recorded execution",
+  "outside_verified": false
+ },
+ "overlay": "scripts/site/fixtures/overlay-r9.json",
+ "readout": "docs/build/readouts/GATE-G54.md",
+ "recorded_at": "2026-12-30",
+ "retire": [],
+ "schema": "hh-site-mint-plan/1",
+ "ticket": "R9.18",
+ "units": {
+  "external": {
+   "pages": [
+    "/external/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json",
+    "docs/build/reports/2026-12-22-gap-dx1-g49-flag-analysis.json",
+    "docs/build/reports/2026-12-28-gap-dx1-prereg-amendment.md"
+   ],
+   "supersedes": "external-2026-12-22.json",
+   "supersession": {
+    "corrections": [
+     "docs/build/reports/smoke/2026-12-29-smoke1-correction.json"
+    ],
+    "reason": "GATE-G54 (Round 9) supersession (REQ-LB-323 form; GATE-G51 item 5(b); GATE-G52 item 5): the external input set adds two dated records beside the frozen GAP-DX1 result. The first is the g49 correction (hh-gap-dx-correction/1), whose own fold was refused under the sealed flag list and gives no result. The second is its addendum (hh-gap-dx-correction-addendum/1), whose result `separated` is post hoc on two counts: the classifier fix was applied to the sealed outputs, and the HUMAN-H34 review was re-bound to the corrected copy after the fixed values were known. The frozen inconclusive{unresolved_cell} stays the result of record for Round 8 and stays the page's headline. Every other external input is unchanged, and so is the dataset pin. scan_refs keep the superseded head's integrity flag list and flag analysis and add the dated pre-registration amendment; ADR-0515 (the classifier fix) is cited here and not pinned, because an ADR may still take a dated note. corrections pin the smoke1 one-cell correction (label: post hoc correction, not confirmatory): one cell of the first smoke window reads decided at reward 0 instead of verifier_unavailable:bootstrap:egress_denied; the smoke1 record, its outcome and its published file in the archive dataset stay unchanged, and no page names smoke1. Disclosed limit (DF-R9.15-1, verbatim): \"The classifier exposure check could not re-read the Wc calibration window's 141 cell reports, because that window's sealed run archive is not held locally. Wc's published results, its re-proof discordance classes, do not depend on the classifier defect. Whether any of its per-cell classifications, which no published file carries, would differ under the fixed classifier is not established.\"",
+    "review": {
+     "readout": "docs/build/readouts/HUMAN-H34.md",
+     "record": "docs/build/reports/2026-12-22-gap-dx1-g49-integrity-flags.json"
+    }
+   }
+  },
+  "phase-2": {
+   "pages": [
+    "/phase-2/"
+   ],
+   "scan_refs": [
+    "docs/build/reports/2026-11-19-fp-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-contamination-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-answer-scan.json",
+    "docs/build/reports/2026-11-19-fp-w4-flagged-review.json",
+    "docs/build/reports/2026-11-20-fp-w4x-answer-scan.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json",
+    "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+   ],
+   "supersedes": "phase-2-2026-12-07.json",
+   "supersession": {
+    "corrections": [
+     "docs/build/reports/2026-11-30-launch-record-corrections.md",
+     "docs/build/reports/2026-12-01-launch-record-corrections.md"
+    ],
+    "reason": "GATE-G54 (Round 9) supersession (REQ-LB-323 form; GATE-G52 item 3(a)): the phase-2 input set adds the W4x flag analysis (hh-fp-w4x-flag-analysis/1) and the W4 flagged review (hh-flagged-review/1), which the site reads through a pointer allowlist only (ADR-0517), so that cmp.detail.integrity@2 states the flags on passing attempts, the analysis that informed the operator review, and the delegated W4 review of the reference harness. Every other phase-2 input is unchanged. The dataset pin moves from revision 8803d5ef to e76a2a77, the current head, which the external and spend records already pin; the later revision adds Round-8 diagnostic files only. scan_refs keep the superseded head's seven unit records, and the HUMAN-H20 review and both dated corrections stay pinned; the flag-analysis pin is the committed, elided bytes (RC-13, operator ruling 2026-12-01T12:23:24Z)",
+    "review": {
+     "readout": "docs/build/readouts/HUMAN-H20.md",
+     "record": "docs/build/reports/2026-11-20-fp-w4x-flagged-review.json"
+    }
+   }
+  }
+ }
+}

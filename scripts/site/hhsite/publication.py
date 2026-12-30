@@ -60,11 +60,13 @@ PHASE_GATES = {
     # 2, alias LP2) enter only after token gate matching landed (the
     # previous commit). Batch 1 re-mints phases 2–4; phase-1 is never
     # re-minted (REQ-LB-318); the units `external` and `spend` publish
-    # only under the two launch gates.
-    "phase-2": ("GATE-G31", "GATE-G43"),
+    # only under launch gates. R9.18 (ADR-0519) binds GATE-G54, Round 9's
+    # publication gate, to its two units, `external` and phase-2 — not to
+    # `spend`: Round 9 bills nothing.
+    "phase-2": ("GATE-G31", "GATE-G43", "GATE-G54"),
     "phase-3": ("GATE-G31", "GATE-G43"),
     "phase-4": ("GATE-G31", "GATE-G38", "GATE-G39", "GATE-G43"),
-    "external": ("GATE-G43", "GATE-G47"),
+    "external": ("GATE-G43", "GATE-G47", "GATE-G54"),
     "spend": ("GATE-G43", "GATE-G47"),
 }
 PHASES = tuple(sorted(PHASE_GATES))
@@ -72,7 +74,7 @@ PHASES = tuple(sorted(PHASE_GATES))
 UNITS = ("external", "spend")
 # Launch gates: a record naming one is strict (REQ-LB-316) and its
 # readout must be PASSED and list the record with its file sha256.
-LAUNCH_GATES = ("GATE-G43", "GATE-G47")
+LAUNCH_GATES = ("GATE-G43", "GATE-G47", "GATE-G54")
 
 # Manifest rows an agent can never perform (REQ-XF-130): enabling Pages,
 # the per-phase publication decisions, and the dataset visibility flip.

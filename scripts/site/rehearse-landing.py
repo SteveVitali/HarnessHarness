@@ -4,6 +4,7 @@ launch batch's landing commit in a scratch clone before it lands.
 
     python3 scripts/site/rehearse-landing.py --plan PLAN --drafts DIR
         [--table-heading TEXT] [--log-dir DIR] [--only SUBSTR ...]
+        [--pre-gate [--keep-trees DIR]]
 
 The tool clones committed HEAD (a full clone: the recompute legs read the
 tracked harvest payloads) into a scratch directory that is removed on exit,
@@ -50,14 +51,34 @@ The change set (``land``):
   register's ``NR-04`` sha256 re-pinned to the re-emitted file it pins
   (``listed_edits``; ``apply_listed`` writes them). It refuses a second
   register row whose pinned file the change set rewrote, and any listed
-  edit outside those two files.
+  edit outside ``LISTED_PATHS``;
+* the three listed paths R9.18 adds (ADR-0519; GATE DECISIONS
+  2026-12-30T01:24:26Z "Yes, all three (Recommended)"):
+  ``docs/status.md``'s generated ``p2-fp`` block rewritten from the landed
+  export (``block_edits``; a landing that would change another block of
+  any reader doc refuses), and ``docs/results/publication/README.md`` and
+  ``CHECKLIST.md`` through the committed texts beside the drafts
+  directory, ``<recorded_at>-listed-edits.json`` (``text_edits``: each
+  edit only inserts words that name the batch's gate, into an old text
+  found exactly once).
+
+``--pre-gate`` (R9.18; ADR-0519) rehearses while the gate is PENDING: the
+readout's status token reads PASSED **in the scratch clone only**, in a
+commit of its own before the change set. It refuses unless the committed
+readout reads PENDING, has no Signature block, and no GATE DECISIONS row
+passes the gate. Every line about the status says that it is simulated.
+Nothing is signed, and no workflow or check script passes the flag.
+``--keep-trees DIR`` (with it only) copies the two hashed trees to a new
+or empty DIR outside the repository, with a "simulated" marker file beside
+them.
 
 A HEAD that the state predicate (``mint-publication.batch_state``: the
 plan-agnostic reading over the committed batches in landing order,
 ``packets.landed_count``; R8.37a) reads as landed is ``n/a{landed}`` (exit
 3); a mixed tree, or a batch whose predecessor has not landed, refuses
 (exit 2). The tool writes
-nothing outside its scratch clone (and ``--log-dir``, when given). Exit 0
+nothing outside its scratch clone (and ``--log-dir`` or ``--keep-trees``,
+when given). Exit 0
 every step green, 1 a step failed, 2 refusal or usage, 3 ``n/a{landed}``.
 ``--only`` runs the named steps alone (a diagnostic; the proof runs all).
 Stdlib only.
@@ -79,7 +100,7 @@ SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent.parent
 sys.path.insert(0, str(SITE))
 
-from hhsite import packets, publication, records  # noqa: E402
+from hhsite import docblocks, packets, publication, records  # noqa: E402
 from hhsite.values import Refusal  # noqa: E402
 
 INPUTS_REL = "scripts/site/config/inputs.json"
@@ -90,8 +111,17 @@ README_REL = "docs/results/README.md"
 REGISTER_REL = "scripts/claims/register.json"
 # the operator-ruled listed paths of a landing commit (GATE DECISIONS
 # 2026-12-22T21:52:32Z "Allow both, as at LP1 (Recommended)"; R8.23's
-# 2026-12-08T06:17:55Z ruling) and the one register row they may re-pin
-LISTED_PATHS = (README_REL, REGISTER_REL)
+# 2026-12-08T06:17:55Z ruling) and the one register row they may re-pin;
+# R9.18 adds three (GATE DECISIONS 2026-12-30T01:24:26Z "Yes, all three
+# (Recommended)"), each limited to the content that ruling names
+STATUS_REL = "docs/status.md"
+STATUS_BLOCK = "result:p2-fp"
+TEXT_PATHS = ("docs/results/publication/README.md",
+              "docs/results/publication/CHECKLIST.md")
+LISTED_PATHS = (README_REL, REGISTER_REL, STATUS_REL) + TEXT_PATHS
+EDITS_SCHEMA = "hh-site-listed-edits/1"
+LEDGER_REL = "docs/build/LEDGER.md"
+SIMULATED = "simulated; the gate is PENDING"
 REPIN_ROWS = ("NR-04",)
 PUB_TABLE_HEADER = "| Date | Phase | Publication record | Gate |"
 # site-data files emit_bodies writes besides the FILES entries
@@ -285,6 +315,14 @@ def listed_edits(root, drafts, rewritten):
             raise Refusal("%s already lists %s" % (README_REL, name))
         rows.append(readme_row(root, rel, json.loads(data)))
     out[README_REL] = "\n".join(lines[:end] + rows + lines[end:])
+    out.update(repin_edits(root, rewritten))
+    return out
+
+
+def repin_edits(root, rewritten):
+    """The register half of ``listed_edits``: {register: new text}, or {}
+    when no pinned file moved."""
+    root = Path(root)
     reg_text = (root / REGISTER_REL).read_text(encoding="utf-8")
     reg = json.loads(reg_text)
     pins = [(r["id"], r["record"], r["sha256"]) for r in reg.get("nr", [])]
@@ -312,8 +350,78 @@ def listed_edits(root, drafts, rewritten):
     if json.loads(new) != want:
         raise Refusal("%s: the re-pin changed more than the pinned sha256"
                       % REGISTER_REL)
-    if new != reg_text:
-        out[REGISTER_REL] = new
+    return {REGISTER_REL: new} if new != reg_text else {}
+
+
+def _export(root):
+    r = subprocess.run([sys.executable, "scripts/site/build.py",
+                        "--readme-findings"], cwd=str(root),
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise Refusal("build.py --readme-findings exit %d: %s"
+                      % (r.returncode, (r.stderr or r.stdout).strip()))
+    return r.stdout
+
+
+def block_edits(root):
+    """{docs/status.md: new text} when the landed export changes its
+    ``p2-fp`` block (R9.18; ADR-0519). Reads every reader doc through
+    ``docblocks.sync``, so a frozen block stays as signed; refuses when
+    any other block of any doc would change, or when sync reports what a
+    rewrite cannot fix."""
+    export, out = _export(root), {}
+    for rel in docblocks.reader_set(root)[0]:
+        text = (Path(root) / rel).read_text(encoding="utf-8")
+        new, problems = docblocks.sync(text, export, root, rel)
+        stuck = [p for p in problems
+                 if any(w in p for w in docblocks.REFUSE)]
+        moved = [a.group(2) for a, b in zip(docblocks.GEN.finditer(text),
+                                            docblocks.GEN.finditer(new))
+                 if a.group(0) != b.group(0)]
+        if stuck or (moved and (rel, moved) != (STATUS_REL,
+                                                [STATUS_BLOCK])):
+            raise Refusal("the landing would change %s %s — only %s's %s "
+                          "block is listed" % (rel, stuck or moved,
+                                               STATUS_REL, STATUS_BLOCK))
+        if moved:
+            out[rel] = new
+    return out
+
+
+def text_edits(root, plan, drafts_dir):
+    """{publication README or CHECKLIST: new text} from the committed
+    ``hh-site-listed-edits/1`` file beside the drafts directory (R9.18;
+    ADR-0519): each edit's old text is found exactly once, and its new
+    text only inserts words naming the batch's gate. Anything else
+    refuses."""
+    f = Path(drafts_dir).parent / ("%s-listed-edits.json"
+                                   % plan["recorded_at"])
+    gate = Path(plan["readout"]).stem
+    try:
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        edits = [(e["path"], e["old"], e["new"]) for e in doc["edits"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise Refusal("listed edits %s unreadable: %r" % (f.name, e))
+    if doc.get("schema") != EDITS_SCHEMA or doc.get("gate") != gate:
+        raise Refusal("listed edits %s: schema or gate is not %s, %s"
+                      % (f.name, EDITS_SCHEMA, gate))
+    out = {}
+    for rel, old, new in edits:
+        if rel not in TEXT_PATHS:
+            raise Refusal("listed edit outside %s: %s"
+                          % (list(TEXT_PATHS), rel))
+        text = out.get(rel) or (Path(root) / rel).read_text(encoding="utf-8")
+        if not old or text.count(old) != 1:
+            raise Refusal("listed edit of %s: the old text is found %d "
+                          "time(s), want 1: %r" % (rel, text.count(old),
+                                                   old[:60]))
+        head = len(os.path.commonprefix([old, new]))
+        tail = len(old) - head
+        if new[len(new) - tail:] != old[head:] or not publication.names_gate(
+                new[head:len(new) - tail], gate):
+            raise Refusal("listed edit of %s is not an insertion naming %s: "
+                          "%r" % (rel, gate, new[:60]))
+        out[rel] = text.replace(old, new)
     return out
 
 
@@ -366,8 +474,48 @@ def land(root, plan, drafts_dir, heading=TABLE_HEADING, emit=_emit,
         touched += [rel, rel + ".sha256"]
     after = _change_shas(root)
     rewritten = {k: v for k, v in after.items() if before.get(k) != v}
-    touched += apply_listed(root, listed_edits(root, drafts, rewritten))
-    return touched
+    edits = listed_edits(root, drafts, rewritten)
+    edits.update(block_edits(root))
+    edits.update(text_edits(root, plan, drafts_dir))
+    return touched + apply_listed(root, edits)
+
+
+def simulate_passed(clone, plan):
+    """``--pre-gate``: make the readout read PASSED in the scratch clone.
+    Refuses unless the committed readout is an unsigned PENDING one and no
+    GATE DECISIONS row passes its gate. Reads and locates the status with
+    the one reader (ADR-0512)."""
+    ro, gs = Path(clone) / plan["readout"], publication.gate_status()
+    text = ro.read_text(encoding="utf-8") if ro.is_file() else ""
+    st, gate = publication.readout_status(text), ro.stem
+    if st != "PENDING":
+        raise Refusal("--pre-gate: readout %s Status %s, not PENDING"
+                      % (plan["readout"], st or "absent"))
+    if re.search(r"^#+\s*Signature\b|^Signed by:", text, re.M):
+        raise Refusal("--pre-gate: readout %s has a Signature block"
+                      % plan["readout"])
+    rows = gs.decision_rows((Path(clone) / LEDGER_REL).read_text(
+        encoding="utf-8"))
+    if rows is None:
+        raise Refusal("--pre-gate: %s has no GATE DECISIONS region"
+                      % LEDGER_REL)
+    if any(publication.names_gate(r["id"], gate) and gs.guard_passed(r)
+           for r in rows):
+        raise Refusal("--pre-gate: a GATE DECISIONS row passes %s" % gate)
+    m = gs.STATUS_LINE.search(text)
+    ro.write_text(text[:m.start(1)] + "PASSED" + text[m.end(1):],
+                  encoding="utf-8")
+
+
+def tree_target(path):
+    """The ``--keep-trees`` directory: outside the repository, and new or
+    empty."""
+    d = Path(path).resolve()
+    if d == ROOT or ROOT in d.parents or d in ROOT.parents:
+        raise Refusal("--keep-trees %s is not outside the repository" % path)
+    if d.exists() and (not d.is_dir() or any(d.iterdir())):
+        raise Refusal("--keep-trees %s is not new or empty" % path)
+    return d
 
 
 def _git(clone, *args):
@@ -422,8 +570,21 @@ def now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
+def _commit(clone, message):
+    _git(clone, "add", "-A")
+    _git(clone, "-c", "user.name=rehearse-landing",
+         "-c", "user.email=rehearse-landing@invalid", "commit",
+         "--quiet", "--no-verify", "-m", message)
+    return _git(clone, "rev-parse", "HEAD").strip()
+
+
+def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=(),
+             pre_gate=False, keep_trees=None):
     plan_rel, drafts_rel = _rel(plan_path), _rel(drafts_dir)
+    if keep_trees and not pre_gate:
+        raise Refusal("--keep-trees goes with --pre-gate only")
+    keep = tree_target(keep_trees) if keep_trees else None
+    sim = " (%s)" % SIMULATED if pre_gate else ""
     mint = _mint_module()
     plan = mint.load_plan(ROOT / plan_rel)
     head = _git(ROOT, "rev-parse", "HEAD").strip()
@@ -436,22 +597,24 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
         _git(clone, "remote", "remove", "origin")
         print("rehearse: %s clone of HEAD %s (full; remote removed)"
               % (now(), head[:12]))
+        if pre_gate:
+            simulate_passed(clone, plan)
+            print("rehearse: %s reads PASSED in the scratch clone only%s; "
+                  "clone commit %s" % (plan["readout"], sim, _commit(
+                      clone, "rehearsal: %s Status PASSED — %s (never "
+                      "pushed)" % (plan["readout"], SIMULATED))[:12]))
         land(clone, plan, clone / drafts_rel, heading, mint=mint)
         print("rehearse: listed README rows (agent-drafted, from the records' "
-              "members)")
+              "members)%s" % sim)
         for ln in (clone / README_REL).read_text(encoding="utf-8").split(
                 "\n"):
             if any("](publication/%s)" % Path(r).name in ln
                    for r in check_drafts(clone, plan, clone / drafts_rel,
                                          heading)):
-                print("  " + ln)
-        _git(clone, "add", "-A")
-        _git(clone, "-c", "user.name=rehearse-landing",
-             "-c", "user.email=rehearse-landing@invalid", "commit",
-             "--quiet", "--no-verify", "-m",
-             "rehearsal: commit C change set of %s (never pushed)" % plan_rel)
-        print("rehearse: committed locally as %s (never pushed)"
-              % _git(clone, "rev-parse", "HEAD").strip()[:12])
+                print("  " + ln + sim)
+        print("rehearse: committed locally as %s (never pushed)%s"
+              % (_commit(clone, "rehearsal: commit C change set of %s "
+                         "(never pushed)%s" % (plan_rel, sim)), sim))
         # the commit's own paths (``land``'s list plus the site-data files
         # the emit rewrote)
         print("rehearse: touched paths")
@@ -472,8 +635,19 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
                       % (prof, r.returncode, r.stderr.strip()[-400:]))
             else:
                 sha, n = tree_sha256(out)
-                print("rehearse: tree %s sha256 %s (%d files)"
-                      % (prof, sha, n))
+                print("rehearse: tree %s sha256 %s (%d files; "
+                      "rehearse-landing.py tree_sha256)" % (prof, sha, n))
+                if keep:
+                    shutil.copytree(out, keep / prof)
+                    if tree_sha256(keep / prof) != (sha, n):
+                        raise Refusal("--keep-trees: the %s copy differs"
+                                      % prof)
+        if keep and keep.is_dir():
+            (keep / "SIMULATED.txt").write_text(
+                "Rendered from a scratch-clone rehearsal of %s — %s. Not a "
+                "published tree.\n" % (plan_rel, SIMULATED),
+                encoding="utf-8")
+            print("rehearse: trees copied to %s%s" % (keep, sim))
         logs = tmp / "logs"
         logs.mkdir()
         failed = []
@@ -494,9 +668,9 @@ def rehearse(plan_path, drafts_dir, heading, log_dir=None, only=()):
             Path(log_dir).mkdir(parents=True, exist_ok=True)
             for f in logs.iterdir():
                 shutil.copyfile(f, Path(log_dir) / f.name)
-        print("rehearse: %s %s — %d step(s) failed%s"
+        print("rehearse: %s %s — %d step(s) failed%s%s"
               % (now(), "FAIL" if failed else "OK", len(failed),
-                 (": " + ", ".join(failed)) if failed else ""))
+                 (": " + ", ".join(failed)) if failed else "", sim))
         return 1 if failed else 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -509,11 +683,16 @@ def main(argv=None):
     ap.add_argument("--table-heading", default=TABLE_HEADING)
     ap.add_argument("--log-dir")
     ap.add_argument("--only", action="append", default=[])
+    ap.add_argument("--pre-gate", action="store_true",
+                    help="rehearse while the gate is PENDING (the scratch "
+                         "clone's readout reads PASSED; nothing is signed)")
+    ap.add_argument("--keep-trees", metavar="DIR")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(line_buffering=True)  # a live transcript
     try:
         return rehearse(args.plan, args.drafts, args.table_heading,
-                        args.log_dir, args.only)
+                        args.log_dir, args.only, args.pre_gate,
+                        args.keep_trees)
     except Landed as e:
         print("rehearse: %s" % e)
         return 3

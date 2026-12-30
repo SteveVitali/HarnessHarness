@@ -1,0 +1,37 @@
+{
+ "schema": "hh-site-listed-edits/1",
+ "gate": "GATE-G54",
+ "ticket": "R9.18",
+ "edits": [
+  {
+   "path": "docs/results/publication/README.md",
+   "old": "LP2); phases 2–4",
+   "new": "LP2), and `external` also by GATE-G54 (Round 9); phases 2–4"
+  },
+  {
+   "path": "docs/results/publication/README.md",
+   "old": "may also be re-minted under GATE-G43; phase-1",
+   "new": "may also be re-minted under GATE-G43, and phase-2 under GATE-G54\n(Round 9); phase-1"
+  },
+  {
+   "path": "docs/results/publication/README.md",
+   "old": "`GATE-G47` (batch 2: `external`, `spend`) — a unit",
+   "new": "`GATE-G47` (batch 2: `external`, `spend`), `GATE-G54` (Round 9: phase-2, `external`) — a unit"
+  },
+  {
+   "path": "docs/results/publication/README.md",
+   "old": "launch gate (GATE-G43, GATE-G47) is **strict**",
+   "new": "launch gate (GATE-G43, GATE-G47, GATE-G54) is **strict**"
+  },
+  {
+   "path": "docs/results/publication/CHECKLIST.md",
+   "old": "GATE-G47 (batch 2: `external`, `spend`) —",
+   "new": "GATE-G47 (batch 2: `external`, `spend`) /\n      GATE-G54 (Round 9: phase-2, `external`) —"
+  },
+  {
+   "path": "docs/results/publication/CHECKLIST.md",
+   "old": "Launch gates (GATE-G43/G47)",
+   "new": "Launch gates (GATE-G43/G47, GATE-G54)"
+  }
+ ]
+}

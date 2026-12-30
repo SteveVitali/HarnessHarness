@@ -36,6 +36,13 @@ only. Legs:
               config derived from the committed config and plans, its
               drafts joined to the records — equals its drafts, whatever
               the tree (R8.37a: no state branch; LP1 survives LP2)
+  r9          the GATE-G54 plan (R9.18): external and phase-2 only, each
+              superseding its head; labels, dataset, retire and schema equal
+              LP2's; every pin the superseded records carry is carried, and
+              every pin equals its file's bytes; the external reason holds
+              DF-R9.15-1's limit verbatim, the frozen class and both post
+              hoc counts, and pins the smoke1 correction; no draft says
+              outcome-blind (each requirement mutated in memory)
 The committed drafts are frozen gate artifacts (the GATE-G43 readout lists
 their bytes), so the check leg's equality is an invariant, not a living
 pin. Exit 0 green, 1 a leg failed.
@@ -237,7 +244,9 @@ BATCH_DRAFTS = {
     "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json":
         "docs/build/reports/lp1/drafts-r8.22a-ds5",
     "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json":
-        "docs/build/reports/lp2/drafts"}
+        "docs/build/reports/lp2/drafts",
+    "docs/build/reports/round9/2026-12-30-r9-mint-plan.json":
+        "docs/build/reports/round9/drafts"}
 if sorted(BATCH_DRAFTS) != sorted(M.packets.LANDING_PLANS):
     fail("landed", "drafts named for %s, landing order %s"
          % (sorted(BATCH_DRAFTS), list(M.packets.LANDING_PLANS)))
@@ -313,6 +322,118 @@ if rc != 0 or sorted(lp2["units"]) != ["external", "spend"] or \
 else:
     ok("lp2", "external and spend only, each superseding its head; drafts "
        "re-mint byte-equal at %s" % lp2["dataset"]["revision"][:8])
+
+# ── R9 (R9.18; ADR-0519; contract 411b AC-2, AC-3) ─────────────────────
+R9_REL = "docs/build/reports/round9/2026-12-30-r9-mint-plan.json"
+R9_DRAFTS = ROOT / "docs/build/reports/round9/drafts"
+R9_HEADS = {"external": "external-2026-12-22.json",
+            "phase-2": "phase-2-2026-12-07.json"}
+SMOKE1 = ("docs/build/reports/smoke/2026-12-29-smoke1-correction.json",
+          "99fd0ba886da50865cd9702746a8bf13761b6d76edf93774e1061846c5930869")
+
+
+def _pins(doc):
+    """{(member, path, sha256)} of a record's own pins."""
+    s = doc["supersession"]
+    out = {("scan_refs", r["path"], r["sha256"]) for r in doc["scan_refs"]}
+    out |= {("corrections", r["path"], r["sha256"])
+            for r in s.get("corrections", [])}
+    if "review" in s:
+        out.add(("review", s["review"]["record"], s["review"]["sha256"]))
+    return out
+
+
+def _limit():
+    """DF-R9.15-1's disclosed limit, read from its register row."""
+    row = [ln for ln in (ROOT / "docs/tickets/DEFERRALS.md").read_text()
+           .split("\n") if ln.startswith("| DF-R9.15-1 ")]
+    return row[0].split('Disclosed limit (verbatim): "', 1)[1].split('"')[0]
+
+
+def r9_errors(plan, docs):
+    """What contract 411b requires of the plan and its two records."""
+    bad = ["%s differs from LP2's" % k
+           for k in ("labels", "dataset", "retire", "schema")
+           if plan[k] != lp2[k]]
+    if sorted(plan["units"]) != sorted(R9_HEADS) or \
+            {u: d.get("supersedes") for u, d in docs.items()} != R9_HEADS:
+        return bad + ["units or supersessions"]
+    for u, d in docs.items():
+        head = json.loads((ROOT / publication.PUB_DIR_REL / R9_HEADS[u])
+                          .read_text())
+        gone = sorted(p[1] for p in _pins(head) - _pins(d))
+        bad += ["%s drops the head's pin %s" % (u, p) for p in gone]
+        for p, sha in [(i["path"], i["sha256"]) for i in d["inputs"]] + \
+                [(p, s) for _m, p, s in _pins(d)]:
+            if M.sha256_hex((ROOT / p).read_bytes()) != sha:
+                bad.append("%s: %s is not its pin" % (u, p))
+        if "outcome-blind" in json.dumps(d).lower():
+            bad.append("%s says outcome-blind" % u)
+    ext = docs["external"]
+    reason = ext["supersession"]["reason"]
+    for what, text in (
+            ("DF-R9.15-1's limit", _limit()),
+            ("the frozen class", "The frozen inconclusive{unresolved_cell} "
+             "stays the result of record"),
+            ("post hoc on both counts", "is post hoc on two counts: the "
+             "classifier fix was applied to the sealed outputs, and the "
+             "HUMAN-H34 review was re-bound to the corrected copy after the "
+             "fixed values were known")):
+        if not text or text not in reason:
+            bad.append("the external reason lacks %s" % what)
+    if ("corrections",) + SMOKE1 not in _pins(ext):
+        bad.append("external does not pin the smoke1 correction")
+    return bad
+
+
+r9 = json.loads((ROOT / R9_REL).read_text())
+r9_docs = {u: json.loads((R9_DRAFTS / ("%s-%s.json" % (
+    u, r9["recorded_at"]))).read_text()) for u in R9_HEADS}
+rc, _o, err = run([ROOT / R9_REL, "--check", R9_DRAFTS])
+bad = r9_errors(r9, r9_docs) + (["--check exit %d %s" % (
+    rc, err.strip()[-160:])] if rc else [])
+
+
+def _cut(text, new=""):
+    def act(_p, d):
+        s = d["external"]["supersession"]
+        assert text in s["reason"]
+        s["reason"] = s["reason"].replace(text, new)
+    return act
+
+
+R9_CASES = {
+    "limit": _cut("the fixed classifier is not established.", "x"),
+    "frozen class": _cut("The frozen inconclusive{unresolved_cell}"),
+    "first count": _cut("the classifier fix was applied to the sealed "
+                        "outputs, and "),
+    "second count": _cut("after the fixed values were known"),
+    "outcome-blind": _cut("Every other", "The confirmation was "
+                          "outcome-blind. Every other"),
+    "smoke1 pin": lambda _p, d: d["external"]["supersession"].pop(
+        "corrections"),
+    "head scan pin": lambda _p, d: d["phase-2"]["scan_refs"].pop(0),
+    "head correction": lambda _p, d: d["phase-2"]["supersession"][
+        "corrections"].pop(),
+    "head review": lambda _p, d: d["external"]["supersession"].pop("review"),
+    "stale pin": lambda _p, d: d["external"]["inputs"][0].__setitem__(
+        "sha256", "0" * 64),
+    "supersedes": lambda _p, d: d["phase-2"].__setitem__(
+        "supersedes", "phase-2-2026-11-20.json"),
+    "third unit": lambda p, _d: p["units"].__setitem__("spend", {}),
+    "labels": lambda p, _d: p["labels"].__setitem__("outside_verified", True),
+}
+for name, act in R9_CASES.items():
+    p, d = json.loads(json.dumps(r9)), json.loads(json.dumps(r9_docs))
+    act(p, d)
+    if not r9_errors(p, d):
+        bad.append("mutation %r accepted" % name)
+if bad:
+    fail("r9", "; ".join(bad[:4]))
+else:
+    ok("r9", "external and phase-2 supersede their heads and carry every pin; "
+       "limit, class and both post hoc counts stated; %d mutations caught"
+       % len(R9_CASES))
 
 if fails:
     print("test_mint: %d leg(s) failed" % fails, file=sys.stderr)

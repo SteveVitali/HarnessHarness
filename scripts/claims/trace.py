@@ -113,8 +113,8 @@ class Audit(object):
             for i in moved.relocated_inputs(d, relocs.get(rel), self.root):
                 if re.match(r"^[0-9a-f]{64}$", str(i.get("sha256", ""))):
                     self.pins[i["path"]] = i["sha256"]
-        recs = sentences.publication_records(self.root, self.inputs,
-                                             self.pubs)
+        self.recs = recs = sentences.publication_records(
+            self.root, self.inputs, self.pubs)
         self.forms = {}
         for bid in sorted(self.reg.blocks):
             for form in ("string", "short"):
@@ -391,7 +391,13 @@ class Audit(object):
         where = "%s:%d" % (surf, raw[:m.start()].count("\n") + 1)
         got = [ln for ln in m.group(3).strip().split("\n") if ln.strip()]
         want = self.export_lines(m.group(2))
-        if got != want:
+        # R9.18 (ADR-0519): a frozen block is held to its signed bytes,
+        # never to the export
+        held = self.B.frozen(surf, m.group(2), m.group(0))
+        if held is False:
+            self.find("drift", where, "frozen %s block is not its signed "
+                      "text" % m.group(1))
+        elif held is None and got != want:
             self.find("drift", where, "generated %s block != its export"
                       % m.group(1))
         # R8.24 (ADR-0482): a findings block's card titles and caption are
@@ -405,7 +411,9 @@ class Audit(object):
                 continue
             g = GEN_LINE.match(ln)
             tpl = g.group(3) if g else "?"
-            ok = g is not None and g.group(1) in self.forms.get(tpl, [])
+            ok = g is not None and (
+                g.group(1) in self.forms.get(tpl, []) or held is not None
+                and g.group(1) == self.direct(m.group(2), tpl))
             if not ok:
                 self.find("recompute", where, "generated line is not a "
                           "registered render: %r" % ln[:60])
@@ -419,6 +427,20 @@ class Audit(object):
                          "ok" if ok else "recompute")
         self.lexicon(where, "\n".join(texts), cls in RG.KIT_KINDS)
         self.gap_language(where, "\n\n".join(texts))
+
+    def direct(self, bid, tpl):
+        """Block ``bid``'s registered template ``tpl`` rendered from the
+        block's inputs even when the block now selects another: a frozen
+        line's template may have a successor (R9.18; ADR-0519). None when
+        the block does not list it or it does not render."""
+        b = self.reg.blocks.get(bid, {})
+        docs = self.S._docs(self.reg, b, self.inputs, self.recs) \
+            if any(tpl in alts for alts in [b.get("headline", []),
+                                            *b.get("details", [])]) else None
+        try:
+            return docs and self.S.render_template(self.reg, tpl, docs).text
+        except self.S.Refusal:
+            return None
 
     def export_lines(self, bid):
         if self._export is None:

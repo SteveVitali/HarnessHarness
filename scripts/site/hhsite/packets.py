@@ -223,12 +223,13 @@ def overlay_state(cfg, overlay):
 
 # The committed launch batches in landing order (R8.37a; DEFERRALS
 # DF-R8.22b-1): one mint plan per batch. The row that mints a new batch's
-# plan appends it here (as R8.22a and R8.37 minted LP1 and LP2), never a
+# plan appends it here (as R8.22a, R8.37 and R9.18 minted theirs), never a
 # landing commit; ``landing_batches`` refuses an order its plans'
 # ``recorded_at`` dates do not strictly increase along.
 LANDING_PLANS = (
     "docs/build/reports/lp1/2026-12-07-lp1-mint-plan-r8.22a-ds5.json",
     "docs/build/reports/lp2/2026-12-22-lp2-mint-plan.json",
+    "docs/build/reports/round9/2026-12-30-r9-mint-plan.json",
 )
 INPUTS_REL = "scripts/site/config/inputs.json"
 

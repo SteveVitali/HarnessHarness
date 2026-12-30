@@ -505,7 +505,7 @@ def run(root):
                    % exp.stderr.strip()[-200:])
         else:
             for rel, t in texts.items():
-                for prob in docblocks.sync(t, exp.stdout, R)[1]:
+                for prob in docblocks.sync(t, exp.stdout, R, rel)[1]:
                     c.fail("results", "%s: %s" % (rel, prob))
     for rel, t in texts.items():
         for blk in re.findall(r"(?:^\|.*\n?)+", blank(t, FENCE), re.M):

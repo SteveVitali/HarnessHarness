@@ -155,6 +155,17 @@ elif mut == "unit-clean":
 elif mut == "unit-gate-g47":
     ext["gate_row"] = "395 GATE-G47 (395_GATE-G47__lp2-publication.md)"
     ext["readout"] = "docs/build/readouts/GATE-G47.md"
+elif mut.startswith("unit-gate-g54"):
+    # R9.18 (ADR-0519): GATE-G54 binds external and phase-2, not spend
+    g54 = {"gate_row": "418 GATE-G54 (418_GATE-G54__publication.md)",
+           "readout": "docs/build/readouts/GATE-G54.md"}
+    if mut == "unit-gate-g54-phase-2":
+        units["phase-2"] = dict(ext, phase="phase-2", pages=["/phase-2/"],
+                                **g54)
+    elif mut == "unit-gate-g54-spend":
+        units["spend"].update(g54)
+    else:
+        ext.update(g54)
 elif mut == "unit-unknown":
     after = "unknown"
 elif mut == "unit-pages":
@@ -212,11 +223,13 @@ for unit, doc in units.items():
             "%s  %s\n" % (s, rel.rsplit("/", 1)[1]))
 for ro, rows in listing.items():
     gate = Path(ro).stem
+    st = "PENDING" if gate == "GATE-G54" and mut.endswith("-pending") \
+        else status  # that readout only, so GATE-G54's own leg must bite
     body = "".join("| `%s` | `%s` |\n" % (r, s) for r, s in rows
                    if unlisted is None or unlisted not in r)
     (d / ro).write_text("# %s — fixture readout\nStatus: %s\n\n"
                         "| record | sha256 |\n|---|---|\n%s"
-                        % (gate, status, body))
+                        % (gate, st, body))
 if after == "byte":
     f = PUB / "external-2026-12-02.json"
     f.write_text(f.read_text().replace('"2026-12-02"', '"2026-12-02" '))
@@ -318,6 +331,10 @@ case_ fail "readout .* does not name GATE-G4" \
 # units — REQ-LB-311: both units validate under the launch gates
 case_ ok "" "(units) external + spend records under GATE-G43" unit-clean
 case_ ok "" "(units) an external record under GATE-G47" unit-gate-g47
+case_ ok "" "(units) an external record under GATE-G54" unit-gate-g54
+case_ ok "" "(units) a phase-2 record under GATE-G54" unit-gate-g54-phase-2
+case_ fail "does not name a spend gate" "(units) a spend record under GATE-G54 fails" unit-gate-g54-spend
+case_ fail "strict\[readout\] .*not PASSED" "(units) a GATE-G54 record is launch-gated: PENDING readout" unit-gate-g54-pending
 case_ fail "is not <unit>-<YYYY-MM-DD>" "(units) an unknown unit fails" unit-unknown
 case_ fail "does not cover the phase prefix /external/" "(units) pages must cover /external/" unit-pages
 case_ fail "does not name a external gate" "(units) external under GATE-G22 fails" unit-wrong-gate
