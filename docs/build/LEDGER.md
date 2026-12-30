@@ -16,9 +16,9 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G54
+nextTicket: R9.17
 lastCompleted:   R9.7
-blockedOn:       scoped decompose-spec insert for R9.7 seam (b), deliverables 3-7 (operator-acknowledged 2026-12-29T23:52:11Z); DF-R8.10-1 stays PARTIAL
+blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
 manifest:        docs/tickets/00_MANIFEST.md
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-29T23:52:38Z
+updatedAt:       2026-12-30T01:02:00Z
 ```
 
 ## OPEN FINDINGS
@@ -2317,3 +2317,4 @@ updatedAt:       2026-12-29T23:52:38Z
 - 2026-12-29T16:57:51Z — R9.16 done — claude/harnessharness-r9.16 · PR #530 (not public surface: merges on green CI after the coordinator's check) · base 667a0904 · stage 1 03a67296 + STOP 54b80139 + confirmation 2f130c60 (coordinator) + addendum d68600ee + records 65a7b63e · GAP-DX1 post hoc result under a re-bound HUMAN-H34 flag list (410c), offline, USD 0, committed records only: post hoc window copy (32 leaves) and re-bound flag list (70 cleared one to one; 39/24/7; seven corrected flagged slots named); confirmation "Carry all 70 cleared (Recommended)" (2026-12-29T16:13:09Z), resume checks 1-8 hold; unchanged fold twice byte-identical: post hoc, not confirmatory, separated (reasons []) beside the result of record inconclusive{unresolved_cell}; addendum 2026-12-29-gap-dx1-g49-correction-addendum (d8d8fb25) · **Verify:** v1 byte-exact both stages; v2-v5 refusals verbatim; frozen 25/25 equal; hh-secret-scan exit 0; validator 0 violations; check-bm-tools, check-living-docs OK; disk lowest polls 25.21 / 33.70 GiB, scratch removed · **Deferrals:** none opened or closed · **Deviations:** stage-1 aborted setup (empty fold repo; judged not a stop by the coordinator) · ci: pass #530@65a7b63 (gitleaks (full history + PR diff) 52562783413; cargo-deny (licenses · advisories · bans · sources) 52562783413; build · test · fmt · drift (ubuntu-latest) 52562783413; build · test · fmt · drift (macos-latest) 52562783413) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent · chainTip → claude/harnessharness-r9.16 · next → R9.7 (411)
 - 2026-12-29T23:34:06Z — R9.7 seam (a) landed, stopped at the hard stop — claude/harnessharness-r9.7 · PR #531 (public surface: merges only on the operator's words for it) · base fd02d884 · stage 0 965be4b7 + integrity@2 27b01046 + tests 6da85853 + records 463953af · offline, USD 0: Stage 0 FIRED ("verdict-level parity with the original untested" has no pinned home in the 30 inputs), deliverable 1 skipped per F-04, DF-R8.10-1 OPEN (dated), GATE-G52 item 2 returns to the operator; cmp.detail.integrity@2 (34 on passes, mini 32 cleared, review form) supersedes @1 once both integrity records are inputs, read only through the registry pointer_allowlist (ADR-0517), inputs previewed in overlay-r9.json, inputs.json unchanged, DF-R8.10-2 PARTIAL (R9.11 flips DONE); working set ~355K at the Notes seam > 200K, so deliverables 3-7 (correction sentence, drafts, overlay trees and rehearsal, GATE-G54 readout, DF-R9.15-1) return for a scoped decompose-spec insert under a new id; ci pass #531@463953a (4 jobs); blockedOn set
 - 2026-12-29T23:52:38Z — coordinator: operator rulings 2026-12-29T23:52:11Z recorded (merge #531 at f54d65c3 on green CI; DF-R8.10-1 stays PARTIAL, deferred past Round 9; scoped insert for R9.7 seam (b) acknowledged). nextTicket stays GATE-G54 until the insert adds its row ahead of 418.
+- 2026-12-30T01:02:00Z · Round-9 R9.7 seam (b) insert (decompose-spec mode=extend, planning only, offline, USD 0, xhigh) on `claude/harnessharness-r9-insert3` from `a8ff37ad`, under the operator rulings 2026-12-29T23:52:11Z: rows 411a R9.17 (the GAP-DX1 correction sentence, readers, pointer allowlist, outcome-check regression test) and 411b R9.18 (GATE-G54 binding, mint plan, `external` and `phase-2` drafts, trees, secret scan, pre-gate rehearsal, GATE-G54 readout) inserted before GATE-G54; 418 `Depends on` R9.7 → R9.18; dated notes on 411, 418, 419, 422 and 425; DF-R8.10-1 and REQ-LA-009 deferred beyond Round 9 (amendments lines 26–27; DEFERRALS note), shared decisions moved (lines 28–33); planning record `docs/build/planning/2026-12-30_round9-insert-r97b.md`; validator 0 violations (75 warnings); guard PASS, DISPATCH — R9.17; guard fixtures 135/0, dispatch fixtures 23/0, tool unit tests 54 OK; check-living-docs OK; nextTicket → R9.17, blockedOn (none). Phase-4 review pending
