@@ -38,6 +38,9 @@ tree before and after each landing commit — then:
               byte-equal golden/r817/
   lp2         post-LP2: the diagnostic from its frozen record, the spend
               page's Round 8
+  correction  R9.17: that state with the Round-9 overlay's inputs: the
+              frozen headline, then the post hoc correction and its basis,
+              cited; no other member of either correction record emitted
   gap-labels  R9.3 (REQ-LA-215): /external/ lists the gap record's labels in
               record order, cited — the operator-archive disclosure among
               them
@@ -718,6 +721,111 @@ def leg_lp2(tmp):
     report("lp2", bad, "diagnostic from its record (%s); its all-planned "
            "bounds estimate-shaped (low/high, all_planned_bound, typed "
            "level); Round 8 spend" % rec["outcome"])
+    return t, bodies
+
+
+OVERLAY_R9 = json.loads((SITE / "fixtures" / "overlay-r9.json").read_text())
+CORR = "docs/build/reports/2026-12-29-gap-dx1-g49-correction.json"
+ADD = "docs/build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json"
+# contract 411a rule 6, stated here so a widened reader fails
+RULE6 = {CORR: {"/label_text", "/post_hoc_result/value",
+                "/result_of_record/outcome", "/result_of_record/statement"},
+         ADD: {"/post_hoc_result/value", "/post_hoc_result/reasons",
+               "/post_hoc_basis"}}
+
+
+def _strings(node, ptr=""):
+    """(pointer, string) of every string leaf of a record."""
+    if isinstance(node, str):
+        yield ptr, node
+    elif isinstance(node, (dict, list)):
+        for k, v in (node.items() if isinstance(node, dict)
+                     else enumerate(node)):
+            yield from _strings(v, "%s/%s" % (ptr, k))
+
+
+def _refs(node):
+    """Every (path, pointer) a site-data body cites, in either form."""
+    if isinstance(node, dict):
+        if {"path", "ptr"} <= set(node):
+            yield node["path"], node["ptr"]
+        for v in node.values():
+            yield from _refs(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _refs(v)
+    elif isinstance(node, str) and node.count("#/") == 1:
+        yield tuple(node.split("#"))
+
+
+def leaks(records, env, new, old):
+    """Strings of the correction records, outside rule 6's members, that
+    ``new`` holds and ``old`` (the same output without the batch) does not.
+    The records' own input rows (``env``) are not leaks."""
+    leaves = [(p, a, s) for p, doc in records.items()
+              for a, s in _strings(doc)]
+    fine = "\n".join([env, *[s for p, a, s in leaves if a in RULE6[p]]])
+    return ["%s#%s" % (p, a) for p, a, s in leaves
+            if a not in RULE6[p] and s not in fine and any(
+                f in new and f not in old
+                for f in (s, ESC(s), json.dumps(s)[1:-1],
+                          json.dumps(s, ensure_ascii=False)[1:-1]))]
+
+
+def leg_correction(tmp, frozen):
+    """R9.17 (contract 411a deliverable 5; REQ-LA-227, RI-01): the panel
+    and the leak check with the Round-9 inputs, over the post-LP2 config
+    read in either state of the batch. ``frozen`` is the post-LP2 build."""
+    from hhsite import publication
+    bad = []
+    rels = [r for r, _p, _o in BATCHES]
+    recs = publication.records_without(
+        publication.load_dir(ROOT)[0],
+        _plans(rels[rels.index(LP2_REL) + 1:]))
+    base = packets.plan_config(ROOT, LP2_REL, post=True)
+    docs = {p: json.loads((ROOT / p).read_text()) for p in RULE6}
+    old_h, old_x = frozen[0]["external/index.html"], \
+        frozen[1]["external.json"]
+    if "dx.correction" in old_h or "correction" in \
+            json.loads(old_x)["body"]["diagnostic"]:
+        bad.append("the correction renders before its inputs land")
+    for j, state in enumerate((packets.PRE_LANDING, packets.LANDED)):
+        cfg = packets.state_config(base, [OVERLAY_R9], j)
+        pre, post = (packets.state_config(cfg, [OVERLAY_R9], k)
+                     for k in (0, 1))
+        if packets.overlay_state(cfg, OVERLAY_R9) != state or pre != base:
+            bad.append("the %s config does not give both states" % state)
+        t, bodies = site_build(Path(tmp) / ("r9-%d" % j), post, recs,
+                               "internal")
+        h, x = t["external/index.html"], bodies["external.json"]
+        # the frozen headline, then the correction, then the basis note
+        want = ['data-tpl="dx.inconclusive@1"', 'data-tpl="dx.correction@1"',
+                *['data-src="%s#%s"' % r for r in (
+                    (ADD, "/post_hoc_result/value"), (CORR, "/label_text"),
+                    (ADD, "/post_hoc_basis"))],
+                ">%s</span>" % ESC(docs[ADD]["post_hoc_basis"])]
+        at = [h.find(w) for w in want]
+        if -1 in at or at != sorted(at):
+            bad.append("the panel lacks or misorders one of %s" % want[:5])
+        cited = {p: set() for p in RULE6}
+        for p, ptr in _refs(json.loads(x)["body"]):
+            cited.get(p, set()).add(re.sub(r"/reasons/[0-9]+$", "/reasons",
+                                           ptr))
+        for p, allow in RULE6.items():
+            # an empty reasons list has no item to cite
+            if cited[p] | {q for q in allow if q.endswith("/reasons")} \
+                    != allow:
+                bad.append("%s is cited at %s" % (p, sorted(cited[p])))
+        env = json.dumps([OVERLAY_R9, json.loads(x)["inputs"]])
+        for what, new, old in (("external.json", x, old_x),
+                               ("page", h, old_h)):
+            bad.extend("%s reached the %s" % (k, what)
+                       for k in leaks(docs, env, new, old))
+            if "hh-retained" in new:
+                bad.append("the archive path reached the %s" % what)
+    report("correction", bad, "the frozen headline, then the post hoc "
+           "correction and its basis, cited; rule 6's members only; from "
+           "either state of the Round-9 batch")
 
 
 def fragments(live, stage0):
@@ -798,7 +906,7 @@ def main(argv):
         leg_hf_rule(live)
         leg_gap_labels(live, x)
         leg_markup(stage0["internal"])
-        leg_lp2(tmp)
+        leg_correction(tmp, leg_lp2(tmp))
     if fails:
         print("test_extpages: FAIL — %s" % ", ".join(fails), file=sys.stderr)
         return 1
