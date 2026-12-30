@@ -1,5 +1,5 @@
 # GATE-G54 — Round-9 publication: `external`, `phase-2` · readout
-Status: PENDING
+Status: PASSED
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
 
@@ -239,3 +239,13 @@ REQ-LA-009 and DF-R8.10-1 (the full baseline name on `/phase-4/`) are deferred b
 
    The other open rows on 2026-12-30 are DF-R8.10-1, DF-R8.16-1 and DF-CAP8.2-2. You deferred each beyond Round 9 with an owner and a trigger, and no draft here depends on them. DF-R8.10-2 is PARTIAL; R9.11 closes it when it lands the `phase-2` inputs.
 <!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+Operator decisions, items 1–4 of "Decisions requested" (verbatim, received 2026-12-30T11:52:45Z via Claude Code orchestrator session, structured-question dialog): 1 `external` "Authorize external (Recommended)" · 2 `phase-2` "Authorize phase-2 (Recommended)" · 3 outcomes "Accept as worded (Recommended)" · 4 trees, scan and rehearsal "Accept as presented (Recommended)"
+Operator decisions, items 5–7 (verbatim, received 2026-12-30T11:53:01Z via Claude Code orchestrator session, structured-question dialog): 5 paths "Confirm these paths only (Recommended)" · 6 smoke1 correction and Wc limit "Publication record only (Recommended)" · 7 DF-R9.15-1 "Defer past Round 9, you own it (Recommended)"
+Operator decision (verbatim, received 2026-12-30T19:23:33Z via Claude Code orchestrator session, structured-question dialog): "I sign GATE-G54 as PASSED (Recommended)" — verbatim_sha256 ed7d1a2c4333952c8096f4f9f810eab3afd11967a495e9ab29810c5837701dae
+GATE DECISIONS row: 2026-12-30T19:23:33Z | GATE-G54
+Operator confirmation of agent-drafted text (verbatim, 2026-12-30T19:23:33Z): "I sign GATE-G54 as PASSED (Recommended)" — covers sha256:a9c0cfe3d602. Recorder's note: the signing question printed this prefix with one character dropped, as `a9c0cfe3602d…`. It named this file and its marked block, which holds the only agent-drafted text here, and the block's bytes still hash to `a9c0cfe3d602642a…`.
+Item 6 means that neither the smoke1 correction nor the Wc limit goes on a page; both stay in the `external` record. Item 7 means that DF-R9.15-1 is deferred beyond Round 9: owner, the operator; trigger, the operator authorizes a local, sha-checked copy of the Wc run-root archive; withheld, that no Wc cell-report classification changed under the fix.
+What follows: R9.11 (manifest 419) is fleshed and lands both records, changing only item 4's paths and its own build-memory records. Its pull request needs the operator's own words to merge.
+Signed by: the operator. Recorded by Claude Code (Opus 5.6) orchestrator session, which does not sign.

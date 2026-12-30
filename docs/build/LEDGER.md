@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: GATE-G54
-lastCompleted:   R9.18
+nextTicket: R9.11
+lastCompleted:   GATE-G54
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.18
+chainTip:        claude/harnessharness-r9.11
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-30T11:31:48Z
+updatedAt:       2026-12-30T21:09:55Z
 ```
 
 ## OPEN FINDINGS
@@ -681,6 +681,10 @@ updatedAt:       2026-12-30T11:31:48Z
 | 2026-12-30T04:42:17Z | PR #532 merge (R9.17, public surface) | head 3d4afc55, CI 4/4; built pages identical to main in the internal and public profiles after commit-id normalization | decision | "Merge #532 when CI is green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T04:42:17Z) | **decision** — the factory poller merged #532 at exact head 3d4afc55: merge commit e120b6af, 2026-12-30T05:08:35Z; the correction sentence's wording stays open for GATE-G54 | decision |
 | 2026-12-30T05:47:32Z | R9.18 seam (b) run (contract 411b) | seam (a) landed at 3a1f8e42; working set 333,222 tokens at the seam against the 350K stop; the amended contract names no route at the stop | decision | "Fresh worker, same ticket (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T05:47:32Z) | **decision** — no scoped insert: a fresh-context worker runs seam (b), deliverables 6-9, on the same row from the committed hand-off, with the contract, every check and the 350K stop unchanged; one PR for the whole ticket; the records state two runs | decision |
 | 2026-12-30T06:52:35Z | R9.18 disk start line (contract 411b) | contract: scanner build starts at 20 GiB free, stops at 18; R9.16 measured a target holding the scanner and gap_dx1 at 0.61 GiB; the last rehearsal used about 3 GiB real scratch (R8.37a) | decision | "Start at 18 GiB, for R9.18 only (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T06:52:35Z) | **decision** — for R9.18 only: the scanner build and the rehearsal each start at 18 GiB free or more; the build stops below 16 GiB; the rehearsal pauses if free disk nears the 15 GiB floor; the floor is unchanged | decision |
+| 2026-12-30T11:51:07Z | PR #533 merge (R9.18, public surface) | head 737a1d3f, CI 4/4; built pages identical to main (98 of 98) in the internal and public profiles after commit-id normalization | decision | "Merge #533 when CI is green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T11:51:07Z) | **decision** — the factory poller merged #533 at exact head 737a1d3f: merge commit c0e4194c, 2026-12-30T21:09:33Z | decision |
+| 2026-12-30T11:52:45Z | GATE-G54 items 1–4 | readout docs/build/readouts/GATE-G54.md: drafts `external` 408030c8 and `phase-2` 43bf8639; rehearsal 38/38; scan exit 0 over 202 files; 49 checks passed | decision | 1 "Authorize external (Recommended)" · 2 "Authorize phase-2 (Recommended)" · 3 "Accept as worded (Recommended)" · 4 "Accept as presented (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T11:52:45Z) | **decision** — both records authorized for landing; GAP-DX1 stays `inconclusive{unresolved_cell}` as the result of record with the post hoc value beside it as worded; evidence accepted | decision |
+| 2026-12-30T11:53:01Z | GATE-G54 items 5–7 | readout item 4 path list (22 files touched in the rehearsal, all listed); smoke1 correction and Wc limit are on no page; DF-R9.15-1 OPEN | decision | 5 "Confirm these paths only (Recommended)" · 6 "Publication record only (Recommended)" · 7 "Defer past Round 9, you own it (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T11:53:01Z) | **decision** — R9.11 changes only the listed paths and its own records; both disclosures stay in the `external` record; DF-R9.15-1 deferred beyond Round 9 (owner: the operator; trigger: an operator-authorized, sha-checked local copy of the Wc run-root archive; withheld: that no Wc cell-report classification changed under the fix) | decision |
+| 2026-12-30T19:23:33Z | GATE-G54 | seven items decided 2026-12-30T11:52:45Z and 11:53:01Z; agent-drafted block sha256 a9c0cfe3d602 | decision | "I sign GATE-G54 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T19:23:33Z) | **PASSED** — readout docs/build/readouts/GATE-G54.md; R9.11 may be fleshed and run; its pull request merges only on the operator's own words; no spend | decision |
 
 ## RETURN PASS
 
@@ -2334,3 +2338,4 @@ updatedAt:       2026-12-30T11:31:48Z
 - 2026-12-30T05:47:51Z — coordinator: PR #532 merged (e120b6af) on operator words of 2026-12-30T04:42:17Z; R9.18 seam (a) landed (3a1f8e42, records d2164384) and seam (b) runs in a fresh worker on the same row (operator ruling 2026-12-30T05:47:32Z); it waits for the scanner build's disk go-ahead (20 GiB free).
 - 2026-12-30T06:52:52Z — coordinator: operator ruling 2026-12-30T06:52:35Z recorded: R9.18's scanner build and rehearsal start at 18 GiB free (this row only); seam (b) stage 1 landed (22bde251, the GATE-G54 readout draft, PENDING); stage 2 waits for the disk go-ahead.
 - 2026-12-30T11:31:48Z — R9.18 done — claude/harnessharness-r9.18 · PR #533 (public surface: merges only on the operator's words for it) · base 3d4afc55 · seam (a) 3a1f8e42 + readout draft 22bde251 + fixes d999ca35 + records 8cf46c9a · the Round-9 publication drafts and the GATE-G54 readout (411b), offline, USD 0, in two runs (the first stopped at 333,222 tokens; fresh worker, operator 2026-12-30T05:47:32Z): `external` 408030c8 and `phase-2` 43bf8639 drafted, not landed; readout PENDING, unsigned; pre-gate rehearsal; frozen-block rule; three listed paths; ADR-0519 (Proposed) · **Verify:** rehearsal 38/38 green at d999ca35 (first run red, 5 steps, two causes fixed with tests); hh-secret-scan exit 0 over 202 files and the final readout; 49 checks passed, 0 failed, 0 skipped · **Deferrals:** none opened or closed; dated notes on DF-R9.15-1 (OPEN) and DF-R8.10-2 (PARTIAL) · **Deviations:** a defect of R9.17's correction_html fixed here (one line) · ci: pass #533@8cf46c9 (cargo-deny (licenses · advisories · bans · sources) 52731380854; gitleaks (full history + PR diff) 52731380854; build · test · fmt · drift (ubuntu-latest) 52731380854; build · test · fmt · drift (macos-latest) 52731380854) · layer: engineered · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.18 · next → GATE-G54 (418)
+- 2026-12-30T21:09:55Z — **GATE-G54 signed PASSED** (operator words 2026-12-30T11:52:45Z, 2026-12-30T11:53:01Z and 2026-12-30T19:23:33Z; readout docs/build/readouts/GATE-G54.md): `external` and `phase-2` authorized; listed paths confirmed; smoke1 correction and Wc limit in the publication record only; DF-R9.15-1 deferred beyond Round 9. PR #533 (R9.18) merged at c0e4194c on operator words of 2026-12-30T11:51:07Z. nextTicket → R9.11, a skeleton to be fleshed on `claude/harnessharness-r9.11`; the coverage register's deferred-beyond-Round-9 entry for DF-R9.15-1 goes through the amendments record in that insert.
