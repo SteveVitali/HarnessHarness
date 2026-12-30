@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.17
-lastCompleted:   R9.7
+nextTicket: R9.18
+lastCompleted:   R9.17
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.7
+chainTip:        claude/harnessharness-r9.17
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
-harness:         claude-code/claude-opus-5-5/subagent
-updatedAt:       2026-12-30T03:03:39Z
+harness:         claude-code/claude-opus-5-6/subagent
+updatedAt:       2026-12-30T04:20:42Z
 ```
 
 ## OPEN FINDINGS
@@ -2327,3 +2327,4 @@ updatedAt:       2026-12-30T03:03:39Z
 - 2026-12-30T01:24:40Z — coordinator: independent Phase-4 review of the R9.17/R9.18 insert received (accept with fixes: 1 blocker, 6 major, 9 minor, 1 nit); four operator rulings 2026-12-30T01:24:26Z recorded; fold-back to the planner before R9.17 dispatches.
 - 2026-12-30T01:38:38Z · Round-9 R9.7 seam (b) insert, Phase-4 fold-back (planning only, offline, USD 0) on `claude/harnessharness-r9-insert3` from `62bd43d5`, under the operator rulings 2026-12-30T01:24:26Z: all 17 review findings dispositioned in `docs/build/planning/2026-12-30_round9-insert-r97b.md` (16 applied, F-01 as ruled; F-17 no change); contracts 411a and 411b edited (neither has run); RC-15 `docs/build/reports/2026-12-30-launch-record-corrections.md` corrects one statement in RC-13; dated notes on 418, 419, 425 and `docs/build/runs/R9.7.md`; DF-R8.10-1 trigger ruled; amendments line 34. The frozen-block rule was simulated in memory against the claims trace, before and after the landing: 0 findings with the rule and both integrity ids in CL-08. Validator 0 violations (75 warnings); guard PASS, DISPATCH — R9.17; guard fixtures 135/0, dispatch fixtures 23/0, tool unit tests 54 OK; check-living-docs OK; test_records OK; check-publication OK; nextTicket R9.17, blockedOn (none)
 - 2026-12-30T03:03:39Z — coordinator: operator rulings 2026-12-30T02:59:36Z recorded: R9.17 may land seam (b) past its 200K stop (this row only); R9.18 has one stop, at 350K tokens.
+- 2026-12-30T04:20:42Z — R9.17 done — claude/harnessharness-r9.17 · PR #532 (public surface: merges only on the operator's words for it) · base 12fdc18d · seam (a) 98cea761 + seam (b) cc0f56b2 + records f0f0ccbd · the GAP-DX1 correction sentence beside the frozen result (411a), offline, USD 0: dx.correction@1 (post hoc on both counts, exploratory) beneath dx.inconclusive@1, which stays the headline and of record; one reader and one allowlist entry per correction schema; the lint requires both post hoc labels; an outcome check that states its reason; two overlay inputs, inputs.json unchanged; batteries hold in the pre-landing and landed states; page and leak tests; smoke1 and the Wc limit are on no page, so both go to R9.18's external draft; ADR-0518 (Proposed) · **Verify:** built pages identical base to head in both profiles (commit id normalized); check-site 21 legs, both profiles, working tree and --head; site tests 25/25; test-check-site 176 ok; mutations 20/20; claims trace and living docs OK; hh-secret-scan not run (no binary) · **Deferrals:** none opened or closed · **Deviations:** working set 261,990 tokens at the seam, past the 200K stop, waived for this row (GATE DECISIONS 2026-12-30T02:59:36Z); an engine defect fixed (a plain-string list item rendered as None) · ci: pass #532@f0f0ccb (gitleaks (full history + PR diff) 52670832489; build · test · fmt · drift (ubuntu-latest) 52670832489; cargo-deny (licenses · advisories · bans · sources) 52670832489; build · test · fmt · drift (macos-latest) 52670832489) · layer: engineered · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.17 · next → R9.18 (411b)
