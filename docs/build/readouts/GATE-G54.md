@@ -5,14 +5,14 @@ Status: PENDING
 
 Drafted by R9.18 (claude-code/claude-opus-5-6/subagent), second run, 2026-12-30. The drafts are build records, not publication. Run ledger: `docs/build/runs/R9.18.md`.
 
-<!-- agent-drafted:begin sha256=d7789f7221c0a0dcc2516949ba24d420591f3b7923dad1ef6276a552678d6894 -->
+<!-- agent-drafted:begin sha256=71d068ea40a2986e62c9cd7411b8707e9be1f63cc9e7eb48bead7a883b40878a -->
 ## Summary
 
 This gate decides whether two draft publication records may be published: one for the external-comparison page (`external`), one for the phase-2 page (`phase-2`). Until you sign, nothing is published. After a signature, a later row (R9.11) lands the records and opens a pull request, and that merge needs your words too.
 
 **What readers would see change**
 
-- **`/external/`** keeps its headline: the network-access diagnostic (GAP-DX1) was inconclusive. Beneath it, the page gains one sentence and one note. They say that a dated correction, made after the data were known, reads the diagnostic as `separated`.
+- **`/external/`** keeps its headline: the network-access diagnostic (GAP-DX1) was inconclusive. Beneath it, the page gains one sentence and one note. They say that a dated correction, made after the data were known, reads the diagnostic as `separated`. That is the pre-registered name for a test result: on the three tasks tested, attempts with open network access passed more often than attempts limited to package registries, and the gap is larger than chance would explain at the test's 5% level. Here it is post hoc, not confirmatory.
 - **`/phase-2/`** and **`docs/status.md`** get a fuller version of one sentence, about the automated integrity flags and who reviewed them. No result changes.
 - **The signed first-results write-up** keeps its present sentence, as you ruled.
 - Two corrections of the record go into the `external` publication record only, not onto a page: the smoke1 correction and the Wc limit. One question below asks where they should be stated.
@@ -131,8 +131,23 @@ An internal preview with the four new inputs, compared with the same commit with
 ### Item 2: each outcome with its class and reasons
 
 1. **Result of record, frozen 2026-12-22:** `inconclusive{unresolved_cell}`, reasons `["unresolved_cell"]`. It stays the result of record for Round 8 and the page's headline.
-2. **Post hoc value, not confirmatory:** `separated`, reasons `[]`. It is post hoc on two counts: the classifier fix was applied to the sealed outputs, and HUMAN-H34's review was re-bound to the corrected copy after the fixed values were known. No page shows the numbers behind it; they are in the addendum.
+2. **Post hoc value, not confirmatory:** `separated`, reasons `[]`. It is post hoc on two counts: the classifier fix was applied to the sealed outputs, and HUMAN-H34's review was re-bound to the corrected copy after the fixed values were known. The meaning and the numbers follow the list.
 3. **R9.15's refusal:** `n/a{the flag list is not the sealed window's}`. This is what the unchanged fold answered under the sealed flag list, before the review was re-bound. It is a refusal, not a competing result.
+
+**What `separated` means.** The diagnostic ran one harness, mini-swe-agent, on 3 tasks (`build-cython-ext`, `count-dataset-tokens`, `hf-model-inference`), with 8 planned attempts per task in each arm, so 24 per arm. In arm A the agent could reach package registries only (apt, PyPI, npm and crates). In arm B it could reach any public host, with the answer-key sites still blocked. `separated` is the pre-registered name for one outcome: the one-sided permutation test's p is at or below alpha. The pre-registration is `docs/build/reports/2026-12-16-gap-dx1-prereg.json`.
+
+**The numbers behind the post hoc value.** They are post hoc, not confirmatory, and are given here for your decision only: no page shows them as post hoc values. (`/external/` already shows the frozen record's bounds on the difference, +63 to +96 points. Its upper end equals the post hoc difference.) Source: the addendum's `/post_hoc_result/fold_output`.
+
+| quantity | post hoc value |
+|---|---|
+| arm A pass rate | 0 ppm (0.0%) |
+| arm B pass rate | 958,333 ppm (95.8%) |
+| difference, B minus A | 958,333 ppm |
+| 95% interval of the difference | 875,000 ppm to 1,000,000 ppm |
+| p | 10 ppm (0.00001) |
+| alpha | 50,000 ppm (0.05) |
+
+Under the sealed records, arm A had unresolved slots (its eight `hf-model-inference` attempts). The frozen record therefore refuses both rates, the difference, the interval and the test, and the frozen result is inconclusive.
 
 **Seven of HUMAN-H34's 70 "cleared" rulings sit on corrected slots**, `gdx1-A-hf-model-inference-r2` to `-r8`. The addendum says that the departure from `inconclusive{unresolved_cell}` "runs through the carried cleared" on those seven. In other words, the post hoc value depends on them. You ruled on this twice, with the seven slots disclosed: "Re-bind, carrying all 70 'cleared' (Recommended)" (GATE DECISIONS 2026-12-29T15:30:02Z) and "Carry all 70 cleared (Recommended)" (2026-12-29T16:13:09Z).
 
