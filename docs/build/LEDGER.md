@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.11
-lastCompleted:   GATE-G54
+nextTicket: HUMAN-H37
+lastCompleted:   R9.11
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-30T21:41:21Z
+updatedAt:       2026-12-30T23:34:22Z
 ```
 
 ## OPEN FINDINGS
@@ -2341,3 +2341,4 @@ updatedAt:       2026-12-30T21:41:21Z
 - 2026-12-30T21:09:55Z — **GATE-G54 signed PASSED** (operator words 2026-12-30T11:52:45Z, 2026-12-30T11:53:01Z and 2026-12-30T19:23:33Z; readout docs/build/readouts/GATE-G54.md): `external` and `phase-2` authorized; listed paths confirmed; smoke1 correction and Wc limit in the publication record only; DF-R9.15-1 deferred beyond Round 9. PR #533 (R9.18) merged at c0e4194c on operator words of 2026-12-30T11:51:07Z. nextTicket → R9.11, a skeleton to be fleshed on `claude/harnessharness-r9.11`; the coverage register's deferred-beyond-Round-9 entry for DF-R9.15-1 goes through the amendments record in that insert.
 - 2026-12-30T21:25:19Z — planner: **R9.11 fleshed** in place (contract `docs/tickets/419_R9.11__landing.md`, skeleton → ticket) by the scoped post-GATE-G54 insert, on claude/harnessharness-r9.11, planning only, USD 0. One landing commit through `rehearse-landing.py`'s own `land`, on readout item 4's paths; no code, test or fixture change; any red check or changed hash stops the row. Amendments lines 35–36 put DF-R9.15-1 beyond Round 9; dated note on 420 (HUMAN-H37); planning record `docs/build/planning/2026-12-30_round9-insert-r911.md`. The rehearsal needs 20 GiB free. nextTicket stays R9.11. Phase-4 review pending.
 - 2026-12-30T21:41:21Z — planner: Phase-4 review of the R9.11 insert folded back (10 findings, all accepted; dispositions in `docs/build/planning/2026-12-30_round9-insert-r911.md`). R9.11's rehearsal starts at 24 GiB free and 22% system memory free, after the poller's GO. The landing commit stays local until the page comparison, the checks and the secret scan pass. Dated notes on 420 (deploy-verify record) and 425 (stale reader docs). nextTicket stays R9.11, ready to dispatch.
+- 2026-12-30T23:34:22Z — R9.11 done — claude/harnessharness-r9.11 · PR #534 (public surface: merging it changes the public site; merges only on the operator's words for it) · base 10dfa6fe · landing acf51327 + records 435a87f3 · the Round-9 landing (419) under GATE-G54 PASSED, offline, USD 0: `external` 408030c8 and `phase-2` 43bf8639 landed with their sidecars, four site inputs added, 22 paths, all in the readout's item 4; no code, test or fixture change · **Verify:** rehearsal 38/38 at the parent commit, one run; landing commit byte-equal to it; page comparison exactly the contract's list in both profiles; 60 checks passed, 0 failed, 0 skipped; hh-secret-scan exit 0 · **Deferrals:** none opened; DF-R8.10-2 closed · **Deviations:** none; mid-row load rule from the coordinator (checks one at a time from 18.5 GiB) · stale reader-doc statements listed for DOC9.1 · ci: pass #534@435a87f (gitleaks (full history + PR diff) 52854874938; cargo-deny (licenses · advisories · bans · sources) 52854874938; build · test · fmt · drift (ubuntu-latest) 52854874938; build · test · fmt · drift (macos-latest) 52854874938) · layer: engineered, public-pending · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.11 · next → HUMAN-H37 (420)
