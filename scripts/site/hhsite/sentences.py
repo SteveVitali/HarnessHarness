@@ -525,6 +525,7 @@ def lint(reg):
             if not isinstance(r.get("ptr"), str):
                 errs.append("%s: restates without a pointer" % w)
         errs.extend("%s: %s" % (w, e) for e in allowlist_errors(reg, t))
+        errs.extend("%s: %s" % (w, e) for e in post_hoc_errors(t))
         for r in t.get("wants", []):
             if r not in t.get("inputs", {}) or r == "main":
                 errs.append("%s: wants %r is not a non-main input role"
@@ -595,6 +596,36 @@ def allowlist_errors(reg, t):
         if schema in allow and not _allowed(allow[schema], ptr):
             errs.append("%s#%s reads outside the %s pointer allowlist %s"
                         % (role, ptr, schema, allow[schema]))
+    return errs
+
+
+CORR_SCHEMA = "hh-gap-dx-correction/1"
+ADD_SCHEMA = "hh-gap-dx-correction-addendum/1"
+
+
+def post_hoc_errors(t):
+    """R9.17 (RI-01; REQ-LA-227): a template over a GAP-DX1 correction
+    record is exploratory and carries both post hoc labels — the
+    correction's ``label_text`` as a slot of its string, and "post hoc"
+    restated from the addendum's ``post_hoc_basis`` — so dropping either
+    one fails the registry at load."""
+    role = {s: r for r, s in t.get("inputs", {}).items()}
+    if CORR_SCHEMA not in role and ADD_SCHEMA not in role:
+        return []
+    errs = []
+    if t.get("class", {}).get("E") != "exploratory":
+        errs.append("a correction sentence is exploratory (post hoc), "
+                    "never confirmatory")
+    label = "%s#/label_text" % role.get(CORR_SCHEMA)
+    if not any(sp.get("ptr") == label and "{%s}" % n in t.get("string", "")
+               for n, sp in t.get("slots", {}).items()):
+        errs.append("the correction's post hoc label (label_text) is not "
+                    "a slot of the string")
+    basis = "%s#/post_hoc_basis" % role.get(ADD_SCHEMA)
+    if not any(r.get("phrase") == "post hoc" and r.get("ptr") == basis
+               for r in t.get("restates", [])):
+        errs.append("the addendum's post hoc label (\"post hoc\" restated "
+                    "from post_hoc_basis) is absent")
     return errs
 
 
@@ -761,12 +792,13 @@ def slot(reg, ctx, spec, siblings=None):
         v = ctx.key if spec.get("key") else ctx.get(ptr)
         srcs = [] if spec.get("key") else [ctx.src(ptr)]
         return Slot(reg.names.get(v, v), srcs, "name")
-    v = ctx.get(ptr, _MISSING) if ptr else None
+    # "" is the current list item itself (_Ctx.get), not an absent pointer
+    v = ctx.get(ptr, _MISSING) if ptr is not None else None
     if ptr and f in ("pct", "pts", "p", "peq", "usd", "n", "rng") and (
             is_absent(v) or (spec.get("absent_if") and
                              pred(ctx, spec["absent_if"]))):
         return _absent_slot(reg, ctx, spec.get("absent_ptr", ptr))
-    src = [ctx.src(ptr)] if ptr else []
+    src = [ctx.src(ptr)] if ptr is not None else []
     if f == "n":
         return Slot("%d" % v, src, "n")
     if f in ("txt", "date"):

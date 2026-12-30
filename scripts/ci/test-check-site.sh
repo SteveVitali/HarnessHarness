@@ -900,6 +900,21 @@ r97 b "integrity@2 reads flags[*].excerpts" \
   '"ptr": "fa#/coverage/flagged_passes"' '"ptr": "fa#/flags/0/excerpts"'
 r97 c "integrity@2 reads a W4 review records[*] text" \
   '"ptr": "fr#/delegation"' '"ptr": "fr#/records/0/text"'
+# R9.17 (contract 411a AC-3): the GAP-DX1 correction sentence
+# without either post hoc label, or classed confirmatory
+r97 d "the addendum's post hoc label dropped" \
+  'a post hoc result{rs}' 'a result{rs}'
+D=$(seed mut-r97-e)  # the label's text and its slot both dropped
+pmut "$D/scripts/site/config/sentences.json" ' labelled \u201c{lbl}\u201d reads' ' reads'
+pmut "$D/scripts/site/config/sentences.json" '"lbl": {"fmt": "txt", "ptr": "corr#/label_text"}, ' ''
+expect_leg "sentences" "(r97-e) the correction's label_text dropped" "$D" "$S"
+r97 f "the correction sentence classed confirmatory" \
+  '"class": {"A": "A2", "E": "exploratory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "add#/post_hoc_result/value"}]' \
+  '"class": {"A": "A2", "E": "confirmatory", "V": "recorded", "P": "hh"},
+   "clauses": [{"A": "A2", "src": "add#/post_hoc_result/value"}]'
+r97 g "the addendum's post_hoc_basis binding dropped" \
+  ', {"phrase": "post hoc", "ptr": "add#/post_hoc_basis"}' ''
 
 # R8.11 (REQ-LB-118/120/122/125/128; note 47 F9 B2-M8…M11): the
 # `labels-once` and `gloss` legs and the D-10 text-span provenance.

@@ -587,7 +587,22 @@ def diagnostic_html(d):
             holds(d["manipulation"]["A"]), holds(d["manipulation"]["B"]),
             _span(d["integrity"]["flagged"]),
             _span(d["integrity"]["confirmed"]),
-            _span(d["integrity"]["label"]))))
+            _span(d["integrity"]["label"])),
+        correction_html(d.get("correction"))))
+
+
+def correction_html(c):
+    """R9.17 (REQ-LA-227; RI-01): beneath the frozen result, which stays of
+    record, the dated correction's registered sentence, then the post hoc
+    value, its label and its basis, verbatim and cited. Empty while the
+    correction records are not site inputs."""
+    if c is None:
+        return ""
+    s = c["sentence"]["value"]
+    return ('<p class="prose" data-tpl="%s">%s</p><p class="small">Post hoc '
+            'value %s (%s). Basis: %s</p>' % (
+                ESC(s["tpl"]), ESC(s["text"]), _tok(c["value"]),
+                _span(c["label"]), _span(c["basis"])))
 
 
 def external_panel_body(sd, which):
