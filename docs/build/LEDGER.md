@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.18
-lastCompleted:   R9.17
+nextTicket: GATE-G54
+lastCompleted:   R9.18
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.17
+chainTip:        claude/harnessharness-r9.18
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-30T06:52:52Z
+updatedAt:       2026-12-30T11:31:48Z
 ```
 
 ## OPEN FINDINGS
@@ -2333,3 +2333,4 @@ updatedAt:       2026-12-30T06:52:52Z
 - 2026-12-30T04:20:42Z — R9.17 done — claude/harnessharness-r9.17 · PR #532 (public surface: merges only on the operator's words for it) · base 12fdc18d · seam (a) 98cea761 + seam (b) cc0f56b2 + records f0f0ccbd · the GAP-DX1 correction sentence beside the frozen result (411a), offline, USD 0: dx.correction@1 (post hoc on both counts, exploratory) beneath dx.inconclusive@1, which stays the headline and of record; one reader and one allowlist entry per correction schema; the lint requires both post hoc labels; an outcome check that states its reason; two overlay inputs, inputs.json unchanged; batteries hold in the pre-landing and landed states; page and leak tests; smoke1 and the Wc limit are on no page, so both go to R9.18's external draft; ADR-0518 (Proposed) · **Verify:** built pages identical base to head in both profiles (commit id normalized); check-site 21 legs, both profiles, working tree and --head; site tests 25/25; test-check-site 176 ok; mutations 20/20; claims trace and living docs OK; hh-secret-scan not run (no binary) · **Deferrals:** none opened or closed · **Deviations:** working set 261,990 tokens at the seam, past the 200K stop, waived for this row (GATE DECISIONS 2026-12-30T02:59:36Z); an engine defect fixed (a plain-string list item rendered as None) · ci: pass #532@f0f0ccb (gitleaks (full history + PR diff) 52670832489; build · test · fmt · drift (ubuntu-latest) 52670832489; cargo-deny (licenses · advisories · bans · sources) 52670832489; build · test · fmt · drift (macos-latest) 52670832489) · layer: engineered · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.17 · next → R9.18 (411b)
 - 2026-12-30T05:47:51Z — coordinator: PR #532 merged (e120b6af) on operator words of 2026-12-30T04:42:17Z; R9.18 seam (a) landed (3a1f8e42, records d2164384) and seam (b) runs in a fresh worker on the same row (operator ruling 2026-12-30T05:47:32Z); it waits for the scanner build's disk go-ahead (20 GiB free).
 - 2026-12-30T06:52:52Z — coordinator: operator ruling 2026-12-30T06:52:35Z recorded: R9.18's scanner build and rehearsal start at 18 GiB free (this row only); seam (b) stage 1 landed (22bde251, the GATE-G54 readout draft, PENDING); stage 2 waits for the disk go-ahead.
+- 2026-12-30T11:31:48Z — R9.18 done — claude/harnessharness-r9.18 · PR #533 (public surface: merges only on the operator's words for it) · base 3d4afc55 · seam (a) 3a1f8e42 + readout draft 22bde251 + fixes d999ca35 + records 8cf46c9a · the Round-9 publication drafts and the GATE-G54 readout (411b), offline, USD 0, in two runs (the first stopped at 333,222 tokens; fresh worker, operator 2026-12-30T05:47:32Z): `external` 408030c8 and `phase-2` 43bf8639 drafted, not landed; readout PENDING, unsigned; pre-gate rehearsal; frozen-block rule; three listed paths; ADR-0519 (Proposed) · **Verify:** rehearsal 38/38 green at d999ca35 (first run red, 5 steps, two causes fixed with tests); hh-secret-scan exit 0 over 202 files and the final readout; 49 checks passed, 0 failed, 0 skipped · **Deferrals:** none opened or closed; dated notes on DF-R9.15-1 (OPEN) and DF-R8.10-2 (PARTIAL) · **Deviations:** a defect of R9.17's correction_html fixed here (one line) · ci: pass #533@8cf46c9 (cargo-deny (licenses · advisories · bans · sources) 52731380854; gitleaks (full history + PR diff) 52731380854; build · test · fmt · drift (ubuntu-latest) 52731380854; build · test · fmt · drift (macos-latest) 52731380854) · layer: engineered · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.18 · next → GATE-G54 (418)
