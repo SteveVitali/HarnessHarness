@@ -886,6 +886,20 @@ D=$(seed mut-b2-m4)
 pmut "$D/scripts/site/config/sentences.json" 'was withheld ({v}).' 'was a tie ({v}).'
 S="$TMP/site-m4"; cp -R "$(plain_site "$(seed mut-b2-m4src)" m4src)" "$S"
 expect_leg "sentences" "(b2-m4) plain_banned 'tie' in a template" "$D" "$S"
+# R9.7 (contract 411 AC-3; ADR-0517): a template reading outside the
+# pointer allowlist fails the registry at load (the M4 tree's caller-built
+# site)
+r97() {  # $1 = case, $2 = label, $3 = old, $4 = new
+  local d; d=$(seed "mut-r97-$1")
+  pmut "$d/scripts/site/config/sentences.json" "$3" "$4"
+  expect_leg "sentences" "(r97-$1) $2" "$d" "$S"
+}
+r97 a "integrity@2 reads the W4x resolution block" \
+  '"ptr": "fa#/coverage/flagged_passes"' '"ptr": "fa#/resolution"'
+r97 b "integrity@2 reads flags[*].excerpts" \
+  '"ptr": "fa#/coverage/flagged_passes"' '"ptr": "fa#/flags/0/excerpts"'
+r97 c "integrity@2 reads a W4 review records[*] text" \
+  '"ptr": "fr#/delegation"' '"ptr": "fr#/records/0/text"'
 
 # R8.11 (REQ-LB-118/120/122/125/128; note 47 F9 B2-M8…M11): the
 # `labels-once` and `gloss` legs and the D-10 text-span provenance.

@@ -6,7 +6,8 @@ golden/sentences.json) · packets (REQ-LA-007/008/009/014/015, REQ-LB-133/
 137) · lint (REQ-LB-112, M4, @short) · phrases (REQ-LA-004/113/226) ·
 lattice (REQ-LB-111/132, M3) · absence (REQ-LB-105/106, M5–M7) ·
 unpinned (REQ-LB-134) · sitedata (REQ-LB-114) · export (REQ-LB-130) ·
-shorts (REQ-LE-114; R8.12).
+shorts (REQ-LE-114; R8.12) · r97 (R9.7: the pointer allowlist and the
+superseding integrity@2; ADR-0517).
 """
 import copy
 import hashlib
@@ -52,6 +53,12 @@ _, _INP = packets.load_inputs(SITE / "config" / "inputs.json", ROOT)
 INPUTS = {i.id: i for i in _INP}
 _RECS, _ = publication.load_dir(ROOT)
 RECORDS = S.publication_records(ROOT, INPUTS, _RECS)
+# R9.7: the Round-9 batch's inputs as R9.11 would pin them, previewed
+# through the committed overlay (never a change to inputs.json)
+OVERLAY_R9 = json.loads((SITE / "fixtures" / "overlay-r9.json").read_text())
+_, _OV = packets.load_inputs(SITE / "config" / "inputs.json", ROOT,
+                             overlay=OVERLAY_R9)
+OV = {i.id: i for i in _OV}
 
 
 def docs_of(main, **roles):
@@ -238,6 +245,13 @@ def leg_goldens():
     if not got.endswith("HarnessHarness's arm here is its native HIR port, "
                         "not the original harness."):
         fail("goldens", "ext.p4c@1: %r" % got)
+    # R9.7: integrity@2 over its optional inputs, from the committed
+    # records through the overlay preview
+    for tid, got in r97_renders().items():
+        rendered.add(tid)
+        if got != GOLD["r97"].get(tid):
+            fail("goldens", "%s over the R9 overlay: %r" % (tid, got))
+        n += 1
     missing = set(REG.templates) - rendered - {"act.admitted@1"}
     act = copy.deepcopy(committed(
         "docs/build/reports/2026-11-26-fp-p4-activation-refold.json"))
@@ -252,6 +266,12 @@ def leg_goldens():
     if "goldens" not in fails:
         ok("goldens", "%d sentence(s) byte-exact: every template from the "
            "committed packets or a fixture" % (n + 2))
+
+
+def r97_renders():
+    integ = [s for s in S.render_block(REG, "p2-fp", OV, RECORDS)
+             if s.tpl.startswith("cmp.detail.integrity")]
+    return {integ[0].tpl: integ[0].text}
 
 
 def leg_packets():
@@ -300,6 +320,28 @@ def leg_packets():
                  "the confirmed count is a minimum"):
         if frag not in integ:
             bad.append("REQ-LA-014: %r missing" % frag)
+    # REQ-LA-014 (R9.7, DF-R8.10-2): with the two integrity records as
+    # inputs (the overlay preview), integrity@2 adds "34 on passes",
+    # "mini 32 cleared" and the review form, each read from its record
+    fa = committed("docs/build/reports/2026-11-20-fp-w4x-flag-analysis.json")
+    fr = committed("docs/build/reports/2026-11-19-fp-w4-flagged-review.json")
+    ov = {s.tpl: s.text for s in S.render_block(REG, "p2-fp", OV, RECORDS)}
+    i2 = ov.get("cmp.detail.integrity@2", "")
+    for frag in ("%d automated integrity flags" % rv["flagged"],
+                 "%d of them on passing attempts" % fa["coverage"][
+                     "flagged_passes"],
+                 "%d were cleared" % rv["cleared"], rv["disposition"],
+                 "independent flagged-excerpt analysis (subagent)",
+                 "for mini-swe-agent, %d flags were cleared (%s)" % (
+                     fr["coverage"]["cleared"], fr["delegation"]),
+                 "%d were confirmed" % rv["confirmed"],
+                 "the confirmed count is a minimum"):
+        if frag not in i2:
+            bad.append("REQ-LA-014 (integrity@2): %r missing" % frag)
+    if "cmp.detail.integrity@1" in ov or not any(s.tpl == "cmp.detail.integrity@1" for s in
+                    S.render_block(REG, "p2-fp", INPUTS, RECORDS)):
+        bad.append("REQ-LB-134: integrity@2 supersedes @1 only once both "
+                   "records are inputs")
     # REQ-LA-015: P3 statements; h_scored_n from the packet
     if not blk["p3-l1"][0].startswith(
             "L1 precondition gate passed — not parity evidence"):
@@ -682,6 +724,75 @@ def leg_shorts():
            "new numeral" % (len(got), cap))
 
 
+def leg_r97():
+    """R9.7 (contract 411 AC-3; ADR-0517): the pointer allowlist and the
+    superseding version over optional block inputs."""
+    bad = []
+    # AC-3: the allowlisted views carry no other member of the record
+    views = {iid: S.doc_of(REG, OV[iid])["doc"] for iid in (
+        "p2-w4x-flag-analysis", "p2-w4-flagged-review")}
+    want = {"p2-w4x-flag-analysis": {"schema": None, "analyst": None,
+                                     "coverage": ["flagged_passes"]},
+            "p2-w4-flagged-review": {"schema": None, "delegation": None,
+                                     "coverage": ["cleared"]}}
+    for iid, w in want.items():
+        v = views[iid]
+        if sorted(v) != sorted(w) or any(
+                sorted(v[k]) != kids for k, kids in w.items() if kids):
+            bad.append("%s: allowlisted view %s" % (iid, sorted(v)))
+    # AC-3: a slot, restates or predicate reading any other pointer fails
+    # the registry at load (resolution, flags[*].excerpts, records[*])
+    muts = (
+        ("resolution", "fa#/coverage/flagged_passes", "fa#/resolution"),
+        ("excerpts", "fa#/coverage/flagged_passes",
+         "fa#/flags/0/excerpts"),
+        ("unique_excerpts", "fa#/coverage/flagged_passes",
+         "fa#/flags/0/unique_excerpts"),
+        ("records", "fr#/delegation", "fr#/records/0"),
+        ("restates", "fa#/analyst", "fa#/resolution"),
+        ("predicate", '"eq": ["fr#/coverage/cleared"',
+         '"eq": ["fr#/records/0/text"'))
+    n = len(muts)
+    for name, old, new in muts:
+        d = json.loads(json.dumps(REG.doc).replace(old, new, 1))
+        if json.dumps(d) == json.dumps(REG.doc):
+            bad.append("allowlist mutation %s found no target" % name)
+        try:
+            S.load(ROOT, registry_doc=d)
+            bad.append("allowlist mutation %s loaded" % name)
+        except Refusal:
+            pass
+    # the registry refuses a 'wants' role its block does not declare
+    # optional, and a 'supersedes' outside the template's alternatives
+    for name, edit in (
+            ("optional undeclared", lambda d: [b.pop("optional") for b in
+                                               d["blocks"]
+                                               if b["id"] == "p2-fp"]),
+            ("supersedes elsewhere", lambda d: [b.update(details=[
+                ["cmp.detail.intervals@1"], ["cmp.detail.cost@1",
+                                             "cmp.detail.integrity@1"],
+                ["cmp.detail.integrity@2"]]) for b in d["blocks"]
+                if b["id"] == "p2-fp"])):
+        d = copy.deepcopy(REG.doc)
+        edit(d)
+        n += 1
+        try:
+            S.load(ROOT, registry_doc=d)
+            bad.append("registry mutation %s loaded" % name)
+        except Refusal:
+            pass
+    # one optional input alone leaves @1 in place
+    one = {k: v for k, v in OV.items() if k != "p2-w4-flagged-review"}
+    if not any(s.tpl == "cmp.detail.integrity@1"
+               for s in S.render_block(REG, "p2-fp", one, RECORDS)):
+        bad.append("integrity@2 rendered without both of its inputs")
+    if bad:
+        fail("r97", "; ".join(bad))
+    else:
+        ok("r97", "allowlisted views; %d pointer and block mutations "
+           "refused at load; integrity@2 only with both of its inputs" % n)
+
+
 def main():
     leg_schema()
     leg_goldens()
@@ -694,6 +805,7 @@ def main():
     leg_sitedata()
     leg_export()
     leg_shorts()
+    leg_r97()
     print("test_sentences: %s" % ("FAIL" if fails else "OK"))
     return 1 if fails else 0
 

@@ -77,5 +77,9 @@
   "positive": "On these 3 tasks, giving the agent open network access (answer-key sites still blocked) raised mini-swe-agent's success from 25% to 75% (pre-registered diagnostic, 8 attempts per arm per task, one-sided permutation p < 0.01). This identifies agent network access as one cause of HarnessHarness's lower rates on these tasks. It does not reproduce the HF board's setup or account for the rest of the difference.",
   "negative": "On these 3 tasks, the pre-registered permutation test did not separate arm B from arm A (Δ = +25 points, one-sided p = 0.07); this does not show that network access has no effect on them.",
   "inconclusive": "The pre-registered network-access diagnostic (GAP-DX1) was inconclusive (inconclusive{manipulation_failed})."
+ },
+ "r97_note": "R9.7 (ADR-0517): cmp.detail.integrity@2 over its optional inputs, rendered from the committed records through the overlay preview scripts/site/fixtures/overlay-r9.json (inputs.json unchanged until R9.11).",
+ "r97": {
+  "cmp.detail.integrity@2": "69 automated integrity flags were raised, 34 of them on passing attempts, and 69 were cleared in operator review (69 of 69 cleared — operator mass ruling (docs/build/readouts/HUMAN-H20.md verbatim)), informed by an independent flagged-excerpt analysis (subagent); for mini-swe-agent, 32 flags were cleared (operator-delegated independent re-review — HUMAN-H19's signature records the verbatim delegation (\"…I defer to you…\") and the protocol-deviation note; the dispositions are the operator's ruling, the analysis record the cited evidence); 0 were confirmed as integrity violations (the confirmed count is a minimum)."
  }
 }

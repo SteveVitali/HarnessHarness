@@ -1713,7 +1713,8 @@ def trials_fp(inputs):
 
 # ── plain.json (R8.10; REQ-LB-114) ──────────────────────────────────────
 PLAIN_INPUTS = ("p2-fp", "p3-l1", "p3-l2", "p4-fp", "p4c-confirm",
-                "p4c-confirm-completion")
+                "p4c-confirm-completion", "p2-w4x-flag-analysis?",
+                "p2-w4-flagged-review?")
 
 
 def plain(inputs):

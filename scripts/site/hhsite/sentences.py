@@ -12,6 +12,7 @@ projection, the renderer and check-site's ``sentences`` leg share this
 engine (CC1); the leg recomputes from the packets, never site-data.
 """
 import hashlib
+import copy
 import html
 import itertools
 import json
@@ -523,6 +524,20 @@ def lint(reg):
                             % (w, r.get("phrase")))
             if not isinstance(r.get("ptr"), str):
                 errs.append("%s: restates without a pointer" % w)
+        errs.extend("%s: %s" % (w, e) for e in allowlist_errors(reg, t))
+        for r in t.get("wants", []):
+            if r not in t.get("inputs", {}) or r == "main":
+                errs.append("%s: wants %r is not a non-main input role"
+                            % (w, r))
+        sup = t.get("supersedes")
+        if sup is not None:
+            old = reg.templates.get(sup)
+            if old is None or sup == tid or (old.get("role"), old.get(
+                    "kind")) != (t.get("role"), t.get("kind")) or \
+                    not t.get("wants"):
+                errs.append("%s: supersedes %r is not an earlier version "
+                            "of its role and kind behind optional inputs"
+                            % (w, sup))
     for b in doc["blocks"]:
         for tid in [*b.get("headline", []),
                     *[x for alt in b.get("details", []) for x in alt]]:
@@ -532,7 +547,76 @@ def lint(reg):
         if len(b.get("details", [])) > 3:
             errs.append("block %s: more than three details (REQ-LB-102)"
                         % b.get("id"))
+        groups = [b.get("headline", []), *b.get("details", [])]
+        for alts in groups:
+            for tid in alts:
+                sup = reg.templates.get(tid, {}).get("supersedes")
+                if sup is not None and sup not in alts:
+                    errs.append("block %s: %s supersedes %s outside its "
+                                "alternatives" % (b.get("id"), tid, sup))
+                for r in reg.templates.get(tid, {}).get("wants", []):
+                    if r not in b.get("optional", {}):
+                        errs.append("block %s: %s wants %r, which the "
+                                    "block does not declare optional"
+                                    % (b.get("id"), tid, r))
     return errs
+
+
+# ── the pointer allowlist (R9.7; REQ-LA-014 content rule) ──────────────
+def _allowed(allow, ptr):
+    """True when ``ptr`` is an allowlisted pointer or lies beneath one."""
+    return any(ptr == a or ptr.startswith(a + "/") for a in allow)
+
+
+def _role_ptrs(o):
+    """Every ``role#pointer`` string in a template spec tree."""
+    if isinstance(o, str):
+        m = re.match(r"^([a-z_]+)#(/.*)?$", o)
+        if m:
+            yield m.group(1), m.group(2) or ""
+    elif isinstance(o, dict):
+        for v in o.values():
+            yield from _role_ptrs(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _role_ptrs(v)
+
+
+def allowlist_errors(reg, t):
+    """A template reading a role whose schema the registry's
+    ``pointer_allowlist`` names may read only those pointers (counts and
+    fixed fields; never an excerpt, a resolution block or a record text).
+    A relative pointer under a quantifier over such a role is covered by
+    its quantifier's pointer, which must itself be allowlisted."""
+    allow = reg.doc.get("pointer_allowlist", {})
+    errs = []
+    for role, ptr in _role_ptrs(t):
+        schema = t.get("inputs", {}).get(role)
+        if schema in allow and not _allowed(allow[schema], ptr):
+            errs.append("%s#%s reads outside the %s pointer allowlist %s"
+                        % (role, ptr, schema, allow[schema]))
+    return errs
+
+
+def allowed_view(reg, schema, doc):
+    """The document as the engine may see it: for an allowlisted schema,
+    only the allowlisted members (and ``schema``), so no other byte of the
+    record reaches a sentence or site-data; any other schema unchanged."""
+    allow = reg.doc.get("pointer_allowlist", {}).get(schema)
+    if allow is None:
+        return doc
+    out = {"schema": doc.get("schema")}
+    for ptr in allow:
+        toks = [t for t in ptr.split("/") if t]
+        node, dst = doc, out
+        try:
+            for t in toks[:-1]:
+                node = node[t]
+                dst = dst.setdefault(t, {})
+            dst[toks[-1]] = copy.deepcopy(node[toks[-1]])
+        except (KeyError, TypeError):
+            continue  # an absent member stays absent (typed by its slot)
+    return out
 
 
 def weighted_len(s):
@@ -851,15 +935,23 @@ class Sentence(object):
         return [r for i, r in enumerate(flat) if r not in flat[:i]]
 
 
-def _docs(block, inputs, records):
+def doc_of(reg, inp):
+    """One role's rendering document: the input's allowlisted view."""
+    return {"doc": allowed_view(reg, inp.schema, inp.doc), "path": inp.path,
+            "sha256": inp.sha256, "fixture": inp.fixture,
+            "schema": inp.schema}
+
+
+def _docs(reg, block, inputs, records):
     docs = {}
     for role, iid in block["inputs"].items():
         inp = inputs.get(iid)
         if inp is None:
             return None  # an unpinned input: the block does not render
-        docs[role] = {"doc": inp.doc, "path": inp.path,
-                      "sha256": inp.sha256, "fixture": inp.fixture,
-                      "schema": inp.schema}
+        docs[role] = doc_of(reg, inp)
+    for role, iid in block.get("optional", {}).items():
+        inp = inputs.get(iid)  # R9.7: None → its 'wants' templates omitted
+        docs[role] = None if inp is None else doc_of(reg, inp)
     for role, iid in block.get("records", {}).items():
         rec = records.get(iid) if records else None
         docs[role] = rec  # None → record-bound templates are omitted
@@ -981,12 +1073,17 @@ def select(reg, alts, docs, params=None):
     live = []
     for tid in alts:
         t = reg.templates[tid]
-        if any(docs.get(r) is None for r in t.get("needs", [])):
+        if any(docs.get(r) is None for r in [*t.get("needs", []),
+                                             *t.get("wants", [])]):
             continue
         ctx = _Ctx(docs, params or {})
         binds_of(ctx, t.get("bind"))
         if "when" not in t or pred(ctx, t["when"]):
             live.append(tid)
+    # R9.7: a later version over its optional inputs supersedes the
+    # earlier one, which stays registered and unedited (REQ-LB-134)
+    gone = {reg.templates[t].get("supersedes") for t in live}
+    live = [t for t in live if t not in gone]
     if len(live) > 1:
         raise Refusal("ambiguous branches %s" % live)
     return live[0] if live else None
@@ -1000,7 +1097,7 @@ def render_block(reg, block_id, inputs, records=None, with_records=True,
     ``form`` "short" yields the selected templates' @short variants
     only (R8.12)."""
     b = reg.blocks[block_id]
-    docs = _docs(b, inputs, records)
+    docs = _docs(reg, b, inputs, records)
     if docs is None or docs["main"]["fixture"]:
         return None
     head = select(reg, b["headline"], docs)
