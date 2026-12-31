@@ -89,6 +89,8 @@ operator checklist in [publication/README.md](publication/README.md)).
 | 2026-12-07 | spend | [spend-2026-12-07.json](publication/spend-2026-12-07.json) — the first record of the spend unit: the spend summary; dataset revision `8803d5ef…` (`inputs_digest` `sha256:9bd5e0abdc6723db…`) | [GATE-G43](../build/readouts/GATE-G43.md) PASSED |
 | 2026-12-22 | external | [external-2026-12-22.json](publication/external-2026-12-22.json) — supersedes `external-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:094e0e67e0b122da…`) | [GATE-G47](../build/readouts/GATE-G47.md) PASSED |
 | 2026-12-22 | spend | [spend-2026-12-22.json](publication/spend-2026-12-22.json) — supersedes `spend-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:799c81e02af52f06…`) | [GATE-G47](../build/readouts/GATE-G47.md) PASSED |
+| 2026-12-30 | external | [external-2026-12-30.json](publication/external-2026-12-30.json) — supersedes `external-2026-12-22.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:5f9ca87b8617de8b…`) | [GATE-G54](../build/readouts/GATE-G54.md) PASSED |
+| 2026-12-30 | phase-2 | [phase-2-2026-12-30.json](publication/phase-2-2026-12-30.json) — supersedes `phase-2-2026-12-07.json`; dataset revision `e76a2a77…` (`inputs_digest` `sha256:c830b5bc84a15d6b…`) | [GATE-G54](../build/readouts/GATE-G54.md) PASSED |
 
 The [results site](https://stevevitali.github.io/HarnessHarness/)
 renders the pinned phase-1 to phase-4 pages (the phase-4 page with its

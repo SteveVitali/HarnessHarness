@@ -13,7 +13,8 @@ units publish: `external` (the External reference page `/external/` and
 the External-reference panels on `/phase-2/` and `/phase-4/`) and `spend`
 (the program spend rollup on `/spend/`). Both are released only by the
 launch gates GATE-G43 (batch 1, alias LP1) and GATE-G47 (batch 2, alias
-LP2); phases 2–4 may also be re-minted under GATE-G43; phase-1 is never
+LP2), and `external` also by GATE-G54 (Round 9); phases 2–4 may also be re-minted under GATE-G43, and phase-2 under GATE-G54
+(Round 9); phase-1 is never
 re-minted. A record's `phase` member names its unit (Appendix F F-02).
 
 ## Record schema — `hh-site-publication/1`
@@ -28,7 +29,7 @@ for a superseding HUMAN-H17 visibility-flip record (CAP6.2 / DF-CAP6.1-5):
 | `pages` | URL prefixes the record publishes; must cover `/<unit>/` (or `/` for the home readings) |
 | `inputs` | `[{path, sha256}]` — the phase's exact input set, one entry per named generator input for that phase |
 | `inputs_digest` | `sha256:` + sha256 over the canonical inputs list (sorted keys, compact separators — the same construction as `hh-site-data/1` provenance) |
-| `gate_row` | the manifest gate row id authorizing the publish: `GATE-G22` (phase-1), `GATE-G31` (first pass — phases 2–4), `GATE-G38` (phase-4 second pass), `GATE-G39` (phase-4 completion window), `GATE-G43` (batch 1: phases 2–4, `external`, `spend`), `GATE-G47` (batch 2: `external`, `spend`) — a unit without a manifest gate cannot publish. Gate ids match as **tokens**: `GATE-G4` never inside `GATE-G40` (REQ-LB-313) |
+| `gate_row` | the manifest gate row id authorizing the publish: `GATE-G22` (phase-1), `GATE-G31` (first pass — phases 2–4), `GATE-G38` (phase-4 second pass), `GATE-G39` (phase-4 completion window), `GATE-G43` (batch 1: phases 2–4, `external`, `spend`), `GATE-G47` (batch 2: `external`, `spend`), `GATE-G54` (Round 9: phase-2, `external`) — a unit without a manifest gate cannot publish. Gate ids match as **tokens**: `GATE-G4` never inside `GATE-G40` (REQ-LB-313) |
 | `readout` | repo-relative path of the gate readout under `docs/build/`; the file must exist and name the gate (as a token). The operator's decision lives there — never copied into the record |
 | `labels` | `{evidence_class, outside_verified: false}` — `outside_verified` stays `false` until a graduation record exists |
 | `dataset` | `{visibility, revision, secret_scan_ref, contamination_scan_ref}` — while `private`, the three refs are `null`; `public` requires all three plus a superseding record (HUMAN-H17) |
@@ -58,7 +59,7 @@ Example (illustrative shape; the committed records above are the real ones):
 ## Strict records (R8.9 — REQ-LB-314…316, REQ-LB-330)
 
 The head of every unit's chain and every record whose `gate_row` names a
-launch gate (GATE-G43, GATE-G47) is **strict**. `check-publication.sh`
+launch gate (GATE-G43, GATE-G47, GATE-G54) is **strict**. `check-publication.sh`
 runs six named legs over it:
 
 | Leg | Rule |
