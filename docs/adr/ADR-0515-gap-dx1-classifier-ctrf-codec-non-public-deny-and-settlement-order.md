@@ -1,6 +1,6 @@
 # ADR-0515: GAP-DX1 classifier and settlement fix — CTRF reports through the canonical codec, the non-public-guard deny, and the settlement order after the verdict
 
-- **Status:** Proposed. It carries out the operator rulings of GATE DECISIONS 2026-12-24T18:27:21Z (GATE-G51 items 3 and 4: "(a) Fix both defects, task bytes identical (Recommended)"; "Dated amendment of the pre-registration (Recommended)") and 2026-12-24T18:27:58Z (item 5 "(b) Dated correction beside frozen records (Recommended)" and the signature). The decision text was written at xhigh by the post-GATE-G51/GATE-G52 insert's Phase-4 fold-back, under its fresh-context review (GATE DECISIONS 2026-12-28T16:04:12Z, F-01: "Write the decision text now at xhigh (Recommended)"). R9.14 (manifest 410a) implements it. Its fix commit and test names are recorded by R9.14's dated note on the pre-registration amendment record, because this ADR stays immutable once landed.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed. It carries out the operator rulings of GATE DECISIONS 2026-12-24T18:27:21Z (GATE-G51 items 3 and 4: "(a) Fix both defects, task bytes identical (Recommended)"; "Dated amendment of the pre-registration (Recommended)") and 2026-12-24T18:27:58Z (item 5 "(b) Dated correction beside frozen records (Recommended)" and the signature). The decision text was written at xhigh by the post-GATE-G51/GATE-G52 insert's Phase-4 fold-back, under its fresh-context review (GATE DECISIONS 2026-12-28T16:04:12Z, F-01: "Write the decision text now at xhigh (Recommended)"). R9.14 (manifest 410a) implements it. Its fix commit and test names are recorded by R9.14's dated note on the pre-registration amendment record, because this ADR stays immutable once landed.
 - **Date:** 2026-12-28
 - **Ticket:** R9.14 (manifest 410a; decision text from the insert's fold-back)
 - **Requirement ids:** none owned. Cited: REQ-LA-227 (an outcome is published with its verbatim class), REQ-XB-110 (the classifier is a pure function of the recorded bytes and mediator rows); RI-01, RI-05.
@@ -44,6 +44,8 @@ GATE-G51 ruled: fix both defects with the task bytes identical; record a dated a
 - **Drop non-public denies from the mediator rows.** That would hide a recorded fact; rejected in favour of keeping the deny and excluding it from the bootstrap evidence only.
 - **Put `budget_exhausted` ahead of everything, grading a timeout as a fail without a verdict.** That fabricates a grade the verifier never gave and contradicts "verifier failure → … else unresolved"; rejected.
 - **A new pre-registration record instead of an amendment.** GATE-G51 item 4 says that fits only a new window (2a–2c); not chosen.
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line. The sha256 `585693c8…` that earlier records cite is this file as it stood before this note.
 
 ## Revisit trigger
 

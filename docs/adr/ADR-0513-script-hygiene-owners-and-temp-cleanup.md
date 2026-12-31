@@ -1,6 +1,6 @@
 # ADR-0513: Script hygiene: the consumer-side copies moved to their owners, the frontier chart kept outside the kit, and temp cleanup in the live and manual scripts
 
-- **Status:** Proposed — agent-made engineering inside the R9.5 contract (manifest row 407, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z). Item b is a keep decision the contract allows only by an ADR, and this is that ADR. An agent wrote this record and does not sign.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed — agent-made engineering inside the R9.5 contract (manifest row 407, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z). Item b is a keep decision the contract allows only by an ADR, and this is that ADR. An agent wrote this record and does not sign.
 - **Date:** 2026-12-25
 - **Ticket:** R9.5 (manifest 407)
 - **Requirement ids:** REQ-LB-208 (the two forms never on the site), REQ-LC-230 (the dating recipe). DF rows DF-CAP8.1-6 (items a, b, c, e, f), DF-R8.24a-1.
@@ -35,6 +35,8 @@ CAP8.1's seam hunt found consumer-side copies of owned concerns (DF-CAP8.1-6). N
 - **Port `frontier_svg` now and accept the markup change.** Rejected: it is a page change, which the contract rules out for this row.
 - **Keep date-writeup's prefix list but add the missing classes.** Rejected: it would still be a second copy of the map, which is the defect.
 - **Default the egress `--out` under `$TMPDIR`.** Rejected: the result would then be a leftover by the hygiene rule, or be deleted with the context.
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

@@ -1,6 +1,6 @@
 # ADR-0518: The GAP-DX1 correction sentence — two overlay inputs, one reader per correction schema, both post hoc labels, and where the smoke1 correction and the Wc limit are stated
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed
 - **Date:** 2026-12-30
 - **Ticket:** R9.17 (manifest 411a), contract 411's deliverable 3 under the split ruling (LEDGER GATE DECISIONS 2026-12-29T23:52:11Z)
 - **Requirement ids:** none owned. Cited: REQ-LA-227, REQ-LB-103, REQ-LB-134, RI-01, RI-03.
@@ -38,6 +38,8 @@ The frozen GAP-DX1 result is `inconclusive{unresolved_cell}` and stays the resul
 - Registering the correction schemas in `records.SCHEMAS`: its whole-record hygiene rule refuses R9.15's record for the archive path, a member the site never reads.
 - Allowlisting only the addendum: a template could then read any member of R9.15's record.
 - A second state helper beside `packets.state_config`: it would duplicate the landing derivation (CC1).
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 
