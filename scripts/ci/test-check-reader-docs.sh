@@ -386,8 +386,37 @@ out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --
 # landing. The write-up's p2-fp block is held to its signed bytes and never
 # rewritten; its other blocks and docs/status.md keep the export check.
 W=docs/results/2026-12-16-first-results.md
+# DOC9.1: a page that links a landed record keeps resolving in `pre`: the
+# link moves to the superseded record; a unit's first record has none.
+mkdir -p "$TMP/links/docs"
+python3 - "$ROOT" "$TMP/links" <<'PY' && say "ok  landing-state: links to a removed record go to its predecessor" || bad "landing-state redirect_links"
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location(
+    "landing_state", sys.argv[1] + "/scripts/ci/landing-state.py")
+L = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(L)
+p = Path(sys.argv[2]) / "docs/x.md"
+p.write_text("[n](r/p/u-2.json) [f](w-1.json) `u-2.json` [k](r/p/u-1.json)\n")
+assert L.redirect_links(Path(sys.argv[2]), {"u-2.json": "u-1.json",
+                                            "w-1.json": None}) == ["docs/x.md"]
+assert p.read_text() == \
+    "[n](r/p/u-1.json) f `u-2.json` [k](r/p/u-1.json)\n", p.read_text()
+PY
 for state in pre post; do
   D=$(seed "frozen-$state")
+  # every record of the newest batch is linked, whatever the page links today
+  python3 - "$ROOT" "$D" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1] + "/scripts/site")
+from hhsite import packets
+plan = packets.landing_batches(Path(sys.argv[1]))[-1][1]
+with open(sys.argv[2] + "/docs/status.md", "a") as f:
+    for u in sorted(plan["units"]):
+        f.write("\n[a landed record](results/publication/%s-%s.json)\n"
+                % (u, plan["recorded_at"]))
+PY
   python3 "$ROOT/scripts/ci/landing-state.py" "$D" "$state" >/dev/null || bad "landing-state $state"
   want=$([ "$state" = pre ] && echo 1 || echo 2)
   grep -q "p2-fp · cmp.detail.integrity@$want " "$D/docs/status.md" \
