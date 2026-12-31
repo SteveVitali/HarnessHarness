@@ -1,0 +1,898 @@
+{
+  "adrs": {
+    "proposed": [
+      "ADR-0362",
+      "ADR-0440",
+      "ADR-0441",
+      "ADR-0442",
+      "ADR-0465",
+      "ADR-0466",
+      "ADR-0467",
+      "ADR-0468",
+      "ADR-0469",
+      "ADR-0470",
+      "ADR-0471",
+      "ADR-0472",
+      "ADR-0473",
+      "ADR-0474",
+      "ADR-0475",
+      "ADR-0476",
+      "ADR-0477",
+      "ADR-0478",
+      "ADR-0479",
+      "ADR-0480",
+      "ADR-0481",
+      "ADR-0482",
+      "ADR-0483",
+      "ADR-0484",
+      "ADR-0485",
+      "ADR-0486",
+      "ADR-0487",
+      "ADR-0488",
+      "ADR-0489",
+      "ADR-0490",
+      "ADR-0492",
+      "ADR-0493",
+      "ADR-0494",
+      "ADR-0495",
+      "ADR-0497",
+      "ADR-0503",
+      "ADR-0510",
+      "ADR-0511",
+      "ADR-0512",
+      "ADR-0513",
+      "ADR-0515",
+      "ADR-0517",
+      "ADR-0518",
+      "ADR-0519"
+    ],
+    "proposed_round9": [
+      "ADR-0510",
+      "ADR-0511",
+      "ADR-0512",
+      "ADR-0513",
+      "ADR-0515",
+      "ADR-0517",
+      "ADR-0518",
+      "ADR-0519"
+    ]
+  },
+  "checks": [
+    {
+      "check": "P-sha256",
+      "detail": "every probe's sha256 equals its raw output (9 probes; bad none)",
+      "verdict": "pass"
+    },
+    {
+      "check": "P-fresh",
+      "detail": "every probe was read within 24 h before the close at 2026-12-31T10:11:02Z; stale none",
+      "verdict": "pass"
+    },
+    {
+      "check": "VD-tip",
+      "detail": "deploy verification at main 7edb7e5a: verdict verified, mismatches 0",
+      "verdict": "pass"
+    },
+    {
+      "check": "VD-deploys",
+      "detail": "19 deploys of main after c1f6aa8d, newest 7edb7e5a; not successful: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "VD-gh7",
+      "detail": "GH-7 is off: delete_branch_on_merge=false (LR-1)",
+      "verdict": "pass"
+    },
+    {
+      "check": "S-start",
+      "detail": "GATE-G48's sums recomputed from CAP8.1's matrix, CAP8.2's moves and the ruled moves: engineering closed 496, satisfied 496 of 522; ids whose move does not match the readout: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "S-universe",
+      "detail": "the 26 ids not satisfied after GATE-G48 are the register's and CAP9.1's; differences: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "S-denominator",
+      "detail": "36 amendment lines append no REQ-L id, so the denominator stays 522; appended: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "S-moves",
+      "detail": "9 moves, each with CAP9.1's evidence and its Round-8 home discharged; not: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "T-lead",
+      "detail": "no DEFERRALS row leads with an open token while its cell carries a dated discharge; found none",
+      "verdict": "pass"
+    },
+    {
+      "check": "T-verdicts",
+      "detail": "18 DF rows: MET is discharged and every other one is open in DEFERRALS.md; disagree none",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-every-id",
+      "detail": "17 unsatisfied ids, each with a live home, an owner and a trigger; unrouted none",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-open-rows",
+      "detail": "9 open DEFERRALS rows over all rounds, each routed; missing none; routed but closed none",
+      "verdict": "pass"
+    },
+    {
+      "check": "R-deferred",
+      "detail": "every row deferred beyond Round 9, and every GATE-G52 stay or keep-off ruling, is open and routed; not: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "G-gates",
+      "detail": "8 Round-9 gate and HUMAN rows before GATE-G55 are dispositioned; not: none",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-declined",
+      "detail": "GATE-G51 PASSED with no new window and HUMAN-H37 DONE with billing n/a{dx1_rerun_declined}; no GATE-G53 envelope exists to compare with",
+      "verdict": "pass"
+    },
+    {
+      "check": "SP-rows",
+      "detail": "29 Round-9 rows: 22 at $0, 7 n/a (R9.8, HUMAN-H35, GATE-G53, R9.9, HUMAN-H36, R9.10, HUMAN-H37); rows whose contract does not say USD 0 or none: none",
+      "verdict": "pass"
+    }
+  ],
+  "counts": {
+    "checks": 17,
+    "obligations": 0,
+    "open_rows": 9,
+    "passed": 17,
+    "routed_ids": 17
+  },
+  "deploys": [
+    {
+      "conclusion": "success",
+      "run": 52944587181,
+      "sha": "7edb7e5a792bdc8b46443f0ccfe0437108caa275"
+    },
+    {
+      "conclusion": "success",
+      "run": 52897860321,
+      "sha": "3bdc540700b68408c67278a9d19f2bfa2b917ec6"
+    },
+    {
+      "conclusion": "success",
+      "run": 52840496151,
+      "sha": "c0e4194c9d0b10c45ac34ae9e86cfa37a63c021d"
+    },
+    {
+      "conclusion": "success",
+      "run": 52684341356,
+      "sha": "e120b6afccf5f664ec3e798b546d34d046c6c7ba"
+    },
+    {
+      "conclusion": "success",
+      "run": 52648834248,
+      "sha": "5fc1ccab65626bcdea37353ac3fc8ef64b530494"
+    },
+    {
+      "conclusion": "success",
+      "run": 52579158619,
+      "sha": "7063c1d0a89562507bdd095a5ba638bd3fed88b7"
+    },
+    {
+      "conclusion": "success",
+      "run": 52562249964,
+      "sha": "4c1c709de13ec3ffc538e6a2714f7e355389df5b"
+    },
+    {
+      "conclusion": "success",
+      "run": 52515811282,
+      "sha": "94320588b76d69c9f5e72758d784612ff25c4d4e"
+    },
+    {
+      "conclusion": "success",
+      "run": 52493256853,
+      "sha": "a2b1733f08561135b6178c82bca0f0b4afbc6e51"
+    },
+    {
+      "conclusion": "success",
+      "run": 52250236281,
+      "sha": "17946273138995dbcab2c060603d646f316d4dde"
+    },
+    {
+      "conclusion": "success",
+      "run": 51976321444,
+      "sha": "1309535aae1a1bbb2f3666fac0b46de16a09874f"
+    },
+    {
+      "conclusion": "success",
+      "run": 51836434979,
+      "sha": "4100f6f3f36f065517eaca934f26fe215247ed16"
+    },
+    {
+      "conclusion": "success",
+      "run": 51744537283,
+      "sha": "516ea639d20492c2dcbbaf210126781c16e67cad"
+    },
+    {
+      "conclusion": "success",
+      "run": 51662721536,
+      "sha": "a6dd64b6a8306527efc8fa7690f7b2271d519c1c"
+    },
+    {
+      "conclusion": "success",
+      "run": 51653722251,
+      "sha": "6bb3c504f1f2c4dc42ae15c8d031c2d4054c8ae2"
+    },
+    {
+      "conclusion": "success",
+      "run": 51632405503,
+      "sha": "0d94ef9da439eac9f46c9d4970453e50d18e0b66"
+    },
+    {
+      "conclusion": "success",
+      "run": 51533876425,
+      "sha": "41f26f913497dc9f8dc90b4726479f363591f6f1"
+    },
+    {
+      "conclusion": "success",
+      "run": 51472880726,
+      "sha": "90a6e5f8445afb8a82b2454cc7f9cb3ac7b55fae"
+    },
+    {
+      "conclusion": "success",
+      "run": 51450381300,
+      "sha": "157320e67db8885c41f9df1867e5c7d251c2c2f6"
+    }
+  ],
+  "gate_g52": [
+    {
+      "item": "1",
+      "row": "DF-R8.16-1",
+      "ruling": "stay PARTIAL"
+    },
+    {
+      "item": "2 (returned 2026-12-29T23:52:11Z)",
+      "row": "DF-R8.10-1",
+      "ruling": "stay PARTIAL"
+    },
+    {
+      "item": "4",
+      "row": "DF-CAP8.2-2",
+      "ruling": "keep off"
+    }
+  ],
+  "gates": [
+    {
+      "row": "GATE-G50",
+      "seq": "402",
+      "state": "PASSED"
+    },
+    {
+      "row": "GATE-G51",
+      "seq": "409",
+      "state": "PASSED"
+    },
+    {
+      "row": "GATE-G52",
+      "seq": "410",
+      "state": "PASSED"
+    },
+    {
+      "row": "HUMAN-H35",
+      "seq": "413",
+      "state": "unused{dx1_rerun_declined}"
+    },
+    {
+      "row": "GATE-G53",
+      "seq": "414",
+      "state": "unused{dx1_rerun_declined}"
+    },
+    {
+      "row": "HUMAN-H36",
+      "seq": "416",
+      "state": "unused{dx1_rerun_declined}"
+    },
+    {
+      "row": "GATE-G54",
+      "seq": "418",
+      "state": "PASSED"
+    },
+    {
+      "row": "HUMAN-H37",
+      "seq": "420",
+      "state": "DONE"
+    }
+  ],
+  "inputs": {
+    "amendments": "ee1f479c75e283fff031d1eef5b89fd7cb26472539473e88bd043c77b3ac03b3",
+    "coverage": "98e41231b16c43bc7ff417209e87ca705f00c4d4c034f8cf011180be3be9a40f",
+    "deferrals": "b631607ab99f61a79b57a4fc2ae026efe4b794ec1061ee2478962241423342ad",
+    "g48": "cb8ff17a3ac9c87c66d5af0c871906e24a2ee8ebe0a013981c181f081dca801c",
+    "g51": "57aa6cf0157852f411887bfcfac08c8ecebb5af1286a8d412330e0a79be26f78",
+    "h37": "d8f1ff61c0b52ecc51481f48a8bfc8c10bfd6742fc441d9c401fbe668b5b0149",
+    "manifest": "5d0dfb924f4ea0f17b6245782545c778bba7711adb5819ad4fb70499b0f09e39",
+    "matrix": "a242f919de0907f30f4a602f98e92103da499235b39783b0d755a9a1912a16b5",
+    "matrix8": "05a5374d880e852109f7a234c926d325cfe4288fb291741ccacb36b6ed85076d",
+    "probes": "07580833cd9305e8661aec22ffd2135d1acae643afcc71fa2609089ee04ea3a2",
+    "vd": "d8a1f843e2efa89cfd8c5395bdd4806ed46b2412274e019c1ccf3bc3565274c9"
+  },
+  "moves": [
+    {
+      "by": "R9.7",
+      "evidence": "acf51327 (inputs p2-w4x-flag-analysis, p2-w4-flagged-review; phase-2-2026-12-30.json byte-equal to the signed draft); cmp.detail.integrity@2 on the built /phase-2/: 69 raised, 34 on passes, 69 cleared, 0 confirmed, 32 for mini-swe-agent, both review forms, 'the confirmed count is a minimum'; test_sentences.py [packets] [r97] run green",
+      "from": "PARTIAL",
+      "home": "DF-R8.10-2",
+      "id": "REQ-LA-014",
+      "to": "MET"
+    },
+    {
+      "by": "R9.3",
+      "evidence": "scripts/site/hhsite/extpages.py gap_labels; test_extpages.py [gap-labels] run green; the built /external/ carries the operator-archive sentence; test_external.py run green",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LA-215",
+      "to": "MET"
+    },
+    {
+      "by": "R9.3",
+      "evidence": "test_reader.py [home] and [fixes] run green (hero, three cards, order, experiments list, external teaser, don't-claim; card 1 carries m-ext-pt/m-ext-int with A2's label on both profiles); the built home page",
+      "from": "PARTIAL",
+      "home": "DF-R8.15-2",
+      "id": "REQ-LB-207",
+      "to": "MET"
+    },
+    {
+      "by": "R9.3",
+      "evidence": "scripts/site/golden/phase/dw-p2-hh-only.html; test_phasepages.py [external-a] run green (pinned: no absence line; unpinned: both lines); the built /phase-2/ has no 'not pinned' text",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LB-224",
+      "to": "MET"
+    },
+    {
+      "by": "R9.3",
+      "evidence": "sitepages._p4c_figures passes the pinned exploration; test_phase4c.py [full-d] run green (7 levels in id order, V1 boxed); goldens sh-minimal and sh-full; the built /phase-4/ carries the callout and no 'not yet published'",
+      "from": "AT-RISK-INTEGRATION",
+      "home": "DF-CAP8.1-2",
+      "id": "REQ-LB-228",
+      "to": "MET"
+    },
+    {
+      "by": "R9.4",
+      "evidence": "README quickstart block sha256 88461ada at c1f6aa8d, 0b66895f and HEAD; quickstart-live 7dcc9d4f at 844f199d and HEAD (recomputed from git); check-reader-docs.sh [quickstart] and its battery run green; CI step 'Quickstart (clean clone, verbatim)' success at 3bdc5407; sparse tip outside the markers (README l.141)",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-003",
+      "to": "MET-DIFFERENTLY(ADR-0508)"
+    },
+    {
+      "by": "R9.4",
+      "evidence": "README quickstart block sha256 88461ada at c1f6aa8d, 0b66895f and HEAD; quickstart-live 7dcc9d4f at 844f199d and HEAD (recomputed from git); check-reader-docs.sh [quickstart] and its battery run green; CI step 'Quickstart (clean clone, verbatim)' success at 3bdc5407; sparse tip outside the markers (README l.141)",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-205",
+      "to": "MET-DIFFERENTLY(ADR-0508)"
+    },
+    {
+      "by": "CAP9.1",
+      "evidence": "docs/faq.md: 14 answers, longest 149 words, each with a committed source; Claude Code disclosure quoted from the admission record in a generated quote block; credential answer names the planted fixture; check-reader-docs.sh and check-claims-trace.sh (258 numerals, 25 surfaces) run green",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-229",
+      "to": "MET"
+    },
+    {
+      "by": "CAP9.1",
+      "evidence": "docs/tutorial-first-experiment.md l.9 (2026-12-23, commit 35c64a3d) and docs/reproduce-results.md l.9 (2026-12-09, commit bdd4ea0d), both commits present; first paragraphs of the reader pages state audience and outcome",
+      "from": "PARTIAL",
+      "home": "DF-CAP8.1-3",
+      "id": "REQ-LC-231",
+      "to": "MET"
+    }
+  ],
+  "open_rows": [
+    {
+      "carries_ids": false,
+      "id": "DF-CAP8.2-2",
+      "owner": "operator",
+      "trigger": "the chain-merge tooling verified against auto-deleted head branches; GH-7 then runs from a frozen act row with its own confirmation (GATE-G52 item 4)",
+      "withheld": "that `delete_branch_on_merge` is on"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP9.1-1",
+      "owner": "operator",
+      "trigger": "the operator schedules a site row, or rewords the clause by amendment and ADR (GATE-G55 item 4); with no ruling, the next ticket that changes chart (a) or its table",
+      "withheld": "that REQ-LB-223 is met"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-CAP9.1-2",
+      "owner": "DOC9.1",
+      "trigger": "DOC9.1's run (manifest 425), after GATE-G55",
+      "withheld": "that the evidence card states the current dataset pin"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-CAP9.1-3",
+      "owner": "operator",
+      "trigger": "the operator schedules a hygiene row (GATE-G55 item 5); with no ruling, the next ticket that touches `scripts/ci/` or `scripts/check-*.sh`, or the next red run with a broken pipe",
+      "withheld": "that no shell check can fail at random on a broken pipe"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-CAP9.1-4",
+      "owner": "operator",
+      "trigger": "the operator schedules a hygiene row (GATE-G55 item 6); with no ruling, the next ticket that touches `scripts/ci/test-check-site.sh`, or its next red run at the page cap",
+      "withheld": "that the fixture has a stated margin under the cap"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-CAP9.1-5",
+      "owner": "operator",
+      "trigger": "the operator schedules a hygiene row (GATE-G55 item 7); with no ruling, the next ticket that touches one of the 23 test files",
+      "withheld": "that the Rust tests leave no temporary directory"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.10-1",
+      "owner": "operator",
+      "trigger": "the operator rewords REQ-LA-009, or a pinned record states the name part \"verdict-level parity with the original untested\" (ruled 2026-12-30T01:24:26Z)",
+      "withheld": "the full baseline name on `/phase-4/` and in the reader docs"
+    },
+    {
+      "carries_ids": true,
+      "id": "DF-R8.16-1",
+      "owner": "operator",
+      "trigger": "an operator-authorized pin of the 220 P4-C r5c stores (GATE-G52 item 1)",
+      "withheld": "any P4-C network share or residual on any surface"
+    },
+    {
+      "carries_ids": false,
+      "id": "DF-R9.15-1",
+      "owner": "operator",
+      "trigger": "the operator authorizes a local, sha-checked copy of the Wc run-root archive (GATE-G54 item 7)",
+      "withheld": "that no Wc cell-report classification changed under the fix"
+    }
+  ],
+  "packet_id": "4c0341475f68d5b82b33fbb6d095201acb95f144e7f1eccdb4881f4544cf134a",
+  "producer": "docs/build/tools/cap5_closure.py --round 9",
+  "routing": [
+    {
+      "home": "DF-R8.10-1",
+      "id": "REQ-LA-009",
+      "owner": "operator",
+      "owner_ticket": "R9.7",
+      "state": "routed — never satisfied",
+      "trigger": "the operator rewords REQ-LA-009, or a pinned record states the name part \"verdict-level parity with the original untested\" (ruled 2026-12-30T01:24:26Z)",
+      "verdict": "PARTIAL",
+      "withheld": "the full baseline name on `/phase-4/` and in the reader docs"
+    },
+    {
+      "home": "DF-R8.16-1",
+      "id": "REQ-LA-206",
+      "owner": "operator",
+      "owner_ticket": "R9.7",
+      "state": "routed — never satisfied",
+      "trigger": "an operator-authorized pin of the 220 P4-C r5c stores (GATE-G52 item 1)",
+      "verdict": "PARTIAL",
+      "withheld": "any P4-C network share or residual on any surface"
+    },
+    {
+      "home": "DF-CAP9.1-1",
+      "id": "REQ-LB-223",
+      "owner": "operator",
+      "owner_ticket": "R9.3",
+      "state": "routed — never satisfied",
+      "trigger": "the operator schedules a site row, or rewords the clause by amendment and ADR (GATE-G55 item 4); with no ruling, the next ticket that changes chart (a) or its table",
+      "verdict": "PARTIAL",
+      "withheld": "that REQ-LB-223 is met"
+    },
+    {
+      "home": "DF-CAP9.1-2",
+      "id": "REQ-LC-019",
+      "owner": "DOC9.1",
+      "owner_ticket": "CAP9.1",
+      "state": "routed — never satisfied",
+      "trigger": "DOC9.1's run (manifest 425), after GATE-G55",
+      "verdict": "PARTIAL",
+      "withheld": "that the evidence card states the current dataset pin"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LC-230",
+      "owner": "operator",
+      "owner_ticket": "R8.28",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "DF-CAP9.1-2",
+      "id": "REQ-LC-256",
+      "owner": "DOC9.1",
+      "owner_ticket": "CAP9.1",
+      "state": "routed — never satisfied",
+      "trigger": "DOC9.1's run (manifest 425), after GATE-G55",
+      "verdict": "PARTIAL",
+      "withheld": "that the evidence card states the current dataset pin"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-107",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-136",
+      "owner": "operator",
+      "owner_ticket": "R8.32",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-137",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0499",
+      "id": "REQ-LE-140",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "a public-surface change merged before the posts, or a new freeze; it fired in Round 9 and the hold rule answers it, so the waiver stands until the operator reopens it",
+      "verdict": "WAIVED(ADR-0499)",
+      "withheld": "that the launch freeze was kept"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-142",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-143",
+      "owner": "operator",
+      "owner_ticket": "R8.29",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-144",
+      "owner": "operator",
+      "owner_ticket": "HUMAN-H25",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-146",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LE-147",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    },
+    {
+      "home": "ADR-0499",
+      "id": "REQ-LH-017",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "a public-surface change merged before the posts, or a new freeze; it fired in Round 9 and the hold rule answers it, so the waiver stands until the operator reopens it",
+      "verdict": "WAIVED(ADR-0499)",
+      "withheld": "that the launch freeze was kept"
+    },
+    {
+      "home": "ADR-0504",
+      "id": "REQ-LH-031",
+      "owner": "operator",
+      "owner_ticket": "R8.33",
+      "state": "routed — never satisfied",
+      "trigger": "any later operator decision to post",
+      "verdict": "WAIVED(ADR-0504)",
+      "withheld": "that any launch post, reply or triage happened"
+    }
+  ],
+  "row": "CAP9.2",
+  "schema": "hh-cap9-closure/1",
+  "spend": {
+    "by_kind": {
+      "compute_usd": "0",
+      "model_usd": "0",
+      "total_usd": "0"
+    },
+    "rerun": "n/a{dx1_rerun_declined}",
+    "rows": [
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G50",
+        "seq": "402"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.1",
+        "seq": "403"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.2",
+        "seq": "404"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.3",
+        "seq": "405"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.4",
+        "seq": "406"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.5",
+        "seq": "407"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.6",
+        "seq": "408"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G51",
+        "seq": "409"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G52",
+        "seq": "410"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.14",
+        "seq": "410a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.15",
+        "seq": "410b"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.16",
+        "seq": "410c"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.7",
+        "seq": "411"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.17",
+        "seq": "411a"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.18",
+        "seq": "411b"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "skeleton",
+        "model_usd": "n/a",
+        "row": "R9.8",
+        "seq": "412"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "human",
+        "model_usd": "n/a",
+        "row": "HUMAN-H35",
+        "seq": "413"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "gate",
+        "model_usd": "n/a",
+        "row": "GATE-G53",
+        "seq": "414"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "skeleton",
+        "model_usd": "n/a",
+        "row": "R9.9",
+        "seq": "415"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "human",
+        "model_usd": "n/a",
+        "row": "HUMAN-H36",
+        "seq": "416"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}",
+        "compute_usd": "n/a",
+        "kind": "skeleton",
+        "model_usd": "n/a",
+        "row": "R9.10",
+        "seq": "417"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G54",
+        "seq": "418"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "ticket",
+        "model_usd": "0",
+        "row": "R9.11",
+        "seq": "419"
+      },
+      {
+        "basis": "n/a{dx1_rerun_declined}; the reconciliation row itself made no billed act",
+        "compute_usd": "n/a",
+        "kind": "human",
+        "model_usd": "n/a",
+        "row": "HUMAN-H37",
+        "seq": "420"
+      },
+      {
+        "basis": "$0, basis: no billed act (`unused{gh7_kept_off}`)",
+        "compute_usd": "0",
+        "kind": "skeleton",
+        "model_usd": "0",
+        "row": "R9.12",
+        "seq": "421"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "capstone",
+        "model_usd": "0",
+        "row": "CAP9.1",
+        "seq": "422"
+      },
+      {
+        "basis": "$0, basis: no billed act",
+        "compute_usd": "0",
+        "kind": "capstone",
+        "model_usd": "0",
+        "row": "CAP9.2",
+        "seq": "423"
+      },
+      {
+        "basis": "$0, basis: no billed act (not run yet; its contract authorizes no spend)",
+        "compute_usd": "0",
+        "kind": "gate",
+        "model_usd": "0",
+        "row": "GATE-G55",
+        "seq": "424"
+      },
+      {
+        "basis": "$0, basis: no billed act (not run yet; its contract authorizes no spend)",
+        "compute_usd": "0",
+        "kind": "docs",
+        "model_usd": "0",
+        "row": "DOC9.1",
+        "seq": "425"
+      }
+    ]
+  },
+  "sums": {
+    "after_cap9_2": {
+      "engineering_closed": 505,
+      "of": 522,
+      "requirement_satisfied": 505
+    },
+    "after_gate_g48": {
+      "engineering_closed": 496,
+      "of": 522,
+      "requirement_satisfied": 496
+    },
+    "histogram_after": {
+      "MET": 499,
+      "MET-DIFFERENTLY": 6,
+      "PARTIAL": 5,
+      "WAIVED": 12
+    }
+  }
+}

@@ -21,6 +21,11 @@ plus the generated `round8/ROUTING_REGISTER.md` and `round8/SPEND_TABLE.md`;
 `--check` compares them instead of writing. Without `--round 8` the
 Round-5 behaviour below is unchanged.
 
+Round 9 (CAP9.2, added 2026-12-31): `--round 9 [--check]` does the same for
+Round 9 and writes `docs/build/reports/2026-12-31-cap9.2-closure.json`
+(`hh-cap9-closure/1`) plus `round9/ROUTING_REGISTER.md` and
+`round9/SPEND_TABLE.md`. The two profiles above are unchanged.
+
 Emits `docs/build/reports/2026-11-04-cap5.3-closure.json`
 (`hh-cap5-closure/1`). Read-only over build state: writes only its own
 artifact.
@@ -768,21 +773,33 @@ def r8_base(v):
     return v.split("(")[0]
 
 
+def verdict_sums(h):
+    """The two sums over a verdict histogram (rounds 8 and 9)."""
+    return {"engineering_closed": sum(h.get(k, 0) for k in R8_ENGINEERED),
+            "requirement_satisfied": sum(h.get(k, 0) for k in R8_SATISFIED),
+            "of": sum(h.values())}
+
+
 def r8_ts(s):
     import datetime as _dt
     return _dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
 
 
-def r8_manifest_rows(text):
-    """Round-8 manifest rows -> [(seq, ticket id, kind)]."""
+def manifest_rows(text, phase):
+    """One phase's manifest rows -> [(seq, ticket id, kind, file, state)]."""
     out = []
     for line in text.splitlines():
         c = r8_cells(line)
-        if len(c) >= 4 and c[2] == "Round 8" and c[1].startswith("`"):
+        if len(c) >= 4 and c[2] == phase and c[1].startswith("`"):
             m = re.match(r"`[0-9]+[a-z]?_([A-Za-z0-9.-]+?)__", c[1])
             if m:
-                out.append((c[0], m.group(1), c[3]))
+                out.append((c[0], m.group(1), c[3], c[1].strip("`"), c[-1]))
     return out
+
+
+def r8_manifest_rows(text):
+    """Round-8 manifest rows -> [(seq, ticket id, kind)]."""
+    return [r[:3] for r in manifest_rows(text, "Round 8")]
 
 
 class R8Checks:
@@ -911,13 +928,7 @@ def r8_compute(root):
     hist = {}
     for r in rows:
         hist[r8_base(r["verdict"])] = hist.get(r8_base(r["verdict"]), 0) + 1
-
-    def sums(h):
-        return {"engineering_closed": sum(h.get(k, 0) for k in R8_ENGINEERED),
-                "requirement_satisfied": sum(h.get(k, 0)
-                                             for k in R8_SATISFIED),
-                "of": sum(h.values())}
-    base = sums(hist)
+    base = verdict_sums(hist)
     final = {r["id"]: r8_base(r["verdict"]) for r in rows}
     verdict_full = {r["id"]: r["verdict"] for r in rows}
     by_id = {r["id"]: r for r in rows}
@@ -1018,7 +1029,7 @@ def r8_compute(root):
     fhist = {}
     for v in final.values():
         fhist[v] = fhist.get(v, 0) + 1
-    after = sums(fhist)
+    after = verdict_sums(fhist)
 
     # ---- SP: spend --------------------------------------------------
     spend = r8_spend(ck, billing, probes,
@@ -1126,13 +1137,17 @@ def r8_spend_md(p):
 
 
 def r8_main(argv, root=None):
-    root = root or ROOT
+    return round_main(argv, root or ROOT, 8, R8, r8_compute)
+
+
+def round_main(argv, root, rnd, paths, compute):
+    """Write (or with --check compare) one round's packet and two tables."""
     check_only = "--check" in argv
-    packet, reg, spend_md, ok = r8_compute(root)
+    packet, reg, spend_md, ok = compute(root)
     blob = json.dumps(packet, indent=2, sort_keys=True,
                       ensure_ascii=False) + "\n"
-    outs = ((R8["out"], blob), (R8["register"], reg),
-            (R8["spend_md"], spend_md))
+    outs = ((paths["out"], blob), (paths["register"], reg),
+            (paths["spend_md"], spend_md))
     if check_only:
         drift = []
         for rel, want in outs:
@@ -1143,24 +1158,457 @@ def r8_main(argv, root=None):
                     have = f.read()
             if have != want:
                 drift.append(rel)
-        print("cap5_closure --round 8 --check: %s" % (
-            "in sync" if not drift else "DRIFT " + ", ".join(drift)))
+        print("cap5_closure --round %d --check: %s" % (
+            rnd, "in sync" if not drift else "DRIFT " + ", ".join(drift)))
         return 0 if not drift and ok else 1
     for rel, want in outs:
         with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
             f.write(want)
     c = packet["counts"]
-    print("cap5_closure --round 8: checks %d/%d pass; routed %d ids, %d "
+    print("cap5_closure --round %d: checks %d/%d pass; routed %d ids, %d "
           "open rows, %d obligations; packet %s id=%s…" % (
-              c["passed"], c["checks"], c["routed_ids"], c["open_rows"],
-              c["obligations"], R8["out"], packet["packet_id"][:12]))
+              rnd, c["passed"], c["checks"], c["routed_ids"], c["open_rows"],
+              c["obligations"], paths["out"], packet["packet_id"][:12]))
     for r in packet["checks"]:
         if r["verdict"] != "pass":
             print("  FAIL %s: %s" % (r["check"], r["detail"][:160]))
     return 0 if ok else 1
 
 
+# ====================================================================
+# Round-9 profile (CAP9.2, manifest 423; added 2026-12-31). The start is
+# recomputed, not asserted: CAP8.1's matrix, plus CAP8.2's moves (R8_MOVES),
+# plus the moves the operator ruled at GATE-G48. CAP9.1's matrix then moves
+# the ids it verdicts. It reuses the Round-8 readers, checks class and sums.
+# ====================================================================
+R9 = {
+    "matrix8": R8["matrix"],
+    "g48": "docs/build/readouts/GATE-G48.md",
+    "matrix": "docs/build/reports/round9/COVERAGE_MATRIX.csv",
+    "coverage": "docs/build/planning/2026-12-24_round9-coverage.json",
+    "amendments": "docs/build/planning/2026-12-24_round9-amendments.jsonl",
+    "deferrals": DEFERRALS,
+    "manifest": MANIFEST,
+    "g51": "docs/build/readouts/GATE-G51.md",
+    "h37": "docs/build/readouts/HUMAN-H37.md",
+    "probes": "docs/build/reports/round9/2026-12-31-cap9.2-live-reads.json",
+    "vd": "docs/build/reports/site/2026-12-31-deploy-verify-7edb7e5a.json",
+    "out": "docs/build/reports/2026-12-31-cap9.2-closure.json",
+    "register": "docs/build/reports/round9/ROUTING_REGISTER.md",
+    "spend_md": "docs/build/reports/round9/SPEND_TABLE.md",
+}
+R9_INPUTS = ("matrix8", "g48", "matrix", "coverage", "amendments",
+             "deferrals", "manifest", "g51", "h37", "probes", "vd")
+R9_START_COMMIT = "c1f6aa8d"  # the last deploy CAP8.2 verified (VD-2)
+R9_DECLINED = "dx1_rerun_declined"
+# GATE-G48's ruled moves: (readout ruling number, from, to, ids)
+R9_G48_MOVES = [
+    ("1", "MET-ENGINEERED", "WAIVED", (
+        "REQ-LC-230", "REQ-LE-107", "REQ-LE-136", "REQ-LE-137", "REQ-LE-142",
+        "REQ-LE-143", "REQ-LE-144", "REQ-LE-146", "REQ-LE-147",
+        "REQ-LH-031")),
+    ("2", "PARTIAL", "MET", (
+        "REQ-LB-225", "REQ-LE-015", "REQ-LE-102", "REQ-LE-104", "REQ-LE-105",
+        "REQ-LE-123", "REQ-LE-126", "REQ-LE-127")),
+    ("5", "PARTIAL", "MET-DIFFERENTLY", ("REQ-LH-028",)),
+    ("6", "PARTIAL", "MET-DIFFERENTLY", ("REQ-LH-014",)),
+    ("13", "PARTIAL", "MET", ("REQ-LH-018",)),
+]
+R9_SCHEDULE = ("the operator schedules a hygiene row (GATE-G55 item %d); with "
+               "no ruling, ")
+# live home -> (owner, trigger, withheld claim). The first four triggers are
+# the operator's rulings; the DF-CAP9.1 rows are CAP9.2's proposals.
+R9_ROUTES = {
+    "DF-R8.10-1": ("operator", "the operator rewords REQ-LA-009, or a pinned "
+                   "record states the name part \"verdict-level parity with "
+                   "the original untested\" (ruled 2026-12-30T01:24:26Z)",
+                   "the full baseline name on `/phase-4/` and in the reader "
+                   "docs"),
+    "DF-R8.16-1": ("operator", "an operator-authorized pin of the 220 P4-C "
+                   "r5c stores (GATE-G52 item 1)",
+                   "any P4-C network share or residual on any surface"),
+    "DF-CAP8.2-2": ("operator", "the chain-merge tooling verified against "
+                    "auto-deleted head branches; GH-7 then runs from a frozen "
+                    "act row with its own confirmation (GATE-G52 item 4)",
+                    "that `delete_branch_on_merge` is on"),
+    "DF-R9.15-1": ("operator", "the operator authorizes a local, sha-checked "
+                   "copy of the Wc run-root archive (GATE-G54 item 7)",
+                   "that no Wc cell-report classification changed under the "
+                   "fix"),
+    "DF-CAP9.1-1": ("operator", "the operator schedules a site row, or "
+                    "rewords the clause by amendment and ADR (GATE-G55 item "
+                    "4); with no ruling, the next ticket that changes chart "
+                    "(a) or its table", "that REQ-LB-223 is met"),
+    "DF-CAP9.1-2": ("DOC9.1", "DOC9.1's run (manifest 425), after GATE-G55",
+                    "that the evidence card states the current dataset pin"),
+    "DF-CAP9.1-3": ("operator", R9_SCHEDULE % 5 + "the next ticket that touches "
+                    "`scripts/ci/` or `scripts/check-*.sh`, or the next red "
+                    "run with a broken pipe",
+                    "that no shell check can fail at random on a broken pipe"),
+    "DF-CAP9.1-4": ("operator", R9_SCHEDULE % 6 + "the next ticket that touches "
+                    "`scripts/ci/test-check-site.sh`, or its next red run at "
+                    "the page cap",
+                    "that the fixture has a stated margin under the cap"),
+    "DF-CAP9.1-5": ("operator", R9_SCHEDULE % 7 + "the next ticket that touches "
+                    "one of the 23 test files",
+                    "that the Rust tests leave no temporary directory"),
+    "ADR-0499": ("operator", "a public-surface change merged before the "
+                 "posts, or a new freeze; it fired in Round 9 and the hold "
+                 "rule answers it, so the waiver stands until the operator "
+                 "reopens it", "that the launch freeze was kept"),
+    "ADR-0504": ("operator", "any later operator decision to post",
+                 "that any launch post, reply or triage happened"),
+}
+# GATE-G52's questions and the row each "stay" or "keep off" ruling left
+R9_G52 = [("1", "DF-R8.16-1", "stay PARTIAL"),
+          ("2 (returned 2026-12-29T23:52:11Z)", "DF-R8.10-1",
+           "stay PARTIAL"),
+          ("4", "DF-CAP8.2-2", "keep off")]
+
+
+R9_LATER = ("GATE-G55", "DOC9.1")  # rows that run after this closure
+
+
+def r9_hist(verdicts):
+    h = {}
+    for v in verdicts.values():
+        h[r8_base(v)] = h.get(r8_base(v), 0) + 1
+    return h
+
+
+def r9_start(ck, rows8, g48):
+    """The verdicts after GATE-G48, recomputed from the Round-8 records."""
+    cur = {r["id"]: r["verdict"] for r in rows8}
+    bad = []
+    for rid, frm, to, _ in R8_MOVES:
+        if r8_base(cur.get(rid, "")) != frm:
+            bad.append(rid)
+        cur[rid] = to
+    block = g48.split("## Operator rulings", 1)[-1].split("## Signature")[0]
+    for num, frm, to, ids in R9_G48_MOVES:
+        line = next((x for x in block.splitlines()
+                     if x.startswith(num + ". **")), "")
+        for rid in ids:
+            if r8_base(cur.get(rid, "")) != frm or rid not in line:
+                bad.append(rid)
+            m = re.search(r"→ %s(\(ADR-\d+\))" % to, line)
+            cur[rid] = to + (m.group(1) if m else "")
+    s = verdict_sums(r9_hist(cur))
+    signed = "%d/%d" % (s["requirement_satisfied"], s["of"])
+    ck.add("S-start", not bad and r8_status(g48) == "PASSED" and
+           "**Requirement satisfied** (MET + MET-DIFFERENTLY)" in block and
+           "= **%s**" % signed in block and
+           "= **%d/%d**" % (s["engineering_closed"], s["of"]) in block,
+           "GATE-G48's sums recomputed from CAP8.1's matrix, CAP8.2's moves "
+           "and the ruled moves: engineering closed %d, satisfied %d of %d; "
+           "ids whose move does not match the readout: %s" % (
+               s["engineering_closed"], s["requirement_satisfied"], s["of"],
+               bad or "none"))
+    return cur, s
+
+
+def r9_spend(ck, root, rows, h37, g51):
+    """Every Round-9 manifest row with its basis. No row billed anything:
+    the re-run was declined, so its cells are n/a, not a $0 measurement."""
+    declined = (r8_status(h37) == "DONE" and r8_status(g51) == "PASSED"
+                and "n/a{%s}" % R9_DECLINED in h37
+                and "(d) No new window (Recommended)" in g51)
+    ck.add("SP-declined", declined, "GATE-G51 PASSED with no new window and "
+           "HUMAN-H37 DONE with billing n/a{%s}; no GATE-G53 envelope exists "
+           "to compare with" % R9_DECLINED)
+    out, bad = [], []
+    for seq, tk, kind, fn, state in rows:
+        unused = re.fullmatch(r"`unused\{([a-z0-9_]+)\}`", state)
+        with open(os.path.join(root, "docs/tickets", fn),
+                  encoding="utf-8") as f:
+            m = re.search(r"\*\*Spend:\*\* *([^\n·]*)", f.read())
+        said = m.group(1).strip() if m else ""
+        if unused and unused.group(1) == R9_DECLINED or tk == "HUMAN-H37":
+            usd, basis = "n/a", "n/a{%s}" % R9_DECLINED
+            if tk == "HUMAN-H37":
+                basis += "; the reconciliation row itself made no billed act"
+        else:
+            usd, basis = "0", "$0, basis: no billed act"
+            if tk in R9_LATER:
+                basis += " (not run yet; its contract authorizes no spend)"
+            if unused:
+                basis += " (`unused{%s}`)" % unused.group(1)
+            elif not said.startswith(("USD 0", "none")):
+                bad.append(tk)
+        out.append({"seq": seq, "row": tk, "kind": kind, "model_usd": usd,
+                    "compute_usd": usd, "basis": basis})
+    na = [r["row"] for r in out if r["model_usd"] == "n/a"]
+    ck.add("SP-rows", bool(out) and not bad and declined, "%d Round-9 rows: "
+           "%d at $0, %d n/a (%s); rows whose contract does not say USD 0 or "
+           "none: %s" % (len(out), len(out) - len(na), len(na),
+                         ", ".join(na), bad or "none"))
+    return {"by_kind": {"model_usd": "0", "compute_usd": "0",
+                        "total_usd": "0"},
+            "rerun": "n/a{%s}" % R9_DECLINED, "rows": out}
+
+
+def r9_adrs(root):
+    """ADRs whose own Status bullet leads with Proposed; the Round-9 ones are
+    those whose Ticket bullet names an R9 row."""
+    prop, r9 = [], []
+    for p in sorted(glob.glob(os.path.join(root, "docs/adr/ADR-*.md"))):
+        with open(p, encoding="utf-8") as f:
+            t = f.read()
+        if re.search(r"^- \*\*Status:\*\* Proposed\b", t, re.M):
+            prop.append(os.path.basename(p)[:8])
+            if re.search(r"^- \*\*Ticket:\*\* R9\.", t, re.M):
+                r9.append(prop[-1])
+    return {"proposed": prop, "proposed_round9": r9}
+
+
+def r9_compute(root):
+    def rd(key):
+        with open(os.path.join(root, R9[key]), encoding="utf-8") as f:
+            return f.read()
+
+    ck = R8Checks()
+    dfs = r8_df_rows(rd("deferrals"))
+    probes = json.loads(rd("probes"))
+    lr = {p["id"]: p for p in probes["probes"]}
+    vd = json.loads(rd("vd"))
+    cov = json.loads(rd("coverage"))
+    amend = [json.loads(x)["change"] for x in rd("amendments").splitlines()
+             if x.strip()]
+    rows9 = list(csv.DictReader(io.StringIO(rd("matrix"))))
+    ids9 = {r["id"]: r for r in rows9 if r["class"] == "id"}
+
+    # ---- P: probes (AC-3, BM-TAIL-04) --------------------------------
+    bad = [p["id"] for p in probes["probes"]
+           if hashlib.sha256(p["raw"].encode()).hexdigest() != p["sha256"]]
+    ck.add("P-sha256", not bad, "every probe's sha256 equals its raw output "
+           "(%d probes; bad %s)" % (len(lr), bad or "none"))
+    close = r8_ts(probes["close_at"])
+    old = [i for i, p in lr.items() if not
+           0 <= (close - r8_ts(p["read_at"])).total_seconds() <= 86400]
+    ck.add("P-fresh", not old, "every probe was read within 24 h before the "
+           "close at %s; stale %s" % (probes["close_at"], old or "none"))
+
+    # ---- VD: the deployed site at the merged tip ---------------------
+    tip = lr["LR-5"]["result"]["main"]
+    runs = lr["LR-6"]["result"]["runs"]
+    ck.add("VD-tip", vd.get("verdict") == "verified"
+           and vd.get("mismatch_count") == 0 and vd.get("mode") == "deploy"
+           and vd.get("commit") == tip
+           and vd.get("pages_run", {}).get("conclusion") == "success",
+           "deploy verification at main %s: verdict %s, mismatches %s" % (
+               tip[:8], vd.get("verdict"), vd.get("mismatch_count")))
+    red = [r["sha"][:8] for r in runs if r["conclusion"] != "success"]
+    ck.add("VD-deploys", bool(runs) and runs[0]["sha"] == tip and not red
+           and not any(r["sha"].startswith(R9_START_COMMIT) for r in runs),
+           "%d deploys of main after %s, newest %s; not successful: %s" % (
+               len(runs), R9_START_COMMIT, runs and runs[0]["sha"][:8],
+               red or "none"))
+    gh7 = lr["LR-1"]["result"].get("delete_branch_on_merge") is False
+    ck.add("VD-gh7", gh7, "GH-7 is off: delete_branch_on_merge=false (LR-1)")
+
+    # ---- S: the sums -------------------------------------------------
+    cur, start = r9_start(ck, list(csv.DictReader(
+        io.StringIO(rd("matrix8")))), rd("g48"))
+    unsat = {i for i, v in cur.items() if r8_base(v) not in R8_SATISFIED}
+    planned = {x["id"] for x in cov["ids"]} | {
+        x["id"] for x in cov["deferred_beyond_round9"]}
+    ck.add("S-universe", unsat == planned == set(ids9), "the %d ids not "
+           "satisfied after GATE-G48 are the register's and CAP9.1's; "
+           "differences: %s" % (len(unsat), sorted(
+               (unsat ^ planned) | (unsat ^ set(ids9))) or "none"))
+    added = [c["id"] for c in amend if c["op"] == "append-id"
+             and c["id"].startswith("REQ-L")]
+    ck.add("S-denominator", not added, "%d amendment lines append no REQ-L "
+           "id, so the denominator stays %d; appended: %s" % (
+               len(amend), start["of"], added or "none"))
+    home = {x["id"]: x["live_home"] for x in cov["ids"]}
+    moves, badm = [], []
+    for rid in sorted(ids9):
+        r, frm = ids9[rid], cur[rid] if rid in cur else ""
+        if r8_base(r["verdict"]) == r8_base(frm):
+            continue
+        if not r["evidence"] or (r8_base(r["verdict"]) in R8_SATISFIED
+                                 and dfs.get(home.get(rid), {}).get("open")):
+            badm.append(rid)
+        moves.append({"id": rid, "from": frm, "to": r["verdict"],
+                      "by": r["owning_tickets"], "home": home.get(rid, ""),
+                      "evidence": r["evidence"]})
+        cur[rid] = r["verdict"]
+    ck.add("S-moves", not badm, "%d moves, each with CAP9.1's evidence and "
+           "its Round-8 home discharged; not: %s" % (len(moves),
+                                                     badm or "none"))
+    hist = r9_hist(cur)
+    after = verdict_sums(hist)
+
+    # ---- T: lead tokens (deliverable 5) ------------------------------
+    odd = [k for k, v in dfs.items() if not v["open"]
+           and v["lead"] not in ("DONE", "WONTFIX", "CLOSED")]
+    ck.add("T-lead", not odd, "no DEFERRALS row leads with an open token "
+           "while its cell carries a dated discharge; found %s" % (
+               odd or "none"))
+    dfv = {r["id"]: r["verdict"] for r in rows9 if r["class"] == "df-row"}
+    odd = [k for k, v in dfv.items()
+           if k not in dfs or dfs[k]["open"] == (v == "MET")]
+    ck.add("T-verdicts", not odd, "%d DF rows: MET is discharged and every "
+           "other one is open in DEFERRALS.md; disagree %s" % (
+               len(dfv), odd or "none"))
+
+    # ---- R: the routing register -------------------------------------
+    routed, unrouted = [], []
+    for rid in sorted(cur):
+        if r8_base(cur[rid]) in R8_SATISFIED:
+            continue
+        r = ids9.get(rid, {})
+        h = r.get("routing", "")
+        if h == "accepted":
+            m = re.search(r"\((ADR-\d+)\)", cur[rid])
+            h = m.group(1) if m else ""
+        owner, trig, held = R9_ROUTES.get(h, ("", "", ""))
+        if not trig or (h.startswith("DF-")
+                        and not dfs.get(h, {}).get("open")):
+            unrouted.append(rid)
+        routed.append({"id": rid, "verdict": cur[rid], "home": h,
+                       "owner": owner, "trigger": trig, "withheld": held,
+                       "owner_ticket": r.get("owning_tickets", ""),
+                       "state": "routed — never satisfied"})
+    ck.add("R-every-id", not unrouted and
+           len(routed) == after["of"] - after["requirement_satisfied"],
+           "%d unsatisfied ids, each with a live home, an owner and a "
+           "trigger; unrouted %s" % (len(routed), unrouted or "none"))
+    opens = sorted(k for k, v in dfs.items() if v["open"])
+    miss = [k for k in opens if k not in R9_ROUTES]
+    stale = [k for k in R9_ROUTES if k.startswith("DF-") and k not in opens]
+    ck.add("R-open-rows", not miss and not stale, "%d open DEFERRALS rows "
+           "over all rounds, each routed; missing %s; routed but closed %s"
+           % (len(opens), miss or "none", stale or "none"))
+    dead = [c["id"] for c in amend if c["op"] == "defer"
+            and c["id"].startswith("DF-") and c["id"] not in opens]
+    dead += [k for _, k, _ in R9_G52 if k not in opens]
+    ck.add("R-deferred", not dead, "every row deferred beyond Round 9, and "
+           "every GATE-G52 stay or keep-off ruling, is open and routed; not: "
+           "%s" % (dead or "none"))
+    with_id = {x["home"] for x in routed}
+
+    # ---- G: Round-9 gate and HUMAN rows (GATE-G55 threshold 3) -------
+    mrows = manifest_rows(rd("manifest"), "Round 9")
+    gates = []
+    for seq, tk, kind, fn, state in mrows:
+        if kind not in ("gate", "human") or tk == "GATE-G55":
+            continue
+        st = state.strip("`") if state.startswith("`unused{") else ""
+        p = os.path.join(root, "docs/build/readouts", tk + ".md")
+        if not st and os.path.isfile(p):
+            with open(p, encoding="utf-8") as f:
+                st = r8_status(f.read())
+        gates.append({"seq": seq, "row": tk, "state": st or "none"})
+    open_g = [g["row"] for g in gates if not (
+        g["state"] in ("PASSED", "DONE", "DECLINED")
+        or g["state"].startswith("unused{"))]
+    ck.add("G-gates", bool(gates) and not open_g, "%d Round-9 gate and HUMAN "
+           "rows before GATE-G55 are dispositioned; not: %s" % (
+               len(gates), open_g or "none"))
+
+    spend = r9_spend(ck, root, mrows, rd("h37"), rd("g51"))
+    packet = {
+        "schema": "hh-cap9-closure/1", "row": "CAP9.2",
+        "producer": "docs/build/tools/cap5_closure.py --round 9",
+        "inputs": {k: hashlib.sha256(rd(k).encode()).hexdigest()
+                   for k in R9_INPUTS},
+        "sums": {"after_gate_g48": start, "after_cap9_2": after,
+                 "histogram_after": dict(sorted(hist.items()))},
+        "moves": moves, "routing": routed,
+        "open_rows": [{"id": k, "carries_ids": k in with_id,
+                       "owner": R9_ROUTES.get(k, ("",) * 3)[0],
+                       "trigger": R9_ROUTES.get(k, ("",) * 3)[1],
+                       "withheld": R9_ROUTES.get(k, ("",) * 3)[2]}
+                      for k in opens],
+        "gate_g52": [{"item": i, "row": k, "ruling": r}
+                     for i, k, r in R9_G52],
+        "gates": gates, "adrs": r9_adrs(root), "spend": spend,
+        "deploys": [{"sha": r["sha"], "run": r["id"],
+                     "conclusion": r["conclusion"]} for r in runs],
+        "checks": ck.rows,
+        "counts": {"checks": len(ck.rows),
+                   "passed": sum(r["verdict"] == "pass" for r in ck.rows),
+                   "routed_ids": len(routed), "open_rows": len(opens),
+                   "obligations": 0}}
+    canon = json.dumps(packet, sort_keys=True, separators=(",", ":"))
+    packet["packet_id"] = hashlib.sha256(canon.encode()).hexdigest()
+    return packet, r9_register_md(packet), r9_spend_md(packet), ck.ok()
+
+
+def r9_register_md(p):
+    a, b = p["sums"]["after_cap9_2"], p["sums"]["after_gate_g48"]
+    L = ["# ROUTING_REGISTER — Round-9 routing register (CAP9.2)", "",
+         "<!-- GENERATED by `python3 docs/build/tools/cap5_closure.py "
+         "--round 9`; do not hand-edit. -->", "",
+         "Every REQ-L id and DEFERRALS row not satisfied after Round 9, with "
+         "its live home, owner and trigger. **A routed id is routed, never "
+         "satisfied.** Packet `%s`, id `%s`." % (R9["out"],
+                                                 p["packet_id"][:12]), "",
+         "Two sums: engineering closed **%d/%d**, requirement satisfied "
+         "**%d/%d** (after GATE-G48: %d and %d)." % (
+             a["engineering_closed"], a["of"], a["requirement_satisfied"],
+             a["of"], b["engineering_closed"], b["requirement_satisfied"]),
+         "", "## 1. Unsatisfied ids (%d)" % len(p["routing"]), "",
+         "| id | verdict | owner row | live home | owner | trigger | state |",
+         "|---|---|---|---|---|---|---|"]
+    for x in p["routing"]:
+        L.append("| " + " | ".join(r8_esc(x[k]) for k in (
+            "id", "verdict", "owner_ticket", "home", "owner", "trigger",
+            "state")) + " |")
+    L += ["", "## 2. Open DEFERRALS rows, all rounds (%d)"
+          % len(p["open_rows"]), "",
+          "| row | carries ids | owner | trigger | withheld claim |",
+          "|---|---|---|---|---|"]
+    for x in p["open_rows"]:
+        L.append("| %s | %s | %s | %s | %s |" % (
+            x["id"], "yes" if x["carries_ids"] else "no",
+            r8_esc(x["owner"]), r8_esc(x["trigger"]), r8_esc(x["withheld"])))
+    L += ["", "## 3. GATE-G52 items ruled \"stay\" or \"keep off\" (%d)"
+          % len(p["gate_g52"]), "", "No item was ruled WONTFIX.", "",
+          "| item | ruling | row above |", "|---|---|---|"]
+    for x in p["gate_g52"]:
+        L.append("| %s | %s | %s |" % (x["item"], x["ruling"], x["row"]))
+    L += ["", "## 4. Round-9 gate and HUMAN rows before GATE-G55 (%d)"
+          % len(p["gates"]), "", "| seq | row | state |", "|---|---|---|"]
+    for g in p["gates"]:
+        L.append("| %s | %s | %s |" % (g["seq"], g["row"], g["state"]))
+    L.append("")
+    return "\n".join(L)
+
+
+def r9_spend_md(p):
+    s = p["spend"]
+    na = sum(r["model_usd"] == "n/a" for r in s["rows"])
+    L = ["# SPEND_TABLE — Round-9 spend per row (CAP9.2)", "",
+         "<!-- GENERATED by `python3 docs/build/tools/cap5_closure.py "
+         "--round 9`; do not hand-edit. -->", "",
+         "The GAP-DX1 re-run is `%s`: GATE-G51 opened no window, so HUMAN-H37 "
+         "had no bill to read and no GATE-G53 envelope exists. By kind: model "
+         "USD %s, compute USD %s, total USD %s. %d rows: %d at $0, %d n/a. "
+         "The $0 basis is each contract and the absence of any billed act in "
+         "the records; no billing export was read for Round 9." % (
+             s["rerun"], s["by_kind"]["model_usd"],
+             s["by_kind"]["compute_usd"], s["by_kind"]["total_usd"],
+             len(s["rows"]), len(s["rows"]) - na, na), "",
+         "| seq | row | kind | model USD | compute USD | basis |",
+         "|---|---|---|---|---|---|"]
+    for r in s["rows"]:
+        L.append("| %s | %s | %s | %s | %s | %s |" % (
+            r["seq"], r["row"], r["kind"], r["model_usd"], r["compute_usd"],
+            r8_esc(r["basis"])))
+    L.append("")
+    return "\n".join(L)
+
+
+def r9_main(argv, root=None):
+    return round_main(argv, root or ROOT, 9, R9, r9_compute)
+
+
 if __name__ == "__main__":
     if sys.argv[1:3] == ["--round", "8"]:
         sys.exit(r8_main(sys.argv[3:]))
+    if sys.argv[1:3] == ["--round", "9"]:
+        sys.exit(r9_main(sys.argv[3:]))
     sys.exit(main())
