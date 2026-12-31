@@ -1,0 +1,238 @@
+{
+ "checks": [
+  {
+   "check": "NC-11",
+   "detail": "moved=[] breaks=[]",
+   "name": "register base at its GATE-G50 sha256; 36 amendment lines chained from it",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-2",
+   "detail": "{'landed': 18, 'unused': 7} bad={} no_decision=[]",
+   "name": "Round-9 rows before CAP9.1 (25) landed or typed unused; every PASSED gate has a decision row",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-3",
+   "detail": "open=['DF-R8.10-1', 'DF-R8.16-1', 'DF-CAP8.2-2', 'DF-R9.15-1', 'DF-CAP9.1-1', 'DF-CAP9.1-2', 'DF-CAP9.1-3', 'DF-CAP9.1-4', 'DF-CAP9.1-5']",
+   "name": "open D-rows (deferrals-open.sh verbatim)",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-12",
+   "detail": "commits=[('acf51327', 'R9.11: land the Round-9 `external` and `phase-2` p')] other=[]",
+   "name": "inputs.json touched by 1 Round-9 commit(s), each R9.11's landing",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-15",
+   "detail": "changed=[]",
+   "name": "no readout, publication record, report or the signed write-up that stood at the round's base was changed or removed",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-17",
+   "detail": "late=True",
+   "name": "ADR-0499 carries a dated Round-9 note answered by the hold rule",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-8",
+   "detail": "inputs_before_owner=[('R9.17', 'R9.15', \"R9.15's correction record and R9.16's addendum as \"), ('R9.17', 'R9.16', \"R9.15's correction record and R9.16's addendum as \"), ('R9.18', 'R9.7', 'the Round-9 mint plan, its external and phase-2 dr'), ('R9.18', 'R9.15', 'the Round-9 mint plan, its external and phase-2 dr'), ('R9.18', 'R9.16', 'the Round-9 mint plan, its external and phase-2 dr')] not_landed=[]",
+   "name": "active shared decisions (11): every named row landed; rows sequenced before the owner are its inputs",
+   "verdict": "pass"
+  },
+  {
+   "check": "AC-1",
+   "detail": "rows=46 bad={}",
+   "name": "one verdict per id, DF row and doc gap of the base and the amendments; MET cites evidence at its layer; every unmet row is routed to an open row",
+   "verdict": "pass"
+  },
+  {
+   "check": "NC-1",
+   "detail": "{'id': {'PARTIAL': 5, 'MET': 7, 'MET-DIFFERENTLY': 2, 'WAIVED': 12}, 'df-row': {'PARTIAL': 1, 'MET': 14, 'MISSING': 3}, 'doc-gap': {'MET': 2}}",
+   "name": "verdict roll-up",
+   "verdict": "pass"
+  }
+ ],
+ "draft_vs_final": [
+  {
+   "draft": "MET",
+   "final": "PARTIAL",
+   "id": "REQ-LB-223"
+  },
+  {
+   "draft": "MET",
+   "final": "MET-DIFFERENTLY(ADR-0508)",
+   "id": "REQ-LC-003"
+  },
+  {
+   "draft": "MET",
+   "final": "MET-DIFFERENTLY(ADR-0508)",
+   "id": "REQ-LC-205"
+  },
+  {
+   "draft": "MET",
+   "final": "PARTIAL",
+   "id": "REQ-LC-019"
+  },
+  {
+   "draft": "MET",
+   "final": "PARTIAL",
+   "id": "REQ-LC-256"
+  },
+  {
+   "draft": "PARTIAL",
+   "final": "MISSING",
+   "id": "DF-R8.16-1"
+  },
+  {
+   "draft": "PARTIAL",
+   "final": "MISSING",
+   "id": "DF-CAP8.2-2"
+  },
+  {
+   "draft": "PARTIAL",
+   "final": "MISSING",
+   "id": "DF-R9.15-1"
+  }
+ ],
+ "findings": [],
+ "open_deferrals": [
+  "DF-R8.10-1",
+  "DF-R8.16-1",
+  "DF-CAP8.2-2",
+  "DF-R9.15-1",
+  "DF-CAP9.1-1",
+  "DF-CAP9.1-2",
+  "DF-CAP9.1-3",
+  "DF-CAP9.1-4",
+  "DF-CAP9.1-5"
+ ],
+ "reconciliation": "docs/build/reports/round9/2026-12-31-cap9.1-reconciliation.json",
+ "reconciliation_sha256": "e5ddf67155996dd486503be0595bdd1a85326a6c825911ce537d79d69cb9d4dc",
+ "register": "docs/build/planning/2026-12-24_round9-coverage.json",
+ "rows": 46,
+ "schema": "hh-cap9-gap-hunt/1",
+ "seam_rows": [
+  {
+   "decision": "the offline re-classification entry point hh-w1 reclassify (hh-reclassify/1) over one slot's sealed members, and the run",
+   "owner": "R9.14",
+   "rows": [
+    "R9.14",
+    "R9.15"
+   ]
+  },
+  {
+   "decision": "ADR-0515 and the dated pre-registration amendment docs/build/reports/2026-12-28-gap-dx1-prereg-amendment.md, written at ",
+   "owner": "R9.14",
+   "rows": [
+    "R9.14",
+    "R9.15",
+    "R9.7"
+   ]
+  },
+  {
+   "decision": "the correction record schema hh-gap-dx-correction/1 (post hoc label, pins, per-attempt recorded and fixed classes, the p",
+   "owner": "R9.15",
+   "rows": [
+    "R9.15",
+    "R9.7"
+   ]
+  },
+  {
+   "decision": "the hh-gap-dx-results/1 disclosures member (ADR-0514): its Round-9 consumer is R9.15's correction record, replacing R9.1",
+   "owner": "R9.5",
+   "rows": [
+    "R9.5",
+    "R9.15"
+   ]
+  },
+  {
+   "decision": "the two integrity inputs for cmp.detail.integrity@2 (the W4x flag analysis and the W4 flagged review: ids, paths, sha256",
+   "owner": "R9.7",
+   "rows": [
+    "R9.7",
+    "R9.11"
+   ]
+  },
+  {
+   "decision": "the addendum record schema hh-gap-dx-correction-addendum/1 beside R9.15's correction record, which stays unchanged: post",
+   "owner": "R9.16",
+   "rows": [
+    "R9.16",
+    "R9.7",
+    "GATE-G54"
+   ]
+  },
+  {
+   "decision": "the three re-bind inputs: the post hoc g49 window copy (the sealed window with the eight finals' pass, doc.outcome.pass,",
+   "owner": "R9.16",
+   "rows": [
+    "R9.16",
+    "R9.7"
+   ]
+  },
+  {
+   "decision": "R9.15's correction record and R9.16's addendum as site inputs of the external unit (ids dx1-correction and dx1-correctio",
+   "owner": "R9.17",
+   "rows": [
+    "R9.17",
+    "R9.15",
+    "R9.16",
+    "R9.18",
+    "R9.11"
+   ]
+  },
+  {
+   "decision": "the Round-9 mint plan, its external and phase-2 drafts and the GATE-G54 readout; the external draft carries the g49 corr",
+   "owner": "R9.18",
+   "rows": [
+    "R9.18",
+    "R9.7",
+    "R9.15",
+    "R9.16",
+    "GATE-G54",
+    "R9.11"
+   ]
+  },
+  {
+   "decision": "the GATE-G54 binding (packets.LANDING_PLANS, publication.PHASE_GATES for external and phase-2, LAUNCH_GATES) and the pre",
+   "owner": "R9.18",
+   "rows": [
+    "R9.18",
+    "GATE-G54",
+    "R9.11"
+   ]
+  },
+  {
+   "decision": "the landing changes the phase-2 binding forces: one frozen-block rule in docblocks holding block p2-fp of docs/results/2",
+   "owner": "R9.18",
+   "rows": [
+    "R9.18",
+    "R9.11",
+    "GATE-G54",
+    "DOC9.1"
+   ]
+  }
+ ],
+ "ticket": "CAP9.1",
+ "tool_sha256": "f7a113cc42145a3ab4b341186b0797cb4af1669032701670bb5906bf672dc551",
+ "verdict_rollup": {
+  "df-row": {
+   "MET": 14,
+   "MISSING": 3,
+   "PARTIAL": 1
+  },
+  "doc-gap": {
+   "MET": 2
+  },
+  "id": {
+   "MET": 7,
+   "MET-DIFFERENTLY": 2,
+   "PARTIAL": 5,
+   "WAIVED": 12
+  }
+ },
+ "written": "2026-12-31"
+}

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Self-tests for cap6_gap_hunt.py's round profiles (CAP8.1, 2026-12-23).
+"""Self-tests for cap6_gap_hunt.py's round profiles (CAP8.1, 2026-12-23;
+round 9: CAP9.1, 2026-12-31).
 
 Run from the repository root:  python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py
 Stdlib only; the pure verdict functions are exercised on synthetic inputs,
 and the round-6 refusal is exercised against the committed tree without
 writing to it.
 """
+import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -38,6 +41,13 @@ class Round6Frozen(unittest.TestCase):
         before = [os.stat(p).st_mtime_ns for p in paths]
         self.assertEqual(H.main(["--round", "6"]), 2)
         self.assertEqual(H.main(["--round", "6", "--out-dir", H.ROOT]), 2)
+        self.assertEqual([os.stat(p).st_mtime_ns for p in paths], before)
+
+    def test_round8_refuses_in_place(self):
+        paths = [os.path.join(H.ROOT, H.R8[k]) for k in ("matrix", "packet")]
+        before = [os.stat(p).st_mtime_ns for p in paths]
+        self.assertEqual(H.main(["--round", "8"]), 2)
+        self.assertEqual(H.main(["--round", "8", "--out-dir", H.ROOT]), 2)
         self.assertEqual([os.stat(p).st_mtime_ns for p in paths], before)
 
 
@@ -202,6 +212,74 @@ class Sidecars(unittest.TestCase):
             side2 = os.path.join(d, "rec.json.sha256")
             self.assertEqual(H.sidecar_target(side2, "cd  old/dir/rec.json"),
                              ("cd", payload))
+
+
+def chain(*changes):
+    """Amendment lines, each carrying the sha256 of the line before it."""
+    out, prev = [], "0" * 64
+    for c in changes:
+        out.append(json.dumps({"change": c, "prev_sha256": prev}))
+        prev = hashlib.sha256(out[-1].encode()).hexdigest()
+    return out
+
+
+class Round9(unittest.TestCase):
+    SHARED = {"op": "shared-decision", "decision": "d", "owner": "R9.15",
+              "rows": ["R9.15", "R9.7"]}
+
+    def test_amendments_fold(self):
+        lines = chain({"op": "defer", "id": "DF-A-1", "reason": "r"},
+                      self.SHARED)
+        sha = hashlib.sha256(lines[1].encode()).hexdigest()
+        lines = chain({"op": "defer", "id": "DF-A-1", "reason": "r"},
+                      self.SHARED, {"op": "retract", "line_sha256": sha},
+                      dict(self.SHARED, owner="R9.17"),
+                      {"op": "append-id", "id": "DF-B-1", "owner": "R9.18"})
+        deferred, appended, shared, breaks = H.fold_amendments(lines)
+        self.assertEqual((deferred, appended, breaks),
+                         ({"DF-A-1": "r"}, {"DF-B-1": "R9.18"}, []))
+        self.assertEqual([c["owner"] for c in shared], ["R9.17"])
+
+    def test_amendments_breaks(self):
+        lines = chain(self.SHARED, self.SHARED)
+        edited = [lines[0].replace("R9.7", "R9.8"), lines[1]]
+        self.assertEqual(H.fold_amendments(edited)[3], [2])
+        lost = chain({"op": "retract", "line_sha256": "f" * 64})
+        self.assertEqual(H.fold_amendments(lost)[3], [1])
+
+    def test_scope_is_base_plus_amendments(self):
+        reg = {"ids": [{"id": "REQ-LA-1", "round9_row": "R9.3", "live_home":
+                        "DF-A-1", "verdict_after_gate_g48": "PARTIAL"}],
+               "deferred_beyond_round9": [
+                   {"id": "REQ-LE-1", "round8_owner": "R8.33", "reason": "w",
+                    "verdict_after_gate_g48": "WAIVED(ADR-0499)"}],
+               "df_rows": [{"id": "DF-A-1", "round9_row": "R9.3",
+                            "status": "OPEN"}],
+               "doc_gaps": [{"id": "gap-1", "round9_row": "R9.4"}]}
+        got = {x["id"]: x for x in H.scope9(reg, {"DF-A-1": "g52"},
+                                            {"DF-B-1": "R9.18"})}
+        self.assertEqual(set(got), {"REQ-LA-1", "REQ-LE-1", "DF-A-1", "gap-1",
+                                    "DF-B-1"})
+        self.assertEqual(got["DF-A-1"]["deferred"], "g52")
+        self.assertEqual(got["DF-B-1"]["kind"], "df-row")
+
+    def test_draft(self):
+        x = {"id": "R", "prior": "PARTIAL", "home": "DF-A-1", "owner": "R9.3"}
+        self.assertEqual(H.draft9(x, True, []), ("MET", "accepted"))
+        self.assertEqual(H.draft9(x, True, ["DF-A-1"]), ("PARTIAL", "DF-A-1"))
+        self.assertEqual(H.draft9(dict(x, deferred="g"), True, [])[0],
+                         "PARTIAL")
+        self.assertEqual(H.draft9(x, False, []), ("MISSING", "R9.3"))
+        w = dict(x, prior="WAIVED(ADR-0499)")
+        self.assertEqual(H.draft9(w, True, []), ("WAIVED(ADR-0499)",
+                                                 "accepted"))
+
+    def test_only_the_landing_row_writes_the_inputs(self):
+        pat = H.R9["inputs_subject"]
+        self.assertEqual(H.inputs_writers9([("a" * 40, "R9.11: land")], pat), [])
+        self.assertEqual(H.inputs_writers9([("b" * 40, "R9.1: x"),
+                                            ("c" * 40, "R9.110: y")], pat),
+                         [("b" * 8, "R9.1: x"), ("c" * 8, "R9.110: y")])
 
 
 if __name__ == "__main__":

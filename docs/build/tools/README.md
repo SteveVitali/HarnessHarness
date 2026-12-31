@@ -330,7 +330,7 @@ fold histograms + the REQ-XA-006 arm fold (RC-4), fixture ↔ docs byte
 equality (RC-5) and committed-emission equality (RC-6). Exit 0/1/2; a
 missing input exits 2. Battery: `bash docs/build/fixtures/p1-records/run-fixtures.sh`.
 
-## cap6_gap_hunt.py — the capstone gap hunter (CAP6.1, generalised by CAP8.1)
+## cap6_gap_hunt.py — the capstone gap hunter (CAP6.1, generalised by CAP8.1 and CAP9.1)
 
 Stdlib, read-only, records-in hunter for a round's capstone gap analysis. It
 parses committed records only (the coverage register, BUILD_INDEX, LEDGER,
@@ -338,9 +338,17 @@ parses committed records only (the coverage register, BUILD_INDEX, LEDGER,
 sidecars, the decomposition record's shared-decision table, landed tests by
 `git grep`, and git history) and never reads `docs/build/runs/*`. CAP8.1
 (2026-12-23; contract 398 deliverable 1, split review SR-20, CC1) generalised
-it in place to two round profiles rather than adding a second hunter:
+it in place to round profiles rather than adding a second hunter; CAP9.1
+(2026-12-31; contract 422) added the third:
 
-- `--round 8` (default): the 522-id REQ-L register. It writes
+- `--round 9` (default): the Round-9 register's frozen base plus its
+  append-only amendments record (26 REQ-L ids, 18 DF rows, 2 doc gaps). It
+  writes `docs/build/reports/round9/COVERAGE_MATRIX.csv` and
+  `docs/build/reports/2026-12-31-cap9.1-gap-hunt.json`, reads its verdicts from
+  `docs/build/reports/round9/2026-12-31-cap9.1-reconciliation.json`, and also
+  checks that only R9.11 wrote `inputs.json` and that no signed record changed.
+- `--round 8 --out-dir DIR`: the 522-id REQ-L register. Its outputs are frozen
+  too, so it writes only under `DIR`. They are
   `docs/build/reports/round8/COVERAGE_MATRIX.csv` and
   `docs/build/reports/2026-12-23-cap8.1-gap-hunt.json`. Its draft verdicts
   are computed from the records; the CAP8.1 reconciliation record
@@ -356,9 +364,8 @@ it in place to two round profiles rather than adding a second hunter:
   byte for byte.
 
 Self-tests: `python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py`.
-`cap6_gap_hunt.py.sha256` pins the R9.5 bytes (re-pinned by R9.5, RI-06; its
-dated notes record the CAP6.1 pin it replaced and where the CAP8.1 bytes are
-pinned).
+`cap6_gap_hunt.py.sha256` pins the CAP9.1 bytes; its dated notes record the
+earlier pins (CAP6.1, R9.5) and where the CAP8.1 bytes are pinned.
 
 ## cap5_closure.py — the capstone closure recompute (CAP5.3, extended by CAP8.2)
 
