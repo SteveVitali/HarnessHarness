@@ -1,5 +1,5 @@
 # HUMAN-H37 readout — GAP-DX1 re-run billing reconciliation + merge checkpoint
-Status: PENDING   <!-- the ONLY line that may change: → DONE | DECLINED (HUMAN rows; never PARTIAL) -->
+Status: DONE   <!-- the ONLY line that may change: → DONE | DECLINED (HUMAN rows; never PARTIAL) -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -31,3 +31,10 @@ HUMAN-H37 is triggered: R9.11 landed as PR #534, and there was no re-run, so the
 - **Disclosures kept to the publication record.** None of the 42 pages in the live sitemap and none of the 12 site-data files names the smoke1 correction or the Wc limit (GATE-G54 item 6).
 - **Not covered.** Statements in five reader docs stay out of date until DOC9.1: `docs/status.md`, `docs/evidence.md`, `docs/reproduce-results.md`, `docs/README.md` and `docs/results/README.md`. CAP9.2 runs its own deploy verification at the final merged tip.
 <!-- agent-drafted:end -->
+
+## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+Operator decision, merge of #534 (verbatim, received 2026-12-31T03:18:19Z via Claude Code orchestrator session, structured-question dialog): "Merge #534 when CI is green (Recommended)" — verbatim_sha256 03f9bad7d8bda3e83c683eee283bc39182d092a13034ea4ccaa0441cccc939fb
+Operator decision (verbatim, received 2026-12-31T08:18:56Z via Claude Code orchestrator session, structured-question dialog): "I sign HUMAN-H37 as DONE (Recommended)" — verbatim_sha256 0a1d1a974b51aeefb0eb053ca94fa80653ac248c9ecbab8f210329803e4004ba
+GATE DECISIONS row: 2026-12-31T08:18:56Z | HUMAN-H37
+Operator confirmation of agent-drafted text (verbatim, 2026-12-31T08:18:56Z): "I sign HUMAN-H37 as DONE (Recommended)" — covers sha256:39666150eb52
+Signed by: the operator. Recorded by Claude Code (Opus 5.6) orchestrator session, which does not sign.
