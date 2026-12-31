@@ -106,3 +106,70 @@ It also left an untracked claims-trace record in this worktree, which I removed 
 - **Cause:** the test helper `scripts/ci/landing-state.py SEED pre` removes the newest batch's records but left the pages' links to them. The page was right; no page linked those records before this row.
 - **Fix, in the helper:** in `pre`, a link to a removed record points to the record it supersedes, read from the committed draft; a unit's first record has no predecessor, so its link becomes plain text. No case is skipped and no leg is changed.
 - **For the next landing:** the battery now plants a link to every record of the newest batch in both states, so it does not depend on what the page links; a unit case covers both link forms.
+- **Proof:** the battery passes at `16ba8a86` (22:34:14Z). With the helper's one call removed, the same battery fails with CI's exact two [anchors] messages and nothing else (22:35:53Z); the helper was then restored. `test-check-claims-trace.sh`, the other user of the helper, passed at the old head and the new one: that trace does not resolve links. No other reader page linked the two records in the seed.
+
+## Evidence log
+
+Committed HEAD `16ba8a86`, clean clones, each exit 0: position, trace, contributing, examples, reader-docs (11 legs), mode-map (67 rows), relocations (21 entries), claims-trace (260 numerals, 25 surfaces; record to scratch). Working tree: the same eight, plus living-docs, bm-tools, publication, `register.py --check`, `build.py --check`, check-kit and frozen-refs (238 hits, all classified) — exit 0. `check-site.sh` internal and public: 21 legs each.
+
+Self-tests, each exit 0: position, living-docs, mode-map, contributing, trace, claims-trace, publication, reader-docs, examples, kit, `test_claims.py`, `test_rehearse.py`.
+
+agent-docs detector: 5 docs, 0 issues.
+
+**Counts:** 38 checks passed at their last run, 0 failed, 0 skipped. The live legs of position, trace, contributing and examples report `skipped` by design (ADR-0363). Repeats:
+
+- claims-trace, working tree: failed first on five unbound numbers in my wording; passed after a reword.
+- reader-docs battery: failed in CI at `a852409b`; passed after the helper fix.
+- relocations and claims-trace `--head`: run twice, because their first runs outlived the runner that would have reported their exit codes.
+
+No cargo command ran here. Build, tests, format and the example runs are CI only, at the commit on the `ci:` line.
+
+## Deviations
+
+1. **Two copying loops overlapped** (22:24Z): my reviewer sub-agent ran `--head` checks in `rev.4znqeX` while my self-test loop ran, and free space fell to 17 GiB. I had not told it to run one at a time. Its loop was ended and its directory removed.
+2. **A clone began at about 22:38:51Z with 17.8 GiB free**, under the 18.5 GiB start line, as the coordinator read it. My runner tested for 18.5 GiB before each step but did not log the reading, so I cannot show the start figure. A clone lowers free space by about 3 GiB while it runs. The remaining steps ran under a runner that logs free space on `/System/Volumes/Data`, waits at the line and stops at 16 GiB: starts at 20.1 GiB, lowest 17.2 GiB.
+3. **One push before its battery ran:** `a852409b` went to CI with the reader-docs battery still owed.
+4. **Outside the docs:** `scripts/claims/register.json` (NR-32), `scripts/ci/landing-state.py` and `scripts/ci/test-check-reader-docs.sh`. None is public surface.
+
+## Deferrals
+
+- **Closed:** DF-CAP9.1-2, citing `e27483ef`.
+- **Opened:** none. `deferrals-open.sh` after the edit: eight rows.
+
+## Gap table
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| Deliverable 1, `refresh-repo-docs` | engineered | engineered | met | § The changes; detector and frozen-refs green |
+| Deliverable 2, `agent-docs` | engineered | engineered | met | `AGENTS.md`, `docs/AGENTS.md`; detector 0 issues |
+| AC-1 live statements and doc checkers | engineered | engineered, public live read | met | deploy record fetched 22:18:04Z, under 24 h at the commit; checkers green in both modes |
+| AC-2 RI-01…RI-16; size | engineered | engineered | met | rows below; under 200 changed lines outside records, of 600 |
+| AC-3 universal phase gate | engineered | engineered | met at close | the helper's test fails without the fix; DF row stamped; no ADR owed (ADR-0489 decides NR-32's mechanism); CI read below |
+| Note 2026-12-28 and 12-30 (control's name, GAP-DX1) | engineered | engineered | met | no full-name text added; the FAQ's "HH-native mini-swe-agent port" stays, since it does not call the control "mini-swe-agent" alone; the correction stands beside the result of record, labelled post hoc |
+| Note 2026-12-30 (`p2-fp` block) | engineered | engineered | met | the write-up is unchanged |
+| Note 2026-12-30 (stale lines), 2026-12-31 (DF-CAP9.1-2; R9.19 next) | engineered | engineered | met | § The changes; no reader doc states DF-CAP9.1-3 or DF-CAP9.1-4 |
+| GATE-G55 item 12 | engineered | engineered | met | `docs/README.md`, the row that links the ADR index; it covers exactly the 36 |
+| Out of scope | — | — | met | no publication record, `inputs.json`, readout, other contract or signed text changed |
+| RI-01 no promotion | — | — | met | evidence states unchanged; `inconclusive{unresolved_cell}` verbatim |
+| RI-02 claims only from the register | — | — | met | trace 260 numerals, 0 unbound |
+| RI-03 `inputs.json` | — | — | met | untouched |
+| RI-04 generated by generators | — | — | met | `register.json` through `register.py`'s writer; no generated page edited |
+| RI-05 append-only | — | — | met | one row appended in the results index; history regions otherwise unchanged |
+| RI-06 pins with self-tests | — | — | met | batteries green |
+| RI-07 no dependency | — | — | met | none |
+| RI-08 shell/Python writes; `git show --stat` | — | — | met | per commit |
+| RI-09 doc checkers in both modes | — | — | met | § Evidence log |
+| RI-10 secrets | — | — | met | gitleaks clean before each push |
+| RI-11 external acts | — | — | met | push and one PR on this repository only |
+| RI-12 external labelling | — | — | met | "descriptive; not causal" kept |
+| RI-13 evidence labels | — | — | met | "internal record; not outside-verified" kept |
+| RI-14 aliases never ids | — | — | met | REQ-LC-019 named as an alias |
+| RI-15 no merge | — | — | met | PR open |
+| RI-16 deferrals first | — | — | met | § Deferrals read |
+| BM-CLOCK-01 | — | — | met | every stamp from `date -u` or its record |
+| BM-CI-01 | — | — | met at close | `ci:` line |
+| BM-STATUS-01 | — | — | met | layers stated; one lead token flipped with its evidence |
+| BM-GATE-05…09 | — | — | met | gate words quoted from the readout; nothing signed |
+| BM-PROD-01 | — | — | met | no production mutation |
+| BM-TEST-01 | — | — | met | the battery reads the newest batch from the plans, not a pinned name |
+| BM-HARNESS-01 | — | — | met | header |
