@@ -33,7 +33,7 @@ Each of the 17 checks has a case that makes it fail.
 - **Merged tip:** main at `7edb7e5a` when read (2026-12-31T10:11:00Z, LR-5); its Pages run succeeded.
 - **Deploy verification:** `verify-deploy.py --commit 7edb7e5a…`, exit 0, 100 files, 0 mismatches, fetched 2026-12-31T10:10:57Z. It ran after the tool and tests were written and before the reports.
 - **Frozen outputs:** scratch clone, this ticket's tool copied in. `--round 8 --check` at `e36b963b`: in sync. Default at `20bdd7d0`: 10 of 10 checks; differs from the committed packet only in `base`, `generated_at` and `packet_id`, as that commit's own tool does.
-- **Passed locally (18):** the Round-9 closure and its `--check`; test_cap5_closure (27 cases), test_cap6_gap_hunt (25), test_gate_status and test_supplement_guard_r9 (8 and 10), test_single_sources; check-living-docs, check-mode-map, check-frozen-refs, check-relocations, check-position, check-reader-docs, check-bm-tools, check-claims-trace (`--out` in scratch), check-publication; the two replays; the deploy verification; the validator.
+- **Passed locally (20):** the Round-9 closure and its `--check`; test_cap5_closure (27 cases), test_cap6_gap_hunt (25), test_gate_status and test_supplement_guard_r9 (8 and 10), test_single_sources; check-living-docs, check-mode-map, check-frozen-refs, check-relocations, check-position, check-reader-docs, check-bm-tools, check-claims-trace (`--out` in scratch), check-publication; the two replays; the deploy verification; the validator.
 - **Failed on the way:** two of my new tests had wrong fixture counts on their first run; corrected.
 - **CI only:** all crate tests and `test-check-site.sh`.
 
@@ -70,3 +70,17 @@ Each of the 17 checks has a case that makes it fail.
 | RI-16 | held: nine open rows here and in `deferrals-open.sh` |
 
 Operating clauses: BM-CLOCK-01 dates from `date -u`; BM-CI-01 below; BM-STATUS-01 layers stated; BM-GATE-05…09 readout PENDING, no signature, agent text labelled with its sha256; BM-PROD-01 no production mutation; BM-TAIL-04 every production statement cites a probe; BM-TEST-01 the new tests pin no living value; BM-HARNESS-01 header above.
+
+## CI (BM-CI-01)
+
+PR #536 on the content head `7a76e57e`, read 2026-12-31T10:55:11Z: pass #536@7a76e57 (gitleaks (full history + PR diff) 52946382819; cargo-deny (licenses · advisories · bans · sources) 52946382819; build · test · fmt · drift (ubuntu-latest) 52946382819; build · test · fmt · drift (macos-latest) 52946382819). No other pull request is open. The close commit's own CI is read after the push and given in the report to the coordinator.
+
+## Close
+
+- 2026-12-31T10:55:11Z: CURRENT STATE `lastCompleted: CAP9.2`, `nextTicket: GATE-G55`; PHASE LOG entry; BUILD_INDEX row 423; trace; operator digest.
+- Validator: 0 violations, 75 warnings (the baseline). Guard at close: `verdict PASS, route: HOLD — gate GATE-G55 pending — RETURN PASS`.
+- Working set: 221,754 tokens before the live reads (the stop is 350,000); the trace has the peak.
+- Not merged. GATE-G55 is the operator's.
+
+ci: pass #536@7a76e57 (gitleaks (full history + PR diff) 52946382819; cargo-deny (licenses · advisories · bans · sources) 52946382819; build · test · fmt · drift (ubuntu-latest) 52946382819; build · test · fmt · drift (macos-latest) 52946382819)
+Closed: 2026-12-31T10:55:11Z
