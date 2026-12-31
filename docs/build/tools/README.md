@@ -367,7 +367,7 @@ Self-tests: `python3 -m unittest docs/build/tools/test_cap6_gap_hunt.py`.
 `cap6_gap_hunt.py.sha256` pins the CAP9.1 bytes; its dated notes record the
 earlier pins (CAP6.1, R9.5) and where the CAP8.1 bytes are pinned.
 
-## cap5_closure.py — the capstone closure recompute (CAP5.3, extended by CAP8.2)
+## cap5_closure.py — the capstone closure recompute (CAP5.3, extended by CAP8.2 and CAP9.2)
 
 Stdlib, records-in closure recompute. Without arguments it is CAP5.3's
 Round-5 run, unchanged. CAP8.2 (2026-12-23; contract 399 Notes, split review
@@ -387,5 +387,23 @@ SR-20, CC1) added a `--round 8` profile instead of a second closure tool:
   `round8/SPEND_TABLE.md`, and exits 1 if any check fails.
 - `--round 8 --check` regenerates in memory and fails on any drift from the
   committed outputs.
+
+- `--round 9` (CAP9.2, 2026-12-31) recomputes GATE-G48's sums from the
+  Round-8 matrix, CAP8.2's moves and the ruled moves, and fails unless they
+  equal the signed readout. It then applies CAP9.1's `round9/COVERAGE_MATRIX.csv`,
+  checks the denominator against the amendments record, reconciles lead tokens,
+  and routes every unsatisfied id and every open DEFERRALS row of any round. It
+  also checks the live-read record (each read at most 24 h before the close),
+  the deploy verification at the merged tip and the Round-9 gate rows, and
+  gives each row's spend basis. It writes
+  `docs/build/reports/2026-12-31-cap9.2-closure.json` (`hh-cap9-closure/1`),
+  `round9/ROUTING_REGISTER.md` and `round9/SPEND_TABLE.md`. `--check` works as
+  above.
+
+These profiles read living records, so a later `--check` can report drift.
+Reproduce frozen outputs in a scratch clone at the commit that wrote them, with
+this tool copied in: the default at `20bdd7d0` (only `base`, `generated_at` and
+`packet_id` differ) and `--round 8` at `e36b963b` (byte-identical). Do not run
+the default or `--round 8` in place: they overwrite frozen records.
 
 Self-tests: `python3 -m unittest docs/build/tools/test_cap5_closure.py`.

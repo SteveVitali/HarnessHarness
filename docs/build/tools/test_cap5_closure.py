@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Self-tests for cap5_closure.py's Round-8 profile (CAP8.2, manifest 399).
+"""Self-tests for cap5_closure.py's Round-8 and Round-9 profiles (CAP8.2,
+manifest 399; CAP9.2, manifest 423).
 
 Each case builds a small synthetic record tree in a temporary directory and
-runs ``r8_compute`` / ``r8_main`` over it, so every check of the profile has
+runs ``r8_compute`` / ``r8_main`` (or their ``r9_`` forms) over it, so every check of the profile has
 a case that fails when the behaviour it guards is removed. Stdlib only:
 
     python3 -m unittest docs/build/tools/test_cap5_closure.py
@@ -284,6 +285,225 @@ class Round8(unittest.TestCase):
             self.assertIn("DRIFT", buf.getvalue())
         finally:
             t.close()
+
+
+TIP = "7edb7e5a792bdc8b46443f0ccfe0437108caa275"
+CLOSED = "**DONE** 2026-12-25T00:00:00Z (test)"
+R9_HOMES = ("DF-R8.10-1", "DF-R8.16-1", "DF-CAP8.2-2", "DF-R9.15-1",
+            "DF-CAP9.1-1", "DF-CAP9.1-2", "DF-CAP9.1-3", "DF-CAP9.1-4",
+            "DF-CAP9.1-5")
+UNUSED = "`unused{dx1_rerun_declined}`"
+
+
+def g48_text(sums="26/28", eng="26/28"):
+    """A signed GATE-G48 whose rulings carry every id of R9_G48_MOVES."""
+    adr = {"1": "(ADR-0504)", "5": "(ADR-0509)", "6": "(ADR-0502)"}
+    L = ["Status: PASSED", "## Operator rulings"]
+    for num, _, to, ids in cc.R9_G48_MOVES:
+        L.append("%s. **x:** %s move → %s%s." % (
+            num, ", ".join(ids), to, adr.get(num, "")))
+    return "\n".join(L + [
+        "- **Engineering closed** (x): = **%s**" % eng,
+        "- **Requirement satisfied** (MET + MET-DIFFERENTLY): = **%s**"
+        % sums, "## Signature", "signed"]) + "\n"
+
+
+class Tree9:
+    """A synthetic record tree holding every R9 input. After GATE-G48 it has
+    15 satisfied ids, 10 waived posting ids and three others."""
+
+    def __init__(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        m8 = [(i, frm) for i, frm, _, _ in cc.R8_MOVES]
+        m8 += [(i, frm) for _, frm, _, ids in cc.R9_G48_MOVES for i in ids]
+        m8 += [("REQ-LA-009", "PARTIAL"), ("REQ-LA-014", "PARTIAL"),
+               ("REQ-LE-140", "WAIVED(ADR-0499)")]
+        self.m8 = m8
+        waived = cc.R9_G48_MOVES[0][3] + ("REQ-LE-140",)
+        self.m9 = [("REQ-LA-009", "id", "PARTIAL", "ev", "DF-R8.10-1"),
+                   ("REQ-LA-014", "id", "MET", "ev", "accepted")] + [
+            (i, "id", "WAIVED(ADR-0499)" if i == "REQ-LE-140" else
+             "WAIVED(ADR-0504)", "ev", "accepted") for i in waived] + [
+            ("DF-R8.10-1", "df-row", "PARTIAL", "ev", "DF-R8.10-1"),
+            ("DF-R8.10-2", "df-row", "MET", "ev", "accepted")]
+        self.cov = {"ids": [{"id": "REQ-LA-009", "live_home": "DF-R8.10-1"},
+                            {"id": "REQ-LA-014", "live_home": "DF-R8.10-2"}],
+                    "deferred_beyond_round9": [{"id": i} for i in waived]}
+        self.amend = [{"change": {"op": "defer", "id": "DF-R8.10-1"}},
+                      {"change": {"op": "append-id", "id": "DF-R9.15-1"}}]
+        self.df = dict({k: OPEN for k in R9_HOMES}, **{"DF-R8.10-2": CLOSED})
+        self.g48 = g48_text("15/28", "15/28")
+        self.g51 = "Status: PASSED\n(d) No new window (Recommended)\n"
+        self.h37 = "Status: DONE\nn/a{dx1_rerun_declined}\n"
+        self.rows = [("402", "GATE-G50", "gate", "STOP", "none"),
+                     ("403", "R9.1", "ticket", "—", "USD 0"),
+                     ("414", "GATE-G53", "gate", UNUSED, "the spend gate"),
+                     ("420", "HUMAN-H37", "human", "—", ""),
+                     ("421", "R9.12", "skeleton", "`unused{gh7_kept_off}`",
+                      ""),
+                     ("424", "GATE-G55", "gate", "STOP", "none")]
+        self.readouts = {"GATE-G50": "Status: PASSED\n"}
+        self.dbm = False
+        self.tamper = ""
+        self.read_at = "2026-12-31T12:00:00Z"
+        self.runs = [{"sha": TIP, "id": 2, "conclusion": "success"},
+                     {"sha": "aa" * 20, "id": 1, "conclusion": "success"}]
+        self.vd = {"verdict": "verified", "mismatch_count": 0, "mode":
+                   "deploy", "commit": TIP,
+                   "pages_run": {"conclusion": "success"}}
+
+    def file(self, rel, text):
+        p = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def write(self):
+        put = lambda k, t: self.file(cc.R9[k], t)  # noqa: E731
+        row = "%s,MUST,§x,%s,%s,%s,R9.7,,,%s,n,engineered,engineered,,"
+        put("matrix8", "\n".join([HDR] + [
+            row % (i, "adopted", v, "e", "") for i, v in self.m8]) + "\n")
+        put("matrix", "\n".join([HDR] + [row % r for r in self.m9]) + "\n")
+        put("coverage", json.dumps(self.cov))
+        put("amendments", "\n".join(json.dumps(a) for a in self.amend))
+        put("deferrals", "\n".join(
+            "| %s (V) | item | why | unblocked | verify | proxy | %s |"
+            % kv for kv in self.df.items()) + "\n")
+        put("manifest", "".join(
+            "| %s | `%s_%s__x.md` | Round 9 | %s | w | %s |\n"
+            % (q, q, t, k, st) for q, t, k, st, _ in self.rows))
+        for q, t, _, _, spend in self.rows:
+            self.file("docs/tickets/%s_%s__x.md" % (q, t),
+                      "- **Spend:** %s · x\n" % spend if spend else "x\n")
+        for g, t in self.readouts.items():
+            self.file("docs/build/readouts/%s.md" % g, t)
+        for k in ("g48", "g51", "h37"):
+            put(k, getattr(self, k))
+        prs = [probe("LR-1", {"delete_branch_on_merge": self.dbm}),
+               probe("LR-5", {"main": TIP}),
+               probe("LR-6", {"runs": self.runs})]
+        for x in prs:
+            x["read_at"] = self.read_at
+        prs[0]["raw"] += self.tamper
+        put("probes", json.dumps({"close_at": "2026-12-31T13:00:00Z",
+                                  "probes": prs}))
+        put("vd", json.dumps(self.vd))
+        self.file("docs/adr/ADR-0001-a.md", "- **Status:** Proposed — x\n"
+                  "- **Ticket:** R9.5 (x)\n")
+        self.file("docs/adr/ADR-0002-b.md", "- **Status:** Accepted — was: "
+                  "Proposed\n- **Ticket:** R9.6\n")
+        self.file("docs/adr/ADR-0003-c.md", "- **Status:** Proposed\n"
+                  "- **Ticket:** R6.34\n")
+
+
+class Round9(unittest.TestCase):
+    def go(self, change=None):
+        t = Tree9()
+        try:
+            if change:
+                change(t)
+            t.write()
+            packet, reg, spend, ok = cc.r9_compute(t.root)
+        finally:
+            t.tmp.cleanup()
+        bad = sorted(k for k, v in verdicts(packet).items() if v == "fail")
+        self.assertEqual(ok, not bad)
+        return packet, reg, spend, bad
+
+    def fails(self, check, change):
+        self.assertIn(check, self.go(change)[3])
+
+    def test_happy_path(self):
+        p, reg, spend, bad = self.go()
+        self.assertEqual(bad, [])
+        self.assertEqual(p["sums"]["after_gate_g48"]["requirement_satisfied"],
+                         15)
+        self.assertEqual(p["sums"]["after_cap9_2"], {
+            "engineering_closed": 16, "requirement_satisfied": 16, "of": 28})
+        self.assertEqual([m["id"] for m in p["moves"]], ["REQ-LA-014"])
+        homes = {x["id"]: x["home"] for x in p["routing"]}
+        self.assertEqual(len(homes), 12)
+        self.assertEqual(homes["REQ-LE-140"], "ADR-0499")
+        self.assertEqual(homes["REQ-LE-137"], "ADR-0504")
+        self.assertIn("routed, never satisfied", reg)
+        self.assertEqual(p["adrs"], {"proposed": ["ADR-0001", "ADR-0003"],
+                                     "proposed_round9": ["ADR-0001"]})
+        basis = {r["row"]: r["basis"] for r in p["spend"]["rows"]}
+        self.assertEqual(basis["GATE-G53"], "n/a{dx1_rerun_declined}")
+        self.assertTrue(basis["HUMAN-H37"].startswith("n/a{dx1"))
+        self.assertIn("unused{gh7_kept_off}", basis["R9.12"])
+        self.assertEqual(basis["R9.1"], "$0, basis: no billed act")
+        self.assertIn("not run yet", basis["GATE-G55"])
+        self.assertIn("4 at $0, 2 n/a", spend)
+
+    def test_start_must_equal_the_signed_readout(self):
+        self.fails("S-start", lambda t: setattr(t, "g48", g48_text()))
+        self.fails("S-start", lambda t: setattr(
+            t, "g48", t.g48.replace("REQ-LH-018", "REQ-LH-019")))
+        self.fails("S-start", lambda t: setattr(
+            t, "g48", t.g48.replace("PASSED", "PENDING")))
+
+    def test_universe_and_denominator(self):
+        self.fails("S-universe", lambda t: t.m9.pop(1))
+        self.fails("S-denominator", lambda t: t.amend.append(
+            {"change": {"op": "append-id", "id": "REQ-LA-999"}}))
+
+    def test_move_needs_a_discharged_home(self):
+        self.fails("S-moves", lambda t: t.df.update({"DF-R8.10-2": OPEN}))
+
+    def test_probes_and_deploys(self):
+        self.fails("P-sha256", lambda t: setattr(t, "tamper", " "))
+        self.fails("P-fresh", lambda t: setattr(
+            t, "read_at", "2026-12-30T12:00:00Z"))
+        self.fails("P-fresh", lambda t: setattr(
+            t, "read_at", "2026-12-31T14:00:00Z"))
+        self.fails("VD-tip", lambda t: t.vd.update(mismatch_count=1))
+        self.fails("VD-tip", lambda t: t.vd.update(commit="bb" * 20))
+        self.fails("VD-deploys", lambda t: t.runs[1].update(
+            conclusion="failure"))
+        self.fails("VD-deploys", lambda t: t.runs.pop(0))
+        self.fails("VD-gh7", lambda t: setattr(t, "dbm", True))
+
+    def test_routing(self):
+        self.fails("R-every-id", lambda t: t.df.update(
+            {"DF-R8.10-1": CLOSED}))
+        self.fails("R-deferred", lambda t: t.df.update(
+            {"DF-R8.10-1": CLOSED}))
+        self.fails("R-open-rows", lambda t: t.df.update({"DF-X-1": OPEN}))
+        self.fails("R-open-rows", lambda t: t.df.update(
+            {"DF-CAP9.1-5": CLOSED}))
+
+    def test_lead_tokens(self):
+        self.fails("T-lead", lambda t: t.df.update(
+            {"DF-X-2": "OPEN x · **DONE — 2026-01-02 (y)**"}))
+        self.fails("T-verdicts", lambda t: t.df.update(
+            {"DF-R8.10-2": OPEN}))
+
+    def test_gates(self):
+        self.fails("G-gates", lambda t: t.readouts.update(
+            {"GATE-G50": "Status: PENDING\n"}))
+        self.fails("G-gates", lambda t: t.readouts.clear())
+
+    def test_spend(self):
+        self.fails("SP-declined", lambda t: setattr(
+            t, "h37", "Status: PENDING\nn/a{dx1_rerun_declined}\n"))
+        self.fails("SP-declined", lambda t: setattr(
+            t, "g51", "Status: PASSED\n(a) one new window\n"))
+        self.fails("SP-rows", lambda t: t.rows.append(
+            ("404", "R9.2", "ticket", "—", "USD 5")))
+
+    def test_check_mode(self):
+        t = Tree9()
+        try:
+            t.write()
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cc.r9_main([], root=t.root), 0)
+                self.assertEqual(cc.r9_main(["--check"], root=t.root), 0)
+                t.file(cc.R9["spend_md"], "hand edit\n")
+                self.assertEqual(cc.r9_main(["--check"], root=t.root), 1)
+        finally:
+            t.tmp.cleanup()
 
 
 if __name__ == "__main__":
