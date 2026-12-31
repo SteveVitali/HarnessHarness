@@ -173,3 +173,16 @@ No cargo command ran here. Build, tests, format and the example runs are CI only
 | BM-PROD-01 | — | — | met | no production mutation |
 | BM-TEST-01 | — | — | met | the battery reads the newest batch from the plans, not a pinned name |
 | BM-HARNESS-01 | — | — | met | header |
+
+## Resume point (stopped before the 350K-token line; the ticket is not closed)
+
+Done and committed: every docs change, the CI fix, all local checks, the review, the gap table, and DF-CAP9.1-2 DONE. No reader-facing text is owed.
+
+Left for a fresh worker, in order:
+
+1. Read CI on the pushed head of PR #537 and put the `ci:` line at the end of this file. A macOS failure only on the `test-check-site.sh` budgets line is DF-CAP9.1-4: rerun it.
+2. Append the BUILD_INDEX row 425 and the PHASE LOG entry; set CURRENT STATE `lastCompleted: DOC9.1`, `nextTicket: R9.19`, `updatedAt`.
+3. Set `Closed:`, then the trace line (`build-trace.py record`, base `f784893e`) and the digest, as CAP9.2's close commit `ac63e341` did.
+4. Run the build-memory validator (0 violations; 75 warnings is the baseline) and the guard (expected route: R9.19). Neither has run on the edited tree. The guard passed at `f784893e` before any edit; its route line was not captured there.
+5. Set the PR body on GitHub again from `docs/build/pr/DOC9.1.md` only if that file changes; run gitleaks, commit, push, and read CI on the final head.
+6. Delete this run's scratch directory by its exact path (`doc91`, in the session scratchpad).

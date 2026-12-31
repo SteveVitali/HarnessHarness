@@ -189,4 +189,8 @@ A path in brackets is a link target. Statements beyond the contract's list are m
 
 Row NR-32 added (category, record, hash and two pointers); no other row changed.
 
+## Outside the docs
+
+`scripts/ci/landing-state.py` and `scripts/ci/test-check-reader-docs.sh` (test helper and battery, not public surface). The first CI run failed because the helper removed the newest publication records from its test tree while the status page now links them. The helper now points such links to the superseded record. The battery fails without the fix.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
