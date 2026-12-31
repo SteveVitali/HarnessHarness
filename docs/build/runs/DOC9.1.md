@@ -186,3 +186,27 @@ Left for a fresh worker, in order:
 4. Run the build-memory validator (0 violations; 75 warnings is the baseline) and the guard (expected route: R9.19). Neither has run on the edited tree. The guard passed at `f784893e` before any edit; its route line was not captured there.
 5. Set the PR body on GitHub again from `docs/build/pr/DOC9.1.md` only if that file changes; run gitleaks, commit, push, and read CI on the final head.
 6. Delete this run's scratch directory by its exact path (`doc91`, in the session scratchpad).
+
+## Second run (records only)
+
+Harness (second run): claude-code/claude-opus-5-6/subagent, at `2ce394ad`, tree clean and equal to origin. It finishes the steps of the resume point above and changes no reader-facing text and no script.
+
+- **Facts checked against the commits:** `git diff --stat f784893e 2ce394ad` lists 16 files; 199 changed lines (added plus deleted) are outside `docs/build/` and `DEFERRALS.md`, so AC-2's "under 200" holds. The 38 checks add up from the evidence log: 8 at committed HEAD, 15 on the working tree, 2 site runs, 12 self-tests, 1 detector. DF-CAP9.1-2 reads DONE. The figures in deviation 2 come from the first run and the coordinator; no commit can show them.
+- **One addition:** the failure at `a852409b` was on macOS as well as ubuntu, at the same step, with the same two [anchors] messages.
+
+## CI (BM-CI-01)
+
+- `a852409b`, run 53048413978: gitleaks and cargo-deny passed; ubuntu and macOS failed at "CI scripts self-test". Fixed at `16ba8a86` (section "CI failure at `a852409b` and its fix").
+- `2ce394ad`, run 53050780613, read 2026-12-31T23:42:26Z: pass #537@2ce394a (gitleaks (full history + PR diff) 53050780613; cargo-deny (licenses · advisories · bans · sources) 53050780613; build · test · fmt · drift (ubuntu-latest) 53050780613; build · test · fmt · drift (macos-latest) 53050780613). No job was rerun.
+
+The close commit's own CI is read after the push and given in the report to the coordinator.
+
+## Close
+
+- 2026-12-31T23:42:26Z: CURRENT STATE `lastCompleted: DOC9.1`, `nextTicket: R9.19`; PHASE LOG entry; BUILD_INDEX row 425; trace; operator digest.
+- Validator: 0 violations, 75 warnings (the baseline). Guard at close: `verdict PASS`, `route: DISPATCH — R9.19`.
+- The trace measures the second run's tokens only; its start time is the first run's.
+- Not merged. The merge is the operator's.
+
+ci: pass #537@2ce394a (gitleaks (full history + PR diff) 53050780613; cargo-deny (licenses · advisories · bans · sources) 53050780613; build · test · fmt · drift (ubuntu-latest) 53050780613; build · test · fmt · drift (macos-latest) 53050780613)
+Closed: 2026-12-31T23:42:26Z

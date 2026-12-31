@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: DOC9.1
-lastCompleted:   GATE-G55
+nextTicket: R9.19
+lastCompleted:   DOC9.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-31T22:10:40Z
+updatedAt:       2026-12-31T23:42:26Z
 ```
 
 ## OPEN FINDINGS
@@ -2354,3 +2354,4 @@ updatedAt:       2026-12-31T22:10:40Z
 - 2026-12-31T10:55:11Z — CAP9.2 done — claude/harnessharness-cap9.2 · PR #536 · base claude/harnessharness-cap9.2 @ ae2dfd12 (#535 merged as 7edb7e5a) · content 7a76e57e · Round-9 closure (423): both sums 505/522, from GATE-G48's 496/522 by nine cited moves (REQ-LA-014, REQ-LA-215, REQ-LB-207, REQ-LB-224, REQ-LB-228, REQ-LC-229, REQ-LC-231 MET; REQ-LC-003, REQ-LC-205 MET-DIFFERENTLY); denominator unchanged; spend 22 rows $0, 7 n/a{dx1_rerun_declined}; deploy verified at main 7edb7e5a (100 files, 0 mismatches), 19 deploys since c1f6aa8d disclosed; GH-7 off; 17 ids and 9 open rows routed; 44 ADRs read Proposed (8 from Round 9), put to the operator; GATE-G55 readout drafted PENDING (agent-drafted block sha256:84ae4c84017f); cap5_closure.py gains --round 9 in place, round-8 outputs byte-identical at e36b963b; ci: pass #536@7a76e57 (gitleaks (full history + PR diff) 52946382819; cargo-deny (licenses · advisories · bans · sources) 52946382819; build · test · fmt · drift (ubuntu-latest) 52946382819; build · test · fmt · drift (macos-latest) 52946382819). nextTicket GATE-G55 (STOP: the operator decides).
 - 2026-12-31T21:55:15Z — **GATE-G55 signed PASSED: Round 9 accepted** (operator words 2026-12-31T20:13:54Z, 2026-12-31T20:14:12Z, 2026-12-31T21:36:46Z and 2026-12-31T21:53:54Z; readout docs/build/readouts/GATE-G55.md): 505/522 is the sum of record; nine open rows dispositioned under DEFERRALS rule 4; eight Round-9 ADRs Accepted by dated notes, 36 older ones left Proposed with the meaning recorded; one hygiene ticket for DF-CAP9.1-3 and DF-CAP9.1-4 to be inserted after DOC9.1. #536 (CAP9.2) merged as abdbd97b. nextTicket → DOC9.1, on `claude/harnessharness-doc9.1`.
 - 2026-12-31T22:10:40Z — planner: **R9.19 inserted** (manifest 426, `docs/tickets/426_R9.19__script-test-robustness.md`) by the scoped post-GATE-G55 insert, on claude/harnessharness-doc9.1, planning only, USD 0. It runs after DOC9.1 and is Round 9's last row: 66 `printf` pipelines in 21 scripts, a check that stops their return, and the cause and margin of the site battery's page at its size cap (DF-CAP9.1-3, DF-CAP9.1-4). Not public surface; `ci.yml` unchanged. Amendments lines 37–43; dated note on 425 (DOC9.1); planning record `docs/build/planning/2026-12-31_round9-insert-r919.md`. nextTicket stays DOC9.1. Phase-4 review pending.
+- 2026-12-31T23:42:26Z — DOC9.1 done — claude/harnessharness-doc9.1 · PR #537 · base claude/harnessharness-doc9.1 @ f784893e · content 2ce394ad · Round-9 docs refresh (425): the reader docs name the publication heads and dataset revisions in force, the GAP-DX1 correction beside the result of record (labelled post hoc), GATE-G55, and the meaning of `Proposed` on the 36 older ADRs; no publication record, `inputs.json` or site page changed; 38 local checks passed; DF-CAP9.1-2 DONE, none opened, eight rows open; REQ-LC-256 and REQ-LC-019 put to the operator, sum still 505/522; `a852409b` failed the reader-docs battery on ubuntu and macOS (run 53048413978), fixed in the test helper at 16ba8a86; two runs, the second for records only; public surface, not merged; ci: pass #537@2ce394a (gitleaks (full history + PR diff) 53050780613; cargo-deny (licenses · advisories · bans · sources) 53050780613; build · test · fmt · drift (ubuntu-latest) 53050780613; build · test · fmt · drift (macos-latest) 53050780613). nextTicket R9.19.
