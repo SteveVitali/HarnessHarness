@@ -61,7 +61,7 @@ established. The pre-registered network diagnostic (GAP-DX1) compares
 restricted and wider network access. Its
 [result of record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json)
 is [`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive), because no
-restricted-network trial of one task could be graded; it establishes no
+restricted-network trial of one task was graded; it establishes no
 cause. A dated [post hoc correction](build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json),
 not confirmatory, reads `separated`. The
 [external reference page](https://stevevitali.github.io/HarnessHarness/external/)
