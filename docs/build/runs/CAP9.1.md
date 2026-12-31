@@ -30,7 +30,7 @@ Load the register and amendments; gather evidence from landed state; write and h
 
 ## Evidence log
 
-- **Order of work:** verdict file written 2026-12-31T08:36:07Z, sha256 `e5ddf67155996dd486503be0595bdd1a85326a6c825911ce537d79d69cb9d4dc`. Run ledgers opened after that, in the same command. No Round-9 PR body was opened.
+- **Order of work:** verdict file written 2026-12-31T08:36:07Z, sha256 `e5ddf67155996dd486503be0595bdd1a85326a6c825911ce537d79d69cb9d4dc`. Run ledgers opened after that, in the same command. The first 12 lines of `docs/build/pr/R9.11.md` were read once, later still and only for their format; no other Round-9 PR body was opened.
 - **Site:** public profile built to scratch, 76 pages, tree sha256 `78eae2b6…`.
 - **Passed locally (34):** ten site tests (phasepages, phase4c, extpages, reader, sentences, sitepages, external, single_sources, records, mint); test-check-changelog, test-check-release-workflow, test-live-verify, test-check-reader-docs, test-check-position; check-reader-docs and check-position in both modes; check-publication, check-claims-trace, check-living-docs, check-frozen-refs, check-relocations, check-mode-map, check-ci-gating; test_gate_status, test_shoot, test_cap6_gap_hunt (25 cases); the round-9 hunter (9 checks); the four frozen outputs' replays (counted as two runs, rounds 6 and 8); the hero capture; the site build.
 - **Repeats:** check-claims-trace (first run wrote into the tree, below); check-position `--head` (first run failed because my scratch TMPDIR did not exist); check-frozen-refs (first run skipped, AGENT_SKILLS_ROOT unset).
@@ -57,3 +57,16 @@ Load the register and amendments; gather evidence from landed state; write and h
 | RI-01…RI-16 | — | — | held | gap analysis § 4; this ticket adds no dependency, touches no signed record and no `inputs.json` |
 
 One contract line per operating clause: BM-CLOCK-01 dates from `date -u`; BM-CI-01 below; BM-STATUS-01 layers stated; BM-GATE-05…09 no gate touched; BM-PROD-01 no production mutation; BM-TEST-01 the new tests pin no living value; BM-HARNESS-01 header above.
+
+## CI (BM-CI-01)
+
+PR #535 on the content head `dc3a7632`, read 2026-12-31T09:16:08Z: pass #535@dc3a763 (gitleaks (full history + PR diff) 52932980247; cargo-deny (licenses · advisories · bans · sources) 52932980247; build · test · fmt · drift (ubuntu-latest) 52932980247; build · test · fmt · drift (macos-latest) 52932980247). No other pull request is open. The close commit's own CI is read after the push and given in the report to the coordinator.
+
+## Close
+
+- 2026-12-31T09:16:08Z: CURRENT STATE `lastCompleted: CAP9.1`, `nextTicket: CAP9.2`; PHASE LOG entry; BUILD_INDEX row 422; trace; operator digest.
+- Validator: 0 violations, 75 warnings (the baseline). Guard at close: `verdict PASS`, `route: DISPATCH — CAP9.2`.
+- Working set at the close: 336,981 tokens (the stop is 350,000).
+- Not merged. CAP9.2 routes the five new rows.
+
+Closed: 2026-12-31T09:16:08Z

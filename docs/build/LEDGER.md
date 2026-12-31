@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: CAP9.1
-lastCompleted:   HUMAN-H37
+nextTicket: CAP9.2
+lastCompleted:   CAP9.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-31T08:22:15Z
+updatedAt:       2026-12-31T09:01:30Z
 ```
 
 ## OPEN FINDINGS
@@ -2346,3 +2346,4 @@ updatedAt:       2026-12-31T08:22:15Z
 - 2026-12-30T23:34:22Z — R9.11 done — claude/harnessharness-r9.11 · PR #534 (public surface: merging it changes the public site; merges only on the operator's words for it) · base 10dfa6fe · landing acf51327 + records 435a87f3 · the Round-9 landing (419) under GATE-G54 PASSED, offline, USD 0: `external` 408030c8 and `phase-2` 43bf8639 landed with their sidecars, four site inputs added, 22 paths, all in the readout's item 4; no code, test or fixture change · **Verify:** rehearsal 38/38 at the parent commit, one run; landing commit byte-equal to it; page comparison exactly the contract's list in both profiles; 60 checks passed, 0 failed, 0 skipped; hh-secret-scan exit 0 · **Deferrals:** none opened; DF-R8.10-2 closed · **Deviations:** none; mid-row load rule from the coordinator (checks one at a time from 18.5 GiB) · stale reader-doc statements listed for DOC9.1 · ci: pass #534@435a87f (gitleaks (full history + PR diff) 52854874938; cargo-deny (licenses · advisories · bans · sources) 52854874938; build · test · fmt · drift (ubuntu-latest) 52854874938; build · test · fmt · drift (macos-latest) 52854874938) · layer: engineered, public-pending · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.11 · next → HUMAN-H37 (420)
 - 2026-12-31T08:19:20Z — **HUMAN-H37 DONE** (operator words 2026-12-31T08:18:56Z; readout docs/build/readouts/HUMAN-H37.md): PR #534 (R9.11) merged as 3bdc5407 at exact head 0b6ed74a on operator words of 2026-12-31T03:18:19Z; Pages run 52897860321 deployed it; `verify-deploy.py` verified 100 files, 0 mismatches (docs/build/reports/site/2026-12-31-deploy-verify-3bdc5407.json); both changed sentences read live, so R9.11's owed public legs (contract 419 AC-12) are met; billing n/a{dx1_rerun_declined}. nextTicket → CAP9.1, on `claude/harnessharness-cap9`.
 - 2026-12-31T08:22:15Z — coordinator: the dated ADR-0499 note owed since Round 9's first public-surface merge (#523, 2026-12-25T07:05:38Z; planning record F-22) was missing and is written now, late, before CAP9.1 starts. CAP9.1 judges it as found.
+- 2026-12-31T09:01:30Z — CAP9.1 done — claude/harnessharness-cap9 · PR #535 · base claude/harnessharness-cap9 @ 748a9e09 · content dc3a7632 · Round-9 gap analysis (422): 46 rows verdicted before any run ledger was read (verdict file sha256 e5ddf671…); ids 7 MET, 2 MET-DIFFERENTLY, 12 WAIVED, 5 PARTIAL; DF rows 14 MET, 1 PARTIAL, 3 MISSING (deferred by the operator); DF-CAP9.1-1 to DF-CAP9.1-5 opened for CAP9.2 to route; hunter gains --round 9 in place, frozen matrices of rounds 6 and 8 byte-identical; ci: pass #535@dc3a763 (gitleaks (full history + PR diff) 52932980247; cargo-deny (licenses · advisories · bans · sources) 52932980247; build · test · fmt · drift (ubuntu-latest) 52932980247; build · test · fmt · drift (macos-latest) 52932980247). nextTicket CAP9.2.
