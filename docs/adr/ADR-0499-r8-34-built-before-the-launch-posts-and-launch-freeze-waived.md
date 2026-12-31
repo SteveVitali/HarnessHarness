@@ -28,6 +28,8 @@ The ratified plan put row 388 after HUMAN-H25 and the day-7 record R8.33, so tha
 
 > Addendum, 2026-12-16T06:00:22Z (coordinator; operator ruling GATE DECISIONS 2026-12-16T05:54:23Z, "Move the whole experiment ahead and start R8.35 (Recommended)"). The consequence above that R8.35 keeps its place after R8.33 no longer holds: manifest rows 389 to 397 now come before HUMAN-H25 and R8.33. The revisit trigger on public surfaces is expected to fire, because R8.35 and R8.38 change some and may merge before the posts. It is answered by the rule in the manifest: posting is held, the affected launch checks are repeated, and the hold is then cleared.
 
+> Addendum, 2026-12-31T08:22:15Z (coordinator; Round 9). **Written late:** the Round-9 plan (planning record 2026-12-24, F-22) has the coordinator write this note at Round 9's first public-surface merge. That merge was #523 (R9.3), 2026-12-25T07:05:38Z, and no note was written then. The revisit trigger fired at that merge and again at #524, #525, #531, #532, #533 and #534. Each merged on the operator's own words for that pull request (GATE DECISIONS). The answer is the hold rule in the manifest's `### Round 9 scope`: Round 9 posts nothing (HUMAN-H25 DECLINED; ADR-0504), so no launch post stands on a changed surface. A later post first needs the affected launch checks repeated. Both decisions above are unchanged.
+
 ## Alternatives considered
 
 - **Keep the ratified order.** The agent dispatch would have waited until seven days after the posts for no input it needs.

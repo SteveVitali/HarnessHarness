@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """cap6_gap_hunt.py — independent whole-round capstone gap hunt (records-in).
 
-One hunter, two round profiles (CC1; contract 398 deliverable 1, split
-review SR-20):
+One hunter, three round profiles (CC1; contract 398 deliverable 1, split
+review SR-20; contract 422 deliverable 1):
 
   --round 6   CAP6.1's REQ-X hunt (2026-11-19), unchanged in substance.
               Its outputs (docs/build/reports/round6/COVERAGE_MATRIX.csv and
@@ -12,6 +12,11 @@ review SR-20):
   --round 8   CAP8.1's REQ-L hunt (2026-12-23): the 522-id launch register,
               docs/build/reports/round8/COVERAGE_MATRIX.csv and
               docs/build/reports/2026-12-23-cap8.1-gap-hunt.json.
+              Frozen too: --out-dir is required.
+  --round 9   CAP9.1's hunt (2026-12-31): the Round-9 register's frozen base
+              plus its append-only amendments record (REQ-L ids, DF rows and
+              doc gaps), docs/build/reports/round9/COVERAGE_MATRIX.csv and
+              docs/build/reports/2026-12-31-cap9.1-gap-hunt.json.
 
 Parses only committed build records: the coverage register JSON,
 BUILD_INDEX, LEDGER (CURRENT STATE + GATE DECISIONS + OPEN FINDINGS),
@@ -1245,6 +1250,273 @@ def run_round8(out_dir):
     return 0 if all(c["verdict"] in ("pass", "n/a") for c in CHECKS) else 1
 
 
+# =====================================================================
+# Round 9 — the coverage register plus its amendments (CAP9.1, 2026-12-31)
+# =====================================================================
+R9 = {
+    "register": "docs/build/planning/2026-12-24_round9-coverage.json",
+    "amendments": "docs/build/planning/2026-12-24_round9-amendments.jsonl",
+    "decomp": "docs/build/planning/2026-12-24_round9-decomposition.md",
+    "spec": "docs/program/launch/launch-spec.md",
+    "base_readout": "docs/build/readouts/GATE-G50.md",
+    "reconciliation":
+        "docs/build/reports/round9/2026-12-31-cap9.1-reconciliation.json",
+    "matrix": "docs/build/reports/round9/COVERAGE_MATRIX.csv",
+    "packet": "docs/build/reports/2026-12-31-cap9.1-gap-hunt.json",
+    "written": "2026-12-31",
+    "ticket": "CAP9.1",
+    "round_base": "90a6e5f8",           # main before Round 9's first merge
+    "seq_range": (402, 422),
+    "future": {"CAP9.2", "GATE-G55", "DOC9.1"},
+    # RI-03 as read for Round 9: R9.11's landing after GATE-G54 is the only
+    # writer (no gated correction-only insert was used).
+    "inputs_subject": r"R9\.11\b",
+    "adr_note": "docs/adr/ADR-0499-r8-34-built-before-the-launch-posts-and-"
+                "launch-freeze-waived.md",
+    "signed": ["docs/build/readouts", "docs/results/publication",
+               "docs/build/reports", "docs/results/2026-12-16-first-results.md"],
+    # living indexes under those paths, not records
+    "living": {"docs/results/publication/README.md",
+               "docs/results/publication/CHECKLIST.md"},
+}
+
+
+def fold_amendments(lines):
+    """The append-only record -> (deferred {id: reason}, appended {id:
+    owner}, active shared decisions, chain breaks). Each line's prev_sha256
+    is the sha256 of the line before it; a retract names its line's."""
+    deferred, appended, shared, breaks = {}, {}, {}, []
+    prev = None
+    for n, raw in enumerate(lines, 1):
+        d = json.loads(raw)
+        if prev is not None and d.get("prev_sha256") != prev:
+            breaks.append(n)
+        prev = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        c = d["change"]
+        if c["op"] == "defer":
+            deferred[c["id"]] = c["reason"]
+        elif c["op"] == "append-id":
+            appended[c["id"]] = c["owner"]
+        elif c["op"] == "shared-decision":
+            shared[prev] = c
+        elif c["op"] == "retract":
+            if shared.pop(c["line_sha256"], None) is None:
+                breaks.append(n)
+        else:
+            breaks.append(n)
+    return deferred, appended, list(shared.values()), breaks
+
+
+def scope9(reg, deferred, appended):
+    """Every id, DF row and doc gap of the base and its amendments, once."""
+    out = [dict(kind="id", id=x["id"], owner=x["round9_row"],
+                prior=x["verdict_after_gate_g48"], home=x["live_home"])
+           for x in reg["ids"]]
+    out += [dict(kind="id", id=x["id"], owner=x["round8_owner"],
+                 prior=x["verdict_after_gate_g48"], home="",
+                 deferred=x["reason"]) for x in reg["deferred_beyond_round9"]]
+    out += [dict(kind="df-row", id=x["id"], owner=x["round9_row"],
+                 prior=x["status"], home=x["id"]) for x in reg["df_rows"]]
+    out += [dict(kind="doc-gap", id=x["id"], owner=x["round9_row"],
+                 prior="OPEN", home="") for x in reg["doc_gaps"]]
+    out += [dict(kind="id" if i.startswith("REQ-") else "df-row", id=i,
+                 owner=o, prior="OPEN", home=i) for i, o in appended.items()]
+    for x in out:
+        if x["id"] in deferred:
+            x["deferred"] = deferred[x["id"]]
+    return out
+
+
+def draft9(x, landed, open_ids):
+    """Records-in draft: a waiver stands, an open or deferred home is routed,
+    an unlanded owner is MISSING, else MET."""
+    if x["prior"].startswith("WAIVED"):
+        return x["prior"], "accepted"
+    if x["home"] in open_ids or x.get("deferred"):
+        return "PARTIAL", x["home"] or x["owner"]
+    if not landed:
+        return "MISSING", x["owner"]
+    return "MET", "accepted"
+
+
+def inputs_writers9(commits, pattern):
+    """The (sha, subject) commits whose subject is not a landing writer's."""
+    return [(h[:8], s[:60]) for h, s in commits if not re.match(pattern, s)]
+
+
+def run_round9(out_dir):
+    global FINDINGS, CHECKS
+    FINDINGS, CHECKS = [], []
+    from collections import Counter
+    P = R9
+    reg = json.loads(read(P["register"]))
+    recon = json.loads(read(P["reconciliation"]))
+    overlay = dict(recon["ids"], **recon["df_rows"])
+    lines = read(P["amendments"]).splitlines()
+    deferred, appended, shared, breaks = fold_amendments(lines)
+    man_text, spec_text = read(MANIFEST), read(P["spec"])
+    index_ids, _ = parse_index_ids(read(INDEX))
+    decisions = parse_gate_decisions(read(LEDGER))
+    open_ids = open_deferrals()
+
+    # ------- the frozen base and the amendments chain -------
+    bases = [P["register"], P["register"].replace(".json", ".md")]
+    ro = read(P["base_readout"])
+    moved = [b for b in bases if sha256_file(os.path.join(ROOT, b)) not in ro]
+    first = json.loads(lines[0])["prev_sha256"]
+    check("NC-11", f"register base at its GATE-G50 sha256; {len(lines)} "
+          "amendment lines chained from it", "pass" if not moved and not breaks
+          and first == sha256_file(os.path.join(ROOT, bases[0])) else "fail",
+          f"moved={moved} breaks={breaks}")
+
+    # ------- manifest rows landed or typed unused -------
+    lo, hi = P["seq_range"]
+    rows_m, seq_of = {}, {}
+    for m in re.finditer(r"^\| (\d+)([a-z]?) \| `\w+?_([A-Z][A-Za-z0-9.-]*)__"
+                         r"[^|]*\|[^|]*\|[^|]*\|[^|]*\|([^|]*)\|", man_text, re.M):
+        if lo <= int(m.group(1)) <= hi + 3:
+            seq_of[m.group(3)] = (int(m.group(1)), m.group(2))
+            if int(m.group(1)) < hi:
+                rows_m[m.group(3)] = m.group(4).strip()
+
+    def state(o):
+        if "unused{" in rows_m.get(o, ""):
+            return "unused"
+        if o.startswith(("GATE-", "HUMAN-")):
+            return "landed" if readout_status(o) in ("PASSED", "DONE") \
+                else "pending"
+        return "landed" if o in index_ids or o == P["ticket"] else "unlanded"
+    states = {o: state(o) for o in rows_m}
+    bad = {o: s for o, s in states.items() if s in ("pending", "unlanded")}
+    nodec = [o for o, s in states.items() if o.startswith("GATE-")
+             and s == "landed" and o not in decisions]
+    check("NC-2", f"Round-9 rows before {P['ticket']} ({len(states)}) landed "
+          "or typed unused; every PASSED gate has a decision row",
+          "pass" if not bad and not nodec else "fail",
+          f"{dict(Counter(states.values()))} bad={bad} no_decision={nodec}")
+    check("NC-3", "open D-rows (deferrals-open.sh verbatim)", "pass",
+          f"open={open_ids}")
+
+    # ------- NC-12 inputs.json (RI-03 as read for Round 9) -------
+    log = git("log", "--no-merges", "--format=%H %s", P["round_base"] +
+              "..HEAD", "--", "scripts/site/config/inputs.json")
+    commits = [ln.split(" ", 1) for ln in log.splitlines() if ln.strip()]
+    other = inputs_writers9(commits, P["inputs_subject"])
+    check("NC-12", f"inputs.json touched by {len(commits)} Round-9 commit(s), "
+          "each R9.11's landing", "pass" if commits and not other else "fail",
+          f"commits={[(h[:8], s[:50]) for h, s in commits]} other={other}")
+
+    # ------- NC-15 no signed record changed -------
+    st = git("diff", "--name-status", "--no-renames", P["round_base"], "HEAD",
+             "--", *P["signed"])
+    changed = [ln.split("\t") for ln in st.splitlines()
+               if ln and not ln.startswith("A")]
+    changed = [c for c in changed if c[1] not in P["living"]]
+    check("NC-15", "no readout, publication record, report or the signed "
+          "write-up that stood at the round's base was changed or removed",
+          "pass" if not changed else "fail", f"changed={changed}")
+
+    # ------- NC-17 ADR-0499's note -------
+    added = [ln[1:] for ln in git("diff", P["round_base"], "HEAD", "--",
+                                  P["adr_note"]).splitlines()
+             if ln.startswith("+") and not ln.startswith("+++")]
+    note = " ".join(added)
+    ok = "Round 9" in note and "hold rule" in note
+    check("NC-17", "ADR-0499 carries a dated Round-9 note answered by the "
+          "hold rule", "pass" if ok else "fail",
+          f"late={'Written late' in note}")
+
+    # ------- NC-8 active shared decisions: owner before consumers -------
+    order, unl = [], []
+    for c in shared:
+        for r in c["rows"]:
+            if r == c["owner"] or r in P["future"]:
+                continue
+            if r in seq_of and c["owner"] in seq_of and \
+                    seq_of[r] < seq_of[c["owner"]]:
+                order.append((c["owner"], r, c["decision"][:50]))
+            if states.get(r) not in ("landed", "unused"):
+                unl.append((r, c["decision"][:50]))
+    # a row listed as an earlier input of the decision is not a consumer
+    check("NC-8", f"active shared decisions ({len(shared)}): every named row "
+          "landed; rows sequenced before the owner are its inputs",
+          "pass" if not unl else "fail", f"inputs_before_owner={order} "
+          f"not_landed={unl}")
+
+    # ================= MATRIX =================
+    spec_rows = {m.group(1): m.group(0) for m in re.finditer(
+        r"^\| (REQ-L[A-H]-\d+) \| (?!§)[^\n]*", spec_text, re.M)}
+    sect = dict(re.findall(r"^\| (REQ-L[A-H]-\d+) \| (§[\d.]+) \|",
+                           spec_text, re.M))
+    cites = tests_citing(r"REQ-L[A-H]-[0-9]+|DF-[A-Z0-9][A-Za-z0-9.]*-[0-9]+",
+                         R8["test_paths"])
+    scope, rows, disagree = scope9(reg, deferred, appended), [], []
+    for x in scope:
+        landed = states.get(x["owner"]) in ("landed", "unused") or \
+            x["owner"] in index_ids or x["owner"] == P["ticket"]
+        draft, routing = draft9(x, landed, open_ids)
+        o = overlay.get(x["id"], {})
+        row = {"id": x["id"], "level": req_level(spec_rows.get(x["id"], "")),
+               "spec_section": sect.get(x["id"], ""), "class": x["kind"],
+               "verdict": o.get("verdict", draft),
+               "evidence": o.get("evidence", ""), "owning_tickets": x["owner"],
+               "tests": "; ".join(sorted(cites.get(x["id"], []))),
+               "adrs": o.get("adrs", ""), "routing": o.get("routing", routing),
+               "note": o.get("note", ""), "required_domain": "engineered",
+               "achieved_domain": o.get("achieved_domain", ""),
+               "owed_legs": o.get("owed_legs", ""), "accepted_scope": ""}
+        if draft != row["verdict"]:
+            disagree.append({"id": x["id"], "draft": draft,
+                             "final": row["verdict"]})
+        rows.append(row)
+    ids = [r["id"] for r in rows]
+    n = len(reg["ids"]) + len(reg["deferred_beyond_round9"]) + \
+        len(reg["df_rows"]) + len(reg["doc_gaps"]) + len(appended)
+    bad = matrix_selfcheck8(rows, set(open_ids), n)
+    if len(set(ids)) != len(ids) or set(ids) != set(overlay):
+        bad["scope"] = sorted(set(ids) ^ set(overlay))
+    dead = [r["id"] for r in rows if r["routing"].startswith("DF-")
+            and r["routing"] not in open_ids]
+    if dead:
+        bad["routed_to_a_closed_row"] = dead
+    check("AC-1", "one verdict per id, DF row and doc gap of the base and the "
+          "amendments; MET cites evidence at its layer; every unmet row is "
+          "routed to an open row", "pass" if not bad else "fail",
+          f"rows={len(rows)} bad={bad}")
+    roll = {k: dict(Counter(_vhead(r["verdict"]) for r in rows
+                            if r["class"] == k))
+            for k in ("id", "df-row", "doc-gap")}
+    check("NC-1", "verdict roll-up", "pass", f"{roll}")
+
+    mpath = os.path.join(out_dir, P["matrix"])
+    os.makedirs(os.path.dirname(mpath), exist_ok=True)
+    with open(mpath, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    packet = {"schema": "hh-cap9-gap-hunt/1", "written": P["written"],
+              "ticket": P["ticket"], "register": P["register"],
+              "rows": len(rows), "verdict_rollup": roll,
+              "tool_sha256": sha256_file(os.path.abspath(__file__)),
+              "reconciliation": P["reconciliation"],
+              "reconciliation_sha256": sha256_file(
+                  os.path.join(ROOT, P["reconciliation"])),
+              "draft_vs_final": disagree, "open_deferrals": open_ids,
+              "seam_rows": [{"decision": c["decision"][:120],
+                             "owner": c["owner"], "rows": c["rows"]}
+                            for c in shared],
+              "checks": CHECKS, "findings": FINDINGS}
+    with open(os.path.join(out_dir, P["packet"]), "w", encoding="utf-8") as f:
+        json.dump(packet, f, indent=1, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
+    for c in CHECKS:
+        print(f"  {c['check']:>6} {c['verdict']:>4}  {c['name'][:70]}: "
+              f"{str(c['detail'])[:150]}")
+    print(f"matrix -> {P['matrix']} ({len(rows)} rows); draft!=final "
+          f"{len(disagree)}")
+    return 0 if all(c["verdict"] == "pass" for c in CHECKS) else 1
+
+
 def sidecar_target(side, line):
     """(want, payload) for one sidecar line: '<hex>  <path>' (path relative
     to the sidecar or the root) or a bare '<hex>' / 'sha256:<hex>' naming
@@ -1276,19 +1548,22 @@ def _is_ancestor(a, b):
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--round", choices=("6", "8"), default="8")
+    ap.add_argument("--round", choices=("6", "8", "9"), default="9")
     ap.add_argument("--out-dir", default=None,
                     help="write outputs under this directory instead of the "
-                    "repository (round 6 requires it: its outputs are frozen)")
+                    "repository (rounds 6 and 8 require it: their outputs are "
+                    "frozen)")
     a = ap.parse_args(argv)
-    if a.round == "6":
+    if a.round in ("6", "8"):
         if not a.out_dir or os.path.realpath(a.out_dir) == os.path.realpath(ROOT):
-            print("cap6_gap_hunt: round-6 outputs are frozen CAP6.1 records "
-                  f"({MATRIX_OUT}, {PACKET_OUT}); pass --out-dir to recompute "
-                  "them elsewhere", file=sys.stderr)
+            outs = (MATRIX_OUT, PACKET_OUT) if a.round == "6" else \
+                (R8["matrix"], R8["packet"])
+            print(f"cap6_gap_hunt: round-{a.round} outputs are frozen CAP"
+                  f"{a.round}.1 records ({outs[0]}, {outs[1]}); pass --out-dir "
+                  "to recompute them elsewhere", file=sys.stderr)
             return 2
-        return run_round6(a.out_dir) or 0
-    return run_round8(a.out_dir or ROOT)
+        return (run_round6 if a.round == "6" else run_round8)(a.out_dir) or 0
+    return run_round9(a.out_dir or ROOT)
 
 
 if __name__ == "__main__":

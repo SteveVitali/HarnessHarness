@@ -1,0 +1,425 @@
+{
+ "df_rows": {
+  "DF-CAP8.1-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "b111c949, 54cf6952, 9949e363; test_phasepages, test_phase4c and test_extpages run green; CI run 52897860379 (push of main 3bdc5407): both build jobs success",
+   "note": "its verify clause holds; the Wilson residual it named has a new row, DF-CAP9.1-1",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-CAP8.1-3": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "0b66895f and f9e2d4a2: the four ids' clauses held at the docs commits; quickstart ruling in ADR-0508; checkers run green",
+   "note": "REQ-LC-256 and its alias went out of date later, at 3bdc5407: DF-CAP9.1-2",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-CAP8.1-6": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "0740d908; test_single_sources.py (6 legs) and test_gate_status.py run green; ADR-0512, ADR-0513, ADR-0514; the HUMAN-H33 correction row of 2026-12-23T19:43:11Z",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-CAP8.2-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "GATE-G52 item 4; amendments line 3; manifest 421 unused{gh7_kept_off}",
+   "note": "exit not run, by the operator's ruling; owner the operator",
+   "owed_legs": "exit not run",
+   "routing": "DF-CAP8.2-2",
+   "verdict": "MISSING"
+  },
+  "DF-R8.10-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "R9.7 stage 0 at 965be4b7; GATE DECISIONS 2026-12-29T23:52:11Z",
+   "note": "owner the operator; trigger ruled 2026-12-30T01:24:26Z",
+   "owed_legs": "exit not reached",
+   "routing": "DF-R8.10-1",
+   "verdict": "PARTIAL"
+  },
+  "DF-R8.10-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "acf51327; test_sentences.py [packets] and [r97] run green against the pinned records",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.15-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "b111c949; test_reader.py [home] run green; check-site labels rule (scripts/check-site.sh l.1208); CI run 52897860379 (push of main 3bdc5407): both build jobs success",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.16-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "amendments line 1; GATE-G52 item 1",
+   "note": "exit not run, by the operator's ruling; owner the operator",
+   "owed_legs": "exit not run",
+   "routing": "DF-R8.16-1",
+   "verdict": "MISSING"
+  },
+  "DF-R8.21a-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "2bd6f50b; no 'Err(_) => break' under crates/*/tests; loopback_fixture modules; CI only: Test success on both platforms at 3bdc5407",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.21c-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "9949e363; test-check-site.sh $MISS target check; CI only: 'CI scripts self-test' success at 3bdc5407",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.24a-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "0740d908, 73d2033d; test-live-verify.sh run green, private TMPDIR left empty",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.26-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "0740d908; test-check-changelog.sh run green",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.29-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "014f5062: r6_45k.rs waits for the mediator's ready line, printed after listen; CI only: Test success at 3bdc5407",
+   "note": "the induced-load counts are recorded only in worker records, not re-run here (no cargo)",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.29-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "54cf6952; scripts/site/review/test_shoot.py run green",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.30-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "884ba2d1: r6_11.rs SEED_LEASE_MS 3000 and wait_past the lease's own expiry; CI only: Test success at 3bdc5407",
+   "note": "the induced-load counts are recorded only in worker records, not re-run here (no cargo)",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.32-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "0b66895f; own headless-Chrome capture of both SVGs at 1280 and 390 px: every caption inside its box",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R8.34-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "b111c949; test-check-release-workflow.sh run green",
+   "note": "the same pattern stands in other scripts and turned main red once: DF-CAP9.1-3",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DF-R9.15-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "GATE-G54 item 7; amendments lines 35-36; the limit is verbatim in external-2026-12-30.json",
+   "note": "exit not run, by the operator's ruling; owner the operator",
+   "owed_legs": "exit not run",
+   "routing": "DF-R9.15-1",
+   "verdict": "MISSING"
+  },
+  "DOC8.1-gap-1": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/reproduce-results.md l.247 links the 2026-12-22 spend summary (0b66895f)",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "DOC8.1-gap-2": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/results/README.md l.58 carries the GAP-DX1 results row (0b66895f)",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  }
+ },
+ "head": "748a9e094fac35c36f6c54a0d1c791bde46b30f9",
+ "ids": {
+  "REQ-LA-009": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "test_sentences.py [packets] (no P4/P4-C sentence calls the control mini-swe-agent alone); GATE DECISIONS 2026-12-29T23:52:11Z and 2026-12-30T01:24:26Z; amendments lines 26-27",
+   "note": "the full baseline name is still absent from /phase-4/ and the docs; deferred beyond Round 9 by the operator",
+   "owed_legs": "DF-R8.10-1",
+   "routing": "DF-R8.10-1",
+   "verdict": "PARTIAL"
+  },
+  "REQ-LA-014": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "acf51327 (inputs p2-w4x-flag-analysis, p2-w4-flagged-review; phase-2-2026-12-30.json byte-equal to the signed draft); cmp.detail.integrity@2 on the built /phase-2/: 69 raised, 34 on passes, 69 cleared, 0 confirmed, 32 for mini-swe-agent, both review forms, 'the confirmed count is a minimum'; test_sentences.py [packets] [r97] run green",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LA-206": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "GATE-G52 item 1 (b) Signature; amendments lines 1-2",
+   "note": "the P4-C network share and its residual are not computed; deferred beyond Round 9 by the operator",
+   "owed_legs": "DF-R8.16-1",
+   "routing": "DF-R8.16-1",
+   "verdict": "PARTIAL"
+  },
+  "REQ-LA-215": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "scripts/site/hhsite/extpages.py gap_labels; test_extpages.py [gap-labels] run green; the built /external/ carries the operator-archive sentence; test_external.py run green",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LB-207": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "test_reader.py [home] and [fixes] run green (hero, three cards, order, experiments list, external teaser, don't-claim; card 1 carries m-ext-pt/m-ext-int with A2's label on both profiles); the built home page",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LB-223": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "phasefigs.rates_p2 / ext_row; test_phasepages.py [external-a] run green; the built /phase-2/ chart (a) table has the columns arm, success rate, interval only; docs/design/48 F8 'Text alternative' names the column 'HF interval (HF's rule)'; the pinned record 2026-12-05-hf-external-reference.json carries wilson_fractional_passes; ADR-0511 Consequences",
+   "note": "the HF sub-rows render, but HF's own Wilson interval, labelled HF's rule, is in no chart (a) table; ADR-0511 disclosed this and DF-CAP8.1-2 closed with no open row carrying it",
+   "owed_legs": "DF-CAP9.1-1",
+   "routing": "DF-CAP9.1-1",
+   "verdict": "PARTIAL"
+  },
+  "REQ-LB-224": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "scripts/site/golden/phase/dw-p2-hh-only.html; test_phasepages.py [external-a] run green (pinned: no absence line; unpinned: both lines); the built /phase-2/ has no 'not pinned' text",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LB-228": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "sitepages._p4c_figures passes the pinned exploration; test_phase4c.py [full-d] run green (7 levels in id order, V1 boxed); goldens sh-minimal and sh-full; the built /phase-4/ carries the callout and no 'not yet published'",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LC-003": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0508",
+   "evidence": "README quickstart block sha256 88461ada at c1f6aa8d, 0b66895f and HEAD; quickstart-live 7dcc9d4f at 844f199d and HEAD (recomputed from git); check-reader-docs.sh [quickstart] and its battery run green; CI step 'Quickstart (clean clone, verbatim)' success at 3bdc5407; sparse tip outside the markers (README l.141)",
+   "note": "the reference bytes of the quickstart block are c1f6aa8d's, by the operator's ruling at GATE-G48 item 3; every other clause as written",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET-DIFFERENTLY(ADR-0508)"
+  },
+  "REQ-LC-019": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/evidence.md l.295-315 at the tip: names phase-2-2026-12-07.json and external-2026-12-22.json as heads and says the phase-2 to phase-4 records pin 8803d5ef; phase-2-2026-12-30.json, landed by acf51327, pins e76a2a77; both cards keep the State line and the two pinned links; check-position.sh both modes and test-check-position.sh run green",
+   "note": "held at f9e2d4a2 (DOC8.1); Round 9's own landing made the [results-site] card's dataset pin and two heads out of date; contract 425 already lists the lines for DOC9.1",
+   "owed_legs": "DF-CAP9.1-2",
+   "routing": "DF-CAP9.1-2",
+   "verdict": "PARTIAL"
+  },
+  "REQ-LC-205": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0508",
+   "evidence": "README quickstart block sha256 88461ada at c1f6aa8d, 0b66895f and HEAD; quickstart-live 7dcc9d4f at 844f199d and HEAD (recomputed from git); check-reader-docs.sh [quickstart] and its battery run green; CI step 'Quickstart (clean clone, verbatim)' success at 3bdc5407; sparse tip outside the markers (README l.141)",
+   "note": "the reference bytes of the quickstart block are c1f6aa8d's, by the operator's ruling at GATE-G48 item 3; every other clause as written",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET-DIFFERENTLY(ADR-0508)"
+  },
+  "REQ-LC-229": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/faq.md: 14 answers, longest 149 words, each with a committed source; Claude Code disclosure quoted from the admission record in a generated quote block; credential answer names the planted fixture; check-reader-docs.sh and check-claims-trace.sh (258 numerals, 25 surfaces) run green",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LC-230": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LC-231": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/tutorial-first-experiment.md l.9 (2026-12-23, commit 35c64a3d) and docs/reproduce-results.md l.9 (2026-12-09, commit bdd4ea0d), both commits present; first paragraphs of the reader pages state audience and outcome",
+   "note": "",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "MET"
+  },
+  "REQ-LC-256": {
+   "achieved_domain": "engineered",
+   "adrs": "",
+   "evidence": "docs/evidence.md l.295-315 at the tip: names phase-2-2026-12-07.json and external-2026-12-22.json as heads and says the phase-2 to phase-4 records pin 8803d5ef; phase-2-2026-12-30.json, landed by acf51327, pins e76a2a77; both cards keep the State line and the two pinned links; check-position.sh both modes and test-check-position.sh run green",
+   "note": "held at f9e2d4a2 (DOC8.1); Round 9's own landing made the [results-site] card's dataset pin and two heads out of date; contract 425 already lists the lines for DOC9.1",
+   "owed_legs": "DF-CAP9.1-2",
+   "routing": "DF-CAP9.1-2",
+   "verdict": "PARTIAL"
+  },
+  "REQ-LE-107": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-136": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-137": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-140": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0499",
+   "evidence": "ADR-0499 (Accepted) and its addendum of 2026-12-31T08:22:15Z; GATE DECISIONS 2026-12-16T03:10:57Z",
+   "note": "deferred beyond Round 9; the trigger fired in Round 9 and the hold rule answers it (no post)",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0499)"
+  },
+  "REQ-LE-142": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-143": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-144": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-146": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LE-147": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  },
+  "REQ-LH-017": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0499",
+   "evidence": "ADR-0499 (Accepted) and its addendum of 2026-12-31T08:22:15Z; GATE DECISIONS 2026-12-16T03:10:57Z",
+   "note": "deferred beyond Round 9; the trigger fired in Round 9 and the hold rule answers it (no post)",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0499)"
+  },
+  "REQ-LH-031": {
+   "achieved_domain": "engineered",
+   "adrs": "ADR-0504",
+   "evidence": "ADR-0504 (Accepted; GATE-G48 item 1); docs/launch/as-posted holds no post",
+   "note": "posting legs waived; Round 9 scheduled no post, so the trigger did not fire",
+   "owed_legs": "",
+   "routing": "accepted",
+   "verdict": "WAIVED(ADR-0504)"
+  }
+ },
+ "method": "single fresh-context checker, no sub-agents; written before any Round-9 run ledger or PR body was opened",
+ "schema": "hh-cap9-reconciliation/1",
+ "ticket": "CAP9.1",
+ "written": "2026-12-31T08:36:07Z"
+}

@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: HUMAN-H37
-lastCompleted:   R9.11
+nextTicket: CAP9.2
+lastCompleted:   CAP9.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-5[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r9
 pinnedBaseSha:   41f26f913497dc9f8dc90b4726479f363591f6f1
-chainTip:        claude/harnessharness-r9.11
+chainTip:        claude/harnessharness-cap9
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-30T23:34:22Z
+updatedAt:       2026-12-31T09:01:30Z
 ```
 
 ## OPEN FINDINGS
@@ -685,6 +685,8 @@ updatedAt:       2026-12-30T23:34:22Z
 | 2026-12-30T11:52:45Z | GATE-G54 items 1–4 | readout docs/build/readouts/GATE-G54.md: drafts `external` 408030c8 and `phase-2` 43bf8639; rehearsal 38/38; scan exit 0 over 202 files; 49 checks passed | decision | 1 "Authorize external (Recommended)" · 2 "Authorize phase-2 (Recommended)" · 3 "Accept as worded (Recommended)" · 4 "Accept as presented (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T11:52:45Z) | **decision** — both records authorized for landing; GAP-DX1 stays `inconclusive{unresolved_cell}` as the result of record with the post hoc value beside it as worded; evidence accepted | decision |
 | 2026-12-30T11:53:01Z | GATE-G54 items 5–7 | readout item 4 path list (22 files touched in the rehearsal, all listed); smoke1 correction and Wc limit are on no page; DF-R9.15-1 OPEN | decision | 5 "Confirm these paths only (Recommended)" · 6 "Publication record only (Recommended)" · 7 "Defer past Round 9, you own it (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T11:53:01Z) | **decision** — R9.11 changes only the listed paths and its own records; both disclosures stay in the `external` record; DF-R9.15-1 deferred beyond Round 9 (owner: the operator; trigger: an operator-authorized, sha-checked local copy of the Wc run-root archive; withheld: that no Wc cell-report classification changed under the fix) | decision |
 | 2026-12-30T19:23:33Z | GATE-G54 | seven items decided 2026-12-30T11:52:45Z and 11:53:01Z; agent-drafted block sha256 a9c0cfe3d602 | decision | "I sign GATE-G54 as PASSED (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-30T19:23:33Z) | **PASSED** — readout docs/build/readouts/GATE-G54.md; R9.11 may be fleshed and run; its pull request merges only on the operator's own words; no spend | decision |
+| 2026-12-31T03:18:19Z | PR #534 scan fix and merge (R9.11, public surface) | gitleaks read a git commit range in runs/R9.11.md as a key (false positive, head 7e45193c); 22 landed files match the contract pins; page comparison equals the contract list in both profiles; five reader docs stay stale until DOC9.1 | decision | "Reword and force-push (Recommended)"; "Merge #534 when CI is green (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-31T03:18:19Z) | **decision** — close commit amended to 0b6ed74a (runs/R9.11.md only; .gitleaks.toml untouched) and force-pushed with a lease; CI 4/4 on that head; merged by the factory poller as 3bdc5407, 2026-12-31T03:59:42Z | decision |
+| 2026-12-31T08:18:56Z | HUMAN-H37 | Round-9 merge checkpoint at main 3bdc5407; billing n/a{dx1_rerun_declined}; deploy verified (100 files, 0 mismatches) | confirmation | "I sign HUMAN-H37 as DONE (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2026-12-31T08:18:56Z) | **confirmation**: HUMAN-H37 DONE. All 15 Round-9 pull requests merged; Pages run 52897860321 success; record 2026-12-31-deploy-verify-3bdc5407.json; readout covers sha256:39666150eb52; nextTicket CAP9.1 (R9.12 is unused{gh7_kept_off}) | confirmation |
 
 ## RETURN PASS
 
@@ -2342,3 +2344,6 @@ updatedAt:       2026-12-30T23:34:22Z
 - 2026-12-30T21:25:19Z — planner: **R9.11 fleshed** in place (contract `docs/tickets/419_R9.11__landing.md`, skeleton → ticket) by the scoped post-GATE-G54 insert, on claude/harnessharness-r9.11, planning only, USD 0. One landing commit through `rehearse-landing.py`'s own `land`, on readout item 4's paths; no code, test or fixture change; any red check or changed hash stops the row. Amendments lines 35–36 put DF-R9.15-1 beyond Round 9; dated note on 420 (HUMAN-H37); planning record `docs/build/planning/2026-12-30_round9-insert-r911.md`. The rehearsal needs 20 GiB free. nextTicket stays R9.11. Phase-4 review pending.
 - 2026-12-30T21:41:21Z — planner: Phase-4 review of the R9.11 insert folded back (10 findings, all accepted; dispositions in `docs/build/planning/2026-12-30_round9-insert-r911.md`). R9.11's rehearsal starts at 24 GiB free and 22% system memory free, after the poller's GO. The landing commit stays local until the page comparison, the checks and the secret scan pass. Dated notes on 420 (deploy-verify record) and 425 (stale reader docs). nextTicket stays R9.11, ready to dispatch.
 - 2026-12-30T23:34:22Z — R9.11 done — claude/harnessharness-r9.11 · PR #534 (public surface: merging it changes the public site; merges only on the operator's words for it) · base 10dfa6fe · landing acf51327 + records 435a87f3 · the Round-9 landing (419) under GATE-G54 PASSED, offline, USD 0: `external` 408030c8 and `phase-2` 43bf8639 landed with their sidecars, four site inputs added, 22 paths, all in the readout's item 4; no code, test or fixture change · **Verify:** rehearsal 38/38 at the parent commit, one run; landing commit byte-equal to it; page comparison exactly the contract's list in both profiles; 60 checks passed, 0 failed, 0 skipped; hh-secret-scan exit 0 · **Deferrals:** none opened; DF-R8.10-2 closed · **Deviations:** none; mid-row load rule from the coordinator (checks one at a time from 18.5 GiB) · stale reader-doc statements listed for DOC9.1 · ci: pass #534@435a87f (gitleaks (full history + PR diff) 52854874938; cargo-deny (licenses · advisories · bans · sources) 52854874938; build · test · fmt · drift (ubuntu-latest) 52854874938; build · test · fmt · drift (macos-latest) 52854874938) · layer: engineered, public-pending · harness: claude-code/claude-opus-5-6/subagent · chainTip → claude/harnessharness-r9.11 · next → HUMAN-H37 (420)
+- 2026-12-31T08:19:20Z — **HUMAN-H37 DONE** (operator words 2026-12-31T08:18:56Z; readout docs/build/readouts/HUMAN-H37.md): PR #534 (R9.11) merged as 3bdc5407 at exact head 0b6ed74a on operator words of 2026-12-31T03:18:19Z; Pages run 52897860321 deployed it; `verify-deploy.py` verified 100 files, 0 mismatches (docs/build/reports/site/2026-12-31-deploy-verify-3bdc5407.json); both changed sentences read live, so R9.11's owed public legs (contract 419 AC-12) are met; billing n/a{dx1_rerun_declined}. nextTicket → CAP9.1, on `claude/harnessharness-cap9`.
+- 2026-12-31T08:22:15Z — coordinator: the dated ADR-0499 note owed since Round 9's first public-surface merge (#523, 2026-12-25T07:05:38Z; planning record F-22) was missing and is written now, late, before CAP9.1 starts. CAP9.1 judges it as found.
+- 2026-12-31T09:01:30Z — CAP9.1 done — claude/harnessharness-cap9 · PR #535 · base claude/harnessharness-cap9 @ 748a9e09 · content dc3a7632 · Round-9 gap analysis (422): 46 rows verdicted before any run ledger was read (verdict file sha256 e5ddf671…); ids 7 MET, 2 MET-DIFFERENTLY, 12 WAIVED, 5 PARTIAL; DF rows 14 MET, 1 PARTIAL, 3 MISSING (deferred by the operator); DF-CAP9.1-1 to DF-CAP9.1-5 opened for CAP9.2 to route; hunter gains --round 9 in place, frozen matrices of rounds 6 and 8 byte-identical; ci: pass #535@dc3a763 (gitleaks (full history + PR diff) 52932980247; cargo-deny (licenses · advisories · bans · sources) 52932980247; build · test · fmt · drift (ubuntu-latest) 52932980247; build · test · fmt · drift (macos-latest) 52932980247). nextTicket CAP9.2.
