@@ -88,3 +88,9 @@ At today's head `--round 8 --check` reports drift in the packet and register, be
 - No cargo command ran. Crate tests and the full site battery are CI only.
 - The site comparison covers the 100 files the build produces. It does not look for extra files on the host.
 - `7edb7e5a` is the last commit verified. This ticket's own merge will deploy again.
+
+## Dated note — 2027-01-01T04:18:54Z: REQ-LC-256 and REQ-LC-019 after the signature
+
+- Both were PARTIAL because `docs/evidence.md` named superseded phase-2 and external records (DF-CAP9.1-2). DOC9.1 fixed the page (`e27483ef`, PR #537, merged as `b0a5ee10`).
+- Read again on main at `3c9be4b0`: the page names the newest phase-2, phase-3, phase-4 and external records, and the dataset revisions it states (`8803d5ef…`, `e76a2a77…`) are the ones those records pin. Both requirements are met from `b0a5ee10` on.
+- The signed total stays 505 of 522. This note changes no row, sum or register above. Operator: "Add a dated note, keep 505 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-01T04:18:12Z).
