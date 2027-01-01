@@ -5,7 +5,7 @@
   deletes anything above it.
 -->
 # GATE-G55 readout — Round-9 acceptance
-Status: PENDING   <!-- the ONLY line that may change: → PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
+Status: PASSED   <!-- the ONLY line that may change: → PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE -->
 
 > An operator or authorized human record supplies the decision; an agent must not sign or assume silence is
 > approval.
@@ -121,3 +121,14 @@ Forty-four merged ADRs read `Proposed`. CAP9.1 did not report this. No id depend
 <!-- agent-drafted:end -->
 
 ## Signature   <!-- appended at signing; nothing above is edited or deleted -->
+Operator decisions, items 1–4 (verbatim, received 2026-12-31T20:13:54Z via Claude Code orchestrator session, structured-question dialog): item 1 "Accept 505 of 522 (Recommended)" (verbatim_sha256 `b23de8ae47300f14ce9dfa54ef65c90ee2c5407398fd26a5bb78fd7c4151820b`); item 2 "Accept on the records (Recommended)" (verbatim_sha256 `255ee150f571f2be7597243856e3be2614cfdfea9974ee5de9133d135dfff0e6`); item 3 "Accept, 17 disclosed (Recommended)" (verbatim_sha256 `28629f676fe77235229750db60cb8c598dbf23f37b50fda8179f833cd9e6a8a7`); item 4 "Leave it with a trigger (Recommended)" (verbatim_sha256 `a5b01a02f4af0be5c233842355951a75d5d5bdc8dfe47b4d12acb19e983a317a`).
+Operator decisions, items 5–8 (verbatim, received 2026-12-31T20:14:12Z, same channel): item 5 "Schedule one small fix ticket (Recommended)" (verbatim_sha256 `db85e06b5dd7020b7b46c592057aa9a4ee9912c44a32ff133849efbf7e89cc03`); item 6 "Add it to the item 5 ticket (Recommended)" (verbatim_sha256 `65b407959e479784e51ed9c102ac9f00e5bc89ed1afe1ed6f7316ed85f488798`); item 7 "Leave it with a trigger (Recommended)" (verbatim_sha256 `a5b01a02f4af0be5c233842355951a75d5d5bdc8dfe47b4d12acb19e983a317a`); item 8 "Confirm DOC9.1 (Recommended)" (verbatim_sha256 `23202f6ed1d4e883125aedb55212c6c38533d142a82c1bf7830da4d922dfb159`).
+Operator decisions, items 9–12 (verbatim, received 2026-12-31T21:36:46Z, same channel): item 9 "Keep all four as ruled (Recommended)" (verbatim_sha256 `bafb133d1769631f4805e1193fc6fac7adea478ba47614ed4aa4acd19844b460`); item 10 "Carry forward, accept late note (Recommended)" (verbatim_sha256 `9dc4bfe1cac048403b461d5d96883055454a6bd342d50f4ddf0e353be33e83c3`); item 11 "Accept all eight (Recommended)" (verbatim_sha256 `16d789e1ea48a9dd30eadadf8aa7a3946e20675c80d4ba03578040c863c987a4`); item 12 "Leave them, record the meaning (Recommended)" (verbatim_sha256 `bd02938978be150f6dfb2572b6b86f3ab4c3abcbf6a0246360b64b615b30d3ea`).
+Operator decision, item 13 (verbatim, received 2026-12-31T21:53:54Z, same channel): "I accept Round 9 and sign GATE-G55 as PASSED (Recommended)" — verbatim_sha256 55e3699fd515607e53ba28d6c41c23fd6b3933e84bd6f5d9dd97988fc580e1ad
+GATE DECISIONS row: 2026-12-31T21:53:54Z | GATE-G55
+Operator confirmation of agent-drafted text (verbatim, 2026-12-31T21:53:54Z): "I accept Round 9 and sign GATE-G55 as PASSED (Recommended)" — covers sha256:84ae4c84017f. Recorder's note: the dialogs put each of the block's 13 items to the operator in shorter words, with the same choices, and the signing question listed the six departures of item 13. They did not print this prefix. The marked block holds the only agent-drafted text in this file.
+Items 5 and 6: the dialog said that the one hygiene ticket runs after DOC9.1, fixes all 21 scripts, adds a check so that the pattern cannot return, finds the cause of the test page's failure and gives that page a stated margin. The readout did not fix the ticket's place; the operator chose the dialog's wording.
+Item 12: in this repository's older ADRs, `Proposed` means "in force, not individually accepted". No text of the 36 was accepted here.
+Main at signing: `abdbd97b908bfb3c4f4f9e4d27f065f931d627a1` (#536, CAP9.2).
+What follows: DOC9.1 (manifest 425), then the hygiene ticket, which needs a scoped insert first. Neither may spend or merge on this signature.
+Signed by: the operator. Recorded by Claude Code (Opus 5.6) orchestrator session, which does not sign.

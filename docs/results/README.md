@@ -38,7 +38,15 @@ from its frozen
 [results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json):
 the result is
 [`inconclusive{unresolved_cell}`](../glossary.md#g-inconclusive), so it
-establishes no cause of the gap. The
+establishes no cause of the gap. That frozen result stays the result of
+record. Beside it, the page shows a
+[dated correction](../build/reports/2026-12-29-gap-dx1-g49-correction.json)
+and its
+[addendum](../build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json),
+labelled "post hoc correction, not confirmatory". Under the fixed
+classifier and a re-bound review, the addendum reads the diagnostic as
+`separated`, a post hoc result; before that review was re-bound, the
+correction was refused and gave no result. The
 recorded spend is on the site's
 [spend page](https://stevevitali.github.io/HarnessHarness/spend/). Every
 record is an internal record; not outside-verified, and none is
@@ -56,6 +64,7 @@ corrections land as dated addenda, never in-place rewrites.
 | 2026-11-26 | 4 (second pass) | [P4-C held-out confirmation packet](../build/reports/2026-11-26-fp-p4c-confirmation.json) — `hh-p4-c-confirmation/1`, outcome `inconclusive{unresolved_cell}` verbatim | recorded execution — internal record; not outside-verified <!-- cl:NR-05 --> |
 | 2026-11-28 | 4 (completion) | [P4-C confirmation completion packet](../build/reports/2026-11-28-fp-p4c-confirmation-completion.json) — the amended fold, labelled post-hoc; outcome `not confirmed; interval includes 0`; the 2026-11-26 packet is unchanged | recorded execution — internal record; not outside-verified <!-- cl:NR-06 --> |
 | 2026-12-22 | external | [GAP-DX1 network-access diagnostic results record](../build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json) — `hh-gap-dx-results/1`, frozen, outcome `inconclusive{unresolved_cell}` verbatim; it establishes no cause of the gap | recorded execution — internal record; not outside-verified |
+| 2026-12-29 | external | [GAP-DX1 correction](../build/reports/2026-12-29-gap-dx1-g49-correction.json) — `hh-gap-dx-correction/1` — and its [addendum](../build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json) — `hh-gap-dx-correction-addendum/1` — labelled "post hoc correction, not confirmatory"; the correction alone was refused and gives no result, and the addendum reads `separated` post hoc; the 2026-12-22 outcome stays the result of record | dated correction — internal record; not outside-verified |
 <!-- history:end -->
 
 ## Publication
@@ -97,14 +106,17 @@ renders the pinned phase-1 to phase-4 pages (the phase-4 page with its
 second pass, the completion window and the held-out confirmation), the
 external reference page and the spend page; it is an internal record;
 not outside-verified. The external and spend pages were first published
-from the 2026-12-07 records and now come from the 2026-12-22 records,
-which add the GAP-DX1 result and Round 8's spend. The dataset
-`SteveVitali/harnessharness-archive` is public. The 2026-12-07 phase
-records pin revision `8803d5ef8b261931673f4dcb6ec2159ef4af6603` (re-pinned
-from `a11591e9…` through `9a3feaaa…` and `65d470e5…`); the 2026-12-22
-external and spend records pin `e76a2a77895b32fd154cd3c53b7e24506ff81bfc`,
-the dataset revision after the GAP-DX1 egress logs were uploaded. Both
-reference the
+from the 2026-12-07 records. The spend page now comes from the 2026-12-22
+record, which adds Round 8's spend. The external page comes from the
+2026-12-30 record, which adds the post hoc correction beside the GAP-DX1
+result, and the phase-2 page from the 2026-12-30 record, which adds the
+records of how the flagged attempts were reviewed. The dataset
+`SteveVitali/harnessharness-archive` is public. The 2026-12-07 phase-3
+and phase-4 records pin revision `8803d5ef8b261931673f4dcb6ec2159ef4af6603`
+(re-pinned from `a11591e9…` through `9a3feaaa…` and `65d470e5…`); the
+2026-12-22 spend record and both 2026-12-30 records pin
+`e76a2a77895b32fd154cd3c53b7e24506ff81bfc`, the dataset revision after the
+GAP-DX1 egress logs were uploaded. All of them reference the
 [dataset card](dataset/2026-12-07-dataset-card.md) of 2026-12-07. The
 dataset holds sanitized derivatives only; transcripts link to it, with no
 in-site viewer. Deployment follows only the operator's merge of the record to

@@ -284,7 +284,8 @@ behind it, its limits, and the access or exit route.
   the always-present pages (home, method, spend, limits, changelog,
   data, about), and the External reference page and the spend rollup,
   each published as its own unit; the External reference page also shows
-  the network-access diagnostic (GAP-DX1). A unit without a publication
+  the network-access diagnostic (GAP-DX1) and, beside its frozen result,
+  a dated correction labelled post hoc. A unit without a publication
   record renders its designed absent state, "not yet published —
   publication gate pending".
 - **Evidence:** the committed
@@ -292,8 +293,10 @@ behind it, its limits, and the access or exit route.
   pinned by
   [phase-1-2026-11-09.json](results/publication/phase-1-2026-11-09.json)
   (`inputs_digest` `sha256:15f819883d372ebe…`,
-  [GATE-G22](build/readouts/GATE-G22.md)); phases 2–4 by the heads
-  [phase-2-2026-12-07.json](results/publication/phase-2-2026-12-07.json),
+  [GATE-G22](build/readouts/GATE-G22.md)); phase 2 by the head
+  [phase-2-2026-12-30.json](results/publication/phase-2-2026-12-30.json)
+  ([GATE-G54](build/readouts/GATE-G54.md)), which supersedes the
+  2026-12-07 record; phases 3 and 4 by the heads
   [phase-3-2026-12-07.json](results/publication/phase-3-2026-12-07.json)
   and
   [phase-4-2026-12-07.json](results/publication/phase-4-2026-12-07.json)
@@ -302,21 +305,22 @@ behind it, its limits, and the access or exit route.
   [phase-4-2026-11-28.json](results/publication/phase-4-2026-11-28.json)
   ([GATE-G39](build/readouts/GATE-G39.md)) and the second-pass record
   [phase-4-2026-11-26.json](results/publication/phase-4-2026-11-26.json)
-  ([GATE-G38](build/readouts/GATE-G38.md)); the external and spend
-  units by the heads
-  [external-2026-12-22.json](results/publication/external-2026-12-22.json)
-  and [spend-2026-12-22.json](results/publication/spend-2026-12-22.json)
-  ([GATE-G47](build/readouts/GATE-G47.md)), which supersede the first
-  records of 2026-12-07 ([GATE-G43](build/readouts/GATE-G43.md)). The
-  phase-2 to phase-4 records carry `dataset.visibility: public` at
-  pinned revision `8803d5ef…` (earlier pins `a11591e9…`, `9a3feaaa…`
-  and `65d470e5…`), and the external and spend records at
-  `e76a2a77…`, the dataset revision after the GAP-DX1 egress logs were
-  uploaded; the phase-1 record predates the public dataset
+  ([GATE-G38](build/readouts/GATE-G38.md)); the external unit by the
+  head
+  [external-2026-12-30.json](results/publication/external-2026-12-30.json)
+  ([GATE-G54](build/readouts/GATE-G54.md)) and the spend unit by the head
+  [spend-2026-12-22.json](results/publication/spend-2026-12-22.json)
+  ([GATE-G47](build/readouts/GATE-G47.md)), which supersede their earlier
+  records. The phase-3 and phase-4 records carry
+  `dataset.visibility: public` at pinned revision `8803d5ef…` (earlier
+  pins `a11591e9…`, `9a3feaaa…` and `65d470e5…`), and the phase-2,
+  external and spend records at `e76a2a77…`, the dataset revision after
+  the GAP-DX1 egress logs were uploaded; the phase-1 record predates the
+  public dataset
   (`dataset.visibility: private`). `check-site.sh` (every profile and
   `--head`) verifies the rendered claims and provenance, and the
-  [deploy check of 2026-12-23](build/reports/site/2026-12-23-deploy-verify-c1f6aa8d.json)
-  found each file of a local build of `main` at `c1f6aa8d` served
+  [deploy check of 2026-12-31](build/reports/site/2026-12-31-deploy-verify-abdbd97b.json)
+  found each file of a local build of `main` at `abdbd97b` served
   unchanged.
 - **Limits:** internal record; not outside-verified — public
   visibility upgrades nothing (no capability or evidence label is

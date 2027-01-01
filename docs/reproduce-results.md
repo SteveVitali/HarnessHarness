@@ -8,7 +8,11 @@ and record its output; the line below says when we last did.
 
 *Last executed: 2026-12-09, at commit `bdd4ea0d`, from a clean full
 clone; the [run record](build/reports/2026-12-09-r8.28-reproduce-run.md)
-holds every command, its output and its timestamps.*
+holds every command, its output and its timestamps. The
+publication-record check and the dataset check now read the phase-2
+record of 2026-12-30; their commands were last executed on 2026-12-31,
+at commit `f784893e`, in a working checkout
+([run record](build/runs/DOC9.1.md#reproduce-steps)).*
 
 ## What you can check, and what it costs
 
@@ -81,7 +85,7 @@ each input of the current phase-2 record and compare it with the record:
 ```sh
 python3 - <<'EOF'
 import hashlib, json
-rec = json.load(open("docs/results/publication/phase-2-2026-12-07.json"))
+rec = json.load(open("docs/results/publication/phase-2-2026-12-30.json"))
 for i in rec["inputs"]:
     got = hashlib.sha256(open(i["path"], "rb").read()).hexdigest()
     print("ok  " if got == i["sha256"] else "BAD ", i["path"])
@@ -170,13 +174,13 @@ revision. Read both, then fetch one file and hash it:
 ```sh
 python3 - <<'EOF'
 import json
-pub = json.load(open("docs/results/publication/phase-2-2026-12-07.json"))
+pub = json.load(open("docs/results/publication/phase-2-2026-12-30.json"))
 scan = json.load(open(pub["dataset"]["secret_scan_ref"]))
 want = {f["path"]: f["sha256"] for f in scan["files"]}
 print(pub["dataset"]["revision"])
 print(want["p4c/2026-11-26-fp-p4c-confirmation.json"])
 EOF
-curl -sSL "https://huggingface.co/datasets/SteveVitali/harnessharness-archive/resolve/8803d5ef8b261931673f4dcb6ec2159ef4af6603/p4c/2026-11-26-fp-p4c-confirmation.json" | shasum -a 256
+curl -sSL "https://huggingface.co/datasets/SteveVitali/harnessharness-archive/resolve/e76a2a77895b32fd154cd3c53b7e24506ff81bfc/p4c/2026-11-26-fp-p4c-confirmation.json" | shasum -a 256
 shasum -a 256 docs/build/reports/2026-11-26-fp-p4c-confirmation.json
 ```
 

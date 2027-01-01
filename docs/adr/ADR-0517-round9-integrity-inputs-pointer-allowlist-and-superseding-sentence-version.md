@@ -1,6 +1,6 @@
 # ADR-0517: Round-9 integrity inputs — their pointer allowlist, and a superseding sentence version over optional block inputs
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed
 - **Date:** 2026-12-29
 - **Ticket:** R9.7 (manifest 411), commit (a) of the contract's Notes seam (deliverables 0–2)
 - **Requirement ids:** REQ-LA-014 (owned in Round 9 by R9.7; DF-R8.10-2); REQ-LA-009 (DF-R8.10-1: Stage 0 fired, so no binding is made). Cited: REQ-LB-103, REQ-LB-134, RI-01, RI-03.
@@ -34,6 +34,8 @@ GATE-G52 item 3(a) binds REQ-LA-014's extra integrity counts ("34 on passes", "m
 - Editing `cmp.detail.integrity@1` in place: refused, because a published sentence version is frozen.
 - Making the integrity records block inputs: the whole `p2-fp` block would then stop rendering until R9.11.
 - Reading the counts through a Python-produced summary record: that would add a second store of the same counts (CC1).
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

@@ -1,6 +1,6 @@
 # ADR-0519: The Round-9 publication gate — its two units, the signed block of the write-up, three more landing paths, and a rehearsal before the signature
 
-- **Status:** Proposed — carries out the operator rulings of GATE DECISIONS 2026-12-30T01:24:26Z ("Leave the write-up as signed (Recommended)"; "Yes, all three (Recommended)"). The rest is agent-made engineering inside R9.18's contract.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed — carries out the operator rulings of GATE DECISIONS 2026-12-30T01:24:26Z ("Leave the write-up as signed (Recommended)"; "Yes, all three (Recommended)"). The rest is agent-made engineering inside R9.18's contract.
 - **Date:** 2026-12-30
 - **Ticket:** R9.18 (manifest 411b), contract 411's deliverables 4–7 under the split ruling (LEDGER GATE DECISIONS 2026-12-29T23:52:11Z)
 - **Requirement ids:** none owned. Cited: REQ-LB-301, REQ-LB-302, REQ-LB-311, REQ-LB-315, REQ-LB-316, REQ-LB-319, REQ-LB-320, REQ-LB-321, REQ-LB-343, REQ-LC-258, RI-01, RI-03.
@@ -43,6 +43,8 @@ Round 9 publishes only through GATE-G54 and R9.11. Three things stood in the way
 - Keeping `@1` selected for the write-up through a second block id: it would add a second export of one result.
 - A status parameter on `land` or an environment variable: either could reach a real landing.
 - Rehearsing only after the signature, as at LP1 and LP2: the readout could not carry the result marker 418 asks for.
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

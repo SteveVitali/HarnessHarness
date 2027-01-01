@@ -11,11 +11,14 @@ removes the batch's records, re-emits the site data with the seed's own
 generator, and applies the landing's own register re-pin and
 ``block_edits``. A record's row in docs/results/README.md is a stand-in,
 and the gate's readout is copied as committed, so no gate is simulated
-here. Used by test-check-reader-docs.sh and test-check-claims-trace.sh;
+here. In ``pre``, a page's link to a removed record points to the record it
+supersedes, as a page of that time did (DOC9.1); a unit's first record has
+no predecessor, so its link becomes plain text. Used by test-check-reader-docs.sh and test-check-claims-trace.sh;
 writes in SEED only. Stdlib only.
 """
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -27,19 +30,44 @@ R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 
 
+def redirect_links(seed, gone):
+    """Markdown links to the removed records, by ``gone`` {name:
+    predecessor's name or None}; no other byte of a page changes."""
+    if not gone:
+        return []
+    link = re.compile(r"\[([^\]]*)\]\(([^()\s]*/)?(%s)\)"
+                      % "|".join(map(re.escape, sorted(gone))))
+
+    def to(m):
+        old = gone[m.group(3)]
+        return "[%s](%s%s)" % (m.group(1), m.group(2) or "", old) \
+            if old else m.group(1)
+    done = []
+    for p in sorted(seed.rglob("*.md")):
+        t = p.read_bytes().decode("utf-8")
+        new = link.sub(to, t)
+        if new != t:
+            p.write_bytes(new.encode("utf-8"))
+            done.append(p.relative_to(seed).as_posix())
+    return done
+
+
 def set_records(seed, plan_rel, plan, landed):
     """The batch's records, sidecars and README rows, present or absent."""
     readme = seed / R.README_REL
     lines = readme.read_text(encoding="utf-8").split("\n")
+    gone = {}
     for unit in sorted(plan["units"]):
         name = "%s-%s.json" % (unit, plan["recorded_at"])
         rel = "%s/%s" % (R.publication.PUB_DIR_REL, name)
         lines = [ln for ln in lines if "](publication/%s)" % name not in ln]
         for f in (seed / rel, seed / (rel + ".sha256")):
             f.unlink(missing_ok=True)
-        if not landed:
-            continue
         data = ((ROOT / plan_rel).parent / "drafts" / name).read_bytes()
+        if not landed:
+            old = json.loads(data).get("supersedes")
+            gone[name] = Path(old).name if old else None
+            continue
         (seed / rel).write_bytes(data)
         (seed / (rel + ".sha256")).write_text(
             R.records.sidecar_text(R.sha256_hex(data), rel))
@@ -48,6 +76,7 @@ def set_records(seed, plan_rel, plan, landed):
                          "[%s](publication/%s) — a test stand-in | n/a |"
                          % (plan["recorded_at"], unit, name, name))
     readme.write_text("\n".join(lines), encoding="utf-8")
+    redirect_links(seed, gone)
     ro = seed / plan["readout"]  # as committed, whatever its status
     if landed and not ro.is_file():
         ro.parent.mkdir(parents=True, exist_ok=True)

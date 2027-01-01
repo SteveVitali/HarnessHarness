@@ -1,6 +1,6 @@
 # ADR-0512: One readout-Status and GATE DECISIONS reader, each caller's accepted tokens, and when a HUMAN row lands in the changelog
 
-- **Status:** Proposed — agent-made engineering inside the R9.5 contract (manifest row 407, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z). The contract fixes the module's home and leaves its name to build time; this record names it. An agent wrote this record and does not sign.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed — agent-made engineering inside the R9.5 contract (manifest row 407, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z). The contract fixes the module's home and leaves its name to build time; this record names it. An agent wrote this record and does not sign.
 - **Date:** 2026-12-25
 - **Ticket:** R9.5 (manifest 407)
 - **Requirement ids:** REQ-LH-006 (a HUMAN row lands at DONE or DECLINED), REQ-LD-134 (the changelog's cited ids). DF rows DF-CAP8.1-6 (item d), DF-R8.26-1. Phase-4 review finding F-04.
@@ -36,6 +36,8 @@ Ten consumers read gate and HUMAN readout `Status:` lines or the LEDGER's `## GA
 - **DONE or DECLINED for every round in the changelog.** Rejected: the released `[0.2.0]` section cites HUMAN-H21, a Round-7 readout at PASSED. `test-changelog-record.sh` pins that section.
 - **A decision row always lands a HUMAN id, even beside a readout Status.** Rejected: a WITHHELD readout beside an act confirmation would then land. The gate rule (DF-R8.25-1) already treats a readout Status as decisive.
 - **Putting the module in `scripts/`.** Rejected: the contract places it in `docs/build/tools/` beside the guard, where `relocation.py` already sets the pattern that `scripts/` imports.
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

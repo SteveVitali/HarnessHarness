@@ -1,6 +1,6 @@
 # ADR-0511: Site renders after the external and exploration pins, the battery's mutation-target check, and the review tool's retired overlay profile
 
-- **Status:** Proposed — agent-made engineering inside the R9.3 contract (manifest row 405, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z) and its dispatch pre-authorization (LEDGER GATE DECISIONS, received 2026-12-24T20:35:27Z). The contract's Notes assign two shared decisions to this row: chart (a)'s spec gaining external sub-rows, and the battery's target check. An agent wrote this record and does not sign.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed — agent-made engineering inside the R9.3 contract (manifest row 405, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z) and its dispatch pre-authorization (LEDGER GATE DECISIONS, received 2026-12-24T20:35:27Z). The contract's Notes assign two shared decisions to this row: chart (a)'s spec gaining external sub-rows, and the battery's target check. An agent wrote this record and does not sign.
 - **Date:** 2026-12-24
 - **Ticket:** R9.3 (manifest 405, SITE-9)
 - **Requirement ids:** REQ-LB-223, REQ-LB-224, REQ-LB-207, REQ-LB-228, REQ-LA-215 (owners of record R8.14, R8.15, R8.16; stamped as built for CAP9.1 to verdict). DF rows DF-CAP8.1-2, DF-R8.15-2, DF-R8.21c-1, DF-R8.29-2, DF-R8.34-2.
@@ -33,6 +33,8 @@ LP1 and LP2 pinned the external reference, the gap records and the P4-X explorat
 - **A plain-text legend label.** Rejected: on `/phase-2/` it counts as a second "different serving setup" disclosure entry (labels-once), and it would not be cited to the record.
 - **Drawing the HF rows in the specimen too.** Rejected: it would break the specimen's single-source citation rule and its pinned callouts, which are outside this row's scope.
 - **Failing the whole battery at the first absent target (errexit only).** Rejected as the only mechanism: it does not name the case, and it depends on bash 4.4 or later.
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

@@ -83,7 +83,7 @@ ask most often.
 | Work with a coding agent | [Agent instructions](../AGENTS.md) — repository rules and scoped guidance |
 | Maintain or release the project | [Maintaining](../MAINTAINING.md) and [governance](../GOVERNANCE.md) |
 | Read the behavioral contract | [Canonical specification](../spec/CANONICAL_SPEC.md) and its [source sections](../spec/sections/) |
-| Understand a design decision | [ADR index](adr/README.md) |
+| Understand a design decision | [ADR index](adr/README.md). An older ADR, up to ADR-0503, whose status there still begins with `Proposed` is in force; it was not individually accepted ([GATE-G55](build/readouts/GATE-G55.md)) |
 | Trace the build | [Build records](build/README.md), [ticket manifest](tickets/00_MANIFEST.md), and [build index](build/BUILD_INDEX.md) |
 
 Start each work session with `bash scripts/deferrals-open.sh` from the repository
@@ -100,7 +100,7 @@ ticket contract. Follow the row-wise navigation rules in
 | Evidence and adoption | [Evidence and adoption records](program/README.md#evidence-and-adoption) — founding brief, research/design ledger, outline trace, ratified supplement, decomposition handoff, ratification guide and protocol/resource review; [Round-5 partition](build/planning/2026-10-30_evidence-decomposition.md) and [ownership trace](build/planning/2026-10-30_evidence-coverage.md) |
 | Experiments (harness evaluations, HIR parity, sweeps, results site) | [Experiments records](program/README.md#experiments) — founding brief, research/design ledger, outline trace, ratified experiments supplement and decomposition hand-off; [Round-6 partition](build/planning/2026-11-07_round6-decomposition.md) and [REQ-X ownership register](build/planning/2026-11-07_round6-coverage.md) |
 | Round-7 phase-4 second pass | [Decision memo](build/planning/2026-11-19_round7-decision-memo.md), [decomposition](build/planning/2026-11-20_round7-decomposition.md), [acceptance readout](build/readouts/GATE-G37.md), [O-3 scope-out record](build/reports/round7/O3-scope-out.md), [gap analysis](build/reports/2026-11-26-round7-gap-analysis.md), [P4-C confirmation packet](build/reports/2026-11-26-fp-p4c-confirmation.json) (`inconclusive{unresolved_cell}`; published on the site under GATE-G38, then completed under GATE-G39 by the [completion packet](build/reports/2026-11-28-fp-p4c-confirmation-completion.json), which amends its fold; the packet itself is unchanged — see [results](results/README.md#phase-4-completion--published-under-gate-g39)) |
-| Launch readiness | [Launch-readiness records](program/README.md#launch-readiness) — founding brief, research/design ledger, outline trace, ratified launch spec and decomposition hand-off, under `docs/program/launch/`; [Round-8 partition](build/planning/2026-11-30_round8-decomposition.md) and [REQ-L ownership register](build/planning/2026-11-30_round8-coverage.md). Not the operator's launch kit, which is [docs/launch/](launch/README.md) |
+| Launch readiness | [Launch-readiness records](program/README.md#launch-readiness) — founding brief, research/design ledger, outline trace, ratified launch spec and decomposition hand-off, under `docs/program/launch/`; [Round-8 partition](build/planning/2026-11-30_round8-decomposition.md) and [REQ-L ownership register](build/planning/2026-11-30_round8-coverage.md); [Round-9 partition](build/planning/2026-12-24_round9-decomposition.md) and [coverage register](build/planning/2026-12-24_round9-coverage.md). Not the operator's launch kit, which is [docs/launch/](launch/README.md) |
 | Behavioral contract | The frozen [specification](../spec/) the programs build on |
 | Research and design notes | [research/](research/) and [design/](design/), under the [note conventions](research/CONVENTIONS.md) |
 
@@ -166,7 +166,7 @@ human-facing Markdown file has a row of its own or a directory row here.
 | [results/phase1-execution-surface-replay.md](results/phase1-execution-surface-replay.md) | historical | The phase-1 execution-surface replay record — internal record; dated addenda only |
 | [results/site-data/](results/site-data/) | generated | `hh-site-data/1` — the results site's generated data layer; regenerate with `python3 scripts/site/build.py --emit`, drift-check with `--check`; never hand-edit |
 | [results/publication/README.md](results/publication/README.md) | living | `hh-site-publication/1` record schema and semantics; validate with `scripts/check-publication.sh` |
-| [results/publication/CHECKLIST.md](results/publication/CHECKLIST.md) | living | Operator publication-gate checklist (GATE-G22, GATE-G31, GATE-G38, GATE-G43 and GATE-G47; HUMAN-H12/H17) |
+| [results/publication/CHECKLIST.md](results/publication/CHECKLIST.md) | living | Operator publication-gate checklist (GATE-G22, GATE-G31, GATE-G38, GATE-G43, GATE-G47 and GATE-G54; HUMAN-H12/H17) |
 | [results/publication/](results/publication/) | append-only | Committed `hh-site-publication/1` records — supersede only by a new record's `supersedes` field |
 | [results/dataset/](results/dataset/) | historical | The Hugging Face dataset cards as uploaded, one dated file per card; a later card is a new dated file. The claims trace checks them |
 | [program/README.md](program/README.md) | living | The program-record index: each program's dates, gate, summary, records, permalinks and notes |

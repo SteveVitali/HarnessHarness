@@ -1,6 +1,6 @@
 # ADR-0510: Round-9 guard 1.4.0 — the round-keyed legs under `round: 9`, the frozen plan base and its amendments record
 
-- **Status:** Proposed — agent-made engineering inside the R9.2 contract (manifest row 404, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z; item 5 option (a)) and its dispatch pre-authorization (LEDGER GATE DECISIONS 2026-12-24T17:03:42Z). The record's field names, schema id and the frozen-plan fallback are this row's decision, as the contract assigns. An agent wrote this record and does not sign.
+- **Status:** Accepted 2026-12-31T21:55:15Z (GATE-G55 item 11; dated note before the Revisit trigger) — was: Proposed — agent-made engineering inside the R9.2 contract (manifest row 404, accepted with the Round-9 partition at GATE-G50, operator 2026-12-24T07:43:11Z; item 5 option (a)) and its dispatch pre-authorization (LEDGER GATE DECISIONS 2026-12-24T17:03:42Z). The record's field names, schema id and the frozen-plan fallback are this row's decision, as the contract assigns. An agent wrote this record and does not sign.
 - **Date:** 2026-12-24
 - **Ticket:** R9.2 (manifest 404, GUARD-9)
 - **Requirement ids:** none owned (the planning record § 8 finding); stamps GATE-G50. Phase-4 findings F-03, F-04, F-05, F-14 and review § 3 item 7.
@@ -35,6 +35,8 @@ Guard 1.3.0 routed Round 9 by chain position, but its round-keyed legs ran only 
 - **Re-pinning the base on each change, or editing the coverage register in place.** Either breaks the GATE-G50 pin or the append-only rule (RI-05).
 - **Changing `dispatch_driver.py` to accept the Round-9 worker line.** Out of scope by operator ruling OQ-2 (F-14).
 - **Checking every blockquote line in a criterion section.** Catches GATE-G51/G52's quotes too, but refuses legitimate notes (GATE-G45's `> **Frozen sub-section.**`).
+
+> Status note, 2026-12-31T21:55:15Z (GATE-G55; coordinator records the operator's ruling). This ADR is Accepted: GATE-G55 item 11 (operator verbatim "Accept all eight (Recommended)", Claude Code orchestrator session, structured-question dialog, received 2026-12-31T21:36:46Z; LEDGER GATE DECISIONS 2026-12-31T21:36:46Z). Nothing above is changed except the lead of the Status line.
 
 ## Revisit trigger
 

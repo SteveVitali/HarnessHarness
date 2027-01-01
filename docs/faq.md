@@ -45,8 +45,7 @@ Our numbers are a separate measurement, not a re-run of that board.
 
 On matched tasks our success rates are lower than the board's. The
 [gap analysis of 2026-12-22](build/reports/2026-12-22-gap-analysis.json)
-measures that difference and lists candidate causes in its own order —
-descriptive; not causal:
+lists candidate causes in its own order — descriptive; not causal:
 
 1. our agents could reach only package registries, where the board's had
    the open internet;
@@ -58,14 +57,15 @@ descriptive; not causal:
 7. harness-version differences.
 
 It rules out verifier timeouts and attempt counts; no candidate is
-established. The network diagnostic (GAP-DX1), pre-registered to test the
-first, compares restricted and wider network access. It was
-[`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive) and
-establishes no cause: no restricted-network trial of one task could be
-graded, so its pre-registered rule refuses the comparison
-([frozen record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json)).
-The [external reference page](https://stevevitali.github.io/HarnessHarness/external/)
-shows each cause's evidence class.
+established. The pre-registered network diagnostic (GAP-DX1) compares
+restricted and wider network access. Its
+[result of record](build/reports/2026-12-22-gap-dx1-g49-results-disclosed.json)
+is [`inconclusive{unresolved_cell}`](glossary.md#g-inconclusive), because no
+restricted-network trial of one task was graded; it establishes no
+cause. A dated [post hoc correction](build/reports/2026-12-29-gap-dx1-g49-correction-addendum.json),
+not confirmatory, reads `separated`. The
+[external reference page](https://stevevitali.github.io/HarnessHarness/external/)
+shows both, and each cause's evidence class.
 
 ## The live leaderboard shows different numbers. Why?
 
