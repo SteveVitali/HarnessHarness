@@ -46,11 +46,11 @@ out="$(pins "$TMP/CHANGELOG.md" 2>&1)" && say "ok  [0.1.0] entry and moved notes
   || fail "frozen CHANGELOG text: $out"
 sed 's/^First public release\./First public release!/' "$TMP/CHANGELOG.md" > "$TMP/m1.md"
 out="$(pins "$TMP/m1.md" 2>&1)" && fail "an edited [0.1.0] entry passed" \
-  || { printf '%s\n' "$out" | grep -q '\[0.1.0\] entry' && say "ok  an edited [0.1.0] entry is refused" \
+  || { grep -q '\[0.1.0\] entry' <<<"$out" && say "ok  an edited [0.1.0] entry is refused" \
        || fail "edited [0.1.0] refused for the wrong reason: $out"; }
 sed 's/^\*Update 2026-10-28:\* publication is complete/*Update 2026-10-28:* publication is done/' "$TMP/CHANGELOG.md" > "$TMP/m2.md"
 out="$(pins "$TMP/m2.md" 2>&1)" && fail "an edited moved note passed" \
-  || { printf '%s\n' "$out" | grep -q 'moved availability notes' && say "ok  an edited moved note is refused" \
+  || { grep -q 'moved availability notes' <<<"$out" && say "ok  an edited moved note is refused" \
        || fail "edited note refused for the wrong reason: $out"; }
 [ "$FAIL" -eq 0 ] && say "ok — citations, frozen texts and their mutation checks hold"
 exit "$FAIL"

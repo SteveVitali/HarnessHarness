@@ -75,7 +75,7 @@ expect() { # expect ok|fail <label> <dir> [leg-token]
     [ "$rc" -eq 0 ] && say "ok  $2" || fail "$2: expected pass, rc=$rc: $out"
   else
     if [ "$rc" -ne 1 ]; then fail "$2: expected exit 1, rc=$rc: $out"
-    elif [ -n "${4:-}" ] && ! printf '%s\n' "$out" | grep -qF -- "$4"; then
+    elif [ -n "${4:-}" ] && ! grep -qF -- "$4" <<<"$out"; then
       fail "$2: rejected without naming '$4': $out"
     else say "ok  $2 (rejected)"; fi
   fi

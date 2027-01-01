@@ -110,7 +110,7 @@ case "$cmd" in
     s="$(mktemp -d)"; w="$(mktemp -d)"
     out="$(cd "$d" && env -u HH_KERNEL_CMD HH_STORE_ROOT="$s" HH_WORKSPACE_ROOT="$w" ./hh doctor 2>&1)" && rc=0 || rc=$?
     rm -rf "$s" "$w"
-    printf '%s\n' "$out" | grep -q '"connectivity":"ok"' \
+    grep -q '"connectivity":"ok"' <<<"$out" \
       || die "hh doctor (sibling discovery, HH_KERNEL_CMD unset) did not report connectivity ok (rc=$rc): $out"
     echo "release-steps: hh doctor via sibling discovery ok" ;;
 

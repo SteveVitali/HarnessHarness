@@ -70,7 +70,7 @@ Body line.
 run() { local rc=0; OUT="$(bash "$TOOL" "$@" 2>&1)" || rc=$?; RC=$rc; }
 expect() { # expect <want-rc> <label> [output token]
   if [ "$RC" -ne "$1" ]; then fail "$2: rc=$RC (want $1): $OUT"
-  elif [ -n "${3:-}" ] && ! printf '%s\n' "$OUT" | grep -qF -- "$3"; then fail "$2: no '$3': $OUT"
+  elif [ -n "${3:-}" ] && ! grep -qF -- "$3" <<<"$OUT"; then fail "$2: no '$3': $OUT"
   else say "ok  $2"; fi
 }
 tree_sum() { (cd "$1" && git status --porcelain && find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 shasum -a 256); }
@@ -79,13 +79,13 @@ R="$TMP/r"; seed "$R"
 before="$(tree_sum "$R")"
 run --root "$R" --dry-run "$D"
 expect 0 "dry run prints the dating diff" "+$(printf '%s' '*Dateline: 2026-12-20')"
-printf '%s\n' "$OUT" | grep -qF "rename $DRAFT → $DATED" || fail "dry run: no rename line"
+grep -qF "rename $DRAFT → $DATED" <<<"$OUT" || fail "dry run: no rename line"
 [ "$before" = "$(tree_sum "$R")" ] && say "ok  dry run leaves the fixture tree unchanged" || fail "dry run changed the fixture tree"
 
 run --root "$R" "$D"
 expect 0 "apply renames, dates and rewrites" "4 inbound-link file(s) rewritten"
-printf '%s\n' "$OUT" | grep -qF "kept (protected record) docs/build/runs/X.md:1" || fail "the protected link was not reported as kept"
-printf '%s\n' "$OUT" | grep -qF "kept (protected record) docs/unmapped.md:1" && say "ok  a file the mode map does not cover keeps its link (docmap, fail closed; R9.5)" || fail "an unmapped file's link was rewritten (protection must come from docmap)"
+grep -qF "kept (protected record) docs/build/runs/X.md:1" <<<"$OUT" || fail "the protected link was not reported as kept"
+grep -qF "kept (protected record) docs/unmapped.md:1" <<<"$OUT" && say "ok  a file the mode map does not cover keeps its link (docmap, fail closed; R9.5)" || fail "an unmapped file's link was rewritten (protection must come from docmap)"
 [ ! -e "$R/$DRAFT" ] && [ -f "$R/$DATED" ] || fail "rename not done"
 grep -qF "*Dateline: $D, the date of the launch signature." "$R/$DATED" || fail "dateline not set"
 grep -qF "[this page]($D-first-results.md)" "$R/$DATED" || fail "the draft's link to itself not rewritten"
@@ -158,8 +158,8 @@ if git -C "$ROOT" cat-file -e "HEAD:$DRAFT" 2>/dev/null && [ -f "$ROOT/$DRAFT" ]
   before="$(git -C "$ROOT" status --porcelain; shasum -a 256 "$ROOT/$DRAFT")"
   run --root "$ROOT" --dry-run "$D"
   expect 0 "real tree: dry run" "would rename $DRAFT"
-  printf '%s\n' "$OUT" | grep -q '^+++ b/docs/results/README.md' || fail "real tree: the results index does not link the write-up"
-  printf '%s\n' "$OUT" | grep -q '^+++ b/docs/README.md' || fail "real tree: the mode map does not link the write-up"
+  grep -q '^+++ b/docs/results/README.md' <<<"$OUT" || fail "real tree: the results index does not link the write-up"
+  grep -q '^+++ b/docs/README.md' <<<"$OUT" || fail "real tree: the mode map does not link the write-up"
   odd="$(printf '%s\n' "$OUT" | sed -n 's#^+++ b/##p' | grep -Ev '^(docs/|README\.md$)' || true)"
   [ -z "$odd" ] && say "ok  real tree: the dry run rewrites documentation only" || fail "real tree: the dry run would rewrite $odd"
   [ "$before" = "$(git -C "$ROOT" status --porcelain; shasum -a 256 "$ROOT/$DRAFT")" ] \

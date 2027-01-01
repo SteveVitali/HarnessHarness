@@ -115,20 +115,20 @@ g merge -q --no-ff feature -m "Merge pull request #12 from fixture/feature"
 # ── candidates ────────────────────────────────────────────────────────────────
 out="$(python3 "$CAND" --root "$R" v0.1.0 HEAD 6,8 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || fail "candidates exited $rc: $out"
-printf '%s\n' "$out" | grep -qxF $'R6.1\t6\tticket\tAlpha feature\t#12\tyes\t#12\tfixture-only' \
+grep -qxF $'R6.1\t6\tticket\tAlpha feature\t#12\tyes\t#12\tfixture-only' <<<"$out" \
   || fail "R6.1 candidate row wrong: $out"
-printf '%s\n' "$out" | grep -qxF $'R8.2\t8\tticket\tBeta feature\t#13\tyes\t-\tengineered' \
+grep -qxF $'R8.2\t8\tticket\tBeta feature\t#13\tyes\t-\tengineered' <<<"$out" \
   || fail "R8.2 candidate row wrong (escaped in-cell pipe must not shift cells): $out"
-printf '%s\n' "$out" | grep -qxF $'R8.9\t8\tticket\tNot yet landed\t-\tno\t-\t-' \
+grep -qxF $'R8.9\t8\tticket\tNot yet landed\t-\tno\t-\t-' <<<"$out" \
   || fail "unlanded R8.9 row wrong: $out"
-printf '%s\n' "$out" | grep -qxF $'GATE-G9\t6\tgate\tA gate\t-\tyes\t-\t-' || fail "gate row not landed by readout: $out"
-printf '%s\n' "$out" | grep -q '^R5\.1' && fail "a row outside the requested rounds leaked" || true
+grep -qxF $'GATE-G9\t6\tgate\tA gate\t-\tyes\t-\t-' <<<"$out" || fail "gate row not landed by readout: $out"
+grep -q '^R5\.1' <<<"$out" && fail "a row outside the requested rounds leaked" || true
 for row in $'GATE-G7\t8\tgate\tA pending gate\t-\tno' $'GATE-G5\t6\tgate\tAn early gate, no Status line\t-\tyes' \
            $'GATE-G4\t6\tgate\tNo Status line, no decision\t-\tno' $'GATE-G3\t8\tgate\tPENDING beside a decision row\t-\tno' \
            $'GATE-G2\t8\tgate\tOnly a pre-authorization row\t-\tno' $'GATE-G1\t6\tgate\tOnly a PENDING legacy row\t-\tno' \
            $'GATE-ACCEPT\t8\tgate\tA signed acceptance gate\t-\tyes' \
            $'HUMAN-H9\t6\thuman\tA withheld checkpoint\t-\tno' $'HUMAN-H31\t8\thuman\tA done act\t-\tyes'; do
-  printf '%s\n' "$out" | grep -qF "$row"$'\t' || fail "gate candidate row wrong (want '${row//$'\t'/ | }'): $out"
+  grep -qF "$row"$'\t' <<<"$out" || fail "gate candidate row wrong (want '${row//$'\t'/ | }'): $out"
 done
 
 # ── check: clean, then one mutation per cause ────────────────────────────────
@@ -138,7 +138,7 @@ expect() { # expect ok|fail <label> <changelog-file> [token]
   if [ "$1" = ok ]; then
     [ "$rc" -eq 0 ] && say "ok  $2" || fail "$2: expected pass, rc=$rc: $out"
   elif [ "$rc" -ne 1 ]; then fail "$2: expected exit 1, rc=$rc: $out"
-  elif ! printf '%s\n' "$out" | grep -qF -- "$4"; then fail "$2: rejected without '$4': $out"
+  elif ! grep -qF -- "$4" <<<"$out"; then fail "$2: rejected without '$4': $out"
   else say "ok  $2 (rejected)"; fi
 }
 cp "$R/CHANGELOG.md" "$TMP/clean.md"
@@ -182,7 +182,7 @@ gate_case ok "Round-8 HUMAN row at a bolded DONE" HUMAN-H33
 out="$(bash "$CHECK" 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 2 ] && say "ok  no arguments → usage (exit 2)" || fail "no-argument run not a usage error (rc=$rc): $out"
 out="$(bash "$CHECK" --root "$R" --changelog "$TMP/clean.md" 9.9.9 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'no `## \[9.9.9\]` section' \
+[ "$rc" -eq 1 ] && grep -q 'no `## \[9.9.9\]` section' <<<"$out" \
   && say "ok  absent section (rejected)" || fail "absent section not refused: rc=$rc $out"
 
 if [ "$FAIL" -eq 0 ]; then say "ok — join, landed/merged tests and every check mutation behave"; fi

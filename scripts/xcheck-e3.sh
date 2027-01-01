@@ -86,7 +86,7 @@ while IFS= read -r line; do
   arm="$(printf '%s' "$line" | awk '{print $3}')"
   case "$line" in
     *"missing answer"*)
-      if printf '%s\n' "$ANSWERED" | grep -qx "$arm"; then
+      if grep -qx "$arm" <<<"$ANSWERED"; then
         FAILS=$((FAILS + 1))
       else
         PENDING=$((PENDING + 1))

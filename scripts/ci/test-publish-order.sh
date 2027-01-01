@@ -93,16 +93,16 @@ iu=$(printf '%s\n' "$ord" | grep -n 'fix-umb' | cut -d: -f1)
 if [ -n "$ia" ] && [ -n "$ib" ] && [ -n "$iu" ]; then
   [ "$ia" -lt "$ib" ] && [ "$ib" -lt "$iu" ] || fail "order wrong: a=$ia b=$ib umb=$iu"
 else fail "order lines missing: $out"; fi
-printf '%s\n' "$ord" | grep -q 'fix-fixture' && fail "publish=false member leaked into the set" || true
-printf '%s\n' "$out" | grep -q '3 publishable crates, 1 publish=false' \
+grep -q 'fix-fixture' <<<"$ord" && fail "publish=false member leaked into the set" || true
+grep -q '3 publishable crates, 1 publish=false' <<<"$out" \
   || fail "set-count line unexpected: $(printf '%s\n' "$out" | grep publishable)"
 
 # ── b) a taken name stops the run (exit 3, never silent) ──────────────────────
 out="$(HH_PUBLISH_STUB_FILE="$FIX/taken.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 3 ] || fail "taken name did not exit 3 (rc=$rc): $out"
-printf '%s\n' "$out" | grep -q 'STOP' || fail "taken-name run lacked the STOP line"
-printf '%s\n' "$out" | grep -q 'fix-b' || fail "taken name not named: $out"
+grep -q 'STOP' <<<"$out" || fail "taken-name run lacked the STOP line"
+grep -q 'fix-b' <<<"$out" || fail "taken name not named: $out"
 
 # ── c) an inconclusive answer stops the run too ──────────────────────────────
 out="$(HH_PUBLISH_STUB_FILE="$FIX/inconclusive.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
@@ -113,15 +113,15 @@ out="$(HH_PUBLISH_STUB_FILE="$FIX/inconclusive.txt" HH_PUBLISH_RECORDED_NOPUBLIS
 out="$(HH_PUBLISH_STUB_FILE="$FIX/all404.txt" HH_PUBLISH_RECORDED_NOPUBLISH="someone-else" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 2 ] || fail "publish-set drift did not exit 2 (rc=$rc): $out"
-printf '%s\n' "$out" | grep -q 'drift' || fail "drift run lacked the drift message"
+grep -q 'drift' <<<"$out" || fail "drift run lacked the drift message"
 
 # ── e) ours-update + free → exit 0, counted ──────────────────────────────────
 printf 'fix-a\t200\t0.0.9,0.0.8\tSteveVitali\nfix-b\t404\nfix-umb\t200\t0.0.9\tsomeone,SteveVitali\n' > "$FIX/ours.txt"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/ours.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || fail "ours-update run exited $rc: $out"
-printf '%s\n' "$out" | grep -qE 'fix-a +200 +ours-update' || fail "fix-a not ours-update: $out"
-printf '%s\n' "$out" | grep -q 'verdicts at v0.1.0 — 2 ours-update, 1 free, 0 already-published' \
+grep -qE 'fix-a +200 +ours-update' <<<"$out" || fail "fix-a not ours-update: $out"
+grep -q 'verdicts at v0.1.0 — 2 ours-update, 1 free, 0 already-published' <<<"$out" \
   || fail "verdict summary unexpected: $out"
 
 # ── f) V already present: VERSION_EXISTS stops; --resume passes it ───────────
@@ -129,32 +129,32 @@ printf 'fix-a\t200\t0.1.0,0.0.9\tSteveVitali\nfix-b\t404\nfix-umb\t404\n' > "$FI
 out="$(HH_PUBLISH_STUB_FILE="$FIX/exists.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 3 ] || fail "VERSION_EXISTS did not exit 3 (rc=$rc): $out"
-printf '%s\n' "$out" | grep -q 'fix-a(VERSION_EXISTS)' || fail "VERSION_EXISTS not named: $out"
+grep -q 'fix-a(VERSION_EXISTS)' <<<"$out" || fail "VERSION_EXISTS not named: $out"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/exists.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only --resume 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || fail "--resume over V present exited $rc: $out"
-printf '%s\n' "$out" | grep -qE 'fix-a +200 +already-published' || fail "--resume verdict not already-published: $out"
+grep -qE 'fix-a +200 +already-published' <<<"$out" || fail "--resume verdict not already-published: $out"
 # --version moves the target: at 0.2.0 the same answers read ours-update
 out="$(HH_PUBLISH_STUB_FILE="$FIX/exists.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only --version 0.2.0 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -qE 'fix-a +200 +ours-update' \
+[ "$rc" -eq 0 ] && grep -qE 'fix-a +200 +ours-update' <<<"$out" \
   || fail "--version 0.2.0 did not read ours-update (rc=$rc): $out"
 
 # ── g) an existing crate we do not own → TAKEN ───────────────────────────────
 printf 'fix-a\t200\t0.0.9\tsomeone-else\nfix-b\t404\nfix-umb\t404\n' > "$FIX/notours.txt"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/notours.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 3 ] && printf '%s\n' "$out" | grep -q 'fix-a(TAKEN)' \
+[ "$rc" -eq 3 ] && grep -q 'fix-a(TAKEN)' <<<"$out" \
   || fail "not-ours crate did not stop as TAKEN (rc=$rc): $out"
 printf 'fix-a\t200\t0.1.0\tsomeone-else\nfix-b\t404\nfix-umb\t404\n' > "$FIX/squat.txt"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/squat.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only --resume 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 3 ] && printf '%s\n' "$out" | grep -q 'fix-a(TAKEN)' \
+[ "$rc" -eq 3 ] && grep -q 'fix-a(TAKEN)' <<<"$out" \
   || fail "a squatted V passed under --resume (rc=$rc): $out"
 printf 'fix-a\t200\t\tSteveVitali\nfix-b\t404\nfix-umb\t404\n' > "$FIX/emptyvers.txt"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/emptyvers.txt" HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -qE 'fix-a +200 +ours-update' \
+[ "$rc" -eq 0 ] && grep -qE 'fix-a +200 +ours-update' <<<"$out" \
   || fail "an empty versions column shifted the owners column (rc=$rc): $out"
 out="$(HH_PUBLISH_STUB_FILE="$FIX/notours.txt" HH_PUBLISH_OWNERS="someone-else" \
   HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" bash "$SCRIPT" --root "$FIX" --check-only 2>&1)" && rc=0 || rc=$?
@@ -163,7 +163,7 @@ out="$(HH_PUBLISH_STUB_FILE="$FIX/notours.txt" HH_PUBLISH_OWNERS="someone-else" 
 # ── h) --expect-count and the User-Agent ─────────────────────────────────────
 out="$(HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only --no-availability-check --expect-count 4 2>&1)" && rc=0 || rc=$?
-[ "$rc" -eq 2 ] && printf '%s\n' "$out" | grep -q 'expected 4' || fail "--expect-count mismatch not refused (rc=$rc): $out"
+[ "$rc" -eq 2 ] && grep -q 'expected 4' <<<"$out" || fail "--expect-count mismatch not refused (rc=$rc): $out"
 out="$(HH_PUBLISH_RECORDED_NOPUBLISH="fix-fixture" \
   bash "$SCRIPT" --root "$FIX" --check-only --no-availability-check --expect-count 3 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || fail "--expect-count 3 refused (rc=$rc): $out"
@@ -278,7 +278,7 @@ temp_hygiene_observe p1-tmp run_pub >/dev/null 2>&1
 [ "$TH_RC" -eq 0 ] && [ -z "$TH_LEFT" ] || fail "p1 left temp files (rc=$TH_RC): $TH_LEFT"
 refused() { # refused <label> <rc> <out> <token>
   if [ "$2" -ne 4 ]; then fail "$1: expected exit 4, rc=$2: $3"
-  elif ! printf '%s\n' "$3" | grep -qF -- "$4"; then fail "$1: refused without '$4': $3"
+  elif ! grep -qF -- "$4" <<<"$3"; then fail "$1: refused without '$4': $3"
   elif [ -s "$W/calls" ]; then fail "$1: cargo was called despite the refusal"
   fi
 }

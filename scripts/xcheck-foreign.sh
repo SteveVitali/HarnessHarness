@@ -84,7 +84,7 @@ verify_leg() {
     arm="$(printf '%s' "$line" | awk '{print $3}')"
     case "$line" in
       *"missing answer"*)
-        if printf '%s\n' "$answered" | grep -qx "$arm"; then
+        if grep -qx "$arm" <<<"$answered"; then
           fails=$((fails + 1))
         else
           pending=$((pending + 1))
