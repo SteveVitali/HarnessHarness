@@ -313,24 +313,24 @@ G() { bash scripts/gce-backend.sh "$@"; }
 # ── 1 · quote — the priced §3.10 quote in integer µ$, no network (AC-9) ─
 : > "$LOG"
 QOUT="$(G quote "$DECLS/base.json")"
-printf '%s' "$QOUT" | grep -q '"label": "quote"' \
+grep -q '"label": "quote"' <<<"$QOUT" \
   && ok "quote labelled quote" || bad "quote label"
 MISSING=0
 for q in machine_type disk_gib external_ipv4 nat trials surfaces \
          per_trial_planning_seconds per_trial_bound_seconds concurrency \
          overhead_hours egress_gib dead_man_hours residual_disk_hours \
          restart_hours H_rs h_r E_gib; do
-  printf '%s' "$QOUT" | grep -q "\"$q\"" || { bad "quote missing $q"; MISSING=1; }
+  grep -q "\"$q\"" <<<"$QOUT" || { bad "quote missing $q"; MISSING=1; }
 done
 [ "$MISSING" -eq 0 ] && ok "quote carries every §3.10 input quantity"
-printf '%s' "$QOUT" | grep -q '"label": "estimated"' \
+grep -q '"label": "estimated"' <<<"$QOUT" \
   && ok "egress labelled estimated" || bad "egress estimate label"
 # REQ-XB-213 — planning/bound/ceiling in integer µ$, every ceiling term
-printf '%s' "$QOUT" | grep -q '"hourly_micros": 314140' \
+grep -q '"hourly_micros": 314140' <<<"$QOUT" \
   && ok "golden: r = 314140 µ$/h (B3 default shape)" || bad "hourly µ$"
 for t in '"ceiling_micros"' '"planning_micros"' '"bound_micros"' \
          '"restart_hours"' '"residual_disk_gib_hours"' '"egress_micros"'; do
-  printf '%s' "$QOUT" | grep -q "$t" || { bad "pricing missing $t"; MISSING=1; }
+  grep -q "$t" <<<"$QOUT" || { bad "pricing missing $t"; MISSING=1; }
 done
 [ "$MISSING" -eq 0 ] && ok "quote prices every ceiling term"
 [ -s "$LOG" ] && bad "quote touched gcloud" || ok "quote made no network call"
@@ -395,7 +395,7 @@ printf '%s\n' "$MFF_ARG" | tr ',' '\n' | grep -q '^startup-script=' \
   || bad "file-backed metadata keys split or missing: '$MFF_ARG'"
 has '[--metadata] [hh_deadman_minutes=735]' \
   'argv: dead-man minutes under inline --metadata'
-printf '%s' "$CREATE_LN" | grep -qF '[--network] [hh-net]' \
+grep -qF '[--network] [hh-net]' <<<"$CREATE_LN" \
   && ok "create attaches the declared network (R8.36)" \
   || bad "create names no network: gcloud would attach default"
 PR="$REPORTS/$(date -u +%F)-p1-w1x-provision.json"
@@ -689,7 +689,7 @@ r = {"schema": "hh-compute-receipt/1", "phase": "p1", "window": "w2x",
 json.dump(r, open(sys.argv[1] + "/2026-11-07-p1-w2x-provision.json", "w"))
 PY
 OPEN="$(bash scripts/compute-open.sh --reports "$REPORTS")"
-printf '%s' "$OPEN" | grep -q 'w2x' \
+grep -q 'w2x' <<<"$OPEN" \
   && ok "compute-open lists the open window" || bad "compute-open empty"
 python3 - "$REPORTS" <<'PY'
 import json, sys
@@ -768,7 +768,7 @@ PY
 python3 -I "$SLIB" spend-validate "$LED" \
   && ok "valid ledger passes" || bad "valid ledger refused"
 fold_out() { python3 -I "$SLIB" spend-fold "$LED"; }
-printf '%s' "$(fold_out)" | grep -q '"compute_micros": 3400000' \
+grep -q '"compute_micros": 3400000' <<<"$(fold_out)" \
   && ok "billed row supersedes estimate in totals" || bad "supersede fold"
 append_row() {
   printf '%s\n' "$1" > "$T/row.json"

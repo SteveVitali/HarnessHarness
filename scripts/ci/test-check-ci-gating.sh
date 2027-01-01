@@ -143,5 +143,66 @@ printf 'crates/x/t.rs\tlet s = read("docs/other.txt");\t# stale\n' \
 CI_GATING_ROOT="$D" CI_GATING_ALLOW="$TMP/one.allow" \
   expect fail "stale" "$FIX/ci-valid.yml"
 
+# --- early-exit pipes (R9.19 / ADR-0520) -------------------------------------------
+# Each body is quoted text here, so the scan of the real tree reads it as data.
+PIPEN=0
+pipecase() {  # $1 = ok | the line to be named, $2 = label, $3 = the file's text, $4 = the message
+  local want="$1" label="$2" d out rc=0
+  local msg="${4:-printf or echo is piped into a reader that can stop early (head, or grep with -q, -m, -l or -L), which can break the pipe and fail under pipefail; use a here-string: grep -q}"
+  PIPEN=$((PIPEN + 1)); d="$TMP/pipe$PIPEN"; mkdir -p "$d/scripts/sub"
+  printf '%s\n' "$3" > "$d/scripts/sub/x.sh"; echo : > "$d/scripts/clean.sh"
+  out=$(CI_GATING_ROOT="$d" bash "$LINT" "$FIX/ci-valid.yml" 2>&1) || rc=$?
+  if [ "$want" = ok ]; then
+    [ "$rc" -eq 0 ] && say "ok  pipes: $label" || bad "pipes: $label: expected pass, got rc=$rc: $out"
+  else
+    [ "$rc" -ne 0 ] && grep -qF "scripts/sub/x.sh:$want: $msg" <<<"$out" \
+      && say "ok  pipes: $label (rejected)" || bad "pipes: $label: line $want not named (rc=$rc): $out"
+  fi
+}
+P=$'set -euo pipefail\n'
+pipecase 2 "printf into grep -q"      "$P"'printf "%s" "$a" | grep -q x'
+pipecase 2 "echo into grep --quiet"   "$P"'if echo "$a" | grep --quiet x; then :; fi'
+pipecase 2 "grep -Fxq"                "$P"'! printf "%s" "$a" | grep -Fxq x'
+pipecase 2 "grep -m1"                 "$P"'printf "%s" "$a" | grep -m1 x'
+pipecase 2 "grep -l"                  "$P"'printf "%s" "$a" | grep -l x'
+pipecase 2 "head -1"                  "$P"'printf "%s" "$a" | head -1'
+pipecase 2 "grep foo -q"              "$P"'printf "%s" "$a" | grep foo -q'
+pipecase 2 "grep -A 1 -q foo"         "$P"'printf "%s" "$a" | grep -A 1 -q foo'
+pipecase 2 "grep -e foo -q"           "$P"'printf "%s" "$a" | grep -e foo -q'
+pipecase 2 "LC_ALL=C grep -q"         "$P"'printf "%s" "$a" | LC_ALL=C grep -q x'
+pipecase 2 "command grep -q"          "$P"'printf "%s" "$a" | command grep -q x'
+pipecase 2 "a quoted | in the format" "$P"'printf "%s|%s" "$a" "$b" | grep -q x'
+pipecase 2 "inside \$(…)"             "$P"'x="got $(printf "%s" "$a" | grep -q x && echo y)"'
+pipecase 2 "after &&"                 "$P"'[ -n "$a" ] && printf "%s" "$a" | grep -q x'
+pipecase 3 "split over two lines"     "$P"$':\nprintf "%s" "$a" \\\n  | grep -q x'
+pipecase 2 "a | that ends the line"   "$P"$'printf "%s" "$a" |\n  grep -q x'
+pipecase 1 "no set line"              'f() { printf "%s" "$a" | grep -q x; }'
+pipecase 4 "in a case branch"         "$P"$'case "$a" in\n  x|y)\n    echo "$a" | head -1;;\nesac'
+pipecase 3 "\$(…) in a heredoc"       "$P"$'cat <<EOF\nit\'s $(echo "$a" | head -1)\nEOF'
+pipecase 2 "quoting it cannot follow" "$P"'echo "never closed' "the early-exit pipe scan cannot follow"
+pipecase 3 "after [[ … ]]; then"     "$P"$'if [[ $a =~ ^(x|y)$ ]]; then\n  echo "$a" | head -1\nfi'
+pipecase 2 "in function f() {"       "$P"'function f() { printf "%s" "$a" | grep -q x; }'
+pipecase 3 "a library that turns an option off" $'set +e\nset -- -x\necho "$a" | head -1; set -e'
+pipecase ok "here-string"             "$P"'grep -q x <<<"$a"'
+pipecase ok "only set -u"             $'set -u\nprintf "%s" "$a" | grep -q x'
+pipecase ok "in a comment"            "$P"$'# printf "%s" "$a" | grep -q x\n: # echo "$a" | head -1'
+pipecase ok "echo around \$(cmd | head -1)" "$P"'echo "v $(cmd | head -1)"'
+pipecase ok "echo; other | grep -q"   "$P"'echo "$a"; other | grep -q x'
+pipecase ok "-q as the pattern of -e"   "$P"'printf "%s" "$a" | grep -e -q'
+pipecase ok "a quoted heredoc body"   "$P"$'cat <<\'EOF\'\necho "$a" | head -1\nEOF'
+mkdir -p "$TMP/noread/scripts"; echo x > "$TMP/noread/scripts/a.txt"
+for l in "with no shell file" "whose only shell file sets just -u"; do
+  out=$(CI_GATING_ROOT="$TMP/noread" bash "$LINT" "$FIX/ci-valid.yml" 2>&1) && bad "pipes: a scripts folder $l passed"
+  grep -qF "FAIL — the early-exit pipe scan read no shell file" <<<"$out" \
+    && say "ok  pipes: a scripts folder $l (rejected)" || bad "pipes: a scripts folder $l: $out"
+  echo "set -u" > "$TMP/noread/scripts/a.sh"
+done
+# the real tree: none of the form, and the scan did read it
+out=$(env -u CI_GATING_ALLOW -u CI_GATING_ROOT bash "$LINT" "$ROOT/.github/workflows/ci.yml" 2>&1) \
+  || bad "pipes: the real tree is rejected: $out"
+n=$(sed -n 's/^check-ci-gating: early-exit pipe scan read \([0-9]*\) .*/\1/p' <<<"$out")
+[ "${n:-0}" -ge 130 ] && say "ok  pipes: the real tree, at least 130 files read" \
+  || bad "pipes: the scan read '${n:-no count}' files, want at least 130"
+
 [ "$fails" -eq 0 ] || { echo "test-check-ci-gating: $fails failure(s)" >&2; exit 1; }
 echo "test-check-ci-gating: OK"

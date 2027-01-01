@@ -97,7 +97,7 @@ expect_leg() {  # $1 = leg, $2 = label, $3+ = args — must fail on [leg]
   local leg="$1" label="$2"; shift 2
   local out rc=0
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
-  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "FAIL [$leg]"; then
+  if [ "$rc" -ne 0 ] && grep -qF "FAIL [$leg]" <<<"$out"; then
     say "ok  $label (rejected by [$leg])"
   else
     bad "$label: expected a [$leg] failure, got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"
@@ -379,7 +379,7 @@ D=$(seed result-line)
 region "$D/docs/status.md" '<!--\s*result:p3-l1:begin\s*-->' 'on all 8 recorded' 'on all 9 recorded'
 expect_leg results "a generated result line edited" "$D"
 out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --check passed a drifted result block" \
-  || { printf '%s\n' "$out" | grep -q 'docs/status.md' && say "ok  build.py --check reports the drifted block" \
+  || { grep -q 'docs/status.md' <<<"$out" && say "ok  build.py --check reports the drifted block" \
        || bad "build.py --check failed without naming docs/status.md: $(printf '%s\n' "$out" | tail -2)"; }
 
 # R9.18 (ADR-0519): the frozen-block rule, before and after the Round-9
@@ -453,7 +453,7 @@ D=$(seed findings-title)
 region "$D/README.md" '<!--\s*findings:begin\s*-->' '**Low effort: less recorded' '**Low effort: much less recorded'
 expect_leg results "a findings card title edited" "$D"
 out=$(cd "$D" && python3 scripts/site/build.py --check 2>&1) && bad "build.py --check passed a drifted findings block" \
-  || { printf '%s\n' "$out" | grep -q 'README.md' && say "ok  build.py --check reports the drifted findings block" \
+  || { grep -q 'README.md' <<<"$out" && say "ok  build.py --check reports the drifted findings block" \
        || bad "build.py --check failed without naming README.md: $(printf '%s\n' "$out" | tail -2)"; }
 # R8.31b (ADR-0490): the Phase 2 caveat removed from the README's title line
 D=$(seed findings-caveat)

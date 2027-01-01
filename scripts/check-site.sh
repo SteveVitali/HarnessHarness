@@ -1530,6 +1530,7 @@ else:
 
 # ── leg 11: budgets — gzip per page class (F13) ────────────────────────
 bad = []
+trial = (0, "", 0)  # R9.19: the largest trial page's (size, path, cap)
 CSS_BUDGET = 15 * 1024
 JS_BUDGET = 20 * 1024
 TOTAL_BUDGET = 50 * 1024 * 1024
@@ -1543,6 +1544,7 @@ for rel, b in tree.items():
         css_gz, js_gz = sum(gz(tree[k]) for k in linked if k in tree), 0
         if "/trial/" in rel:
             cap = 12 * 1024
+            trial = max(trial, (gz(b) + css_gz + js_gz, rel, cap))
         elif "/tasks/" in rel:
             cap = 120 * 1024
         else:
@@ -1563,7 +1565,9 @@ if bad:
     for b in bad[:8]:
         fail("budgets", b)
 else:
-    ok("budgets", "page class / CSS / JS / total inside F13 budgets")
+    ok("budgets", "page class / CSS / JS / total inside F13 budgets; "
+       + ("largest trial page %s is %d of %d gz" % (trial[1], trial[0], trial[2])
+          if trial[1] else "no trial page"))
 
 # ── leg 12: determinism — two builds identical ─────────────────────────
 if site_arg:

@@ -123,6 +123,15 @@ for i in cfg["inputs"]:
     dst = d / i["path"]
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(root / i["path"], dst)
+# R9.19 (ADR-0520): the fixture's trial pages sat at their size cap, so each
+# seeded attempt keeps only its transcript file; the fixture is unchanged
+if sys.argv[3] == "fp-fixture":
+    idx = d / "scripts/site/fixtures/phase2-receipt-index.json"
+    doc = json.loads(idx.read_text())
+    for a in doc["attempts"]:
+        a["files"] = [f for f in a["files"] if f["role"] == "transcript"]
+        assert a["files"]
+    idx.write_text(json.dumps(doc, indent=2) + "\n")
 PY
   case "${2:-real}" in fp-fixture|units)
     python3 "$d/scripts/site/build.py" --emit >/dev/null ;; esac
@@ -140,8 +149,12 @@ PY
   fi
   git -C "$d" init -q >/dev/null
   git -C "$d" config user.email t@t; git -C "$d" config user.name t
+  # R9.19 (ADR-0520): trial pages print this commit's id, so the same inputs
+  # must give the same commit: no bytecode (it stores copy times), fixed dates
+  find "$d" -name __pycache__ -type d -prune -exec rm -rf {} +
   git -C "$d" add -A >/dev/null 2>&1
-  git -C "$d" commit -qm seed >/dev/null 2>&1
+  GIT_AUTHOR_DATE="2026-01-01T00:00:00Z" GIT_COMMITTER_DATE="2026-01-01T00:00:00Z" \
+    git -C "$d" commit -qm seed >/dev/null 2>&1
   printf '%s' "$d"
 }
 
@@ -150,6 +163,7 @@ expect() {  # $1 = ok|fail, $2 = label, $3+ = check-site.sh args
   local out rc=0
   missed "$label" && return
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
+  EXPECT_OUT="$out"
   if [ "$want" = ok ]; then
     [ "$rc" -eq 0 ] && say "ok  $label" || bad "$label: expected pass, got rc=$rc: $out"
   else
@@ -191,6 +205,33 @@ hyg() {  # $1 = expected rc, $2 = label, $3+ = check-site.sh args
 hyg 0 "(r824a) seeded tree" "$D"
 F=$(seed good-fp fp-fixture)
 expect ok "seeded first-pass fixture tree" "$F"
+# R9.19 (DF-CAP9.1-4; ADR-0520): the largest seeded trial page keeps a stated
+# margin under its cap. check-site.sh owns the size rule; this reads its line.
+TRIAL_MARGIN=128
+trial_margin() {  # $1 = check-site's ok [budgets] line; prints the margin in bytes
+  local re='; largest trial page [^ ]+ is ([0-9]+) of ([0-9]+) gz$'
+  [[ "$1" =~ $re ]] || { echo "no size or cap"; return 1; }
+  echo $((BASH_REMATCH[2] - BASH_REMATCH[1]))
+  [ $((BASH_REMATCH[2] - BASH_REMATCH[1])) -ge "$TRIAL_MARGIN" ]
+}
+LINE=$(grep 'ok   \[budgets\]' <<<"$EXPECT_OUT" || true)
+M=$(trial_margin "$LINE") \
+  && say "ok  (r919) the largest seeded trial page keeps at least $TRIAL_MARGIN bytes" \
+  || bad "(r919) seeded trial page margin '$M', want at least $TRIAL_MARGIN: $LINE"
+say "(r919) margin $M; ${LINE#*; }; $(python3 -c 'import gzip, inspect, platform, zlib
+print("Python", platform.python_version(), "zlib", zlib.ZLIB_RUNTIME_VERSION, "gzip default level",
+      inspect.signature(gzip.compress).parameters["compresslevel"].default)')"
+B='check-site: ok   [budgets] x; largest trial page p/index.html is'
+trial_margin "$B 12160 of 12288 gz" >/dev/null && say "ok  (r919) a margin of 128 bytes passes" \
+  || bad "(r919) a margin of 128 bytes was refused"
+for l in "12161 of 12288 gz" "12289 of 12288 gz" "of 12288 gz" "12160 of gz"; do
+  trial_margin "$B $l" >/dev/null && bad "(r919) '$l' passed the margin test" \
+    || say "ok  (r919) '$l' (rejected)"
+done
+F2=$(seed good-fp-again fp-fixture)
+[ "$(git -C "$F" rev-parse HEAD)" = "$(git -C "$F2" rev-parse HEAD)" ] \
+  && say "ok  (r919) two first-pass seeds give one commit id" \
+  || bad "(r919) two first-pass seeds gave different commit ids"
 expect ok "seeded tree (public, zero records → nothing published)" --profile public "$D"
 
 # (a) drop an interval — intervals

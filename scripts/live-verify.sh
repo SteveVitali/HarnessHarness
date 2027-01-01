@@ -452,7 +452,7 @@ except Exception:
 print("\n".join(str(m.get("id", "")) for m in d.get("data", [])))
 PY
 )
-  if printf '%s\n' "$ids" | grep -Fxq "$HH_LOCAL_MODEL"; then
+  if grep -Fxq "$HH_LOCAL_MODEL" <<<"$ids"; then
     RESULT="pass"; MODEL_REPORTED="$HH_LOCAL_MODEL"
   else
     RESULT="fail:assertion — HH_LOCAL_MODEL not served ($(printf '%s\n' "$ids" | grep -c .) model id(s) listed)"
@@ -1081,11 +1081,11 @@ run_leg_otel_live() {
   done
   {
     printf '\n$ curl -sf http://127.0.0.1:16686/api/v3/traces/%s  (after %ss)\n' "$tid" "$tries"
-    printf '%s\n' "$body" | head -c 8192; printf '\n'
+    head -c 8192 <<<"$body"; printf '\n'
     printf '\n$ docker rm -f %s\n' "$cname"
     docker rm -f "$cname" 2>&1 || true
   } >> "$TRANSCRIPT_RAW"
-  if printf '%s' "$body" | grep -q "\"traceId\":\"$tid\""; then
+  if grep -q "\"traceId\":\"$tid\"" <<<"$body"; then
     RESULT="pass"
   else
     RESULT="fail:assertion — trace $tid absent from the collector's trace API (read-back failed)"

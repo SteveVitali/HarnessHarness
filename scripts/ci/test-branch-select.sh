@@ -55,14 +55,14 @@ done
 [ "$(cut -f1 "$D/unmerged.tsv")" = "u1" ] && say "ok  unmerged heads listed apart" \
   || fail "unmerged.tsv: $(cat "$D/unmerged.tsv")"
 want="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$D/merged.tsv")"
-printf '%s\n' "$out" | grep -qxF "branch-select: merged.tsv rows 3 sha256 $want" \
+grep -qxF "branch-select: merged.tsv rows 3 sha256 $want" <<<"$out" \
   && say "ok  printed sha256 is merged.tsv's" || fail "sha256 line wrong: $out"
 
 acts="$(printf '%s\n' "$out" | grep '^- \*\*act-frozen\*\* act: BR-M-')"
 [ "$(printf '%s\n' "$acts" | wc -l | tr -d ' ')" -eq 2 ] && say "ok  two batches of at most 2" \
   || fail "batches: $acts"
 GRAMMAR='^- \*\*act-frozen\*\* act: BR-M-[0-9]{2} · command: `[^`]+`$'
-printf '%s\n' "$acts" | grep -qvE "$GRAMMAR" && fail "an act line is outside the guard grammar" \
+grep -qvE "$GRAMMAR" <<<"$acts" && fail "an act line is outside the guard grammar" \
   || say "ok  act lines match the guard's act-frozen grammar"
 cp "$D/merged.tsv" "$TMP/merged-committed.tsv"
 cmd() { printf '%s\n' "$acts" | sed -n "${1}p" | sed 's/^[^`]*`//; s/`$//'; }

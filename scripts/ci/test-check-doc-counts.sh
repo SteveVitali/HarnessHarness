@@ -23,7 +23,7 @@ case_() { # case_ <want-rc> <label> <AGENTS.md line> [stderr token]
   local out rc=0
   out="$(bash "$CHECK" --root "$TMP" --metadata "$TMP/meta.json" 2>&1)" || rc=$?
   if [ "$rc" -ne "$1" ]; then fail "$2: rc=$rc (want $1): $out"
-  elif [ -n "${4:-}" ] && ! printf '%s\n' "$out" | grep -qF -- "$4"; then fail "$2: no '$4': $out"
+  elif [ -n "${4:-}" ] && ! grep -qF -- "$4" <<<"$out"; then fail "$2: no '$4': $out"
   else say "ok  $2"; fi
 }
 case_ 0 "true counts pass" "- The 3 workspace members (2 publishable; the other set publish = false) do things."

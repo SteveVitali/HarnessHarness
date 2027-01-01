@@ -150,7 +150,7 @@ ensure_provided() {
   [ -n "$PROVIDED_JSON" ] && return
   local accts pk=no ga=no envf="${HH_OPERATOR_ENV_FILE:-}"
   accts="$(gdo auth list --format='value(account)' 2>/dev/null || true)"
-  printf '%s' "$accts" | grep -q . && ga=yes
+  grep -q . <<<"$accts" && ga=yes
   [ -n "$envf" ] && [ -f "$envf" ] && grep -q '^OLLAMA_API_KEY=' "$envf" && pk=yes
   PROVIDED_JSON="{\"gcloud_auth\":\"$ga\",\"OLLAMA_API_KEY\":\"$pk\"}"
 }
@@ -864,13 +864,13 @@ $inv_post
 EOF
   # running VM check — never an admitted end state
   local djson; djson="$(describe_instance)" || true
-  printf '%s' "$djson" | grep -q '"status": "RUNNING"' && \
+  grep -q '"status": "RUNNING"' <<<"$djson" && \
     refuse "teardown.running_instance"
   # admitted deviation: only "stopped, disk retained" — leftovers limited
   # to {instances stopped, disks} under a dated DF-* row inside h_r;
   # anything else refuses (REQ-XB-210).
   if [ -n "$leftovers" ]; then
-    if printf '%s\n' $leftovers | grep -vqE '^(instances|disks)$'; then
+    if grep -vqE '^(instances|disks)$' <<<"$(printf '%s\n' $leftovers)"; then
       step 6 reinventory "\"leftover:$leftovers\""
       refuse "teardown.leftover:$leftovers"
     fi

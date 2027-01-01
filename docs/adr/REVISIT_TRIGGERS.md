@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_303 ADRs: 251 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_304 ADRs: 252 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -287,6 +287,7 @@ _303 ADRs: 251 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0517 | GATE-G54 refuses either integrity input; or R9.11's landing changes an input id, path or pin named in decision 1; or a template needs a pointer outside `pointer_allowlist`. |
 | ADR-0518 | GATE-G54 refuses either correction input or the sentence; or R9.11's landing changes an id, path or pin named in decision 1; or a template needs a correction member outside decision 2; or a page comes to name smoke1 or a Wc per-cell classification. |
 | ADR-0519 | GATE-G54 refuses a unit, or R9.11's landing needs a path outside the five; or the operator rules that the write-up's block may change; or a later batch needs a second frozen block. |
+| ADR-0520 | A red run of a check under `scripts/` that names a broken pipe; the seeded page's margin reaching under 192 bytes on a CI leg; or the next edit of a file that DF-R9.19-1 lists. |
 
 ## Fired-and-answered triggers (BL-48)
 

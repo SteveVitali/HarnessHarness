@@ -73,7 +73,7 @@ for f in scripts/gce-backend/declarations/*.json; do
     if [ -n "$exc" ]; then
       ereason=$(printf '%s' "$exc" | cut -d'|' -f2 | sed 's/^ *//;s/ *$//')
       erow=$(printf '%s' "$exc" | cut -d'|' -f3 | sed 's/^ *//;s/ *$//')
-      if printf '%s' "$err" | grep -qF "Refused{decl.${ereason}}" \
+      if grep -qF "Refused{decl.${ereason}}" <<<"$err" \
          && grep -qF "| ${erow} |" docs/tickets/DEFERRALS.md; then
         ok=1
       fi

@@ -42,7 +42,7 @@ while IFS= read -r f; do
     seg=${tok#*/}                        # strip leading "/"
     seg=${seg#Users/}; seg=${seg#home/}  # -> segment
     seg=$(printf '%s' "$seg" | sed 's/[^A-Za-z0-9<>_-]*$//')  # trim trailing punctuation
-    if printf '%s' "$seg" | grep -qE "$PLACEHOLDER_RE"; then continue; fi
+    if grep -qE "$PLACEHOLDER_RE" <<<"$seg"; then continue; fi
     printf 'check-living-docs: FAIL — %s (personal path "%s")\n' "$hit" "$tok" >&2
     hits=$((hits + 1))
   done < <(grep -nIoE '(^|[^A-Za-z])/(Users|home)/[A-Za-z0-9._<>~-]+' "$f" 2>/dev/null || true)

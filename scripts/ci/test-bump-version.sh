@@ -55,9 +55,9 @@ edition.workspace = true'
 F="$TMP/ok"; mkfix "$F"
 out="$(bash "$SCRIPT" --root "$F" 0.1.0 0.2.0 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || fail "happy bump exited $rc: $out"
-printf '%s\n' "$out" | grep -q 'workspace.package + 3 path-dep reqs in 2 manifests' \
+grep -q 'workspace.package + 3 path-dep reqs in 2 manifests' <<<"$out" \
   || fail "counts line unexpected: $out"
-printf '%s\n' "$out" | grep -q 'Cargo.lock: 4 workspace entries 0.1.0 -> 0.2.0; 0 registry' \
+grep -q 'Cargo.lock: 4 workspace entries 0.1.0 -> 0.2.0; 0 registry' <<<"$out" \
   || fail "lock line unexpected: $out"
 grep -rq '"0\.1\.0"' "$F/Cargo.toml" "$F/crates" && fail "a 0.1.0 requirement survived" || true
 grep -q '^version = "0.2.0"$' "$F/Cargo.toml" || fail "workspace version not moved"
@@ -74,7 +74,7 @@ diff -r "$F" "$F.orig" >/dev/null || fail "wrong <old> run modified the tree"
 F="$TMP/table"; mkfix "$F" table-form; cp -R "$F" "$F.orig"
 out="$(bash "$SCRIPT" --root "$F" 0.1.0 0.2.0 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 3 ] || fail "table-form requirement did not exit 3 (rc=$rc): $out"
-printf '%s\n' "$out" | grep -q 'crates/d/Cargo.toml: cargo metadata counts 1, line edits found 0' \
+grep -q 'crates/d/Cargo.toml: cargo metadata counts 1, line edits found 0' <<<"$out" \
   || fail "mismatch not named per manifest: $out"
 diff -r "$F" "$F.orig" >/dev/null || fail "count-mismatch run modified the tree"
 
@@ -89,7 +89,7 @@ printf '\n[[package]]\nname = "orphan-crate"\nversion = "1.0.0"\nsource = "regis
   "$(printf '0%.0s' $(seq 1 64))" >> "$F/Cargo.lock"
 out="$(bash "$SCRIPT" --root "$F" 0.1.0 0.2.0 2>&1)" && rc=0 || rc=$?
 [ "$rc" -eq 4 ] || fail "a registry lock change did not exit 4 (rc=$rc): $out"
-printf '%s\n' "$out" | grep -q -- '- orphan-crate 1.0.0 registry+' || fail "the registry entry was not named: $out"
+grep -q -- '- orphan-crate 1.0.0 registry+' <<<"$out" || fail "the registry entry was not named: $out"
 
 if [ "$FAIL" -eq 0 ]; then say "ok — bump, refusals and lock-diff guard behave"; fi
 exit "$FAIL"

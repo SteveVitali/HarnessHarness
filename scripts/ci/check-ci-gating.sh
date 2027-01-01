@@ -15,7 +15,9 @@
 # `# ci-mode: both — ` comment (the last two are checked by the anchor rule);
 # (2) the anchor pair are the job's last two steps, each `if:` exactly the D-B5
 # expression; (3) `permissions` has `actions: read`; (4) `push` is main-only;
-# (5) `CI_ANCHOR_LISTING` never appears; (6) the readers scan.
+# (5) `CI_ANCHOR_LISTING` never appears; (6) the readers scan; (7) no `printf`
+# or `echo` under scripts/ is piped straight into a reader that can stop early
+# (R9.19 / ADR-0520) — full lint only, and it has no allowlist.
 # Self-test overrides (never set in ci.yml): CI_GATING_ROOT, CI_GATING_ALLOW.
 set -euo pipefail
 
@@ -64,7 +66,7 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
       case "$entry_reason" in '#'*) ;; *) fail "allowlist line $n has no '# reason' field";; esac
       [ -n "$entry_line" ] || { fail "allowlist line $n is a whole-file entry, not one literal line"; continue; }
       if ! grep -qF "$entry_line" "$hits" \
-         && printf '%s' "$entry_line" | grep -qE '\*\*|\*$|^\*'; then
+         && grep -qE '\*\*|\*$|^\*' <<<"$entry_line"; then
         fail "allowlist line $n looks like a pattern, not one literal line: ${entry_line:0:60}"
         continue
       fi
@@ -94,6 +96,356 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
   done < "$ok_path"
 
   echo "check-ci-gating: readers scan clean ($(grep -c . "$hits" || true) hit(s), $n allowlisted)"
+}
+
+# early-exit pipes (R9.19 / ADR-0520, DF-CAP9.1-3) — bash's printf and echo
+# write line by line, so a reader that stops early breaks the pipe, and under
+# `pipefail` a match turns into a failure. Reads the shell files under scripts/
+# that run under `pipefail`, and follows their quoting. Limits: the ADR.
+PIPE_HINT="printf or echo is piped into a reader that can stop early (head, or grep with -q, -m, -l or -L), which can break the pipe and fail under pipefail; use a here-string: grep -q <options> <pattern> <<<\"\$value\""
+early_pipes_scan() {
+  local root="${CI_GATING_ROOT:-$(git rev-parse --show-toplevel)}" hit
+  [ -d "$root/scripts" ] || { echo "check-ci-gating: no scripts/ folder — early-exit pipe scan skipped"; return 0; }
+  python3 -I - "$root" > "$TMPD/pipes" <<'PY' || { fail "the early-exit pipe scan did not finish"; return 0; }
+import os, re, sys
+
+LEAD = "! { if then elif else while until do coproc".split()
+PREFIX = "command builtin env exec nohup time".split()
+ASSIGN = re.compile(r"[A-Za-z_]\w*(\[.*?\])?\+?=", re.S)
+REDIR = re.compile(r"&>>?|<<<|<<-?|<>|<&|>>|>&|>\||<|>")
+STOPS = "quiet silent max-count files-with-matches files-without-match".split()
+TAKES = ("regexp", "file", "after-context", "before-context")
+
+
+class Unread(Exception):
+    pass
+
+
+def simple(w):
+    """A command's words without leading keywords, assignments, prefixes."""
+    while w:
+        if w[0] in LEAD or ASSIGN.match(w[0]):
+            w = w[1:]
+        elif w[0] == "function":
+            w = w[2:]
+        elif w[0] in PREFIX:
+            took, w = w[0], w[1:]
+            while w and w[0].startswith("-"):
+                w = w[2 if (took, w[0]) in (("env", "-u"), ("exec", "-a")) else 1:]
+        else:
+            break
+    return w
+
+
+def stops_early(w):
+    name = os.path.basename(w[0]) if w else ""
+    if name not in ("grep", "egrep", "fgrep"):
+        return name == "head"
+    i = 1
+    while i < len(w) and w[i] != "--":
+        a, i = w[i], i + 1
+        if a.startswith("--"):
+            key, eq, _ = a[2:].partition("=")
+            if key in TAKES:
+                i += not eq
+            elif any(n.startswith(key) for n in STOPS):
+                return True
+        elif a.startswith("-"):
+            for j, c in enumerate(a[1:], 2):
+                if c in "qmlL":
+                    return True
+                if c in "ABCDdef":  # takes a value: the rest, or the next word
+                    i += j == len(a)
+                    break
+    return False
+
+
+class Shell:
+    def __init__(self, text, base=1):
+        self.t, self.i, self.base = text, 0, base
+        self.docs, self.hits, self.sets = [], [], []
+
+    def line(self, i):
+        return self.base + self.t.count("\n", 0, i)
+
+    def at(self, s):
+        return self.t.startswith(s, self.i)
+
+    def past(self, s, start):
+        """Move past the next `s`, or refuse: the quoting does not close."""
+        j = self.t.find(s, self.i)
+        if j < 0:
+            raise Unread(self.line(start))
+        self.i = j + len(s)
+
+    def sub(self, text, start, method, *args):
+        s = Shell(text, self.line(start))
+        s.hits, s.sets = self.hits, self.sets
+        getattr(s, method)(*args)
+
+    def tick(self):
+        m = re.compile(r"`((?:\\.|[^`\\])*)`", re.S).match(self.t, self.i)
+        if not m:
+            raise Unread(self.line(self.i))
+        self.sub(re.sub(r"\\([`\\$])", r"\1", m.group(1)), self.i, "commands", "")
+        self.i = m.end()
+
+    def until(self, end, quoted, literal=False):
+        """Text up to `end`; quotes and expansions inside it are followed."""
+        start, depth, t = self.i, 0, self.t
+        while self.i < len(t):
+            c = t[self.i]
+            if c == end and not depth:
+                self.i += 1
+                return
+            if c == "\\":
+                self.i += 2
+            elif c == "$":
+                self.dollar(quoted)
+            elif c == "`":
+                self.tick()
+            elif c == '"' and end != '"' and end:
+                self.i += 1
+                self.until('"', True)
+            elif c == "'" and end != '"' and end and not literal:
+                self.i += 1
+                self.past("'", start)
+            else:
+                depth += (c == "(") - (c == ")") if end == ")" else 0
+                self.i += 1
+        if end:
+            raise Unread(self.line(start))
+
+    def dollar(self, quoted):
+        start = self.i
+        self.i += 1
+        if self.at("(("):
+            self.i += 1
+            self.until_arith(start)
+        elif self.at("("):
+            self.i += 1
+            self.commands(")")
+        elif self.at("{"):
+            m = re.compile(r"\{[!#]?(\w+(\[[^]]*\])?|[@*#?$!-])?(:?[-+=?])?").match(self.t, self.i)
+            self.i = m.end()
+            self.until("}", quoted, quoted and bool(m.group(3)))
+        elif self.at("'") and not quoted:
+            m = re.compile(r"'(?:\\.|[^'\\])*'", re.S).match(self.t, self.i)
+            if not m:
+                raise Unread(self.line(start))
+            self.i = m.end()
+
+    def until_arith(self, start):
+        """`$((…))`, or `$( (…) … )` when it does not end in `))`."""
+        keep = self.i, len(self.hits), len(self.sets)
+        self.i += 1
+        self.until(")", False)
+        if self.at(")"):
+            self.i += 1
+            return
+        self.i = keep[0]
+        del self.hits[keep[1]:], self.sets[keep[2]:]
+        self.commands(")")
+
+    def word(self, meta=" \t\n;|&()<>"):
+        out, t = [], self.t
+        while self.i < len(t) and t[self.i] not in meta:
+            c, start = t[self.i], self.i
+            if c == "\\":
+                out.append(t[start + 1:start + 2].strip("\n"))
+                self.i += 2
+            elif c in "'\"":
+                self.i += 1
+                self.past("'", start) if c == "'" else self.until('"', True)
+                out.append(t[start + 1:self.i - 1] or "\0")
+            elif c == "$":
+                self.dollar(False)
+                out.append("\0")
+            elif c == "`":
+                self.tick()
+                out.append("\0")
+            else:
+                out.append(c)
+                self.i += 1
+        return "".join(out)
+
+    def blanks(self, newlines=False):
+        skip = re.compile(r"(?:[ \t\r]|\\\n|(?<![^\s;|&()])#[^\n]*%s)*"
+                          % (r"|\n" if newlines else ""))
+        self.i = skip.match(self.t, self.i).end()
+
+    def redirect(self):
+        op = REDIR.match(self.t, self.i).group()
+        self.i += len(op)
+        self.blanks()
+        start = self.i
+        target = self.word()
+        if op in ("<<", "<<-"):
+            raw = self.t[start:self.i]
+            self.docs.append((target, op == "<<-", raw != target))
+
+    def heredocs(self):
+        docs, self.docs = self.docs, []
+        for delim, tabs, literal in docs:
+            start = self.i
+            while True:
+                at = self.i
+                if at >= len(self.t):
+                    raise Unread(self.line(start))
+                end = (self.t.find("\n", at) + 1) or len(self.t) + 1
+                row = self.t[at:end - 1]
+                self.i = end
+                if (row.lstrip("\t") if tabs else row) == delim:
+                    break
+            if not literal:
+                self.sub(self.t[start:at], start, "until", "", True)
+
+    def pattern(self):
+        """One case pattern up to its `)`; True when it is `esac` instead."""
+        self.blanks(True)
+        if re.compile(r"esac\b").match(self.t, self.i):
+            self.i += 4
+            return True
+        self.i += self.at("(")
+        self.until(")", False)
+        return False
+
+    def commands(self, end, prev=None):
+        """Commands up to `end`; `prev` is (line, words) piped into them."""
+        opened, words, first, cases, t = self.i, [], self.i, 0, self.t
+
+        def close(piped=False, newline=False):
+            nonlocal words, prev
+            if words:
+                cmd = simple(words)
+                if cmd and cmd[0] == "set" or "pipefail" in cmd:
+                    self.sets.append(cmd)
+                if prev and stops_early(cmd):
+                    self.hits.append(prev)
+                made = cmd and os.path.basename(cmd[0]) in ("printf", "echo")
+                prev = self.line(first) if piped and made else None
+            elif not newline:
+                prev = None
+            words = []
+
+        while True:
+            self.blanks()
+            if self.i >= len(t):
+                close()
+                if end or cases:
+                    raise Unread(self.line(opened))
+                return
+            c = t[self.i]
+            if c == "\n":
+                close(newline=True)
+                self.i += 1
+                self.heredocs()
+            elif c == ")":
+                if end != ")":
+                    raise Unread(self.line(self.i))
+                close()
+                self.i += 1
+                return
+            elif REDIR.match(t, self.i):
+                if t[self.i + 1:self.i + 2] == "(":
+                    self.i += 2
+                    self.commands(")")
+                    words.append("\0")
+                    continue
+                if words and words[-1].isdigit() and t[self.i - 1].isdigit():
+                    words.pop()
+                self.redirect()
+            elif c in ";|&":
+                op = re.compile(r";;&|;;|;&|\|\||\|&|&&|.").match(t, self.i).group()
+                self.i += len(op)
+                close(piped=op in ("|", "|&"))
+                if op in (";;", ";&", ";;&") and self.pattern():
+                    words = ["esac"]
+                    cases -= 1
+            elif c == "(":
+                lead = not simple(words)
+                self.i += 1
+                if words and t[self.i - 2] == "=":  # an array's value
+                    self.blanks(True)
+                    while not self.at(")"):
+                        if self.i >= len(t):
+                            raise Unread(self.line(opened))
+                        self.word(" \t\n)")
+                        self.blanks(True)
+                    self.i += 1
+                elif words and re.compile(r"\s*\)").match(t, self.i):  # f ()
+                    self.past(")", self.i)
+                    words = []
+                elif lead and self.at("("):  # ((…))
+                    self.until_arith(self.i)
+                    words.append(")")
+                elif lead:
+                    self.commands(")", prev)
+                    prev = None
+                    words.append(")")
+                else:
+                    self.until(")", False)
+            else:
+                lead = not simple(words)
+                if lead:
+                    first = self.i
+                w = self.word()
+                words.append(w)
+                if lead and w == "[[":
+                    shut = re.compile(r"\]\](?=[\s;&|)]|$)")
+                    self.blanks(True)
+                    while not shut.match(t, self.i):
+                        if self.i >= len(t):
+                            raise Unread(self.line(first))
+                        self.word(" \t\n")
+                        self.blanks(True)
+                    self.i += 2
+                elif lead and w == "esac" and cases:
+                    cases -= 1
+                elif w == "in" and len(simple(words)) == 3 and simple(words)[0] == "case":
+                    words = ["esac"] if self.pattern() else []
+                    cases += not words
+
+
+def unlisted(e):
+    raise e
+
+
+root, seen, read, bad = sys.argv[1], 0, 0, []
+for top, dirs, names in os.walk(os.path.join(root, "scripts"), onerror=unlisted):
+    dirs.sort()
+    for name in sorted(names):
+        path = os.path.join(top, name)
+        if not os.path.isfile(path):
+            continue
+        with open(path, "rb") as f:
+            text = f.read().decode("utf-8", "replace")
+        if not (name.endswith(".sh") or re.match(r"#!.*\b(ba|da|k|z)?sh\b", text)):
+            continue
+        rel, sh = os.path.relpath(path, root), Shell(text)
+        seen += 1
+        try:
+            sh.commands("")
+        except Unread as e:
+            bad.append("%s:%s: the early-exit pipe scan cannot follow the quoting here" % (rel, e))
+            continue
+        # left out: a file that sets options, never `pipefail`, and turns none
+        # off (a library that toggles one still runs under its caller's)
+        args = [w for c in sh.sets for w in c[1:(c + ["--"]).index("--")]]
+        if (any(w[:1] == "-" for w in args) and "pipefail" not in args
+                and not any(w[:1] == "+" for w in args)):
+            continue
+        read += 1
+        bad += ["%s:%d: HINT" % (rel, n) for n in sorted(sh.hits)]
+if not read:
+    bad.append("the early-exit pipe scan read no shell file under scripts/")
+print("%d %d" % (read, seen))
+print("\n".join(bad))
+PY
+  while IFS= read -r hit; do
+    [ -z "$hit" ] || fail "${hit/%HINT/$PIPE_HINT}"
+  done < <(sed 1d "$TMPD/pipes")
+  echo "check-ci-gating: early-exit pipe scan read $(sed -n '1s/ .*//p' "$TMPD/pipes") shell file(s) under scripts/ ($(sed -n '1s/.* //p' "$TMPD/pipes") found)"
 }
 
 READERS_ONLY=0
@@ -193,6 +545,9 @@ fi
 
 # check 6: readers scan
 readers_scan
+
+# check 7: early-exit pipes
+early_pipes_scan
 
 [ "$fails" -eq 0 ] || { echo "check-ci-gating: $fails violation(s)" >&2; exit 1; }
 echo "check-ci-gating: OK"

@@ -98,7 +98,7 @@ expect_leg() {  # $1 = leg id, $2 = label, $3+ = args — must fail on [leg]
   local leg="$1" label="$2"; shift 2
   local out rc=0
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
-  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "FAIL [$leg]"; then
+  if [ "$rc" -ne 0 ] && grep -qF "FAIL [$leg]" <<<"$out"; then
     say "ok  $label (rejected by [$leg])"
   else
     bad "$label: expected a [$leg] failure, got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"

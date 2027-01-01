@@ -332,7 +332,7 @@ print("\n".join(json.load(open(sys.argv[1]))["publish"]))' "$DERIVE_FILE" > "$DE
       # shellcheck disable=SC2086
       out="$("$CARGO" publish -p "$name" --locked ${HH_PUBLISH_EXTRA_ARGS:-} </dev/null 2>&1)" && rc=0 || rc=$?
       if [ "$rc" -eq 0 ]; then logl "$name" "published"; DONE=$((DONE + 1)); break; fi
-      if printf '%s' "$out" | grep -qE 'status 429|429 Too Many Requests'; then
+      if grep -qE 'status 429|429 Too Many Requests' <<<"$out"; then
         n429=$((n429 + 1))
         [ "$n429" -le 120 ] || { logl "$name" "FAILED(429 x$n429)"; exit 5; }
         wait_s="$(printf '%s' "$out" | python3 -c '
@@ -342,7 +342,7 @@ t = email.utils.parsedate_to_datetime(m.group(1)).timestamp() if m else None
 print(max(1, int(t - time.time()) + 5) if t else 65)' 2>/dev/null || echo 65)"
         logl "$name" "retry(429; wait ${wait_s}s)"; "$SLEEP" "$wait_s"; continue
       fi
-      if printf '%s' "$out" | grep -qE 'status 5[0-9][0-9]|HTTP 5[0-9][0-9]'; then
+      if grep -qE 'status 5[0-9][0-9]|HTTP 5[0-9][0-9]' <<<"$out"; then
         IFS=$'\t' read -r code vers owners <<<"$(crates_io_read "$name")"
         if [ "$code" = 200 ] && has_version "$vers" "$VERSION" && ours "$owners"; then
           logl "$name" "published(after-5xx)"; DONE=$((DONE + 1)); break
