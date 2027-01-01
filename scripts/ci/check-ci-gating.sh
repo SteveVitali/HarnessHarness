@@ -100,10 +100,8 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
 
 # early-exit pipes (R9.19 / ADR-0520, DF-CAP9.1-3) — bash's printf and echo
 # write line by line, so a reader that stops early breaks the pipe, and under
-# `pipefail` a match turns into a failure. Reads every shell file under
-# scripts/ that sets `pipefail` or sets no option itself (a sourced library).
-# It follows quoting, so text that only looks like a pipe is not one; a file
-# whose quoting it cannot follow fails. Limits are in the ADR.
+# `pipefail` a match turns into a failure. Reads the shell files under scripts/
+# that run under `pipefail`, and follows their quoting. Limits: the ADR.
 PIPE_HINT="printf or echo is piped into a reader that can stop early (head, or grep with -q, -m, -l or -L), which can break the pipe and fail under pipefail; use a here-string: grep -q <options> <pattern> <<<\"\$value\""
 early_pipes_scan() {
   local root="${CI_GATING_ROOT:-$(git rev-parse --show-toplevel)}" hit
@@ -111,12 +109,11 @@ early_pipes_scan() {
   python3 -I - "$root" > "$TMPD/pipes" <<'PY' || { fail "the early-exit pipe scan did not finish"; return 0; }
 import os, re, sys
 
-LEAD = {"!", "{", "if", "then", "elif", "else", "while", "until", "do"}
-PREFIX = {"command", "builtin", "env", "exec", "nohup", "time"}
+LEAD = "! { if then elif else while until do coproc".split()
+PREFIX = "command builtin env exec nohup time".split()
 ASSIGN = re.compile(r"[A-Za-z_]\w*(\[.*?\])?\+?=", re.S)
 REDIR = re.compile(r"&>>?|<<<|<<-?|<>|<&|>>|>&|>\||<|>")
-STOPS = ("quiet", "silent", "max-count", "files-with-matches",
-         "files-without-match")
+STOPS = "quiet silent max-count files-with-matches files-without-match".split()
 TAKES = ("regexp", "file", "after-context", "before-context")
 
 
@@ -132,9 +129,9 @@ def simple(w):
         elif w[0] == "function":
             w = w[2:]
         elif w[0] in PREFIX:
-            w = w[1:]
+            took, w = w[0], w[1:]
             while w and w[0].startswith("-"):
-                w = w[1:]
+                w = w[2 if (took, w[0]) in (("env", "-u"), ("exec", "-a")) else 1:]
         else:
             break
     return w
@@ -304,13 +301,14 @@ class Shell:
                 self.sub(self.t[start:at], start, "until", "", True)
 
     def pattern(self):
-        """One case pattern up to its `)`; False at `esac`."""
+        """One case pattern up to its `)`; True when it is `esac` instead."""
         self.blanks(True)
         if re.compile(r"esac\b").match(self.t, self.i):
-            return False
+            self.i += 4
+            return True
         self.i += self.at("(")
         self.until(")", False)
-        return True
+        return False
 
     def commands(self, end, prev=None):
         """Commands up to `end`; `prev` is (line, words) piped into them."""
@@ -324,7 +322,7 @@ class Shell:
                     self.sets.append(cmd)
                 if prev and stops_early(cmd):
                     self.hits.append(prev)
-                made = cmd and cmd[0] in ("printf", "echo")
+                made = cmd and os.path.basename(cmd[0]) in ("printf", "echo")
                 prev = self.line(first) if piped and made else None
             elif not newline:
                 prev = None
@@ -361,9 +359,8 @@ class Shell:
                 op = re.compile(r";;&|;;|;&|\|\||\|&|&&|.").match(t, self.i).group()
                 self.i += len(op)
                 close(piped=op in ("|", "|&"))
-                if op in (";;", ";&", ";;&") and not self.pattern():
-                    words, first = ["esac"], self.i
-                    self.i += 4
+                if op in (";;", ";&", ";;&") and self.pattern():
+                    words = ["esac"]
                     cases -= 1
             elif c == "(":
                 lead = not simple(words)
@@ -376,16 +373,16 @@ class Shell:
                         self.word(" \t\n)")
                         self.blanks(True)
                     self.i += 1
+                elif words and re.compile(r"\s*\)").match(t, self.i):  # f ()
+                    self.past(")", self.i)
+                    words = []
                 elif lead and self.at("("):  # ((…))
-                    self.until(")", False)
+                    self.until_arith(self.i)
                     words.append(")")
                 elif lead:
                     self.commands(")", prev)
                     prev = None
                     words.append(")")
-                elif re.compile(r"\s*\)").match(t, self.i):  # a function's ()
-                    self.past(")", self.i)
-                    words = []
                 else:
                     self.until(")", False)
             else:
@@ -395,22 +392,27 @@ class Shell:
                 w = self.word()
                 words.append(w)
                 if lead and w == "[[":
-                    while words[-1] != "]]":
-                        self.blanks(True)
+                    shut = re.compile(r"\]\](?=[\s;&|)]|$)")
+                    self.blanks(True)
+                    while not shut.match(t, self.i):
                         if self.i >= len(t):
                             raise Unread(self.line(first))
-                        words.append(self.word(" \t\n"))
+                        self.word(" \t\n")
+                        self.blanks(True)
+                    self.i += 2
                 elif lead and w == "esac" and cases:
                     cases -= 1
-                elif w == "in" and words[-3:-2] == ["case"]:
-                    words = []
-                    cases += 1
-                    if not self.pattern():
-                        raise Unread(self.line(self.i))
+                elif w == "in" and len(simple(words)) == 3 and simple(words)[0] == "case":
+                    words = ["esac"] if self.pattern() else []
+                    cases += not words
+
+
+def unlisted(e):
+    raise e
 
 
 root, seen, read, bad = sys.argv[1], 0, 0, []
-for top, dirs, names in os.walk(os.path.join(root, "scripts")):
+for top, dirs, names in os.walk(os.path.join(root, "scripts"), onerror=unlisted):
     dirs.sort()
     for name in sorted(names):
         path = os.path.join(top, name)
@@ -427,14 +429,16 @@ for top, dirs, names in os.walk(os.path.join(root, "scripts")):
         except Unread as e:
             bad.append("%s:%s: the early-exit pipe scan cannot follow the quoting here" % (rel, e))
             continue
-        options = [w for c in sh.sets for w in c[1:] if w == "pipefail"
-                   or c[0] == "set" and w[:1] in "-+" and w not in ("-", "--")]
-        if options and "pipefail" not in options:
+        # left out: a file that sets options, never `pipefail`, and turns none
+        # off (a library that toggles one still runs under its caller's)
+        args = [w for c in sh.sets for w in c[1:(c + ["--"]).index("--")]]
+        if (any(w[:1] == "-" for w in args) and "pipefail" not in args
+                and not any(w[:1] == "+" for w in args)):
             continue
         read += 1
         bad += ["%s:%d: HINT" % (rel, n) for n in sorted(sh.hits)]
-if not seen:
-    bad.append("scripts/ holds no shell file, so the early-exit pipe scan read nothing")
+if not read:
+    bad.append("the early-exit pipe scan read no shell file under scripts/")
 print("%d %d" % (read, seen))
 print("\n".join(bad))
 PY
