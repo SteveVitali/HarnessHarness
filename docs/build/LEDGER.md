@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R9.19
-lastCompleted:   DOC9.1
+nextTicket: DONE
+lastCompleted:   R9.19
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           9
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2026-12-31T23:53:29Z
+updatedAt:       2027-01-01T02:10:27Z
 ```
 
 ## OPEN FINDINGS
@@ -2357,3 +2357,4 @@ updatedAt:       2026-12-31T23:53:29Z
 - 2026-12-31T22:10:40Z — planner: **R9.19 inserted** (manifest 426, `docs/tickets/426_R9.19__script-test-robustness.md`) by the scoped post-GATE-G55 insert, on claude/harnessharness-doc9.1, planning only, USD 0. It runs after DOC9.1 and is Round 9's last row: 66 `printf` pipelines in 21 scripts, a check that stops their return, and the cause and margin of the site battery's page at its size cap (DF-CAP9.1-3, DF-CAP9.1-4). Not public surface; `ci.yml` unchanged. Amendments lines 37–43; dated note on 425 (DOC9.1); planning record `docs/build/planning/2026-12-31_round9-insert-r919.md`. nextTicket stays DOC9.1. Phase-4 review pending.
 - 2026-12-31T23:42:26Z — DOC9.1 done — claude/harnessharness-doc9.1 · PR #537 · base claude/harnessharness-doc9.1 @ f784893e · content 2ce394ad · Round-9 docs refresh (425): the reader docs name the publication heads and dataset revisions in force, the GAP-DX1 correction beside the result of record (labelled post hoc), GATE-G55, and the meaning of `Proposed` on the 36 older ADRs; no publication record, `inputs.json` or site page changed; 38 local checks passed; DF-CAP9.1-2 DONE, none opened, eight rows open; REQ-LC-256 and REQ-LC-019 put to the operator, sum still 505/522; `a852409b` failed the reader-docs battery on ubuntu and macOS (run 53048413978), fixed in the test helper at 16ba8a86; two runs, the second for records only; public surface, not merged; ci: pass #537@2ce394a (gitleaks (full history + PR diff) 53050780613; cargo-deny (licenses · advisories · bans · sources) 53050780613; build · test · fmt · drift (ubuntu-latest) 53050780613; build · test · fmt · drift (macos-latest) 53050780613). nextTicket R9.19.
 - 2026-12-31T23:53:29Z — planner: Phase-4 review of the R9.19 insert folded back (10 findings, all accepted; dispositions in `docs/build/planning/2026-12-31_round9-insert-r919.md`). The page's cause to confirm is Python 3.15's default gzip level plus the seed's changing commit id. DF-CAP9.1-3 will release only the claim about `printf` or `echo` fed straight into an early-stopping reader; R9.19 opens `DF-R9.19-1` for the 18 other pipelines. CURRENT STATE not touched by this entry.
+- 2027-01-01T02:10:27Z — R9.19 done — claude/harnessharness-r9.19 · PR #538 · base claude/harnessharness-r9.19 @ e54d167f · content 011861c0 · script test robustness (426): 66 `printf` pipelines in 21 scripts are here-strings, `check-ci-gating.sh` refuses the form, and the site battery's seeded trial page keeps a stated margin under its unchanged cap (258 bytes on ubuntu, 251 on macOS, 128 asserted). Cause: Python 3.15's default gzip level plus the seed's changing commit id · **Verify:** 35 local checks passed, 1 failed for a missing binary that CI has; the base's `ok` lines all remain on both legs · **Deferrals:** DF-CAP9.1-3 and DF-CAP9.1-4 DONE, DF-R9.19-1 opened (owner: the operator) · **Deviations:** none to what any check accepts; see the run ledger · ADR-0520 · Round 9's last row: nextTicket DONE, projectStatus stays IN_PROGRESS · not merged · ci: pass #538@011861c (gitleaks (full history + PR diff) 53068032978; cargo-deny (licenses · advisories · bans · sources) 53068032978; build · test · fmt · drift (ubuntu-latest) 53068032978; build · test · fmt · drift (macos-latest) 53068032978) · layer: engineered · harness: claude-code/claude-opus-5-6/subagent
