@@ -29,7 +29,7 @@ say()  { printf '%s\n' "check-quickstart: $*"; }
 fail() { printf '%s\n' "check-quickstart: FAIL — $*" >&2; exit 1; }
 
 # ── 1. clean clone of the current commit ───────────────────────────────
-git clone --quiet --no-hardlinks "$REPO" "$TMP/HarnessHarness" \
+git clone --quiet "$REPO" "$TMP/HarnessHarness" \
   || fail "git clone of $REPO failed"
 git -C "$TMP/HarnessHarness" checkout --quiet "$SHA" \
   || fail "checkout of $SHA failed in the clone"
