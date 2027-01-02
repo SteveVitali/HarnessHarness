@@ -44,6 +44,10 @@ The cap, the `gzip` call, every other budget and the public fixture are unchange
 - **Raising the cap, or fixing the gzip level**: changes what the check accepts.
 - **Smaller public fixtures**: public surface.
 
+## Dated note — 2027-01-02T03:32:58Z (R10.1, manifest 428; the revisit trigger answered)
+
+R10.1 edited the files DF-R9.19-1 lists, which fires this record's third trigger. ADR-0521 answers it: the 18 remaining pipelines are converted, and check 7 now refuses any command, groups and loops included, piped into an early-stopping `grep`. The first and fifth limits above no longer hold for `grep`. The idiom, the seeded page's margin and the other limits stand.
+
 ## Revisit trigger
 
 A red run of a check under `scripts/` that names a broken pipe; the seeded page's margin reaching under 192 bytes on a CI leg; or the next edit of a file that DF-R9.19-1 lists.

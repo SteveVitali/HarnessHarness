@@ -148,7 +148,7 @@ CI_GATING_ROOT="$D" CI_GATING_ALLOW="$TMP/one.allow" \
 PIPEN=0
 pipecase() {  # $1 = ok | the line to be named, $2 = label, $3 = the file's text, $4 = the message
   local want="$1" label="$2" d out rc=0
-  local msg="${4:-a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: value=\$(command) && grep -q}"
+  local msg="${4:-a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: if value=\$(command) && grep -q}"
   PIPEN=$((PIPEN + 1)); d="$TMP/pipe$PIPEN"; mkdir -p "$d/scripts/sub"
   printf '%s\n' "$3" > "$d/scripts/sub/x.sh"; echo : > "$d/scripts/clean.sh"
   out=$(CI_GATING_ROOT="$d" bash "$LINT" "$FIX/ci-valid.yml" 2>&1) || rc=$?
@@ -193,6 +193,7 @@ pipecase 4 "done | grep -q"           "$P"$'for a in b; do\n  cmd\ndone | grep -
 pipecase 2 "( … ) | grep -q"          "$P"'( cmd ) | grep -q x'
 pipecase 3 "( … ) | grep -q over two lines" "$P"$'( cmd\n) | grep -q x'
 pipecase 3 "(( … )) | grep -q"        "$P"$':\n(( a > 1 )) | grep -q x'
+pipecase 3 "an empty case | grep -q"  "$P"$'case "$a" in\nesac | grep -q x'
 pipecase 4 "esac | grep -q"           "$P"$'case "$a" in\n  x) cmd;;\nesac | grep -q x'
 pipecase ok "here-string"             "$P"'grep -q x <<<"$a"'
 pipecase ok "captured, then a here-string" "$P"'v=$(cmd) && grep -q x <<<"$v"'

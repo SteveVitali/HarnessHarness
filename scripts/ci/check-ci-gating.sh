@@ -105,7 +105,7 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
 # printf or echo, which write line by line, also before `head`. Reads the shell
 # files under scripts/ that run under `pipefail`, and follows their quoting.
 # Limits: the ADRs.
-PIPE_HINT="a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: value=\$(command) && grep -q <options> <pattern> <<<\"\$value\""
+PIPE_HINT="a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: if value=\$(command) && grep -q <options> <pattern> <<<\"\$value\""
 early_pipes_scan() {
   local root="${CI_GATING_ROOT:-$(git rev-parse --show-toplevel)}" hit
   [ -d "$root/scripts" ] || { echo "check-ci-gating: no scripts/ folder — early-exit pipe scan skipped"; return 0; }
@@ -409,6 +409,7 @@ class Shell:
                     cases -= 1
                 elif w == "in" and len(simple(words)) == 3 and simple(words)[0] == "case":
                     words = ["esac"] if self.pattern() else []
+                    first = self.i - 4 if words else first
                     cases += not words
 
 
