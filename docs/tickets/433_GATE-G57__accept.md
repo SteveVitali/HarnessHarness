@@ -3,6 +3,7 @@
   Authority: docs/build/LEDGER.md GATE DECISIONS 2027-01-02T00:05:52Z (operator verbatim).
   Partition, coverage and measurements: docs/build/planning/2027-01-02_round10-decomposition.md.
   This contract CITES its sources; it does not copy a design. Executed contracts are frozen: amend by a dated note.
+  Revised 2027-01-02 by the Phase-4 fold-back (docs/build/planning/2027-01-02_round10-review.md; dispositions in the planning record).
 -->
 
 # GATE-G57 — Round-10 acceptance (`433_GATE-G57__accept.md`)
@@ -28,12 +29,12 @@ The build-memory tail's GATE-ACCEPT role, as Rounds 8 and 9 used it (GATE-G48's 
 
 Fixed before presentation; each item is decided separately; none is pre-answered.
 
-1. **The four items:** CAP10.1's verdicts for DF-R9.19-2, DF-R9.19-1, DF-CAP9.1-5 and DF-CAP9.1-1, and for REQ-LB-223.
-2. **The count:** 506 of 522 (Round 9's signed 505 plus REQ-LB-223), or 508 of 522 (also counting REQ-LC-019 and REQ-LC-256, which were met after Round 9 was signed). The operator picks the figure of record. Round 9's signed record stays as it is either way.
+1. **The four items:** CAP10.1's verdicts for DF-R9.19-2, DF-R9.19-1, DF-CAP9.1-5 and DF-CAP9.1-1, and for REQ-LB-223, REQ-LC-019 and REQ-LC-256.
+2. **The count,** from CAP10.1's verdicts: 506 of 522 (Round 9's signed 505 plus REQ-LB-223), or 508 of 522 (also counting REQ-LC-019 and REQ-LC-256, reported met after Round 9 was signed). An id that CAP10.1 doesn't find met is in neither figure. The operator picks the figure of record. Round 9's signed record stays as it is either way.
 3. **The live site:** the deploy check at the merged tip.
 4. **What stays open:** each new row with its owner, trigger and withheld claim; the ids and rows that keep their Round-9 routing.
 5. **The round's ADRs:** accepted one by one or as a set.
-6. **DOC10.1's merge words,** only if GATE-G56 item 10 chose (b).
+6. **DOC10.1's merge words,** only if GATE-G56 item 6 chose (b).
 7. Decision form: verbatim acceptance or re-scope. Credentials: none.
 
 ## REQ coverage

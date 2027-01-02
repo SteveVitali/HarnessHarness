@@ -3,6 +3,7 @@
   Authority: docs/build/LEDGER.md GATE DECISIONS 2027-01-02T00:05:52Z (operator verbatim).
   Partition, coverage and measurements: docs/build/planning/2027-01-02_round10-decomposition.md.
   This contract CITES its sources; it does not copy a design. Executed contracts are frozen: amend by a dated note.
+  Revised 2027-01-02 by the Phase-4 fold-back (docs/build/planning/2027-01-02_round10-review.md; dispositions in the planning record).
 -->
 
 # GATE-G56 — Round-10 registration review: the plan for four cleanup items
@@ -28,19 +29,24 @@
 
 Fixed before presentation; each item is decided separately; none is pre-answered. A recommendation is the plan's, and the operator may reject it.
 
-1. **What is reviewed (recomputed at presentation):** the sha256 of the planning record and of the Phase-4 review record; manifest rows 427–434; `bash scripts/deferrals-open.sh` output verbatim; the guard's route and the build-memory validator's result.
-2. **The split:** three tickets (R10.1, R10.2, R10.3) and the four closing rows the guard requires — accept or redirect.
-3. **The Phase-4 review:** every finding dispositioned in the planning record — accept or redirect.
-4. **What R10.1 leaves out:** 66 pipelines in 29 files end in `head`, which can also stop early. (a) R10.1 records them as a new `OPEN` row with an owner and a trigger (recommended); (b) R10.1 converts them too, which needs a split; (c) accepted as a limit in the ADR, with no row.
-5. **What R10.2 leaves out:** by a source read, about 203 more Rust test files in 30 crates clear their temporary directory only before use. (a) R10.2 records them as a new `OPEN` row (recommended); (b) a later round is scheduled for them now; (c) accepted as a limit, with no row.
-6. **How R10.2 cleans up:** hh-varhost's tests use `tempfile`, which is already admitted there; the other four crates each get a small guard of their own, the form ADR-0516 chose (recommended). The alternative is to admit `tempfile` as a test dependency of those four crates too, which widens an admitted dependency's scope.
-7. **Dispatch.** (a) This gate authorizes R10.1, R10.2, R10.3, CAP10.1 and CAP10.2 in order, each on the guard's `PASS` with `DISPATCH — <id>` (recommended: no other stop is needed before R10.3's merge); or (b) R10.1 only. Separately: LEDGER `dispatchTarget` names `claude-opus-5-5`, while the workers have been running `claude-opus-5-6` at high effort (`harness:` line). The operator confirms the model, and the coordinator then corrects the line.
-8. **Merges.** `mergePolicy: OPERATOR`. Round 9's standing rule, that a non-public pull request merges on green CI after the coordinator's check, was given for Round 9 only. (a) Extend it to Round 10 (recommended); or (b) ask for each one. Public-surface pull requests always need the operator's words for that pull request.
-9. **Fewer pull requests.** (a) The registration commits travel in R10.1's pull request, and CAP10.1 and CAP10.2 share one (recommended; GATE DECISIONS 2026-12-23T17:42:07Z is the precedent for the second); or (b) one each, as #519 was. Either way the coordinator re-pins `buildBranchBase` and `pinnedBaseSha` to merged `main` before R10.1 starts.
-10. **DOC10.1's merge words.** (a) Asked as its own question when its pull request is ready, as the public-surface rule says; or (b) asked at GATE-G57 with the exact status text shown, and valid only for a pull request with that text. (b) saves one stop and departs from the Round-9 form, so only the operator can choose it.
-11. **Not authorized by this gate:** spend of any kind, publication, a change to `scripts/site/config/inputs.json`, any other external write, any merge beyond item 8's answer, or a Round-10 row after GATE-G57. It answers no later gate.
+1. **What is reviewed (recomputed at presentation; no question):** the sha256 of the planning record and of the Phase-4 review record (`docs/build/planning/2027-01-02_round10-review.md`); manifest rows 427–434; `bash scripts/deferrals-open.sh` output verbatim; the guard's route and the build-memory validator's result.
+2. **The plan and its size.** The operator was offered a small round of "likely three or four tickets". This plan is **eight rows**: three tickets for the four items, two closing checks, a docs row and two gates. The guard and the minimal tail force the closing rows on any new round. The Phase-4 review's 20 findings are all accepted and folded in.
+   - **(a) The full round, as planned (recommended).** It gives a closing check by someone who built none of it, a new count of record, and a refreshed status page. It costs four short closing rows and two more stops: GATE-G57 and DOC10.1's merge.
+   - **(b) The lighter shape:** the same three tickets, added after R9.19 under Round 9 with no new closing rows, as R9.19 itself was added. The guard accepts it without a change (simulated; planning record § The lighter shape). It costs this: it extends a round the operator has already accepted and closed. Nobody checks the three tickets afresh. The count of record stays 505, even though R10.3 builds what REQ-LB-223 lacks. The status page isn't refreshed. If chosen, the coordinator has the eight rows re-planned as three before anything runs, and this answer is the approval of record, because that shape has no gate of its own.
+   - **One item has grown since the operator saw it.** DF-CAP9.1-1 named one table, chart (a)'s on `/phase-2/`. The plan now adds the column to three tables on two pages: that one, and the two tables of the same chart on `/external/`. REQ-LB-223 also covers phase 4's tasks, and those rows are drawn only on `/external/`. With one table changed, a strict closing check could still find the requirement only partly met, after a public merge.
+3. **What the tickets leave out.** R10.1 leaves 66 shell pipelines in 29 files that end in `head`, which can also stop early; the review found none that can hide a failure. R10.2 leaves about 200 more Rust test files that clear their temporary directory only before use. (a) Each ticket records its remainder as a new `OPEN` row with an owner and a trigger (recommended); (b) plan them now, which adds tickets; (c) accept both as limits stated in the ADRs, with no row.
+4. **Dispatch.** (a) This gate authorizes R10.1, R10.2, R10.3, CAP10.1 and CAP10.2 in order, each on the guard's `PASS` with `DISPATCH — <id>` (recommended: no other stop is needed before R10.3's merge); or (b) R10.1 only. With it, the worker model: LEDGER `dispatchTarget` names `claude-opus-5-5`, while the workers have been running `claude-opus-5-6` at high effort (`harness:` line). The operator confirms the model, and the coordinator then corrects the line.
+5. **Merges and pull requests.** `mergePolicy: OPERATOR`. Public-surface pull requests always need the operator's words for that pull request.
+   - **(a) Recommended, as one answer:** Round 9's rule is extended to Round 10, so a non-public pull request merges on green CI after the coordinator's check. The registration commits travel in R10.1's pull request. CAP10.1 and CAP10.2 share one (precedent: GATE DECISIONS 2026-12-23T17:42:07Z).
+   - **(b)** The operator is asked for each merge, and each row has its own pull request.
+   - Two facts. A separate registration pull request would be held by the factory poller, which looks for a ticket's closeout commit; #519 merged only on the operator's specific words (GATE DECISIONS 2026-12-24T06:34:48Z). Under (a), nothing of Round 10 has merged when R10.1 starts, and the ledger still names Round 9's base. So before R10.1 starts the coordinator creates `claude/harnessharness-r10` at main `083a9d0c6570987187760bcdc05c15450e717c45`, and sets `buildBranchBase: claude/harnessharness-r10` and `pinnedBaseSha: 083a9d0c6570987187760bcdc05c15450e717c45`.
+6. **DOC10.1's merge words.** (a) Asked as its own question when its pull request is ready, as the public-surface rule says; or (b) asked at GATE-G57 with the exact status text shown, and valid only for a pull request with that text. (b) saves one stop and departs from the Round-9 form, so only the operator can choose it.
+7. **Not authorized by this gate (no question):** spend of any kind, publication, a change to `scripts/site/config/inputs.json`, any other external write, any merge beyond item 5's answer, or a Round-10 row after GATE-G57. It answers no later gate.
 
-For the record, not for decision here: the count question (506 or 508 of 522) is GATE-G57's item 2.
+For the record, with no answer needed:
+
+- **No dependency is added.** R10.2 uses `tempfile` only in hh-varhost, where it is already admitted. The other crates get a small guard of their own, the form ADR-0516 chose. An objection changes R10.2 before it starts.
+- **The count** (506, or 508 of 522) is GATE-G57's item 2.
 
 ## REQ coverage
 

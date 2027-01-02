@@ -839,10 +839,10 @@ Authority: LEDGER GATE DECISIONS 2027-01-02T00:05:52Z ("Plan a small cleanup rou
 
 | # | file | phase | kind | scope | gate |
 |---|---|---|---|---|---|
-| 427 | `427_GATE-G56__registration.md` | Round 10 | gate | Round-10 registration review: the split, the Phase-4 review, what is left out, dispatch and merge rules; no ticket starts before it | STOP |
+| 427 | `427_GATE-G56__registration.md` | Round 10 | gate | Round-10 registration review: the plan and its size, with a lighter shape offered; what is left out; dispatch and merge rules; no ticket starts before it | STOP |
 | 428 | `428_R10.1__check-script-hygiene.md` | Round 10 | ticket | Ten check scripts stop copying the repository's history (DF-R9.19-2); 18 pipelines into an early-stopping `grep` converted and check 7 widened (DF-R9.19-1) | — |
-| 429 | `429_R10.2__rust-temp-dirs.md` | Round 10 | ticket | The Rust tests DF-CAP9.1-5 lists remove their temporary directories through a guard on drop; cargo steps wait for the poller's GO | — |
-| 430 | `430_R10.3__chart-a-hf-interval.md` | Round 10 | ticket | HF's own interval, labelled HF's rule, in chart (a)'s table on `/phase-2/` (DF-CAP9.1-1, REQ-LB-223); no record or input changes; public surface | — |
+| 429 | `429_R10.2__rust-temp-dirs.md` | Round 10 | ticket | The Rust tests DF-CAP9.1-5 lists clean up their temporary directories through a guard on drop (21 files, 6 crates); cargo steps wait for the poller's GO | — |
+| 430 | `430_R10.3__chart-a-hf-interval.md` | Round 10 | ticket | HF's own interval, labelled HF's rule, in the success-rate tables on `/phase-2/` and `/external/` (DF-CAP9.1-1, REQ-LB-223); no record or input changes; public surface | — |
 | 431 | `431_CAP10.1__gap-analysis.md` | Round 10 | capstone | Round-10 gap analysis | — |
 | 432 | `432_CAP10.2__closure.md` | Round 10 | capstone | Closure: the count, deploy check, routing changes, GATE-G57 readout draft | — |
 | 433 | `433_GATE-G57__accept.md` | Round 10 | gate | Round-10 acceptance (`433_GATE-G57__accept.md`) | STOP |
@@ -957,7 +957,7 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
 - **GATE-G55** (`424_GATE-G55__accept.md`; alias: Round-9 acceptance (GATE-ACCEPT role)): Round-9 acceptance — unblocks DOC9.1
 
 **Round 10 gates (four cleanup items)** — none is pre-answered; a pending gate is RETURN PASS; neither authorizes spend.
-- **GATE-G56** (`427_GATE-G56__registration.md`; alias: Round-10 registration): the operator approves the plan (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z) — unblocks R10.1 and, by its item 7, the rows up to CAP10.2
+- **GATE-G56** (`427_GATE-G56__registration.md`; alias: Round-10 registration): the operator approves the plan (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z) — unblocks R10.1 and, by its item 4, the rows up to CAP10.2
 - **GATE-G57** (`433_GATE-G57__accept.md`; alias: Round-10 acceptance (GATE-ACCEPT role)): Round-10 acceptance and the requirement count of record — unblocks DOC10.1
 
 ## Phase gates & ownership notes
@@ -981,7 +981,7 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
 
 - **Round 9 shared decisions owned by the earliest ticket** (the [planning record](../build/planning/2026-12-24_round9-decomposition.md) § 4 is the full table): the Round-9 guard legs, the plan source and the append-only amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl` (R9.2); chart (a)'s external sub-rows, consumed by home card 1, and the site battery's target check (R9.3); the one readout-`Status:`/GATE DECISIONS parser for `scripts/` and `docs/build/tools/` and the ADR for the `hh-gap-dx-results/1` `disclosures` member (R9.5); the next `hh-gap-extract/1`/`hh-gap-analysis/1` version (minted by R9.7 if and only if GATE-G52 item 1 authorizes it; R9.10 builds on it); the `external` publication draft and the GATE-G54 readout (R9.10, or R9.7 if GATE-G51 declined the re-run); `scripts/site/config/inputs.json` changes only in R9.11 after GATE-G54. Later rows cite them and never redefine (CC1).
 
-- **Round 10 shared decisions owned by the earliest ticket** (the [planning record](../build/planning/2027-01-02_round10-decomposition.md) § Shared decisions): the clone rule and check 7's new reach (R10.1); the temp guard's form (R10.2); the HF-rule column and its site-data field (R10.3); the starting figure (CAP10.2) and the figure of record (GATE-G57).
+- **Round 10 shared decisions owned by the earliest ticket** (the [planning record](../build/planning/2027-01-02_round10-decomposition.md) § Shared decisions): the clone rule and check 7's new reach (R10.1); the temp guard's form (R10.2); the HF-rule column and its site-data field (R10.3); the disk level that starts a copying step (R10.1's measurement); the starting figure (CAP10.2) and the figure of record (GATE-G57).
 
 ## Cross-cutting invariants
 Every ticket's gap-analysis re-checks these; the capstone re-checks all.
@@ -1027,7 +1027,7 @@ The §8.x second pass is bounded to CAP6.2's 18 routed §8.x ids plus the condit
 
 ### Round 10 scope
 
-> Round 10 is a cleanup round of exactly four items (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z): DF-R9.19-2 and DF-R9.19-1 (R10.1), DF-CAP9.1-5 (R10.2), DF-CAP9.1-1 (R10.3). No new supplement, requirement id or matcher. The canonical CC1–CC10, the Round-6 XO-01–XO-06 and the launch spec's RI-01–RI-16 continue wherever their machinery is touched, read as follows. RI-03: no row changes `scripts/site/config/inputs.json` or a publication record, so there is no landing row and no publication gate. RI-05: Round 9's records, its signed 505 of 522 among them, are not edited; Round 10 writes its own under `docs/build/reports/round10/`. RI-07: no dependency or wider scope, unless GATE-G56 item 6 grants one. RI-15: merges follow `mergePolicy: OPERATOR`; Round 9's rule that a non-public pull request merges on green CI after the coordinator's check was for Round 9 only, and holds here only if GATE-G56 item 8 extends it. **Public-surface rows** (header `Public surface: yes`: R10.3 and DOC10.1) merge only on the operator's words for that pull request (GATE DECISIONS 2026-12-16T05:54:23Z). Such a merge fires ADR-0499's revisit trigger, answered by the hold rule, since Round 10 posts nothing; the coordinator writes the dated note at the first one, and CAP10.1 checks it. Dispatch: nothing runs before GATE-G56 is PASSED; then `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each boundary. The guard's legs on markers, spend, windows, acts and inputs run only for Rounds 6, 8 and 9, and are inert under `round: 10`, as under Round 7; no row here has anything for them to check, and the unchanged `inputs.json` is an acceptance criterion in R10.3 and CAP10.1. Load: a cargo step waits for the factory poller's GO, relayed by the coordinator, and for 20 GiB free; a step that copies or clones the repository starts at 18.5 GiB free, one at a time; the floor is 15 GiB. Each implement row has one stop, at 300K tokens, at the seam its Notes name. Every row is USD 0.
+> Round 10 is a cleanup round of exactly four items (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z): DF-R9.19-2 and DF-R9.19-1 (R10.1), DF-CAP9.1-5 (R10.2), DF-CAP9.1-1 (R10.3). No new supplement, requirement id or matcher. The canonical CC1–CC10, the Round-6 XO-01–XO-06 and the launch spec's RI-01–RI-16 continue wherever their machinery is touched, read as follows. RI-03: no row changes `scripts/site/config/inputs.json` or a publication record, so there is no landing row and no publication gate. RI-05: Round 9's records, its signed 505 of 522 among them, are not edited; Round 10 writes its own under `docs/build/reports/round10/`. RI-07: no new dependency and no wider one. RI-15: merges follow `mergePolicy: OPERATOR`; Round 9's rule that a non-public pull request merges on green CI after the coordinator's check was for Round 9 only, and holds here only if GATE-G56 item 5 extends it. **Public-surface rows** (header `Public surface: yes`: R10.3 and DOC10.1) merge only on the operator's words for that pull request (GATE DECISIONS 2026-12-16T05:54:23Z). Such a merge fires ADR-0499's revisit trigger, answered by the hold rule, since Round 10 posts nothing; the coordinator writes the dated note at the first one, and CAP10.1 checks it. Dispatch: nothing runs before GATE-G56 is PASSED; then `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each boundary. The guard's legs on markers, spend, windows, acts and inputs run only for Rounds 6, 8 and 9, and are inert under `round: 10`, as under Round 7; no row here has anything for them to check, and the unchanged `inputs.json` is an acceptance criterion in R10.3 and CAP10.1. Load: a cargo step waits for the factory poller's GO, relayed by the coordinator, and for 20 GiB free; a step that copies or clones the repository runs one at a time, and starts at 18.5 GiB free until R10.1's measurement is recorded, then at 16 GiB; the floor is 15 GiB throughout. Each implement row has one stop, at 300K tokens, at the seam its Notes name. Every row is USD 0.
 
 ## Out of scope
 No ticket builds any of these (the scope-creep guard; ADR-0006 D3):
@@ -1057,7 +1057,7 @@ Inherited spec-level deferrals (tickets inherit; they do not re-decide):
 - **Round 8:** everything [launch spec §7.6.2](../launch-spec.md#s7-6) lists (no row builds these); a proposal to build one is a new operator decision recorded before the row is decomposed (REQ-LH-048).
 
 - **Round 9:** everything launch spec §7.6.2 lists, and any post or launch act (HUMAN-H25 DECLINED; ADR-0504), a new harness or Terminus-2 block, an HF reference re-pin, spend outside GATE-G53, a change to the frozen Round-8 GAP-DX1 records or to the Round-8 coverage register; an experiment for DF-R8.10-1, if GATE-G52 chooses one, is a later scoped insert with its own gates, not a Round-9 row as registered.
-- **Round 10:** everything outside the four items, among it the shell pipelines that end in `head` and the Rust test files DF-CAP9.1-5 doesn't list (GATE-G56 items 4 and 5 decide how they are recorded); DF-R8.10-1, DF-R8.16-1, DF-CAP8.2-2 and DF-R9.15-1, which keep their triggers; any post, publication, release, experiment or spend.
+- **Round 10:** everything outside the four items, among it the shell pipelines that end in `head` and the Rust test files DF-CAP9.1-5 doesn't list (GATE-G56 item 3 decides how they are recorded); DF-R8.10-1, DF-R8.16-1, DF-CAP8.2-2 and DF-R9.15-1, which keep their triggers; any post, publication, release, experiment or spend.
 
 ## Requirement-ID → ticket index
 Authoritative for coverage. Each base R-id maps to the ticket(s) that land its slices across stages.
@@ -1241,9 +1241,10 @@ Round-10 implementation mapping. The Round-8 register stays the owner of record 
 | R10.1 | — | DF-R9.19-1, DF-R9.19-2 | 0 · 2 |
 | R10.2 | — | DF-CAP9.1-5 | 0 · 1 |
 | R10.3 | REQ-LB-223 | DF-CAP9.1-1 | 1 · 1 |
-| **total** | | | **1 · 4** |
+| CAP10.1 (verdict only) | REQ-LC-019, REQ-LC-256 | — | 2 · 0 |
+| **total** | | | **3 · 4** |
 
-The other 16 ids that Round 9 left unsatisfied (two of them, REQ-LC-019 and REQ-LC-256, met since) and the other four open DF rows keep the routing of [Round 9's register](../build/reports/round9/ROUTING_REGISTER.md).
+The other 14 ids that Round 9 left unsatisfied and the other four open DF rows keep the routing of [Round 9's register](../build/reports/round9/ROUTING_REGISTER.md).
 
 ## Spec amendments applied
 (none — the spec is ratified v1.0-rc2, gate-passed PASS 7/7; amend via the protocol above.)
@@ -1694,11 +1695,11 @@ Applied: OQ-1 → LEDGER `buildWorktree` holds a SETUP placeholder and GATE-G40 
 
 - **Scope (operator verbatim, 2027-01-02T00:05:52Z):** "Plan a small cleanup round (Recommended)". Only the four no-spend items put to the operator.
 - **Partition:** R10.1 holds items 1 and 2, because both change `check-ci-gating.sh` and its battery; it runs first because it lowers the disk each `--head` check uses. R10.2 is alone because only it needs cargo. R10.3 is last because only it waits for public-surface merge words.
-- **Tail:** `tail=minimal`, four rows. The guard's `tail-roles` rule requires `capstone, capstone, accept gate, docs`, so one closing ticket isn't possible without changing the guard. The rows are kept short instead: no new tool mode, and one pull request for both capstones if GATE-G56 agrees.
+- **Tail:** `tail=minimal`, four rows. The guard's `tail-roles` rule requires `capstone, capstone, accept gate, docs`, so one closing ticket isn't possible without changing the guard. The rows are kept short instead: no new tool mode, and one pull request for both capstones if GATE-G56 agrees. GATE-G56 item 2 also offers the lighter shape, three rows after R9.19 under Round 9, which the guard accepts (simulated).
 - **Guard:** no change. Its round-keyed legs are inert under `round: 10` and have nothing to check here.
-- **Worker:** `dispatchTarget` is unchanged and names Opus 5.5, while the workers run Opus 5.6. GATE-G56 item 7 asks the operator.
-- **The count:** 505 becomes 506 through REQ-LB-223, recorded in Round 10's own closure; 508 if the two ids met after Round 9's signature are counted too. The operator chooses at GATE-G57.
-- **Phase-4 review:** pending, by a fresh-context reviewer. GATE-G56 isn't presented before its findings are dispositioned.
+- **Worker:** `dispatchTarget` is unchanged and names Opus 5.5, while the workers run Opus 5.6. GATE-G56 item 4 asks the operator.
+- **The count:** 505 becomes 506 through REQ-LB-223, recorded in Round 10's own closure; 508 if CAP10.1 also finds REQ-LC-019 and REQ-LC-256 met, which were reported met after Round 9's signature. The operator chooses at GATE-G57.
+- **Phase-4 review (done 2027-01-02):** a fresh-context reviewer read `dbf3680d` ([review](../build/planning/2027-01-02_round10-review.md), committed verbatim): accept with fixes, 20 findings (4 major, 11 minor, 5 nits). All are accepted and folded in; the [planning record](../build/planning/2027-01-02_round10-decomposition.md) § Phase-4 review dispositions has one line each. R10.3 now covers three tables on two pages, CAP10.1 also judges two Round-9 ids, and GATE-G56 asks five questions instead of nine.
 
 ## Plan extensions
 (append-only: inserts `NNa_…`, splits `<ID>a`/`<ID>b` with the original marked superseded-by-split, rounds)
@@ -1937,3 +1938,4 @@ Applied: OQ-1 → LEDGER `buildWorktree` holds a SETUP placeholder and GATE-G40 
 - 2026-12-31T22:10:40Z · **inserted** `426_R9.19__script-test-robustness.md` (id `R9.19`, row `426`) after DOC9.1 (row 425) — run-time insert (BM-MANIFEST-03): `decompose-spec mode=extend` scoped to GATE-G55 items 5 and 6. Authorization: LEDGER GATE DECISIONS 2026-12-31T20:14:12Z ("Schedule one small fix ticket (Recommended)"; "Add it to the item 5 ticket (Recommended)", operator verbatim) and 2026-12-31T21:53:54Z (signature). No row renumbered, moved or superseded; no gate pre-signed. Amendments lines 37–43 (five DF-CAP9.1 rows appended; DF-CAP9.1-1 and DF-CAP9.1-5 deferred beyond Round 9). Dated note on `425` `DOC9.1`; DF-CAP9.1-3 and DF-CAP9.1-4 name R9.19 as owner. LEDGER `nextTicket` stays `DOC9.1`. Planning record `docs/build/planning/2026-12-31_round9-insert-r919.md`. Phase-4 review pending.
 - 2026-12-31T23:53:29Z · **Phase-4 fold-back** of the post-GATE-G55 insert (row `426` `R9.19`). The fresh-context review (10 findings; accept with fixes) is folded back in full; contract 426 is revised in place (not executed). No row added, removed or moved; amendments lines 37–43 unchanged. Dispositions in `docs/build/planning/2026-12-31_round9-insert-r919.md`.
 - 2027-01-02T00:23:49Z · **Round 10 extension — four cleanup items (decompose-spec mode=extend; tail=minimal):** rows 427–434 appended: GATE-G56, R10.1, R10.2, R10.3, CAP10.1, CAP10.2, GATE-G57, DOC10.1. Authorization: LEDGER GATE DECISIONS 2027-01-02T00:05:52Z ("Plan a small cleanup round (Recommended)", operator verbatim). No earlier row renumbered, moved or edited; no gate pre-signed; no spend. LEDGER `round: 10`, `nextTicket: GATE-G56`. Planning record `docs/build/planning/2027-01-02_round10-decomposition.md`; the Phase-4 review follows.
+- 2027-01-02T01:04:31Z · **Phase-4 fold-back** of Round 10 (rows `427`–`434`). The fresh-context review (20 findings; accept with fixes) is folded back in full; contracts 427–434 are revised in place (none executed, no gate presented). No row added, removed or moved; no spend. Review `docs/build/planning/2027-01-02_round10-review.md`; dispositions in `docs/build/planning/2027-01-02_round10-decomposition.md`.

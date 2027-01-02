@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           10
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2027-01-02T00:23:49Z
+updatedAt:       2027-01-02T01:04:31Z
 ```
 
 ## OPEN FINDINGS
@@ -2367,3 +2367,4 @@ updatedAt:       2027-01-02T00:23:49Z
 ## PHASE LOG — Round 10
 
 - 2027-01-02T00:23:49Z — ROUND10 round — branch claude/harnessharness-r10-plan · PR (none; planning only) · base main 083a9d0c (+ the operator's planning-start commit 53af2531) · Round 10 registered by `decompose-spec mode=extend` (Phases 0–3 and 5; Phase 4 pending, a separate fresh-context reviewer) on the operator's four items (GATE DECISIONS 2027-01-02T00:05:52Z): 8 rows 427–434 = GATE-G56, three tickets (R10.1 check scripts, R10.2 Rust temp dirs, R10.3 chart (a) column), CAP10.1, CAP10.2, GATE-G57, DOC10.1; tail=minimal; no skeleton, HUMAN or spend row · the four DEFERRALS rows carry dated routing notes · guard 1.4.1 needs no change; its round-keyed legs are inert under `round: 10` · `dispatchTarget`, `buildBranchBase` and `pinnedBaseSha` unchanged, for GATE-G56 items 7 and 9 · no gate decision written; no spend; the plan is revisable at run time · nextTicket GATE-G56 · chainTip → claude/harnessharness-r10-plan.
+- 2027-01-02T01:04:31Z — ROUND10 Phase-4 fold-back — branch claude/harnessharness-r10-plan · PR (none; planning only) · review `docs/build/planning/2027-01-02_round10-review.md` (fresh-context reviewer, at dbf3680d; accept with fixes; 20 findings: 4 major, 11 minor, 5 nits), all accepted and folded in; table in the planning record's § Phase-4 review dispositions · still 8 rows 427–434, none moved · R10.3 covers three tables on `/phase-2/` and `/external/`; CAP10.1 also judges REQ-LC-019 and REQ-LC-256; GATE-G56's items re-numbered: items 7 and 9 in the 2027-01-02T00:23:49Z entry are now 4 and 5 · guard: PASS, `HOLD — gate GATE-G56 pending — RETURN PASS` · no gate decision written; no spend · nextTicket GATE-G56 · chainTip unchanged.
