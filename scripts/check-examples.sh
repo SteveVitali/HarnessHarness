@@ -52,7 +52,7 @@ if [ "$MODE" = head ]; then
   SHA="$(git -C "$SRC" rev-parse HEAD)"
   TMP="$(mktemp -d "${TMPDIR:-/tmp}/hh-examples-head.XXXXXX")"
   trap 'rm -rf "$TMP"' EXIT
-  git clone --quiet --no-hardlinks "$SRC" "$TMP/repo" \
+  git clone --quiet "$SRC" "$TMP/repo" \
     || { echo "check-examples: FAIL — git clone of $SRC failed" >&2; exit 1; }
   git -C "$TMP/repo" checkout --quiet "$SHA" \
     || { echo "check-examples: FAIL — checkout of $SHA failed in the clone" >&2; exit 1; }

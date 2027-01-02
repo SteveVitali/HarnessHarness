@@ -50,7 +50,7 @@ grep -q 'id: pub' <<<"$Y" || bad "publication-record gate step (id: pub) absent"
 for s in configure-pages upload-pages-artifact deploy-pages; do
   grep -q "actions/$s" <<<"$Y" || bad "$s action absent"
   ln=$(grep -n "actions/$s" <<<"$Y" | cut -d: -f1)
-  head -n "$ln" "$WF" | grep -q "steps.pub.outputs.published" \
+  before=$(head -n "$ln" "$WF") && grep -q "steps.pub.outputs.published" <<<"$before" \
     || bad "$s not preceded by the published guard"
   # the step itself must carry the published condition
   awk -v a="$s" 'found && /^    steps:/ {} {print} ' /dev/null

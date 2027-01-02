@@ -1523,7 +1523,7 @@ pmut "$D/scripts/site/config/copy.json" "$CAV" "the test separated none"
 pmut "$S/index.html" "<h3>Three harnesses on one model: $CAV</h3>" "<h3>Three harnesses on one model: the test separated none</h3>"
 missed "(r831b-f) copy table and home without the caveat" \
 || { out=$(bash "$CHK" "$D" "$S" 2>&1) && bad "(r831b-f) passed without the caveat" \
-  || { grep "FAIL \[sentences\]" <<<"$out" | grep -q "lacks the caveat" \
+  || { hits=$(grep "FAIL \[sentences\]" <<<"$out") && grep -q "lacks the caveat" <<<"$hits" \
        && say "ok  (r831b-f) copy table and home agree without the caveat → sentences (caveat)" \
        || bad "(r831b-f) leg sentences did not name the caveat: $(grep FAIL <<<"$out" | head -3)"; }; }
 
@@ -1549,7 +1549,8 @@ PY
 [ "$N" -ge 1 ] || bad "(r831c) no wrapped floor note to rejoin on /spend/"
 out=$(bash "$CHK" --profile public "$ROOT" "$R831C" 2>&1) \
   && bad "(r831c) the one-line note in the compact render passed" \
-  || { grep "FAIL \[a11y-static\]" <<<"$out" | grep -q "chart text 'under the log axis floor; stated, not drawn' (estimated 10.0–345.4 px) outside its viewBox 0–340.0" \
+  || { hits=$(grep "FAIL \[a11y-static\]" <<<"$out") \
+       && grep -q "chart text 'under the log axis floor; stated, not drawn' (estimated 10.0–345.4 px) outside its viewBox 0–340.0" <<<"$hits" \
        && say "ok  (r831c) the one-line floor note in the compact /spend/ render → a11y-static (chart text outside its viewBox)" \
        || bad "(r831c) a11y-static did not name the floor note: $(grep FAIL <<<"$out" | head -3)"; }
 

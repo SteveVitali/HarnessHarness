@@ -150,7 +150,7 @@ for rel in ("/docs/getting-started.md", "/scripts/examples/README.md"):
     open(d + rel, "w").write(t)
 PY
 out=$(bash "$CHK" "$D" 2>&1) && bad "EX-02 run changed without the tutorial: passed" || {
-  if grep -q "FAIL" <<<"$out" && ! printf '%s\n' "$out" | grep "FAIL" | grep -qv "tutorial"; then
+  if hits=$(grep "FAIL" <<<"$out") && ! grep -qv "tutorial" <<<"$hits"; then
     say "ok  EX-02 run changed without the tutorial (rejected by the tutorial leg only)"
   else bad "EX-02 run drift: expected only the tutorial leg to fail: $out"; fi; }
 

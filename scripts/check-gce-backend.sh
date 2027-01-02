@@ -389,8 +389,9 @@ N_MFF="$(printf '%s' "$CREATE_LN" | grep -oF '[--metadata-from-file]' | wc -l | 
   || bad "--metadata-from-file occurrences on create: $N_MFF"
 MFF_ARG="$(printf '%s' "$CREATE_LN" \
   | sed -n 's/.*\[--metadata-from-file\] \[\([^]]*\)\].*/\1/p')"
-printf '%s\n' "$MFF_ARG" | tr ',' '\n' | grep -q '^startup-script=' \
-  && printf '%s\n' "$MFF_ARG" | tr ',' '\n' | grep -q '^hh_packages=' \
+MFF_KEYS="$(printf '%s\n' "$MFF_ARG" | tr ',' '\n')" \
+  && grep -q '^startup-script=' <<<"$MFF_KEYS" \
+  && grep -q '^hh_packages=' <<<"$MFF_KEYS" \
   && ok "startup-script + hh_packages share the one --metadata-from-file" \
   || bad "file-backed metadata keys split or missing: '$MFF_ARG'"
 has '[--metadata] [hh_deadman_minutes=735]' \

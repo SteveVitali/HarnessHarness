@@ -53,7 +53,7 @@ if [ -n "$RUNROOT" ]; then
   date -u +%FT%TZ > "$RR/provisioned.utc"
   getent group hh >/dev/null || fail "group hh absent"
   before="$(stat -c %a:%U:%G "$SOCK")" || fail "stat $SOCK"
-  in_hh=no; id -nG "$RUNROOT" | tr ' ' '\n' | grep -qx hh && in_hh=yes
+  in_hh=no; names="$(id -nG "$RUNROOT" | tr ' ' '\n')" && grep -qx hh <<<"$names" && in_hh=yes
   [ "$in_hh" = yes ] || usermod -aG hh "$RUNROOT" || fail "usermod"
   systemctl restart podman.socket || fail "podman.socket restart"
   chgrp hh "$SOCK" || fail "chgrp $SOCK"

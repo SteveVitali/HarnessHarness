@@ -118,10 +118,10 @@ view() {
 }
 
 expect() { # $1 want-line-regex, $2 want-exit, $3 label, $4 sha
-  local out rc=0
+  local out last rc=0
   out=$(cd "$REPO" && bash "$FR" read "$4" 2>/dev/null) || rc=$?
   if [ "$rc" != "$2" ]; then bad "$3 — exit $rc want $2 ($out)"; return; fi
-  if ! tail -n1 <<<"$out" | grep -qE "$1"; then
+  if ! { last=$(tail -n1 <<<"$out") && grep -qE "$1" <<<"$last"; }; then
     bad "$3 — last line '$(tail -n1 <<<"$out")' !~ $1"
   else say "ok  $3"
   fi
@@ -175,7 +175,7 @@ expect '^full-run: unknown \(.*is not a commit' 5 "sha not a commit" "$NOTCOMMIT
 runs "7001	$C1"
 view 7001 completed success "job-a	success"
 rc=0; out=$(cd "$REPO" && bash "$FR" read "$C2" --repo me/repo 2>/dev/null) || rc=$?
-{ [ "$rc" = 0 ] && tail -n1 <<<"$out" | grep -q '^full-run: pass 7001'; } \
+{ [ "$rc" = 0 ] && last=$(tail -n1 <<<"$out") && grep -q '^full-run: pass 7001' <<<"$last"; } \
   && say "ok  --repo passthrough" || bad "--repo passthrough — rc=$rc ($out)"
 
 [ "$fails" -eq 0 ] || { echo "test-full-run: $fails failure(s)" >&2; exit 1; }

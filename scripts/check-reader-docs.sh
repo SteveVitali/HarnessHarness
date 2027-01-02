@@ -29,7 +29,7 @@ if [ "$MODE" = head ]; then
   SHA="$(git -C "$SRC" rev-parse HEAD)"
   TMP="$(mktemp -d "${TMPDIR:-/tmp}/hh-reader-docs-head.XXXXXX")"
   trap 'rm -rf "$TMP"' EXIT
-  { git clone --quiet --no-hardlinks "$SRC" "$TMP/repo" &&
+  { git clone --quiet "$SRC" "$TMP/repo" &&
     git -C "$TMP/repo" checkout --quiet "$SHA"; } \
     || { echo "check-reader-docs: FAIL — clone/checkout of $SHA failed" >&2; exit 1; }
   ROOT="$TMP/repo"
