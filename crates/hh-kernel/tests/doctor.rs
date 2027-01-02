@@ -6,13 +6,19 @@
 //! `doctor` regresses to comparing the label against the full
 //! `hh-kernel/<ver>` id (the defect's shape).
 
+mod temp_dir_guard;
+
 use std::process::Command;
+
+use temp_dir_guard::TempDirGuard;
 
 #[test]
 fn doctor_exits_zero_on_a_clean_build() {
     // Bind the ledger to a unique temp root — `serve` defaults to
     // `<cwd>/.hh/store`, which would dirty the crate dir.
-    let store = std::env::temp_dir().join(format!("hh-kernel-doctor-{}", std::process::id()));
+    // The kernel makes the root itself, inside the guarded directory.
+    let dir = TempDirGuard::new("hh-kernel-doctor");
+    let store = dir.path().join("store");
     let out = Command::new(env!("CARGO_BIN_EXE_hh-kernel"))
         .arg("doctor")
         .env("HH_STORE_ROOT", &store)

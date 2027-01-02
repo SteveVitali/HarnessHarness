@@ -4,6 +4,8 @@
 //! fixture or the recorded sequence itself (REQ-XC-125 — offline
 //! only). Every test fails if the behaviour it names is removed.
 
+mod temp_dir_guard;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -22,6 +24,8 @@ use hharness_ledger::store::Store;
 use hharness_wire::http::{read_response, BodyReader};
 use hharness_wire::json::{parse, Json};
 
+use temp_dir_guard::TempDirGuard;
+
 const MODEL: &str = "glm-5.3-flash";
 const RUN: &str = "phase-proxy";
 
@@ -36,17 +40,12 @@ fn auth(cap: i64) -> ProxyAuthorization {
     }
 }
 
-fn root(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!(
-        "hh-r6-12-{tag}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&d).unwrap();
-    d
+/// A scratch store root (per-test, unique) and its guard. Bind the guard
+/// before the proxy and the stores, so that it drops after them.
+fn root(tag: &str) -> (TempDirGuard, PathBuf) {
+    let dir = TempDirGuard::new(&format!("hh-r6-12-{tag}"));
+    let path = dir.path().to_path_buf();
+    (dir, path)
 }
 
 #[derive(Debug, Clone)]
@@ -243,7 +242,7 @@ fn replay_cfg(rec: Recording, strict: bool, canonicalizer: &str) -> ProxyMode {
 #[test]
 fn recorded_slot_replays_byte_identically_with_no_upstream_or_budget() {
     let rec = synthetic("slot-A", 3);
-    let r = root("replay");
+    let (_dir, r) = root("replay");
     // `replay:offline` is never dialed — replay has no upstream port.
     let (mut proxy, _b) =
         Proxy::configure(cfg(&r, "replay:offline", replay_cfg(rec, true, "identity"))).unwrap();
@@ -282,7 +281,7 @@ fn record_then_replay_round_trips() {
     // Record a live slot, seal it, replay the sealed manifest — the
     // replayed downstream bytes equal the recorded responses.
     let (ep, _seen) = fixture_upstream(vec![resp_body(0), resp_body(1)]);
-    let rr = root("rec");
+    let (_dir, rr) = root("rec");
     let (mut proxy, _b) = Proxy::configure(cfg(&rr, &ep, ProxyMode::Record)).unwrap();
     let token = proxy.register_slot("slot-A", "high", 5_000_000).unwrap();
     for k in 0..2 {
@@ -300,7 +299,7 @@ fn record_then_replay_round_trips() {
     assert!(events(&rr)
         .iter()
         .any(|(c, _)| c == "model.proxy.recording.sealed"));
-    let pr = root("play");
+    let (_play_dir, pr) = root("play");
     let (mut proxy, _b) = Proxy::configure(cfg(
         &pr,
         "replay:offline",
@@ -324,7 +323,7 @@ fn record_then_replay_round_trips() {
 #[test]
 fn strict_divergence_stops_at_k_with_first_diff_path() {
     let rec = synthetic("slot-A", 4);
-    let r = root("div");
+    let (_dir, r) = root("div");
     let (mut proxy, _b) =
         Proxy::configure(cfg(&r, "replay:offline", replay_cfg(rec, true, "identity"))).unwrap();
     let token = proxy.register_slot("slot-A", "high", 1_000_000).unwrap();
@@ -352,7 +351,7 @@ fn strict_divergence_stops_at_k_with_first_diff_path() {
 #[test]
 fn lenient_mode_serves_and_records_the_verdict() {
     let rec = synthetic("slot-A", 2);
-    let r = root("len");
+    let (_dir, r) = root("len");
     let (mut proxy, _b) = Proxy::configure(cfg(
         &r,
         "replay:offline",
@@ -438,7 +437,7 @@ fn hh_l1_canon_masks_stream_and_session_but_not_content() {
 #[test]
 fn request_beyond_sequence_gets_typed_exhausted_refusal() {
     let rec = synthetic("slot-A", 1);
-    let r = root("exh");
+    let (_dir, r) = root("exh");
     let (mut proxy, _b) =
         Proxy::configure(cfg(&r, "replay:offline", replay_cfg(rec, true, "identity"))).unwrap();
     let token = proxy.register_slot("slot-A", "high", 1_000_000).unwrap();
@@ -492,7 +491,7 @@ fn replay_streaming_serves_sse_head_and_rechunked_body() {
         br#"{"messages":[{"content":"q0","role":"user"}],"model":"glm-5.3-flash","reasoning_effort":"high","stream":true}"#
             .to_vec(),
     );
-    let r = root("sse");
+    let (_dir, r) = root("sse");
     let (mut proxy, _b) =
         Proxy::configure(cfg(&r, "replay:offline", replay_cfg(rec, true, "identity"))).unwrap();
     let token = proxy.register_slot("slot-A", "high", 1_000_000).unwrap();
@@ -569,7 +568,7 @@ fn synthetic_sequence_ingests_and_malformed_refuses() {
 #[test]
 fn slot_token_binds_the_replay_sequence() {
     let rec = synthetic("slot-A", 1);
-    let r = root("p1");
+    let (_dir, r) = root("p1");
     let (mut proxy, _b) =
         Proxy::configure(cfg(&r, "replay:offline", replay_cfg(rec, true, "identity"))).unwrap();
     let token = proxy.register_slot("slot-A", "high", 1_000_000).unwrap();
@@ -587,7 +586,7 @@ fn sequence_then_hash_serves_out_of_order_match() {
     let rec = synthetic("slot-A", 2);
     let mut recordings = BTreeMap::new();
     recordings.insert(rec.slot_id.clone(), rec);
-    let r = root("hash");
+    let (_dir, r) = root("hash");
     let (mut proxy, _b) = Proxy::configure(cfg(
         &r,
         "replay:offline",

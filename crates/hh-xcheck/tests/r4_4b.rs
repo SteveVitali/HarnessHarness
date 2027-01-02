@@ -13,11 +13,15 @@
 //!   on HUMAN-H3); the pre-R4.16a absence is a landed fact, unchanged;
 //! * `scripts/xcheck-e3.sh` reports zero pending cells.
 
+mod temp_dir_guard;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use hharness_wire::json::Json;
 use hharness_xcheck::check::verify_answers;
+
+use temp_dir_guard::TempDirGuard;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -152,7 +156,8 @@ fn e3_hir_documents_fresh_replay_matches_committed() {
         v >= 22,
         "r4_4b: skipped(node-absent) — node >= 22 required, found {v}"
     );
-    let tmp = std::env::temp_dir().join(format!("hh-e3b-answers-{}", std::process::id()));
+    let dir = TempDirGuard::new("hh-e3b-answers");
+    let tmp = dir.path().join("answers.json");
     let out = Command::new("node")
         .arg(root().join("foreign/e3-typescript/foreign.ts"))
         .arg(bundle_dir())
@@ -190,7 +195,6 @@ fn e3_hir_documents_fresh_replay_matches_committed() {
             "hir-documents {case}: fresh replay and committed record disagree"
         );
     }
-    let _ = std::fs::remove_file(&tmp);
 }
 
 /// The E2 boundary (amended at R4.16a): `foreign/e2-python/foreign.py`

@@ -4,6 +4,8 @@
 //! 322, REQ-XC-004, REQ-XH-005/120). Every test fails if the behaviour
 //! it names is removed.
 
+mod temp_dir_guard;
+
 use std::collections::BTreeMap;
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -29,6 +31,8 @@ use hharness_ontology::dimensions::{DimensionId, DimensionKey};
 use hharness_provenance::ProvenanceRecord;
 use hharness_wire::http::read_response;
 use hharness_wire::json::{parse, Json};
+
+use temp_dir_guard::TempDirGuard;
 
 const MODEL: &str = "glm-5.3-flash";
 const RUN: &str = "phase-proxy";
@@ -56,17 +60,12 @@ fn auth_full(
     }
 }
 
-fn root(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!(
-        "hh-r6-11-{tag}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&d).unwrap();
-    d
+/// A scratch store root (per-test, unique) and its guard. Bind the guard
+/// before the proxy and the stores, so that it drops after them.
+fn root(tag: &str) -> (TempDirGuard, PathBuf) {
+    let dir = TempDirGuard::new(&format!("hh-r6-11-{tag}"));
+    let path = dir.path().to_path_buf();
+    (dir, path)
 }
 
 #[derive(Debug, Clone)]
@@ -134,8 +133,8 @@ fn setup(
     _endpoint: &str,
     lane: ProxyLane,
     auth: ProxyAuthorization,
-) -> (Proxy, String, PathBuf) {
-    let store_root = root(tag);
+) -> (TempDirGuard, Proxy, String, PathBuf) {
+    let (dir, store_root) = root(tag);
     let cfg = ProxyConfig {
         store_root: store_root.clone(),
         run_id: RUN.to_string(),
@@ -147,7 +146,7 @@ fn setup(
     };
     let (mut proxy, _bound) = Proxy::configure(cfg).unwrap();
     let token = proxy.register_slot("slot-A", "high", 2_000_000).unwrap();
-    (proxy, token, store_root)
+    (dir, proxy, token, store_root)
 }
 
 fn call(proxy: &mut Proxy, token: &str, body: &str) -> (u16, String, BTreeMap<String, String>) {
@@ -291,7 +290,7 @@ fn buffered_release_is_verbatim_and_deadline_maps_timeout() {
     }));
     let mut lane = formula_lane(&endpoint);
     lane.nonstream_read_deadline_ms = Some(1_000);
-    let (mut proxy, token, store_root) = setup("deadline", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("deadline", &endpoint, lane, auth(10_000_000));
     let (status, body, _h) = call(&mut proxy, &token, &chat_body(""));
     assert_eq!(status, 504);
     assert!(body.contains("upstream_timeout"), "{body}");
@@ -325,7 +324,8 @@ fn buffered_heartbeat_heartbeats_then_buffered_bytes() {
     }));
     let mut lane = formula_lane(&endpoint);
     lane.heartbeat_ms = 30;
-    let (mut proxy, token, store_root) = setup("heartbeat", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) =
+        setup("heartbeat", &endpoint, lane, auth(10_000_000));
     let (status, body, hdrs) = call(&mut proxy, &token, &chat_body(",\"stream\":true"));
     assert_eq!(status, 200);
     assert_eq!(
@@ -375,7 +375,7 @@ fn heartbeat_upstream_error_releases_in_stream_event() {
     }));
     let mut lane = formula_lane(&endpoint);
     lane.heartbeat_ms = 20;
-    let (mut proxy, token, store_root) = setup("hb-err", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("hb-err", &endpoint, lane, auth(10_000_000));
     let (_status, body, hdrs) = call(&mut proxy, &token, &chat_body(",\"stream\":true"));
     assert_eq!(
         hdrs.get("content-type").map(String::as_str),
@@ -408,7 +408,7 @@ fn upstream_429_passes_through_verbatim() {
         }
     }));
     let lane = formula_lane(&endpoint);
-    let (mut proxy, token, store_root) = setup("r429", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("r429", &endpoint, lane, auth(10_000_000));
     let (status, body, hdrs) = call(&mut proxy, &token, &chat_body(""));
     assert_eq!(status, 429, "verbatim upstream status");
     assert_eq!(
@@ -446,7 +446,7 @@ fn broken_and_empty_streams_are_stream_broken() {
     });
     let endpoint = format!("http://{addr}/v1");
     let lane = formula_lane(&endpoint);
-    let (mut proxy, token, store_root) = setup("broken", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("broken", &endpoint, lane, auth(10_000_000));
     let (status, body, _h) = call(&mut proxy, &token, &chat_body(""));
     assert_eq!(status, 502);
     assert!(body.contains("stream_broken"), "{body}");
@@ -471,7 +471,7 @@ fn broken_and_empty_streams_are_stream_broken() {
     }));
     let mut lane = formula_lane(&endpoint);
     lane.heartbeat_ms = 20;
-    let (mut proxy, token, store_root) = setup("empty", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("empty", &endpoint, lane, auth(10_000_000));
     let (_status, body, _h) = call(&mut proxy, &token, &chat_body(",\"stream\":true"));
     assert!(body.contains("stream_broken"), "{body:?}");
     let t = terminals(&store_root);
@@ -489,7 +489,7 @@ fn client_gone_is_receipted_and_charged() {
     // `released: client_gone`; the charge still lands.
     let (endpoint, _seen) = chat_fixture();
     let lane = formula_lane(&endpoint);
-    let (mut proxy, token, store_root) = setup("gone", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("gone", &endpoint, lane, auth(10_000_000));
     let bound = proxy.bound_addr();
     let mut s = TcpStream::connect(bound).unwrap();
     let body = chat_body("");
@@ -644,7 +644,7 @@ fn wait_past(expiry_ms: u64) {
 
 #[test]
 fn crash_recovery_settles_orphans_bounded() {
-    let store_root = root("recover");
+    let (_dir, store_root) = root("recover");
     let (endpoint, _seen) = chat_fixture();
     let (_root_id, _rid, seed_lease_expiry) = seed_orphan(&store_root, 300_000);
     // The dead writer's lease expires; the resumed writer's takeover
@@ -753,7 +753,7 @@ fn catalog_identity_tuple_and_drift_stop() {
     let mut lane = formula_lane(&endpoint);
     lane.catalog_base = None; // derive → the real fixture
     lane.served_model_expected = vec![MODEL.to_string()];
-    let (mut proxy, token, store_root) = setup("catalog", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("catalog", &endpoint, lane, auth(10_000_000));
     // run_start probe landed with the tuple.
     let recs = probed_rows(&store_root);
     assert_eq!(recs.len(), 1);
@@ -810,7 +810,7 @@ fn root_cap_is_a_eff_times_one_minus_m() {
     // A=$70, included credit $60, m=.20 → root $48 (§4.4).
     let (endpoint, _seen) = chat_fixture();
     let a = auth_full(70_000_000, 60_000_000, 200_000, vec![]);
-    let (_p, _token, store_root) = setup("rootcap", &endpoint, formula_lane(&endpoint), a);
+    let (_dir, _p, _token, store_root) = setup("rootcap", &endpoint, formula_lane(&endpoint), a);
     let allocated = envs(&store_root)
         .into_iter()
         .find(|(c, p)| c == "control.budget.allocated" && p.get("parent").is_none())
@@ -843,7 +843,7 @@ fn root_cap_is_a_eff_times_one_minus_m() {
 #[test]
 fn missing_authorization_refuses() {
     let (endpoint, _seen) = chat_fixture();
-    let store_root = root("noauth");
+    let (_dir, store_root) = root("noauth");
     let mut a = auth(10_000_000);
     a.verbatim = "  ".into();
     let cfg = ProxyConfig {
@@ -873,7 +873,7 @@ fn carry_over_pool_and_unharvested_refusal() {
     };
     let a = auth_full(60_000_000, 60_000_000, 200_000, vec![prior]);
     // cap 48M − prior 10M → pool 38M.
-    let (_p, _t, store_root) = setup("carry", &endpoint, formula_lane(&endpoint), a);
+    let (_dir, _p, _t, store_root) = setup("carry", &endpoint, formula_lane(&endpoint), a);
     let allocated = envs(&store_root)
         .into_iter()
         .find(|(c, p)| c == "control.budget.allocated" && p.get("parent").is_none())
@@ -899,8 +899,9 @@ fn carry_over_pool_and_unharvested_refusal() {
         verified: false,
     };
     let a = auth_full(60_000_000, 60_000_000, 200_000, vec![bad]);
+    let (_unharvested_dir, unharvested_root) = root("carry2");
     let e = Proxy::configure(ProxyConfig {
-        store_root: root("carry2"),
+        store_root: unharvested_root,
         run_id: RUN.to_string(),
         lane: formula_lane(&endpoint),
         listen: "127.0.0.1:0".into(),
@@ -970,7 +971,7 @@ fn slot_slice_refusal_is_budget_refused_not_phase_stop() {
     // classification) — it never emits exhaustion rows and never
     // stops the phase: another slot still forwards.
     let (endpoint, _seen) = chat_fixture();
-    let store_root = root("slotref");
+    let (_dir, store_root) = root("slotref");
     let (mut proxy, _b) = Proxy::configure(ProxyConfig {
         store_root: store_root.clone(),
         run_id: RUN.to_string(),
@@ -1038,7 +1039,7 @@ fn root_exhaustion_emits_stop_rows_and_stops_phase() {
     // ~66_000 formula reservation exceeds the root itself → the
     // refusal is root-exhaustion, not a slot-share refusal.
     let (endpoint, _seen) = chat_fixture();
-    let store_root = root("rootstop");
+    let (_dir, store_root) = root("rootstop");
     let (mut proxy, _b) = Proxy::configure(ProxyConfig {
         store_root: store_root.clone(),
         run_id: RUN.to_string(),
@@ -1094,7 +1095,7 @@ fn reservation_bound_violation_halts_admissions() {
         }
     }));
     let lane = formula_lane(&endpoint);
-    let (mut proxy, token, store_root) = setup("bound", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("bound", &endpoint, lane, auth(10_000_000));
     let (status, _body, _h) = call(&mut proxy, &token, &chat_body(""));
     assert_eq!(status, 200);
     let t = terminals(&store_root);
@@ -1115,7 +1116,7 @@ fn fifo_queue_records_queue_wait_and_bounded_inflight() {
     // three simultaneous clients are answered in accept order, each
     // receipted with its queue wait.
     let (endpoint, seen) = chat_fixture();
-    let store_root = root("fifo");
+    let (_dir, store_root) = root("fifo");
     let (mut proxy, _b) = Proxy::configure(ProxyConfig {
         store_root: store_root.clone(),
         run_id: RUN.to_string(),
@@ -1188,7 +1189,7 @@ fn conservation_holds_across_success_and_failure() {
         }
     }));
     let lane = formula_lane(&endpoint);
-    let (mut proxy, token, store_root) = setup("conserve", &endpoint, lane, auth(10_000_000));
+    let (_dir, mut proxy, token, store_root) = setup("conserve", &endpoint, lane, auth(10_000_000));
     let _ = call(&mut proxy, &token, &chat_body(""));
     let _ = call(&mut proxy, &token, &chat_body(",\"fail_me\":true"));
     let _ = call(&mut proxy, &token, &chat_body(""));
@@ -1214,7 +1215,7 @@ fn allocation_record_cites_verbatim_authorization() {
     let mut a = auth(40_000_000);
     a.verbatim = "O-2026-11-07: GLM-5.3-flash pass FP-S up to $56".into();
     a.gate_record_ref = "FP-S".into();
-    let (_p, _t, store_root) = setup("cite", &endpoint, formula_lane(&endpoint), a);
+    let (_dir, _p, _t, store_root) = setup("cite", &endpoint, formula_lane(&endpoint), a);
     let created = envs(&store_root)
         .into_iter()
         .find(|(c, _)| c == "lifecycle.run.created")

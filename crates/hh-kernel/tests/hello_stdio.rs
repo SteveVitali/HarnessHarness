@@ -2,14 +2,21 @@
 //! spawned kernel returns a `ContractIdentity` (§7.4 Stage-0; binding (b), ADR-0179 D1(b)).
 //! This test fails if the `hello`/`ContractIdentity`/stdio negotiation is removed.
 
+mod temp_dir_guard;
+
 use std::io::Write;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
+
+use temp_dir_guard::TempDirGuard;
 
 #[test]
 fn hello_over_stdio_returns_contract_identity() {
     // Bind the ledger to a unique temp root — `serve` defaults to
     // `<cwd>/.hh/store`, which would dirty the crate dir.
-    let store = std::env::temp_dir().join(format!("hh-kernel-hello-stdio-{}", std::process::id()));
+    // The kernel makes the root itself, inside the guarded directory.
+    let dir = TempDirGuard::new("hh-kernel-hello-stdio");
+    let store = dir.path().join("store");
     let mut child = Command::new(env!("CARGO_BIN_EXE_hh-kernel"))
         .arg("serve")
         .env("HH_STORE_ROOT", &store)
@@ -48,4 +55,20 @@ fn hello_over_stdio_returns_contract_identity() {
         !stderr.contains("\"result\""),
         "response leaked onto stderr"
     );
+}
+
+/// Fails if the guard's `Drop` is removed.
+#[test]
+fn temp_dir_guard_removes_its_directory_on_drop_and_on_panic() {
+    for panics in [false, true] {
+        let mut path = PathBuf::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let guard = TempDirGuard::new("hh-temp-dir-guard");
+            path = guard.path().to_path_buf();
+            std::fs::write(path.join("file"), "the directory exists").unwrap();
+            assert!(!panics, "expected: this test panics while it holds a guard");
+        }));
+        assert_eq!(result.is_err(), panics);
+        assert!(!path.exists(), "left behind (panics: {panics})");
+    }
 }

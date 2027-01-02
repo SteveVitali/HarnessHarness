@@ -3,16 +3,22 @@
 //! stdio and asserts `(contract_major, schema_hash)`. Green = the generated stub, the schema
 //! source and the running kernel all agree. Fails if any of them drifts.
 
+mod temp_dir_guard;
+
 use hharness_embed_client_generated as client;
 use std::collections::BTreeMap;
 use std::io::BufReader;
 use std::process::{Command, Stdio};
 
+use temp_dir_guard::TempDirGuard;
+
 #[test]
 fn generated_client_negotiates_contract_identity_over_stdio() {
     // Bind the ledger to a unique temp root — `serve` defaults to
     // `<cwd>/.hh/store`, which would dirty the crate dir.
-    let store = std::env::temp_dir().join(format!("hh-kernel-codegen-rt-{}", std::process::id()));
+    // The kernel makes the root itself, inside the guarded directory.
+    let dir = TempDirGuard::new("hh-kernel-codegen-rt");
+    let store = dir.path().join("store");
     let mut child = Command::new(env!("CARGO_BIN_EXE_hh-kernel"))
         .arg("serve")
         .env("HH_STORE_ROOT", &store)
