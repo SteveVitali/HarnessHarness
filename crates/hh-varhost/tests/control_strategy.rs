@@ -92,11 +92,7 @@ fn package(bin: &Path, manifest: PluginManifest) -> VariantPackage {
 
 /// The spec and the guard of its socket directory. Bind the guard first, so
 /// that it drops after the session.
-fn spec(
-    pkg: VariantPackage,
-    exec_args: Vec<String>,
-    tag: &str,
-) -> (tempfile::TempDir, SpawnSpec) {
+fn spec(pkg: VariantPackage, exec_args: Vec<String>, tag: &str) -> (tempfile::TempDir, SpawnSpec) {
     let mut pinned_args = vec![
         "--plugin-id".into(),
         "local/fixture".into(),

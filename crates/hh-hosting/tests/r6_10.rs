@@ -677,18 +677,29 @@ fn receipt_records_mutations_usage_and_identity() {
 
 // ─── AC-7: the control channel over the real binary ───
 
+/// Stops the proxy when a test panics: it doesn't exit when its stdin closes.
+struct KillOnDrop(std::process::Child);
+
+impl Drop for KillOnDrop {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
 #[test]
 fn control_channel_over_the_binary() {
     use std::process::{Command, Stdio};
     let bin = env!("CARGO_BIN_EXE_hh-model-proxy");
     let (_dir, store_root) = root("chan");
-    let mut child = Command::new(bin)
+    let child = Command::new(bin)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let mut stdin = child.stdin.take().unwrap();
-    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut child = KillOnDrop(child);
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.0.stdout.take().unwrap());
     let send = |stdin: &mut std::process::ChildStdin,
                 stdout: &mut BufReader<std::process::ChildStdout>,
                 op: &Json|
@@ -793,7 +804,7 @@ fn control_channel_over_the_binary() {
         &mut stdout,
         &Json::obj([("op", Json::str("stop"))]),
     );
-    let _ = child.wait();
+    let _ = child.0.wait();
 }
 
 /// Fails if the guard's `Drop` is removed.
