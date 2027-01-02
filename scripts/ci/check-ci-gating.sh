@@ -449,7 +449,10 @@ print("%d %d" % (read, seen))
 print("\n".join(bad))
 PY
   while IFS= read -r hit; do
-    [ -z "$hit" ] || fail "${hit/%HINT/$PIPE_HINT}"
+    case "$hit" in  # not ${hit/…}: bash 5.2 expands `&` in its replacement
+      *HINT) fail "${hit%HINT}$PIPE_HINT";;
+      ?*) fail "$hit";;
+    esac
   done < <(sed 1d "$TMPD/pipes")
   echo "check-ci-gating: early-exit pipe scan read $(sed -n '1s/ .*//p' "$TMPD/pipes") shell file(s) under scripts/ ($(sed -n '1s/.* //p' "$TMPD/pipes") found)"
 }
