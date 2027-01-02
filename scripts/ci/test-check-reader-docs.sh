@@ -106,9 +106,9 @@ expect_leg() {  # $1 = leg, $2 = label, $3+ = args — must fail on [leg]
 
 expect_msg() {  # $1 = leg, $2 = message fragment, $3 = label, $4+ = args
   local leg="$1" frag="$2" label="$3"; shift 3
-  local out rc=0
+  local out hits rc=0
   out=$(bash "$CHK" "$@" 2>&1) || rc=$?
-  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep "FAIL \[$leg\]" | grep -qF "$frag"; then
+  if [ "$rc" -ne 0 ] && hits=$(grep "FAIL \[$leg\]" <<<"$out") && grep -qF "$frag" <<<"$hits"; then
     say "ok  $label (rejected by [$leg]: $frag)"
   else
     bad "$label: expected a [$leg] failure naming '$frag', got rc=$rc: $(printf '%s\n' "$out" | grep FAIL | head -3)"

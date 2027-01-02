@@ -130,8 +130,8 @@ else bad "stub content"; sed -n '1,40p' "$stub" "$F/docs/fix.md" >&2; fi
 
 # census --to-prefix (R8.30): one move set's census; a prefix no entry has selects none
 RELO="$ROOT/docs/build/tools/relocation.py"
-if python3 "$RELO" census "$F" --to-prefix docs/program/fix/ 2>/dev/null \
-     | grep -qF 'relocation census [working-tree]: 1 files, 2 relative links' \
+if got=$(python3 "$RELO" census "$F" --to-prefix docs/program/fix/ 2>/dev/null) \
+   && grep -qF 'relocation census [working-tree]: 1 files, 2 relative links' <<<"$got" \
    && ! python3 "$RELO" census "$F" --to-prefix docs/program/other/ >/dev/null 2>&1 \
    && { python3 "$RELO" census "$F" --to-prefix x --spec-table docs/program/fix/record.md \
           >/dev/null 2>&1; [ $? -eq 2 ]; }; then

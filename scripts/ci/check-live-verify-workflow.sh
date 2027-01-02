@@ -22,11 +22,11 @@ on_block() { awk '/^on:/ {o=1; next} o && /^[a-zA-Z]/ {o=0} o' "$1"; }
 
 [ -f "$LV" ] || fail "no such file: $LV"
 if [ -f "$LV" ]; then
-  on_block "$LV" | grep -q 'workflow_dispatch' \
+  on=$(on_block "$LV") && grep -q 'workflow_dispatch' <<<"$on" \
     || fail "live-verify.yml is not dispatch-triggered"
   # No pull_request* token outside comments — dispatch-only is the
   # contract; comments explaining it stay legal.
-  if grep -vE '^[[:space:]]*#' "$LV" | grep -q 'pull_request'; then
+  if code=$(grep -vE '^[[:space:]]*#' "$LV") && grep -q 'pull_request' <<<"$code"; then
     grep -n 'pull_request' "$LV" | grep -vE '^[0-9]+:[[:space:]]*#' >&2
     fail "live-verify.yml names pull_request* — dispatch-only is the contract"
   fi
@@ -36,7 +36,7 @@ fi
 
 for wf in "$DIR"/*.yml "$DIR"/*.yaml; do
   [ -f "$wf" ] || continue
-  if on_block "$wf" | grep -q 'pull_request' && grep -q 'secrets\.' "$wf"; then
+  if on=$(on_block "$wf") && grep -q 'pull_request' <<<"$on" && grep -q 'secrets\.' "$wf"; then
     fail "$wf has a pull_request trigger and references secrets.* — \
 a PR-triggered job never sees a secret"
   fi

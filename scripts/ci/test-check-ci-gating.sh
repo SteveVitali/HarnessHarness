@@ -143,12 +143,12 @@ printf 'crates/x/t.rs\tlet s = read("docs/other.txt");\t# stale\n' \
 CI_GATING_ROOT="$D" CI_GATING_ALLOW="$TMP/one.allow" \
   expect fail "stale" "$FIX/ci-valid.yml"
 
-# --- early-exit pipes (R9.19 / ADR-0520) -------------------------------------------
+# --- early-exit pipes (R9.19 / ADR-0520, R10.1 / ADR-0521) --------------------------
 # Each body is quoted text here, so the scan of the real tree reads it as data.
 PIPEN=0
 pipecase() {  # $1 = ok | the line to be named, $2 = label, $3 = the file's text, $4 = the message
   local want="$1" label="$2" d out rc=0
-  local msg="${4:-printf or echo is piped into a reader that can stop early (head, or grep with -q, -m, -l or -L), which can break the pipe and fail under pipefail; use a here-string: grep -q}"
+  local msg="${4:-a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: value=\$(command) && grep -q}"
   PIPEN=$((PIPEN + 1)); d="$TMP/pipe$PIPEN"; mkdir -p "$d/scripts/sub"
   printf '%s\n' "$3" > "$d/scripts/sub/x.sh"; echo : > "$d/scripts/clean.sh"
   out=$(CI_GATING_ROOT="$d" bash "$LINT" "$FIX/ci-valid.yml" 2>&1) || rc=$?
@@ -183,11 +183,26 @@ pipecase 2 "quoting it cannot follow" "$P"'echo "never closed' "the early-exit p
 pipecase 3 "after [[ … ]]; then"     "$P"$'if [[ $a =~ ^(x|y)$ ]]; then\n  echo "$a" | head -1\nfi'
 pipecase 2 "in function f() {"       "$P"'function f() { printf "%s" "$a" | grep -q x; }'
 pipecase 3 "a library that turns an option off" $'set +e\nset -- -x\necho "$a" | head -1; set -e'
+# any producer, and a group's line is its closing word's, where the pipe is
+pipecase 2 "cmd | grep -q"            "$P"'cmd | grep -q x'
+pipecase 2 "cmd | tr | grep -m1"      "$P"'cmd | tr a b | grep -m1 x'
+pipecase 2 "git log | LC_ALL=C grep -q" "$P"'git log | LC_ALL=C grep -q x'
+pipecase 2 "cmd | grep -q in \$(…)"   "$P"'x="got $(cmd | grep -q x && echo y)"'
+pipecase 4 "{ …; } | grep -q"         "$P"$'{\n  cmd\n} | grep -q x'
+pipecase 4 "done | grep -q"           "$P"$'for a in b; do\n  cmd\ndone | grep -q x'
+pipecase 2 "( … ) | grep -q"          "$P"'( cmd ) | grep -q x'
+pipecase 3 "( … ) | grep -q over two lines" "$P"$'( cmd\n) | grep -q x'
+pipecase 3 "(( … )) | grep -q"        "$P"$':\n(( a > 1 )) | grep -q x'
+pipecase 4 "esac | grep -q"           "$P"$'case "$a" in\n  x) cmd;;\nesac | grep -q x'
 pipecase ok "here-string"             "$P"'grep -q x <<<"$a"'
+pipecase ok "captured, then a here-string" "$P"'v=$(cmd) && grep -q x <<<"$v"'
+pipecase ok "cmd | grep, no early stop" "$P"'cmd | grep x'
+pipecase ok "cmd | head -1"           "$P"'cmd | head -1'
+pipecase ok "cmd | grep -q, only set -u" $'set -u\ncmd | grep -q x'
 pipecase ok "only set -u"             $'set -u\nprintf "%s" "$a" | grep -q x'
 pipecase ok "in a comment"            "$P"$'# printf "%s" "$a" | grep -q x\n: # echo "$a" | head -1'
 pipecase ok "echo around \$(cmd | head -1)" "$P"'echo "v $(cmd | head -1)"'
-pipecase ok "echo; other | grep -q"   "$P"'echo "$a"; other | grep -q x'
+pipecase 2 "echo; other | grep -q"    "$P"'echo "$a"; other | grep -q x'
 pipecase ok "-q as the pattern of -e"   "$P"'printf "%s" "$a" | grep -e -q'
 pipecase ok "a quoted heredoc body"   "$P"$'cat <<\'EOF\'\necho "$a" | head -1\nEOF'
 mkdir -p "$TMP/noread/scripts"; echo x > "$TMP/noread/scripts/a.txt"

@@ -93,7 +93,8 @@ want="macos-latest/aarch64-apple-darwin macos-latest/x86_64-apple-darwin ubuntu-
 grep -qE 'ubuntu-latest|ubuntu-24\.04' <<<"$C" && bad runners "an ubuntu-latest/ubuntu-24.04 runner appears (glibc 2.39-class builds)" || true
 
 # [glibc]
-awk '/^      - name: /{n=$0} /release-steps\.sh glibc-floor 2\.35/{print n}' <<<"$C" | grep -q . \
+floor=$(awk '/^      - name: /{n=$0} /release-steps\.sh glibc-floor 2\.35/{print n}' <<<"$C") \
+  && grep -q . <<<"$floor" \
   || bad glibc "no 'release-steps.sh glibc-floor 2.35' step"
 awk 'BEGIN{RS="\n      - "} /release-steps\.sh glibc-floor/ && /if: runner\.os == .Linux./{f=1} END{exit !f}' <<<"$C" \
   || bad glibc "the glibc-floor step is not conditioned on runner.os == 'Linux'"
@@ -145,7 +146,8 @@ has '--notes "' && bad notes "an inline --notes string (the notes are the CHANGE
 grep -qiE '(^|[^[:alnum:]_])signed([^[:alnum:]_]|$)' <<<"$Y" && bad notes "the word 'signed' appears — no signing mechanism has an ADR (REQ-LD-135)" || true
 
 # [draft]
-awk '/gh release create/{f=1} f{print} f&&!/\\$/{exit}' <<<"$C" | grep -qE -- '--draft( |\\|$)' \
+create=$(awk '/gh release create/{f=1} f{print} f&&!/\\$/{exit}' <<<"$C") \
+  && grep -qE -- '--draft( |\\|$)' <<<"$create" \
   || bad draft "gh release create lacks --draft"
 has '--draft=false|--latest' && bad draft "the workflow publishes the draft (--draft=false/--latest) — that is the REL-3 act" || true
 

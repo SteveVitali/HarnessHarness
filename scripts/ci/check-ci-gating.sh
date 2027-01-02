@@ -15,9 +15,10 @@
 # `# ci-mode: both — ` comment (the last two are checked by the anchor rule);
 # (2) the anchor pair are the job's last two steps, each `if:` exactly the D-B5
 # expression; (3) `permissions` has `actions: read`; (4) `push` is main-only;
-# (5) `CI_ANCHOR_LISTING` never appears; (6) the readers scan; (7) no `printf`
-# or `echo` under scripts/ is piped straight into a reader that can stop early
-# (R9.19 / ADR-0520) — full lint only, and it has no allowlist.
+# (5) `CI_ANCHOR_LISTING` never appears; (6) the readers scan; (7) under
+# scripts/, no command is piped into a `grep` that can stop early, and no
+# `printf` or `echo` into `head` (R9.19 / ADR-0520, widened by R10.1 /
+# ADR-0521) — full lint only, and it has no allowlist.
 # Self-test overrides (never set in ci.yml): CI_GATING_ROOT, CI_GATING_ALLOW.
 set -euo pipefail
 
@@ -98,11 +99,13 @@ whole-file entry is never allowed: ${raw:0:60}"; continue;;
   echo "check-ci-gating: readers scan clean ($(grep -c . "$hits" || true) hit(s), $n allowlisted)"
 }
 
-# early-exit pipes (R9.19 / ADR-0520, DF-CAP9.1-3) — bash's printf and echo
-# write line by line, so a reader that stops early breaks the pipe, and under
-# `pipefail` a match turns into a failure. Reads the shell files under scripts/
-# that run under `pipefail`, and follows their quoting. Limits: the ADR.
-PIPE_HINT="printf or echo is piped into a reader that can stop early (head, or grep with -q, -m, -l or -L), which can break the pipe and fail under pipefail; use a here-string: grep -q <options> <pattern> <<<\"\$value\""
+# early-exit pipes (R9.19 / ADR-0520, R10.1 / ADR-0521) — a reader that stops
+# early can break the pipe while the producer still writes, and under `pipefail`
+# a match then turns into a failure. Any producer is refused before `grep`, and
+# printf or echo, which write line by line, also before `head`. Reads the shell
+# files under scripts/ that run under `pipefail`, and follows their quoting.
+# Limits: the ADRs.
+PIPE_HINT="a command is piped into a reader that can stop early (grep with -q, -m, -l or -L; or printf or echo into head), which can break the pipe and fail under pipefail; capture the output first, then use a here-string: value=\$(command) && grep -q <options> <pattern> <<<\"\$value\""
 early_pipes_scan() {
   local root="${CI_GATING_ROOT:-$(git rev-parse --show-toplevel)}" hit
   [ -d "$root/scripts" ] || { echo "check-ci-gating: no scripts/ folder — early-exit pipe scan skipped"; return 0; }
@@ -137,10 +140,11 @@ def simple(w):
     return w
 
 
-def stops_early(w):
+def stops_early(w, made):
+    """`made`: printf or echo is the producer; `head` is refused only then."""
     name = os.path.basename(w[0]) if w else ""
     if name not in ("grep", "egrep", "fgrep"):
-        return name == "head"
+        return made and name == "head"
     i = 1
     while i < len(w) and w[i] != "--":
         a, i = w[i], i + 1
@@ -311,7 +315,7 @@ class Shell:
         return False
 
     def commands(self, end, prev=None):
-        """Commands up to `end`; `prev` is (line, words) piped into them."""
+        """Commands up to `end`; `prev` is (line, made) piped into them."""
         opened, words, first, cases, t = self.i, [], self.i, 0, self.t
 
         def close(piped=False, newline=False):
@@ -320,10 +324,10 @@ class Shell:
                 cmd = simple(words)
                 if cmd and cmd[0] == "set" or "pipefail" in cmd:
                     self.sets.append(cmd)
-                if prev and stops_early(cmd):
-                    self.hits.append(prev)
+                if prev and stops_early(cmd, prev[1]):
+                    self.hits.append(prev[0])
                 made = cmd and os.path.basename(cmd[0]) in ("printf", "echo")
-                prev = self.line(first) if piped and made else None
+                prev = (self.line(first), made) if piped else None
             elif not newline:
                 prev = None
             words = []
@@ -360,7 +364,7 @@ class Shell:
                 self.i += len(op)
                 close(piped=op in ("|", "|&"))
                 if op in (";;", ";&", ";;&") and self.pattern():
-                    words = ["esac"]
+                    words, first = ["esac"], self.i - 4
                     cases -= 1
             elif c == "(":
                 lead = not simple(words)
@@ -378,10 +382,11 @@ class Shell:
                     words = []
                 elif lead and self.at("("):  # ((…))
                     self.until_arith(self.i)
+                    first = self.i - 1
                     words.append(")")
                 elif lead:
                     self.commands(")", prev)
-                    prev = None
+                    prev, first = None, self.i - 1
                     words.append(")")
                 else:
                     self.until(")", False)
@@ -520,8 +525,8 @@ if [ "$READERS_ONLY" -eq 1 ]; then
 fi
 
 # check 3: permissions carries actions: read
-awk '/^permissions:/ { p=1; next } p && /^[a-z]/ { p=0 } p' "$WF" \
-  | grep -qE '^[[:space:]]+actions:[[:space:]]*read[[:space:]]*$' \
+perms=$(awk '/^permissions:/ { p=1; next } p && /^[a-z]/ { p=0 } p' "$WF") \
+  && grep -qE '^[[:space:]]+actions:[[:space:]]*read[[:space:]]*$' <<<"$perms" \
   || fail "permissions lacks 'actions: read'"
 
 # check 4: push restricted to main

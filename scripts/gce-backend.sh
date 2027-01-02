@@ -268,7 +268,7 @@ inventory_class() {
   if [ "$rc" -ne 0 ]; then
     printf 'inconclusive{%s_list:exit_%s}' "$cls" "$rc"; return
   fi
-  if last_err | grep -qi 'WARNING'; then
+  if grep -qi 'WARNING' <<<"$(last_err)"; then
     printf 'inconclusive{%s_list:warning}' "$cls"; return
   fi
   printf '%s' "$out" | python3 -I "$LIB" count
