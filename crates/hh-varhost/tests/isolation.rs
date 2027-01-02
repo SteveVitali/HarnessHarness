@@ -75,12 +75,14 @@ fn package(bin: &Path, manifest: PluginManifest) -> VariantPackage {
     }
 }
 
+/// The spec and the guard of its socket directory. Bind the guard first, so
+/// that it drops after the session.
 fn spec(
     pkg: VariantPackage,
     backend: &str,
     exec_args: Vec<String>,
     ambient: Vec<(String, String)>,
-) -> SpawnSpec {
+) -> (tempfile::TempDir, SpawnSpec) {
     // The fixture asserts its pin both ways (V5) — argv carries the
     // package's own `version_id`/`content` so `hello` agrees with the
     // seal; the pin-mismatch test overrides `--version-id`.
@@ -94,25 +96,18 @@ fn spec(
     ];
     pinned_args.extend(exec_args);
     let exec_args = pinned_args;
-    // Unique per spec — nanos can collide across threads on coarse
-    // clocks; the counter is the guarantee.
-    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let dir = std::env::temp_dir().join(format!(
-        "vh-iso-{}-{}",
-        std::process::id(),
-        N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-    ));
+    let dir = tempfile::tempdir().unwrap();
     // The sealing principal narrows `requests` to `cap`; these tests seal
     // at exactly the manifest's claims (the cap-narrowing exercise is the
     // lower.rs unit surface).
     let cap = pkg.manifest.requests.clone();
-    SpawnSpec {
+    let spec = SpawnSpec {
         package: pkg,
         session_id: format!("iso-{}", std::process::id()),
         backend: backend.into(),
         placement: hharness_registry::kinds::Placement::SubprocessConfined,
         helper_extra_args: vec![],
-        socket_dir: dir,
+        socket_dir: dir.path().to_path_buf(),
         exec_args,
         cap,
         ambient_env: ambient,
@@ -126,7 +121,8 @@ fn spec(
         )]),
         timeout: TIMEOUT,
         at: 0,
-    }
+    };
+    (dir, spec)
 }
 
 fn bind_params() -> BindParams {
@@ -143,21 +139,27 @@ fn bind_params() -> BindParams {
     }
 }
 
-/// Spawn → bind → run one probe op → return the reported document.
+/// Spawn → bind → run one probe op → return the reported document. The
+/// socket directory's guard comes first, so that it drops after the session.
 fn probe(
     backend: &str,
     exec_args: Vec<String>,
     op: &str,
     ambient: Vec<(String, String)>,
     env_keys: Vec<String>,
-) -> Option<(Json, VariantSession, VariantHost<RecordingPorts, VecEvents>)> {
+) -> Option<(
+    tempfile::TempDir,
+    Json,
+    VariantSession,
+    VariantHost<RecordingPorts, VecEvents>,
+)> {
     let bin = fixture_bin()?;
     if !helper_present() {
         eprintln!("isolation: hh-helper binary not found — skipped");
         return None;
     }
     let pkg = package(&bin, manifest(env_keys));
-    let s = spec(pkg, backend, exec_args, ambient);
+    let (dir, s) = spec(pkg, backend, exec_args, ambient);
     // The caller already gated on lane availability (helper binary +
     // sandbox-exec) — a spawn failure here is a real defect, not a skip.
     let (mut session, lowered) = spawn(&s).expect("spawn");
@@ -172,7 +174,7 @@ fn probe(
         other => panic!("probe {op}: {other:?}"),
     };
     let _ = lowered;
-    Some((doc, session, host))
+    Some((dir, doc, session, host))
 }
 
 fn seatbelt_lane() -> bool {
@@ -183,7 +185,7 @@ fn seatbelt_lane() -> bool {
 
 #[test]
 fn direct_spawn_handshake_invoke() {
-    let Some((doc, mut s, mut h)) = probe("direct", vec![], "assess", vec![], vec![]) else {
+    let Some((_dir, doc, mut s, mut h)) = probe("direct", vec![], "assess", vec![], vec![]) else {
         return;
     };
     assert_eq!(doc.get("ok"), Some(&Json::Bool(true)));
@@ -201,7 +203,7 @@ fn direct_crash_detaches_and_kills() {
         return;
     }
     let pkg = package(&bin, manifest(vec![]));
-    let s = spec(
+    let (_dir, s) = spec(
         pkg,
         "direct",
         vec![
@@ -234,7 +236,7 @@ fn direct_pin_mismatch_refused_before_exec_survives() {
     // the process's hello claims `pin:forged` (V5 both ways: the host's
     // check refuses the impostor; the forged-pin arg lands last in argv).
     let pkg = package(&bin, manifest(vec![]));
-    let s = spec(
+    let (_dir, s) = spec(
         pkg,
         "direct",
         vec!["--version-id".into(), "pin:forged".into()],
@@ -261,7 +263,7 @@ fn direct_never_connects_is_spawn_failure_not_hang() {
         version_id: "pin:x".into(),
         execs: vec![PathBuf::from("/bin/true")],
     };
-    let mut s = spec(pkg, "direct", vec![], vec![]);
+    let (_dir, mut s) = spec(pkg, "direct", vec![], vec![]);
     s.timeout = Duration::from_secs(3);
     let r = spawn(&s);
     assert!(matches!(r, Err(HostError::Helper(_))), "{r:?}");
@@ -279,7 +281,7 @@ fn seatbelt_env_cleared_except_declared() {
         ("HH_SECRET_PROBE".to_string(), "leak".to_string()),
         ("HH_DECLARED".to_string(), "yes".to_string()),
     ];
-    let Some((doc, mut s, mut h)) = probe(
+    let Some((_dir, doc, mut s, mut h)) = probe(
         "seatbelt",
         vec![],
         "violate:env",
@@ -301,7 +303,8 @@ fn seatbelt_fs_deny_default() {
     if !seatbelt_lane() {
         return;
     }
-    let Some((doc, mut s, mut h)) = probe("seatbelt", vec![], "violate:fs", vec![], vec![]) else {
+    let Some((_dir, doc, mut s, mut h)) = probe("seatbelt", vec![], "violate:fs", vec![], vec![])
+    else {
         return;
     };
     assert_eq!(doc.get("succeeded"), Some(&Json::Bool(false)));
@@ -313,7 +316,8 @@ fn seatbelt_no_net() {
     if !seatbelt_lane() {
         return;
     }
-    let Some((doc, mut s, mut h)) = probe("seatbelt", vec![], "violate:net", vec![], vec![]) else {
+    let Some((_dir, doc, mut s, mut h)) = probe("seatbelt", vec![], "violate:net", vec![], vec![])
+    else {
         return;
     };
     assert_eq!(doc.get("succeeded"), Some(&Json::Bool(false)));
@@ -326,7 +330,7 @@ fn seatbelt_no_exec_no_spawn() {
         return;
     }
     for op in ["violate:exec", "violate:spawn"] {
-        let Some((doc, mut s, mut h)) = probe("seatbelt", vec![], op, vec![], vec![]) else {
+        let Some((_dir, doc, mut s, mut h)) = probe("seatbelt", vec![], op, vec![], vec![]) else {
             return;
         };
         assert_eq!(doc.get("succeeded"), Some(&Json::Bool(false)), "{op}");
@@ -349,7 +353,7 @@ fn seatbelt_helper_socket_unreachable() {
         return;
     }
     let pkg = package(&bin, manifest(vec![]));
-    let s = spec(pkg, "seatbelt", vec![], vec![]);
+    let (_dir, s) = spec(pkg, "seatbelt", vec![], vec![]);
     let helper_sock = s.socket_dir.join("helper.sock");
     let s = SpawnSpec {
         exec_args: vec![
@@ -393,10 +397,10 @@ fn seatbelt_peer_root_unreachable() {
         return;
     }
     // A second "package root" outside the child's fs extent.
-    let peer = std::env::temp_dir().join(format!("vh-peer-{}", std::process::id()));
-    std::fs::create_dir_all(&peer).unwrap();
+    let peer_dir = tempfile::tempdir().unwrap();
+    let peer = peer_dir.path();
     std::fs::write(peer.join("secret.txt"), "peer data").unwrap();
-    let Some((doc, mut s, mut h)) = probe(
+    let Some((_dir, doc, mut s, mut h)) = probe(
         "seatbelt",
         vec![
             "--probe-peer-root".into(),
@@ -434,7 +438,7 @@ fn stub_per_class_binds_out_of_process() {
         "compaction_strategy",
     ] {
         let pkg = package(&bin, manifest(vec![]));
-        let s = spec(
+        let (_dir, s) = spec(
             pkg,
             "direct",
             vec!["--class".into(), class_id.into()],

@@ -140,18 +140,15 @@ fn confined_arm() -> Option<ConfinedArm> {
         "--content".into(),
         pkg.content().to_string(),
     ];
-    static NSEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    // Declared before the session, so that it drops after it.
+    let dir = tempfile::tempdir().unwrap();
     let spec = SpawnSpec {
         package: pkg,
         session_id: format!("m19-{}", std::process::id()),
         backend: "direct".into(),
         placement: hharness_registry::kinds::Placement::SubprocessConfined,
         helper_extra_args: vec![],
-        socket_dir: std::env::temp_dir().join(format!(
-            "vh-m19-{}-{}",
-            std::process::id(),
-            NSEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        )),
+        socket_dir: dir.path().to_path_buf(),
         exec_args,
         cap: Requests::default(),
         ambient_env: vec![],
