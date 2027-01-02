@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R10.1
-lastCompleted:   GATE-G56
+nextTicket: R10.2
+lastCompleted:   R10.1
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -34,7 +34,7 @@ autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           10
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2027-01-02T03:17:36Z
+updatedAt:       2027-01-02T04:54:24Z
 ```
 
 ## OPEN FINDINGS
@@ -2370,3 +2370,4 @@ updatedAt:       2027-01-02T03:17:36Z
 - 2027-01-02T00:23:49Z — ROUND10 round — branch claude/harnessharness-r10-plan · PR (none; planning only) · base main 083a9d0c (+ the operator's planning-start commit 53af2531) · Round 10 registered by `decompose-spec mode=extend` (Phases 0–3 and 5; Phase 4 pending, a separate fresh-context reviewer) on the operator's four items (GATE DECISIONS 2027-01-02T00:05:52Z): 8 rows 427–434 = GATE-G56, three tickets (R10.1 check scripts, R10.2 Rust temp dirs, R10.3 chart (a) column), CAP10.1, CAP10.2, GATE-G57, DOC10.1; tail=minimal; no skeleton, HUMAN or spend row · the four DEFERRALS rows carry dated routing notes · guard 1.4.1 needs no change; its round-keyed legs are inert under `round: 10` · `dispatchTarget`, `buildBranchBase` and `pinnedBaseSha` unchanged, for GATE-G56 items 7 and 9 · no gate decision written; no spend; the plan is revisable at run time · nextTicket GATE-G56 · chainTip → claude/harnessharness-r10-plan.
 - 2027-01-02T01:04:31Z — ROUND10 Phase-4 fold-back — branch claude/harnessharness-r10-plan · PR (none; planning only) · review `docs/build/planning/2027-01-02_round10-review.md` (fresh-context reviewer, at dbf3680d; accept with fixes; 20 findings: 4 major, 11 minor, 5 nits), all accepted and folded in; table in the planning record's § Phase-4 review dispositions · still 8 rows 427–434, none moved · R10.3 covers three tables on `/phase-2/` and `/external/`; CAP10.1 also judges REQ-LC-019 and REQ-LC-256; GATE-G56's items re-numbered: items 7 and 9 in the 2027-01-02T00:23:49Z entry are now 4 and 5 · guard: PASS, `HOLD — gate GATE-G56 pending — RETURN PASS` · no gate decision written; no spend · nextTicket GATE-G56 · chainTip unchanged.
 - 2027-01-02T03:17:36Z — **GATE-G56 signed PASSED: Round 10 approved** (operator words 2027-01-02T03:17:04Z; readout docs/build/readouts/GATE-G56.md): the full round, rows 427–434; dispatch authorized through CAP10.2; Round 9's non-public merge rule extended. `dispatchTarget` corrected to claude-opus-5-6; `buildBranchBase` → `claude/harnessharness-r10`, created at main `083a9d0c`, and `pinnedBaseSha` re-pinned to it. No spend. nextTicket → R10.1, on `claude/harnessharness-r10.1`.
+- 2027-01-02T04:54:24Z — R10.1 done — claude/harnessharness-r10.1 · PR #540 · base claude/harnessharness-r10.1 @ 581ece9c · content 8503d472 · check-script hygiene (428): ten check scripts drop `--no-hardlinks`, so the history one run allocates fell from 2,304.2 MiB to 1.8 MiB (the working tree, 582.5 MiB, is still written); 18 pipelines into `grep -q` in 12 files capture first and use a here-string; check 7 refuses any command piped into an early-stopping `grep` · **Verify:** every battery of the edited scripts passed here except `check-gce-backend.sh`, which needs a built binary that CI has; the ten `--head` runs changed no byte or mode of the shared objects; the base's `ok` lines remain on both CI legs, with the one named flip · **Deferrals:** DF-R9.19-1 and DF-R9.19-2 DONE, DF-R10.1-1 opened (owner: the operator) · **Deviations:** see the run ledger; the first CI run failed on ubuntu through a fault in this row's new message, fixed · ADR-0521 · AC-2 is recorded, so copying steps now start at 16 GiB free · nextTicket R10.2 · not merged · ci: pass #540@8503d47 (gitleaks (full history + PR diff) 53244901589; cargo-deny (licenses · advisories · bans · sources) 53244901589; build · test · fmt · drift (ubuntu-latest) 53244901589; build · test · fmt · drift (macos-latest) 53244901589)
