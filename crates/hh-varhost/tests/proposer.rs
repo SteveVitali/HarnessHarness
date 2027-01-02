@@ -73,7 +73,9 @@ fn package(bin: &Path, manifest: PluginManifest) -> VariantPackage {
     }
 }
 
-fn spec(pkg: VariantPackage, exec_args: Vec<String>) -> SpawnSpec {
+/// The spec and the guard of its socket directory. Bind the guard first, so
+/// that it drops after the session.
+fn spec(pkg: VariantPackage, exec_args: Vec<String>) -> (tempfile::TempDir, SpawnSpec) {
     let mut pinned_args = vec![
         "--plugin-id".into(),
         "local/fixture".into(),
@@ -83,20 +85,15 @@ fn spec(pkg: VariantPackage, exec_args: Vec<String>) -> SpawnSpec {
         pkg.content().to_string(),
     ];
     pinned_args.extend(exec_args);
-    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let dir = std::env::temp_dir().join(format!(
-        "vh-proposer-{}-{}",
-        std::process::id(),
-        N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-    ));
+    let dir = tempfile::tempdir().unwrap();
     let cap = pkg.manifest.requests.clone();
-    SpawnSpec {
+    let spec = SpawnSpec {
         package: pkg,
         session_id: format!("proposer-{}", std::process::id()),
         backend: "direct".into(),
         placement: hharness_registry::kinds::Placement::SubprocessConfined,
         helper_extra_args: vec![],
-        socket_dir: dir,
+        socket_dir: dir.path().to_path_buf(),
         exec_args: pinned_args,
         cap,
         ambient_env: vec![],
@@ -110,7 +107,8 @@ fn spec(pkg: VariantPackage, exec_args: Vec<String>) -> SpawnSpec {
         )]),
         timeout: TIMEOUT,
         at: 0,
-    }
+    };
+    (dir, spec)
 }
 
 fn bind_params() -> BindParams {
@@ -135,7 +133,7 @@ fn out_of_process_proposer_ops() {
         return;
     }
     let pkg = package(&bin, manifest());
-    let s = spec(pkg, vec!["--mode".into(), "proposer".into()]);
+    let (_dir, s) = spec(pkg, vec!["--mode".into(), "proposer".into()]);
     let (mut session, _lowered) = spawn(&s).expect("spawn");
     let mut host: VariantHost<RecordingPorts, VecEvents> =
         VariantHost::new(RecordingPorts::default(), VecEvents::default());

@@ -9,6 +9,8 @@
 //! receipt leak-scan (AC-9, the R6.10 leg of DF-R6.7-1), and the Json
 //! control channel over the real binary (AC-7).
 
+mod temp_dir_guard;
+
 use std::collections::BTreeMap;
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -21,6 +23,8 @@ use hharness_hosting::proxy::{Proxy, ProxyConfig};
 use hharness_ledger::store::Store;
 use hharness_wire::http::read_response;
 use hharness_wire::json::{parse, parse_provider, Json};
+
+use temp_dir_guard::TempDirGuard;
 
 const MODEL: &str = "glm-5.3-flash";
 
@@ -37,18 +41,12 @@ fn auth(cap: i64) -> ProxyAuthorization {
     }
 }
 
-/// A scratch store root (per-test, unique).
-fn root(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!(
-        "hh-r6-10-{tag}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&d).unwrap();
-    d
+/// A scratch store root (per-test, unique) and its guard. Bind the guard
+/// before the proxy and the stores, so that it drops after them.
+fn root(tag: &str) -> (TempDirGuard, PathBuf) {
+    let dir = TempDirGuard::new(&format!("hh-r6-10-{tag}"));
+    let path = dir.path().to_path_buf();
+    (dir, path)
 }
 
 /// One upstream exchange the fixture recorded.
@@ -101,10 +99,14 @@ fn fixture_upstream() -> (String, Arc<Mutex<Vec<Seen>>>) {
     (format!("http://{addr}/v1"), seen)
 }
 
-/// One proxy over a fresh root + fixture upstream.
-fn setup(tag: &str, reservation: Reservation) -> (Proxy, String, Arc<Mutex<Vec<Seen>>>, PathBuf) {
+/// One proxy over a fresh root + fixture upstream. The root's guard comes
+/// first, so that it drops after the proxy.
+fn setup(
+    tag: &str,
+    reservation: Reservation,
+) -> (TempDirGuard, Proxy, String, Arc<Mutex<Vec<Seen>>>, PathBuf) {
     let (endpoint, seen) = fixture_upstream();
-    let store_root = root(tag);
+    let (dir, store_root) = root(tag);
     let mut lane = ProxyLane::program(
         "lane.fixture",
         &endpoint,
@@ -127,7 +129,7 @@ fn setup(tag: &str, reservation: Reservation) -> (Proxy, String, Arc<Mutex<Vec<S
     };
     let (mut proxy, _bound) = Proxy::configure(cfg).unwrap();
     let token = proxy.register_slot("slot-A", "high", 50_000_000).unwrap();
-    (proxy, token, seen, store_root)
+    (dir, proxy, token, seen, store_root)
 }
 
 /// One synchronous downstream call — write the request, `tick` the
@@ -201,7 +203,7 @@ const RUN: &str = "phase-proxy";
 
 #[test]
 fn forwarded_call_pins_records_and_ledgers() {
-    let (mut p, token, seen, root) =
+    let (_dir, mut p, token, seen, root) =
         setup("happy", Reservation::FixtureBound { micros: 1_000_000 });
     let (status, body, _) = call(
         &mut p,
@@ -238,7 +240,8 @@ fn forwarded_call_pins_records_and_ledgers() {
 
 #[test]
 fn unknown_and_revoked_tokens_refuse_401() {
-    let (mut p, token, seen, _r) = setup("gate", Reservation::FixtureBound { micros: 1_000_000 });
+    let (_dir, mut p, token, seen, _r) =
+        setup("gate", Reservation::FixtureBound { micros: 1_000_000 });
     // no token → refused_auth
     let (s, b, _) = call(
         &mut p,
@@ -287,7 +290,8 @@ fn unknown_and_revoked_tokens_refuse_401() {
 
 #[test]
 fn second_slot_isolated() {
-    let (mut p, token_a, _seen, _r) = setup("iso", Reservation::FixtureBound { micros: 1_000_000 });
+    let (_dir, mut p, token_a, _seen, _r) =
+        setup("iso", Reservation::FixtureBound { micros: 1_000_000 });
     let token_b = p.register_slot("slot-B", "low", 10_000_000).unwrap();
     assert_ne!(token_a, token_b);
     // slot A's token cannot be confused with B's (constant-time match
@@ -307,7 +311,8 @@ fn second_slot_isolated() {
 
 #[test]
 fn route_table() {
-    let (mut p, token, seen, _r) = setup("routes", Reservation::FixtureBound { micros: 1_000_000 });
+    let (_dir, mut p, token, seen, _r) =
+        setup("routes", Reservation::FixtureBound { micros: 1_000_000 });
     // unknown route → 404 refused_route
     let (s, b, _) = call(&mut p, "GET", "/v1/unknown", Some(&token), "", &[]);
     assert_eq!(s, 404);
@@ -339,7 +344,8 @@ fn route_table() {
 
 #[test]
 fn field_policy_strips_and_refuses() {
-    let (mut p, token, seen, _r) = setup("policy", Reservation::FixtureBound { micros: 1_000_000 });
+    let (_dir, mut p, token, seen, _r) =
+        setup("policy", Reservation::FixtureBound { micros: 1_000_000 });
     // tool_choice "auto" → stripped with notice, call forwards
     let (s, _, _) = call(
         &mut p,
@@ -416,7 +422,7 @@ fn field_policy_strips_and_refuses() {
 
 #[test]
 fn lane_without_formula_refuses_at_step2() {
-    let (mut p, token, seen, _r) = setup("nobound", Reservation::Unsupported);
+    let (_dir, mut p, token, seen, _r) = setup("nobound", Reservation::Unsupported);
     let (s, b, _) = call(
         &mut p,
         "POST",
@@ -432,7 +438,7 @@ fn lane_without_formula_refuses_at_step2() {
 
 #[test]
 fn slot_budget_exhaustion_refuses_402() {
-    let (mut p, token, _seen, _r) =
+    let (_dir, mut p, token, _seen, _r) =
         setup("budget", Reservation::FixtureBound { micros: 5_000_000 });
     // slice of 4M < 5M bound → every reserve refuses
     let tiny = p.register_slot("slot-tiny", "high", 4_000_000).unwrap();
@@ -462,7 +468,7 @@ fn slot_budget_exhaustion_refuses_402() {
 
 #[test]
 fn no_released_byte_without_durable_terminal() {
-    let (mut p, token, _seen, root) =
+    let (_dir, mut p, token, _seen, root) =
         setup("killpoint", Reservation::FixtureBound { micros: 1_000_000 });
     // Arm the next durable write (the terminal row + blobs region):
     // downstream blob deposit is first — a fault there means nothing
@@ -522,7 +528,7 @@ fn ollama_key_in_receipt_refuses_and_stops_phase() {
         }
     });
     std::env::set_var("HH_R610_KEY", key);
-    let store_root = root("leak");
+    let (_dir, store_root) = root("leak");
     let mut lane = ProxyLane::program(
         "lane.leak",
         &format!("http://{addr}/v1"),
@@ -568,7 +574,7 @@ fn ollama_key_in_receipt_refuses_and_stops_phase() {
 
 #[test]
 fn receipt_records_mutations_usage_and_identity() {
-    let (mut p, token, _seen, root) =
+    let (_dir, mut p, token, _seen, root) =
         setup("receipt", Reservation::FixtureBound { micros: 1_000_000 });
     let (s, _, _) = call(
         &mut p,
@@ -671,18 +677,29 @@ fn receipt_records_mutations_usage_and_identity() {
 
 // ─── AC-7: the control channel over the real binary ───
 
+/// Stops the proxy when a test panics: it doesn't exit when its stdin closes.
+struct KillOnDrop(std::process::Child);
+
+impl Drop for KillOnDrop {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
 #[test]
 fn control_channel_over_the_binary() {
     use std::process::{Command, Stdio};
     let bin = env!("CARGO_BIN_EXE_hh-model-proxy");
-    let store_root = root("chan");
-    let mut child = Command::new(bin)
+    let (_dir, store_root) = root("chan");
+    let child = Command::new(bin)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let mut stdin = child.stdin.take().unwrap();
-    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut child = KillOnDrop(child);
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.0.stdout.take().unwrap());
     let send = |stdin: &mut std::process::ChildStdin,
                 stdout: &mut BufReader<std::process::ChildStdout>,
                 op: &Json|
@@ -787,5 +804,21 @@ fn control_channel_over_the_binary() {
         &mut stdout,
         &Json::obj([("op", Json::str("stop"))]),
     );
-    let _ = child.wait();
+    let _ = child.0.wait();
+}
+
+/// Fails if the guard's `Drop` is removed.
+#[test]
+fn temp_dir_guard_removes_its_directory_on_drop_and_on_panic() {
+    for panics in [false, true] {
+        let mut path = PathBuf::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let guard = TempDirGuard::new("hh-temp-dir-guard");
+            path = guard.path().to_path_buf();
+            std::fs::write(path.join("file"), "the directory exists").unwrap();
+            assert!(!panics, "expected: this test panics while it holds a guard");
+        }));
+        assert_eq!(result.is_err(), panics);
+        assert!(!path.exists(), "left behind (panics: {panics})");
+    }
 }

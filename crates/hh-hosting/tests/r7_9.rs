@@ -12,6 +12,8 @@
 //! surface; a stream with no usage member stays honestly `absent`.
 //! Every test fails if the behaviour it names is removed.
 
+mod temp_dir_guard;
+
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
@@ -25,6 +27,8 @@ use hharness_identity::idp::ContentAddress;
 use hharness_ledger::store::Store;
 use hharness_wire::http::read_response;
 use hharness_wire::json::{parse, Json};
+
+use temp_dir_guard::TempDirGuard;
 
 const MODEL: &str = "glm-5.3-flash";
 const RUN: &str = "phase-proxy";
@@ -42,17 +46,12 @@ fn auth(cap: i64) -> ProxyAuthorization {
     }
 }
 
-fn root(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!(
-        "hh-r7-9-{tag}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&d).unwrap();
-    d
+/// A scratch store root (per-test, unique) and its guard. Bind the guard
+/// before the proxy and the stores, so that it drops after them.
+fn root(tag: &str) -> (TempDirGuard, PathBuf) {
+    let dir = TempDirGuard::new(&format!("hh-r7-9-{tag}"));
+    let path = dir.path().to_path_buf();
+    (dir, path)
 }
 
 #[derive(Debug, Clone)]
@@ -103,8 +102,8 @@ fn fixture_upstream(handler: Handler) -> (String, Arc<Mutex<Vec<Seen>>>) {
     (format!("http://{addr}/v1"), seen)
 }
 
-fn setup(tag: &str, endpoint: &str, auth_cap: i64) -> (Proxy, String, PathBuf) {
-    let store_root = root(tag);
+fn setup(tag: &str, endpoint: &str, auth_cap: i64) -> (TempDirGuard, Proxy, String, PathBuf) {
+    let (dir, store_root) = root(tag);
     let mut lane = ProxyLane::program(
         "lane.fixture",
         endpoint,
@@ -125,7 +124,7 @@ fn setup(tag: &str, endpoint: &str, auth_cap: i64) -> (Proxy, String, PathBuf) {
     };
     let (mut proxy, _bound) = Proxy::configure(cfg).unwrap();
     let token = proxy.register_slot("slot-A", "high", 2_000_000).unwrap();
-    (proxy, token, store_root)
+    (dir, proxy, token, store_root)
 }
 
 fn call(proxy: &mut Proxy, token: &str, path: &str, body: &str) -> (u16, String) {
@@ -250,7 +249,7 @@ fn openai_stream_usage_lands_provider_per_call_and_uncached() {
             0,
         )
     }));
-    let (mut proxy, token, store_root) = setup("openai-sse", &endpoint, 10_000_000);
+    let (_dir, mut proxy, token, store_root) = setup("openai-sse", &endpoint, 10_000_000);
     let (status, _body) = call(
         &mut proxy,
         &token,
@@ -321,7 +320,7 @@ fn anthropic_stream_usage_merges_message_start_and_delta() {
             0,
         )
     }));
-    let (mut proxy, token, store_root) = setup("anthropic-sse", &endpoint, 10_000_000);
+    let (_dir, mut proxy, token, store_root) = setup("anthropic-sse", &endpoint, 10_000_000);
     let (status, _body) = call(
         &mut proxy,
         &token,
@@ -374,7 +373,7 @@ fn stream_without_usage_stays_honest_absent() {
             0,
         )
     }));
-    let (mut proxy, token, store_root) = setup("sse-absent", &endpoint, 10_000_000);
+    let (_dir, mut proxy, token, store_root) = setup("sse-absent", &endpoint, 10_000_000);
     let (status, _body) = call(
         &mut proxy,
         &token,

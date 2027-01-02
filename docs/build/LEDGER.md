@@ -16,8 +16,8 @@
 
 ```
 projectStatus: IN_PROGRESS
-nextTicket: R10.2
-lastCompleted:   R10.1
+nextTicket: R10.3
+lastCompleted:   R10.2
 blockedOn:       (none)
 pauseRequested:  false
 returnPass:      (none)
@@ -28,13 +28,13 @@ dispatchTarget:  subagent · worker=claude-code/claude-opus-5-6[1m]/high · wind
 buildWorktree:   /Users/stevenvitali/MetaHarness-harnessharness-r8
 buildBranchBase: claude/harnessharness-r10
 pinnedBaseSha:   083a9d0c6570987187760bcdc05c15450e717c45
-chainTip:        claude/harnessharness-r10.1
+chainTip:        claude/harnessharness-r10.2
 benchmarkSet:    (unset; HUMAN-H8 must bind actual inputs)
 autonomy:        checkpoint
 mergePolicy:     OPERATOR
 round:           10
 harness:         claude-code/claude-opus-5-6/subagent
-updatedAt:       2027-01-02T04:54:24Z
+updatedAt:       2027-01-02T20:13:52Z
 ```
 
 ## OPEN FINDINGS
@@ -696,6 +696,8 @@ updatedAt:       2027-01-02T04:54:24Z
 | 2027-01-01T04:18:12Z | REQ-LC-256 and REQ-LC-019 after GATE-G55 | the evidence page was fixed by PR #537 and read again on main | decision | "Add a dated note, keep 505 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-01T04:18:12Z) | **decision** — dated note in docs/build/reports/round9/CAPSTONE_CLOSURE.md; the signed 505 of 522 is unchanged | decision |
 | 2027-01-02T00:05:52Z | Round 10 planning | what follows the closed Round 9; the four no-spend cleanup items put to the operator were DF-R9.19-2, DF-R9.19-1, DF-CAP9.1-5 and DF-CAP9.1-1 | decision | "Plan a small cleanup round (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-02T00:05:52Z) | **decision** — Round 10 is drafted with only those four items, reviewed, and brought to the operator; no ticket starts before the operator approves the plan; no cloud or model-API spend | decision |
 | 2027-01-02T03:17:04Z | GATE-G56 | Round-10 registration review: readout docs/build/readouts/GATE-G56.md, plan docs/build/planning/2027-01-02_round10-decomposition.md, review accepted with fixes (20 findings, all folded in); agent-drafted block sha256 4732c100c1dc | decision | 2 "Run the full eight-row Round 10 (Recommended)" · 3 "Log both as open items for later (Recommended)" · 4 "All tickets and closing checks, Opus 5.6 (Recommended)" · 5 "Same merge rule for Round 10 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-02T03:17:04Z) | **PASSED** — the full round, rows 427–434; the `head` pipelines and the other Rust test files become new OPEN rows; R10.1, R10.2, R10.3, CAP10.1 and CAP10.2 authorized in order, workers claude-opus-5-6 at high effort; Round 9's non-public merge rule extended to Round 10, registration in R10.1's pull request, one pull request for both capstones; R10.3's and DOC10.1's merges each need the operator's own words; no spend, no publication | decision |
+| 2027-01-02T19:17:28Z | R10.2 size (pull request #541) | 758 changed lines in `crates/*/tests/` at 008d1e70 against the contract's budget of 600; one small guard and its test repeated in five packages | decision | "Accept 758 lines for R10.2 (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-02T19:17:28Z) | **decision** — the overrun is accepted for R10.2 only; #541 merges after the coordinator's final check and green CI | decision |
+| 2027-01-02T19:17:28Z | R10.2 build output | the `target/` folder of the Round-10 worktree, 2.3 GB, compiled files only | decision | "Delete it once #541's checks pass (Recommended)" (operator verbatim, Claude Code orchestrator session, structured-question dialog, received 2027-01-02T19:17:28Z) | **decision** — the coordinator deletes that one folder after #541's checks are green | decision |
 
 ## RETURN PASS
 
@@ -2371,3 +2373,4 @@ updatedAt:       2027-01-02T04:54:24Z
 - 2027-01-02T01:04:31Z — ROUND10 Phase-4 fold-back — branch claude/harnessharness-r10-plan · PR (none; planning only) · review `docs/build/planning/2027-01-02_round10-review.md` (fresh-context reviewer, at dbf3680d; accept with fixes; 20 findings: 4 major, 11 minor, 5 nits), all accepted and folded in; table in the planning record's § Phase-4 review dispositions · still 8 rows 427–434, none moved · R10.3 covers three tables on `/phase-2/` and `/external/`; CAP10.1 also judges REQ-LC-019 and REQ-LC-256; GATE-G56's items re-numbered: items 7 and 9 in the 2027-01-02T00:23:49Z entry are now 4 and 5 · guard: PASS, `HOLD — gate GATE-G56 pending — RETURN PASS` · no gate decision written; no spend · nextTicket GATE-G56 · chainTip unchanged.
 - 2027-01-02T03:17:36Z — **GATE-G56 signed PASSED: Round 10 approved** (operator words 2027-01-02T03:17:04Z; readout docs/build/readouts/GATE-G56.md): the full round, rows 427–434; dispatch authorized through CAP10.2; Round 9's non-public merge rule extended. `dispatchTarget` corrected to claude-opus-5-6; `buildBranchBase` → `claude/harnessharness-r10`, created at main `083a9d0c`, and `pinnedBaseSha` re-pinned to it. No spend. nextTicket → R10.1, on `claude/harnessharness-r10.1`.
 - 2027-01-02T04:54:24Z — R10.1 done — claude/harnessharness-r10.1 · PR #540 · base claude/harnessharness-r10.1 @ 581ece9c · content 8503d472 · check-script hygiene (428): ten check scripts drop `--no-hardlinks`, so the history one run allocates fell from 2,304.2 MiB to 1.8 MiB (the working tree, 582.5 MiB, is still written); 18 pipelines into `grep -q` in 12 files capture first and use a here-string; check 7 refuses any command piped into an early-stopping `grep` · **Verify:** every battery of the edited scripts passed here except `check-gce-backend.sh`, which needs a built binary that CI has; the ten `--head` runs changed no byte or mode of the shared objects; the base's `ok` lines remain on both CI legs, with the one named flip · **Deferrals:** DF-R9.19-1 and DF-R9.19-2 DONE, DF-R10.1-1 opened (owner: the operator) · **Deviations:** see the run ledger; the first CI run failed on ubuntu through a fault in this row's new message, fixed · ADR-0521 · AC-2 is recorded, so copying steps now start at 16 GiB free · nextTicket R10.2 · not merged · ci: pass #540@8503d47 (gitleaks (full history + PR diff) 53244901589; cargo-deny (licenses · advisories · bans · sources) 53244901589; build · test · fmt · drift (ubuntu-latest) 53244901589; build · test · fmt · drift (macos-latest) 53244901589)
+- 2027-01-02T20:13:52Z — R10.2 done — claude/harnessharness-r10.2 · PR #541 · base claude/harnessharness-r10.2 @ 0a16c8d6 · content b953ff94 · Rust test temporary directories (429): 21 files in six crates hold their directories in a guard, `tempfile` in hh-varhost and one small guard in each of the five others · **Verify:** under the private-TMPDIR check 17 files left 82 paths on the base and none on the head, with the same tests passed and ignored; each guard test fails without its `Drop`; a forced panic showed `hh-model-proxy` left running, and the test now stops it; the six packages' suites pass · **Not fully met:** AC-1, for one "skipped" line that an old test prints on base and head alike (DF-R10.2-2) · **Size:** 758 changed lines against a budget of 600, accepted by the operator for this ticket only (GATE DECISIONS 2027-01-02T19:17:28Z) · **Deferrals:** DF-CAP9.1-5 DONE; DF-R10.2-1 and DF-R10.2-2 opened (owner: the operator) · **Deviations:** see the run ledger; two workers ran this row · ADR-0522 · nextTicket R10.3 · not merged · ci: pass #541@b953ff9 (gitleaks (full history + PR diff) 53345032040; cargo-deny (licenses · advisories · bans · sources) 53345032040; build · test · fmt · drift (ubuntu-latest) 53345032040; build · test · fmt · drift (macos-latest) 53345032040)

@@ -17,12 +17,16 @@
 //! The R4.4b-focused invariants (honest bound, E2 absence, coverage
 //! floor) live in `tests/r4_4b.rs`.
 
+mod temp_dir_guard;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use hharness_wire::json::Json;
 use hharness_xcheck::check::{is_informational, verify_answers};
 use hharness_xcheck::ARMS;
+
+use temp_dir_guard::TempDirGuard;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -107,7 +111,8 @@ fn e3_foreign_ts_replays_the_covered_arms() {
             return;
         }
     }
-    let tmp = std::env::temp_dir().join(format!("hh-e3-answers-{}", std::process::id()));
+    let dir = TempDirGuard::new("hh-e3-answers");
+    let tmp = dir.path().join("answers.json");
     let out = Command::new("node")
         .arg(root().join("foreign/e3-typescript/foreign.ts"))
         .arg(bundle_dir())
@@ -189,7 +194,6 @@ fn e3_foreign_ts_replays_the_covered_arms() {
             }
         }
     }
-    let _ = std::fs::remove_file(&tmp);
 }
 
 /// `scripts/xcheck-e3.sh` answers `skipped(node-absent)` (exit 3) with
@@ -288,4 +292,20 @@ fn node_major() -> Option<u64> {
         .next()?
         .parse()
         .ok()
+}
+
+/// Fails if the guard's `Drop` is removed.
+#[test]
+fn temp_dir_guard_removes_its_directory_on_drop_and_on_panic() {
+    for panics in [false, true] {
+        let mut path = PathBuf::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let guard = TempDirGuard::new("hh-temp-dir-guard");
+            path = guard.path().to_path_buf();
+            std::fs::write(path.join("file"), "the directory exists").unwrap();
+            assert!(!panics, "expected: this test panics while it holds a guard");
+        }));
+        assert_eq!(result.is_err(), panics);
+        assert!(!path.exists(), "left behind (panics: {panics})");
+    }
 }

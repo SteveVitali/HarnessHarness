@@ -243,15 +243,8 @@ fn github_plugin_runs_the_contract_ops_end_to_end() {
         return;
     }
     assert_eq!(variant_class(&pkg).as_deref(), Some(WORK_SOURCE_CLASS));
-    let dir = std::env::temp_dir().join(format!(
-        "vh-gh-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    let (mut s, _lowered) = spawn(&spec(pkg, dir)).expect("spawn");
+    let dir = tempfile::tempdir().unwrap();
+    let (mut s, _lowered) = spawn(&spec(pkg, dir.path().to_path_buf())).expect("spawn");
     let mut h: VariantHost<RecordingPorts, VecEvents> =
         VariantHost::new(RecordingPorts::default(), VecEvents::default());
     let b = h

@@ -14,11 +14,44 @@
 
 use std::io::BufReader;
 use std::net::TcpStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
 use hharness_tls::{ClientTls, PeerIdentity, ServerTls, ServerTlsStream, TlsError, TlsStream};
+
+/// The one temporary-directory guard of this crate's tests (R10.2, ADR-0522): a
+/// unique directory, removed on drop, also while a test panics. Bind it before
+/// the child processes and stores that use the directory, so that it drops after
+/// them. Packages can't share a test module (ADR-0516), so there are copies, to
+/// keep in step: `hh-hosting/tests/temp_dir_guard/mod.rs`,
+/// `hh-kernel/tests/temp_dir_guard/mod.rs`,
+/// `hh-xcheck/tests/temp_dir_guard/mod.rs` and
+/// `hh-hir/tests/cli_ops.rs` (all under `crates/`).
+struct TempDirGuard(PathBuf);
+
+impl TempDirGuard {
+    fn new(tag: &str) -> Self {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("{tag}-{}-{n}", std::process::id()));
+        // A killed process that had this id may have left one.
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir(&path).unwrap();
+        TempDirGuard(path)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 fn pki(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("fixtures/pki/{name}"))
@@ -248,12 +281,28 @@ fn extra_roots_explicit_only() {
 /// never a silently-smaller root set.
 #[test]
 fn empty_roots_file_refused() {
-    let f = std::env::temp_dir().join(format!("hh-tls-empty-{}.pem", std::process::id()));
+    let dir = TempDirGuard::new("hh-tls-empty");
+    let f = dir.path().join("empty.pem");
     std::fs::write(&f, "# nothing here\n").unwrap();
     let err = match ClientTls::webpki_roots().extra_roots_file(&f) {
         Err(e) => e,
         Ok(_) => panic!("expected BadPem refusal"),
     };
     assert!(matches!(err, TlsError::BadPem(_)), "got {err:?}");
-    std::fs::remove_file(&f).ok();
+}
+
+/// Fails if the guard's `Drop` is removed.
+#[test]
+fn temp_dir_guard_removes_its_directory_on_drop_and_on_panic() {
+    for panics in [false, true] {
+        let mut path = PathBuf::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let guard = TempDirGuard::new("hh-temp-dir-guard");
+            path = guard.path().to_path_buf();
+            std::fs::write(path.join("file"), "the directory exists").unwrap();
+            assert!(!panics, "expected: this test panics while it holds a guard");
+        }));
+        assert_eq!(result.is_err(), panics);
+        assert!(!path.exists(), "left behind (panics: {panics})");
+    }
 }

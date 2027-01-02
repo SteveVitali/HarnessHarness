@@ -30,7 +30,7 @@ Reading the classes:
 - **Superseded** — the ADR is superseded; the trigger is dead (listed for
   completeness — the catalogue accounts for every ADR file).
 
-_305 ADRs: 253 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
+_306 ADRs: 254 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered · 0 superseded._
 
 ## Quiet-conditional triggers (BL-47)
 
@@ -289,6 +289,7 @@ _305 ADRs: 253 quiet-conditional · 49 fired-and-answered · 3 fired-unanswered 
 | ADR-0519 | GATE-G54 refuses a unit, or R9.11's landing needs a path outside the five; or the operator rules that the write-up's block may change; or a later batch needs a second frozen block. |
 | ADR-0520 | A red run of a check under `scripts/` that names a broken pipe; the seeded page's margin reaching under 192 bytes on a CI leg; or the next edit of a file that DF-R9.19-1 lists. |
 | ADR-0521 | A script needs to write under a clone's `.git/objects`; a red run of a check under `scripts/` that names a broken pipe; or the next edit of a file that DF-R10.1-1 lists. |
+| ADR-0522 | Reopen this ADR if a sixth crate outside hh-varhost needs the guard, if `tempfile` is admitted for a second crate, or if `DF-R10.2-1` is scheduled. |
 
 ## Fired-and-answered triggers (BL-48)
 

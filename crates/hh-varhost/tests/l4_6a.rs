@@ -134,9 +134,14 @@ fn spec(
 /// it); the leg then lands the rows on a hash-chained run under kernel
 /// provenance and asserts them at `read(run)` depth — the OOP lifecycle
 /// is provable durable, not just in-memory.
-fn persist_lifecycle(tag: &str, rows: &[(String, Option<String>, Json)]) -> (Store, String) {
-    let root = std::env::temp_dir().join(format!("l46a-vh-{}-{}", tag, std::process::id()));
-    let mut store = Store::open(&root).expect("store open");
+///
+/// The store's directory guard comes first, so that it drops after the store.
+fn persist_lifecycle(
+    tag: &str,
+    rows: &[(String, Option<String>, Json)],
+) -> (tempfile::TempDir, Store, String) {
+    let root = tempfile::Builder::new().prefix(tag).tempdir().unwrap();
+    let mut store = Store::open(root.path()).expect("store open");
     // Non-agent runs carry no configuration/environment cells (ADR-0183
     // §C — `minimal` seeds the agent set; a surface run clears it or
     // `open_run`'s invariant refuses `ManifestInvalid`).
@@ -156,7 +161,7 @@ fn persist_lifecycle(tag: &str, rows: &[(String, Option<String>, Json)]) -> (Sto
         batch.push(ev);
     }
     store.append(&run_id, &lease, batch).expect("append batch");
-    (store, run_id)
+    (root, store, run_id)
 }
 
 /// Assert the run-ledger side of an OOP leg: `lifecycle.component.bound`
@@ -271,14 +276,14 @@ fn l46a_plugin_memory_store() {
         panic!("hh-helper binary not found — build -p hharness-helper first");
     }
     assert_eq!(variant_class(&pkg).as_deref(), Some(MEMORY_STORE_CLASS));
-    let dir = std::env::temp_dir().join(format!("vh-ms-l46a-{}", std::process::id()));
+    let dir = tempfile::tempdir().unwrap();
     let (mut s, lowered) = spawn(&spec(
         pkg,
         "plugin:hh/hh-memory-store",
         "ms-l46a-1",
         MEMORY_STORE_CLASS,
         MEMORY_STORE_CONTRACT,
-        dir,
+        dir.path().to_path_buf(),
     ))
     .expect("spawn subprocess_confined via hh-helper");
     // Lowering losses are named, never silent (§8.4 AC-3) — record them in
@@ -344,7 +349,7 @@ fn l46a_plugin_memory_store() {
 
     // The lifecycle rows land on a real run ledger — durable proof of the
     // OOP session (bound + every invoke, hash-chained).
-    let (store, run_id) = persist_lifecycle("memory-store", &h.events.rows);
+    let (_root, store, run_id) = persist_lifecycle("memory-store", &h.events.rows);
     // ≥ the battery's own invokes + the refusal probe — the ledger counts.
     assert_lifecycle_ledger(&h.events, &store, &run_id, MEMORY_STORE_CLASS, 2);
     println!(
@@ -397,14 +402,14 @@ fn l46a_plugin_compact_evict_oldest() {
         panic!("hh-helper binary not found — build -p hharness-helper first");
     }
     assert_eq!(variant_class(&pkg).as_deref(), Some("compaction_strategy"));
-    let dir = std::env::temp_dir().join(format!("vh-cp-l46a-{}", std::process::id()));
+    let dir = tempfile::tempdir().unwrap();
     let (mut s, _lowered) = spawn(&spec(
         pkg,
         "plugin:hh/hh-compact-evict-oldest",
         "cp-l46a-1",
         "compaction_strategy",
         "1.0",
-        dir,
+        dir.path().to_path_buf(),
     ))
     .expect("spawn subprocess_confined via hh-helper");
     let mut h: VariantHost<RecordingPorts, VecEvents> =
@@ -491,7 +496,7 @@ fn l46a_plugin_compact_evict_oldest() {
 
     h.close(&mut s).unwrap();
     assert!(s.detached);
-    let (store, run_id) = persist_lifecycle("compact-evict-oldest", &h.events.rows);
+    let (_root, store, run_id) = persist_lifecycle("compact-evict-oldest", &h.events.rows);
     assert_lifecycle_ledger(&h.events, &store, &run_id, "compaction_strategy", 3);
     println!(
         "PLUGIN_OOP variant=hh-compact-evict-oldest class=compaction_strategy placement=subprocess_confined bound_rows={} invoked_rows={} run={}",
@@ -607,14 +612,14 @@ fn l46a_plugin_tracker_fixture() {
         panic!("hh-helper binary not found — build -p hharness-helper first");
     }
     assert_eq!(variant_class(&pkg).as_deref(), Some(WORK_SOURCE_CLASS));
-    let dir = std::env::temp_dir().join(format!("vh-tf-l46a-{}", std::process::id()));
+    let dir = tempfile::tempdir().unwrap();
     let (mut s, _lowered) = spawn(&spec(
         pkg,
         "plugin:hh/hh-tracker-fixture",
         "tf-l46a-1",
         WORK_SOURCE_CLASS,
         WORK_SOURCE_CONTRACT,
-        dir,
+        dir.path().to_path_buf(),
     ))
     .expect("spawn subprocess_confined via hh-helper");
     let mut h: VariantHost<RecordingPorts, VecEvents> =
@@ -669,7 +674,7 @@ fn l46a_plugin_tracker_fixture() {
 
     h.close(&mut s).unwrap();
     assert!(s.detached);
-    let (store, run_id) = persist_lifecycle("tracker-fixture", &h.events.rows);
+    let (_root, store, run_id) = persist_lifecycle("tracker-fixture", &h.events.rows);
     // bind_probe's capabilities invoke + occurrences + activate_run +
     // list + get — ≥4 invoked rows on the run ledger.
     assert_lifecycle_ledger(&h.events, &store, &run_id, WORK_SOURCE_CLASS, 4);

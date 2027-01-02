@@ -4,6 +4,9 @@
 
 mod common;
 
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use common::*;
 
 use hharness_hir::document::parse_document;
@@ -15,12 +18,57 @@ fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_hh-ir-op")
 }
 
-fn tmp(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("hh-ir-op-test-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let p = dir.join(name);
-    std::fs::write(&p, bytes).unwrap();
-    p
+/// The one temporary-directory guard of this crate's tests (R10.2, ADR-0522): a
+/// unique directory, removed on drop, also while a test panics. Bind it before
+/// the child processes and stores that use the directory, so that it drops after
+/// them. Packages can't share a test module (ADR-0516), so there are copies, to
+/// keep in step: `hh-hosting/tests/temp_dir_guard/mod.rs`,
+/// `hh-kernel/tests/temp_dir_guard/mod.rs`,
+/// `hh-xcheck/tests/temp_dir_guard/mod.rs` and
+/// `hh-tls/tests/r4_5c.rs` (all under `crates/`).
+struct TempDirGuard(PathBuf);
+
+impl TempDirGuard {
+    fn new(tag: &str) -> Self {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("{tag}-{}-{n}", std::process::id()));
+        // A killed process that had this id may have left one.
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir(&path).unwrap();
+        TempDirGuard(path)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A file in a directory of its own, which goes when this value drops.
+struct TmpFile {
+    path: PathBuf,
+    _dir: TempDirGuard,
+}
+
+impl std::ops::Deref for TmpFile {
+    type Target = Path;
+
+    fn deref(&self) -> &Path {
+        &self.path
+    }
+}
+
+fn tmp(name: &str, bytes: &[u8]) -> TmpFile {
+    let dir = TempDirGuard::new("hh-ir-op-test");
+    let path = dir.path().join(name);
+    std::fs::write(&path, bytes).unwrap();
+    TmpFile { path, _dir: dir }
 }
 
 fn run(args: &[&std::path::Path]) -> (bool, Vec<u8>, String) {
@@ -202,4 +250,20 @@ fn non_canonical_input_is_refused_over_the_boundary() {
     let (ok, _stdout, err) = run(&[path_arg("validate".as_ref()), &p]);
     assert!(!ok, "non-canonical input must be refused, got success");
     assert!(err.contains("NonCanonicalInput"), "{err}");
+}
+
+/// Fails if the guard's `Drop` is removed.
+#[test]
+fn temp_dir_guard_removes_its_directory_on_drop_and_on_panic() {
+    for panics in [false, true] {
+        let mut path = PathBuf::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let guard = TempDirGuard::new("hh-temp-dir-guard");
+            path = guard.path().to_path_buf();
+            std::fs::write(path.join("file"), "the directory exists").unwrap();
+            assert!(!panics, "expected: this test panics while it holds a guard");
+        }));
+        assert_eq!(result.is_err(), panics);
+        assert!(!path.exists(), "left behind (panics: {panics})");
+    }
 }
