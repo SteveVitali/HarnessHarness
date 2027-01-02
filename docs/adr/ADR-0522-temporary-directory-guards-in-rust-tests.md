@@ -1,6 +1,6 @@
 # ADR-0522: Rust tests hold their temporary directories in a guard — `tempfile` in hh-varhost, one small guard per crate elsewhere
 
-- **Status:** Proposed
+- **Status:** Proposed — carries out GATE-G56 (GATE DECISIONS 2027-01-02T03:17:04Z; item 3 is option (a)). The rest is agent-made engineering inside R10.2's contract. An agent wrote this record and does not sign.
 - **Date:** 2027-01-02
 - **Ticket:** R10.2 (manifest 429)
 - **Requirement ids:** none owned. DF row: DF-CAP9.1-5.
@@ -21,7 +21,8 @@ Two facts limit the form. `tempfile` is admitted for hh-varhost's tests only, an
 2. **hh-hosting, hh-kernel, hh-xcheck, hh-hir and hh-tls each have one `TempDirGuard`.** It makes a unique directory (tag, process id, counter) under the system temp dir, hands out its path, and removes the directory on drop. In the first three it is the module `tests/temp_dir_guard/mod.rs`; in the other two, where one file uses it, it is in that file. Each copy's doc comment names the other four. Each crate has a test that fails if the `Drop` is removed.
 3. **The guard drops last.** A helper that returns a path returns the guard too, and the guard comes first in the tuple or last in a struct, because Rust drops local bindings in reverse order and struct fields in order. It is bound before the sessions, proxies, stores and child processes that use the directory, and never to a bare `_`, which would drop it at once.
 4. **One directory per call in hh-hir.** `tmp()` returned files in one directory shared by the whole process. Each file now has its own directory, so one test can't remove another's.
-5. **The kernel tests pass a path inside the guarded directory** as the store root, so the kernel still creates the root itself, as before.
+5. **One test also stops its child process.** `control_channel_over_the_binary` in `r6_10.rs` holds the spawned `hh-model-proxy` in a small `KillOnDrop`, because the proxy doesn't exit when its stdin closes. A panicking test used to leave it running.
+6. **The kernel tests pass a path inside the guarded directory** as the store root, so the kernel still creates the root itself, as before.
 
 ## Consequences
 
@@ -31,7 +32,7 @@ Two facts limit the form. `tempfile` is admitted for hh-varhost's tests only, an
 - There are five copies of about 25 lines to keep in step.
 - hh-varhost's directories lose their `vh-…` names. Nothing in `scripts/` or `.github/` refers to those names.
 - The Rust tests outside these files still leave temporary directories. That claim stays withheld under `DF-R10.2-1`.
-- A child process that outlives a panicking test can outlive the guard: TO BE FILLED after the forced-panic check of `codegen_round_trip.rs` and `r6_10.rs`'s control-channel test.
+- A child process can outlive a panicking test, and the guard then removes the directory under it. With a forced panic while the child ran, the kernel in `codegen_round_trip.rs` was gone when the test process had ended, in 5 of 5 runs. `hh-model-proxy` was still running in 10 of 10, until it was stopped by hand; with decision 5 it was gone in 10 of 10. No run left a directory.
 
 ## Alternatives considered
 
