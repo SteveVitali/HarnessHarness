@@ -833,6 +833,21 @@ Authority: LEDGER GATE DECISIONS 2026-12-24T04:04:19Z (two rows, operator verbat
 | 425 | `425_DOC9.1__docs.md` | Round 9 | docs | Docs refresh | — |
 | 426 | `426_R9.19__script-test-robustness.md` | Round 9 | ticket | Run-time insert (GATE-G55 items 5 and 6, GATE DECISIONS 2026-12-31T20:14:12Z), run after the docs row: `printf` pipes into `grep -q` removed from 21 scripts, with a check that stops their return (DF-CAP9.1-3); the cause of the site battery's page at its size cap, and a stated, tested margin (DF-CAP9.1-4); not public surface; offline, USD 0 | — |
 
+### Round 10 — 2027-01-02 · a small cleanup round of four items (decompose-spec mode=extend; tail=minimal)
+
+Authority: LEDGER GATE DECISIONS 2027-01-02T00:05:52Z ("Plan a small cleanup round (Recommended)", operator verbatim). Exactly four items: DF-R9.19-2, DF-R9.19-1, DF-CAP9.1-5, DF-CAP9.1-1. No spend, no publication, no new requirement id. Facts, measurements and the reasons for the split: [planning record](../build/planning/2027-01-02_round10-decomposition.md). Nothing runs before GATE-G56.
+
+| # | file | phase | kind | scope | gate |
+|---|---|---|---|---|---|
+| 427 | `427_GATE-G56__registration.md` | Round 10 | gate | Round-10 registration review: the split, the Phase-4 review, what is left out, dispatch and merge rules; no ticket starts before it | STOP |
+| 428 | `428_R10.1__check-script-hygiene.md` | Round 10 | ticket | Ten check scripts stop copying the repository's history (DF-R9.19-2); 18 pipelines into an early-stopping `grep` converted and check 7 widened (DF-R9.19-1) | — |
+| 429 | `429_R10.2__rust-temp-dirs.md` | Round 10 | ticket | The Rust tests DF-CAP9.1-5 lists remove their temporary directories through a guard on drop; cargo steps wait for the poller's GO | — |
+| 430 | `430_R10.3__chart-a-hf-interval.md` | Round 10 | ticket | HF's own interval, labelled HF's rule, in chart (a)'s table on `/phase-2/` (DF-CAP9.1-1, REQ-LB-223); no record or input changes; public surface | — |
+| 431 | `431_CAP10.1__gap-analysis.md` | Round 10 | capstone | Round-10 gap analysis | — |
+| 432 | `432_CAP10.2__closure.md` | Round 10 | capstone | Closure: the count, deploy check, routing changes, GATE-G57 readout draft | — |
+| 433 | `433_GATE-G57__accept.md` | Round 10 | gate | Round-10 acceptance (`433_GATE-G57__accept.md`) | STOP |
+| 434 | `434_DOC10.1__docs.md` | Round 10 | docs | Status page and agent docs after Round 10; public surface | — |
+
 ## Milestone gates
 **GATE-G1 — Stage-0 acceptance & ecosystem-decision revalidation** (Stage 0). Criterion (verbatim): S1/S2 gates pass and the revalidation rule is evaluated: any C5/C7/C12 score outside the assumed ±1 band, or a gate failure on the winning candidate, re-runs ADR-0009 steps 5–7 (§10.6; OQ-131).
 
@@ -941,6 +956,10 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
 - **GATE-G54** (`418_GATE-G54__publication.md`; alias: Round-9 publication): the Round-9 publication batch — unblocks R9.11
 - **GATE-G55** (`424_GATE-G55__accept.md`; alias: Round-9 acceptance (GATE-ACCEPT role)): Round-9 acceptance — unblocks DOC9.1
 
+**Round 10 gates (four cleanup items)** — none is pre-answered; a pending gate is RETURN PASS; neither authorizes spend.
+- **GATE-G56** (`427_GATE-G56__registration.md`; alias: Round-10 registration): the operator approves the plan (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z) — unblocks R10.1 and, by its item 7, the rows up to CAP10.2
+- **GATE-G57** (`433_GATE-G57__accept.md`; alias: Round-10 acceptance (GATE-ACCEPT role)): Round-10 acceptance and the requirement count of record — unblocks DOC10.1
+
 ## Phase gates & ownership notes
 - **Removability** (CC6): from Stage 2, every stage gate runs `removability(0…3)` — the build with
   tiers > n absent passes the tier-n acceptance suite unchanged; the hosting-absent, C3-absent and
@@ -962,6 +981,8 @@ The operator's adopt/amend/decline rows drive a scoped `mode=extend` that fleshe
 
 - **Round 9 shared decisions owned by the earliest ticket** (the [planning record](../build/planning/2026-12-24_round9-decomposition.md) § 4 is the full table): the Round-9 guard legs, the plan source and the append-only amendments record `docs/build/planning/2026-12-24_round9-amendments.jsonl` (R9.2); chart (a)'s external sub-rows, consumed by home card 1, and the site battery's target check (R9.3); the one readout-`Status:`/GATE DECISIONS parser for `scripts/` and `docs/build/tools/` and the ADR for the `hh-gap-dx-results/1` `disclosures` member (R9.5); the next `hh-gap-extract/1`/`hh-gap-analysis/1` version (minted by R9.7 if and only if GATE-G52 item 1 authorizes it; R9.10 builds on it); the `external` publication draft and the GATE-G54 readout (R9.10, or R9.7 if GATE-G51 declined the re-run); `scripts/site/config/inputs.json` changes only in R9.11 after GATE-G54. Later rows cite them and never redefine (CC1).
 
+- **Round 10 shared decisions owned by the earliest ticket** (the [planning record](../build/planning/2027-01-02_round10-decomposition.md) § Shared decisions): the clone rule and check 7's new reach (R10.1); the temp guard's form (R10.2); the HF-rule column and its site-data field (R10.3); the starting figure (CAP10.2) and the figure of record (GATE-G57).
+
 ## Cross-cutting invariants
 Every ticket's gap-analysis re-checks these; the capstone re-checks all.
 - **CC1 — one scheme per concern (§8 rule 1)** — One `ProvenanceRecord` + `Label` lattice, one dimension taxonomy, one identity model, one `plugin_abi/1`. A second class/label/dimension/id-kind/extension-protocol anywhere is a defect (ADR-0033/0039/0036/0181; ADR-0008).
@@ -976,6 +997,7 @@ Every ticket's gap-analysis re-checks these; the capstone re-checks all.
 - **CC10 — home-plane / ownership boundaries** — Every entity kind, class, plane operator and event family declares exactly one home plane; a section that fixes records does not own the services (Π owned by §5g, `StopReason` by §5e, bundle format by §5h, `role_map` a §5b surface). Cite shared schemas by name+ADR; never redefine locally — propose a CF row.
 - **Round 8 — RI-01…RI-16** ([launch spec §7.6.1](../launch-spec.md#s7-6), by reference): no promotion; claims only from the register; publication only through records after the operator gate; generated files via generators; frozen and historical records append-only; pins preserved or re-pinned with self-tests; no new dependency; shell/Python writes for build memory; doc-surface checkers in both modes; secrets `provided: yes/no`; external acts only from frozen act rows; external-reference labelling; evidence labels require evidence; marker aliases never ids; `mergePolicy: OPERATOR`; deferrals-first. The spec's table governs; every Round-8 ticket's gap analysis re-checks them (REQ-LH-028) and CAP8.1 re-checks all. CC1–CC10 and XO-01…XO-06 continue wherever their machinery is touched.
 - **Round 9** (by reference to the launch spec's [§7.6.1](../program/launch/launch-spec.md#s7-6) and the manifest's `### Round 9 scope`): RI-01…RI-16 bind every Round-9 row as read there (RI-03's landing rows read as R9.11 or a gated correction-only insert; RI-15's merge points read as the operator's per-PR words); plus **no signed record changes** (signed readouts, publication records, the frozen GAP-DX1 records and pre-registrations — corrections are dated records beside them), **benchmark task bytes stay identical** in any re-run unless GATE-G51 item 3 rules otherwise (the constraint is the planner's proposal, put to the operator there, not an operator rule), **no harvest secret or task body** enters a committed record, and **public-surface rows** are marked and merge under the Round-9 rule. Every Round-9 ticket's gap analysis re-checks them; CAP9.1 re-checks all.
+- **Round 10** (by reference to the launch spec's [§7.6.1](../program/launch/launch-spec.md#s7-6) and the manifest's `### Round 10 scope`): RI-01…RI-16 bind every Round-10 row as read there; plus **no check gets weaker** (no lost case, no new skip, no changed exit code, budget or cap), **no input, publication or signed record changes**, and **Round 9's signed 505 of 522 is never rewritten**. Every Round-10 ticket's gap analysis re-checks them; CAP10.1 re-checks all.
 
 ## Operating rules
 
@@ -1002,6 +1024,10 @@ The §8.x second pass is bounded to CAP6.2's 18 routed §8.x ids plus the condit
 ### Round 9 scope
 
 > Round 9 is the Round-8 routing-register cleanup plus the GAP-DX1 re-run (LEDGER GATE DECISIONS 2026-12-24T04:04:19Z). No new supplement and no new matcher: the Round-8 REQ-L ids keep their Round-8 owners of record and Round 9 maps work to them through the Round-9 coverage register (its base frozen at GATE-G50, changed afterwards only through the append-only amendments record that R9.2's guard leg reads); ids a re-run needs are appended by the spec amendment the post-GATE-G51 insert writes (ADR, `## Spec amendments applied` lines, the launch spec's amendment register; REQ-LH-024). The canonical CC1–CC10, the Round-6 XO-01–XO-06 and the launch spec's RI-01–RI-16 continue wherever their machinery is touched, with the Round-9 readings in `## Cross-cutting invariants`. Dispatch: GATE-G50 authorizes R9.1 only, on the route its readout records (the guard's `PASS` with `DISPATCH — R9.1` and the stock validator at 0 violations, or the GATE-G40 `--no-checker` fallback with the validator's diagnostics listed); from R9.2 on, `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each dispatch boundary. Worker: Claude Code sub-agents, Opus 5.5, 1M window, high effort; planning, review and design rows upstream of dispatch at xhigh. Skeleton bodies (R9.7–R9.12) are fleshed only by scoped `decompose-spec` inserts after their gates, at xhigh, each with a fresh-context review; R9.9 and R9.10 are fleshed together after GATE-G53, before any subject runs. Only GATE-G53 authorizes spend; every other row is USD 0; registration sets no envelope. `scripts/site/config/inputs.json` changes only in R9.11 after GATE-G54, or in a correction-only insert with its own gate. **Public-surface rows** (header `Public surface: yes`: README, `docs/launch/`, `docs/results/`, `scripts/site/`, `scripts/claims/`, reader docs, the site) merge only on the operator's words for that PR, asked as its own merge question (the R8.35 precedent, GATE DECISIONS 2026-12-16T05:54:23Z; RI-15 as read at GATE-G48 item 4); a public-surface merge fires ADR-0499's revisit trigger, answered by the hold rule — Round 9 posts nothing (HUMAN-H25 DECLINED; ADR-0504); the coordinator writes the dated ADR-0499 note at the first Round-9 public-surface merge (the ADR's l.29 precedent addendum), and CAP9.1's RI re-check verifies it. No row changes a signed record. Disk floor 15 GiB free: a row that builds, renders or reads a harvest checks it first and stops for the coordinator below it; harvest members are read by streaming, never by whole extraction. Gate and HUMAN aliases never appear as ids. Merges remain `mergePolicy: OPERATOR`.
+
+### Round 10 scope
+
+> Round 10 is a cleanup round of exactly four items (LEDGER GATE DECISIONS 2027-01-02T00:05:52Z): DF-R9.19-2 and DF-R9.19-1 (R10.1), DF-CAP9.1-5 (R10.2), DF-CAP9.1-1 (R10.3). No new supplement, requirement id or matcher. The canonical CC1–CC10, the Round-6 XO-01–XO-06 and the launch spec's RI-01–RI-16 continue wherever their machinery is touched, read as follows. RI-03: no row changes `scripts/site/config/inputs.json` or a publication record, so there is no landing row and no publication gate. RI-05: Round 9's records, its signed 505 of 522 among them, are not edited; Round 10 writes its own under `docs/build/reports/round10/`. RI-07: no dependency or wider scope, unless GATE-G56 item 6 grants one. RI-15: merges follow `mergePolicy: OPERATOR`; Round 9's rule that a non-public pull request merges on green CI after the coordinator's check was for Round 9 only, and holds here only if GATE-G56 item 8 extends it. **Public-surface rows** (header `Public surface: yes`: R10.3 and DOC10.1) merge only on the operator's words for that pull request (GATE DECISIONS 2026-12-16T05:54:23Z). Such a merge fires ADR-0499's revisit trigger, answered by the hold rule, since Round 10 posts nothing; the coordinator writes the dated note at the first one, and CAP10.1 checks it. Dispatch: nothing runs before GATE-G56 is PASSED; then `check-supplement-guard.sh` → `PASS` with `DISPATCH — <id>` before and after each boundary. The guard's legs on markers, spend, windows, acts and inputs run only for Rounds 6, 8 and 9, and are inert under `round: 10`, as under Round 7; no row here has anything for them to check, and the unchanged `inputs.json` is an acceptance criterion in R10.3 and CAP10.1. Load: a cargo step waits for the factory poller's GO, relayed by the coordinator, and for 20 GiB free; a step that copies or clones the repository starts at 18.5 GiB free, one at a time; the floor is 15 GiB. Each implement row has one stop, at 300K tokens, at the seam its Notes name. Every row is USD 0.
 
 ## Out of scope
 No ticket builds any of these (the scope-creep guard; ADR-0006 D3):
@@ -1031,6 +1057,7 @@ Inherited spec-level deferrals (tickets inherit; they do not re-decide):
 - **Round 8:** everything [launch spec §7.6.2](../launch-spec.md#s7-6) lists (no row builds these); a proposal to build one is a new operator decision recorded before the row is decomposed (REQ-LH-048).
 
 - **Round 9:** everything launch spec §7.6.2 lists, and any post or launch act (HUMAN-H25 DECLINED; ADR-0504), a new harness or Terminus-2 block, an HF reference re-pin, spend outside GATE-G53, a change to the frozen Round-8 GAP-DX1 records or to the Round-8 coverage register; an experiment for DF-R8.10-1, if GATE-G52 chooses one, is a later scoped insert with its own gates, not a Round-9 row as registered.
+- **Round 10:** everything outside the four items, among it the shell pipelines that end in `head` and the Rust test files DF-CAP9.1-5 doesn't list (GATE-G56 items 4 and 5 decide how they are recorded); DF-R8.10-1, DF-R8.16-1, DF-CAP8.2-2 and DF-R9.15-1, which keep their triggers; any post, publication, release, experiment or spend.
 
 ## Requirement-ID → ticket index
 Authoritative for coverage. Each base R-id maps to the ticket(s) that land its slices across stages.
@@ -1204,6 +1231,19 @@ Track 2 owns no Round-8 unsatisfied id (REQ-LA-216…229 are MET for the Round-8
 > Dated note 2026-12-30 (post-GATE-G54 insert): through amendments lines 35–36, DF-R9.15-1 enters the register and goes to the deferred-beyond-Round-9 table (LEDGER GATE DECISIONS 2026-12-30T19:23:33Z, GATE-G54 item 7 "Defer past Round 9, you own it (Recommended)", operator verbatim). It was opened during Round 9, so it was not in the table above. R9.11 owns no id. The effective counts are 12 ids mapped and 14 deferred (26 in all, unchanged); 14 DF rows mapped and 4 deferred (18 in all).
 
 > Dated note 2026-12-31 (post-GATE-G55 insert): through amendments lines 37–43, the five DF-CAP9.1 rows, opened during Round 9, enter the register. DF-CAP9.1-3 and DF-CAP9.1-4 are R9.19's, and DF-CAP9.1-2 is DOC9.1's. DF-CAP9.1-1 and DF-CAP9.1-5 go to the deferred-beyond-Round-9 table (GATE-G55 items 4 and 7, "Leave it with a trigger (Recommended)", operator verbatim). R9.19 owns no id. The effective counts are 12 ids mapped and 14 deferred (26 in all, unchanged); 17 DF rows mapped and 6 deferred (23 in all).
+
+### Round 10 supplemental requirement ownership
+
+Round-10 implementation mapping. The Round-8 register stays the owner of record (REQ-LB-223: R8.14), and Round 9's register and records stay as signed. No separate coverage register: the guard reads one only for Rounds 8 and 9.
+
+| Round-10 row | REQ-L ids | DF rows | count (ids · rows) |
+|---|---|---|---|
+| R10.1 | — | DF-R9.19-1, DF-R9.19-2 | 0 · 2 |
+| R10.2 | — | DF-CAP9.1-5 | 0 · 1 |
+| R10.3 | REQ-LB-223 | DF-CAP9.1-1 | 1 · 1 |
+| **total** | | | **1 · 4** |
+
+The other 16 ids that Round 9 left unsatisfied (two of them, REQ-LC-019 and REQ-LC-256, met since) and the other four open DF rows keep the routing of [Round 9's register](../build/reports/round9/ROUTING_REGISTER.md).
 
 ## Spec amendments applied
 (none — the spec is ratified v1.0-rc2, gate-passed PASS 7/7; amend via the protocol above.)
@@ -1650,6 +1690,16 @@ Applied: OQ-1 → LEDGER `buildWorktree` holds a SETUP placeholder and GATE-G40 
 - **Post-GATE-G54 insert Phase-4 fold-back (2026-12-30):** the review's 10 findings (2 major, 6 minor, 2 nit; accept with fixes) are all accepted and dispositioned in the [planning record](../build/planning/2026-12-30_round9-insert-r911.md) (`## Phase-4 review dispositions`). R9.11's rehearsal now starts at 24 GiB free and 22% system memory free, after the poller's GO, instead of the 20 GiB above. The landing commit stays local until its page comparison, checks and secret scan pass. The reader-doc statements it makes stale are DOC9.1's.
 - **Post-GATE-G55 insert (2026-12-31):** one new row, R9.19 (426), after the docs row, as the operator was told at GATE-G55. The tail stays contiguous, and the guard accepts a row after it, as it did for rows 339–344 after DOC7.1. One row, because both fixes are small and share one CI run; one stop, at 300K. The replacement idiom is the here-string `scripts/` already uses. The check lives in `scripts/ci/check-ci-gating.sh`, which CI already runs, so `ci.yml` doesn't change. No path is public surface. DOC9.1 now hands over to R9.19, and R9.19 closes the round. [Planning record](../build/planning/2026-12-31_round9-insert-r919.md).
 
+### Round 10 decomposition decisions
+
+- **Scope (operator verbatim, 2027-01-02T00:05:52Z):** "Plan a small cleanup round (Recommended)". Only the four no-spend items put to the operator.
+- **Partition:** R10.1 holds items 1 and 2, because both change `check-ci-gating.sh` and its battery; it runs first because it lowers the disk each `--head` check uses. R10.2 is alone because only it needs cargo. R10.3 is last because only it waits for public-surface merge words.
+- **Tail:** `tail=minimal`, four rows. The guard's `tail-roles` rule requires `capstone, capstone, accept gate, docs`, so one closing ticket isn't possible without changing the guard. The rows are kept short instead: no new tool mode, and one pull request for both capstones if GATE-G56 agrees.
+- **Guard:** no change. Its round-keyed legs are inert under `round: 10` and have nothing to check here.
+- **Worker:** `dispatchTarget` is unchanged and names Opus 5.5, while the workers run Opus 5.6. GATE-G56 item 7 asks the operator.
+- **The count:** 505 becomes 506 through REQ-LB-223, recorded in Round 10's own closure; 508 if the two ids met after Round 9's signature are counted too. The operator chooses at GATE-G57.
+- **Phase-4 review:** pending, by a fresh-context reviewer. GATE-G56 isn't presented before its findings are dispositioned.
+
 ## Plan extensions
 (append-only: inserts `NNa_…`, splits `<ID>a`/`<ID>b` with the original marked superseded-by-split, rounds)
 - 2026-09-15 · **inserted** `003a_S0.3b__cross-candidate-online-spike.md` (id `S0.3b`, row `3a`) between S0.3 and GATE-G1. Reason: the operator's GATE-G1 disposition authorized an **online** spike budget to close the machine-achievable cells of DF-S0.3-1 (MCP/ACP official SDK round-trip + cross-candidate G1 byte-identity) and DF-S0.3-3 (E2/E3 cross-candidate scoring + E5b/E5c splits). The R2 human cross-camp reviewer signature and the Stage-3 polyglot CI (DF-S0.3-2) are explicitly NOT pulled into this ticket. GATE-G1 stays PENDING until S0.3b lands and the operator re-reads the extended sheet.
@@ -1886,3 +1936,4 @@ Applied: OQ-1 → LEDGER `buildWorktree` holds a SETUP placeholder and GATE-G40 
 - 2026-12-30T21:41:21Z · **Phase-4 fold-back** of the post-GATE-G54 insert (row `419` `R9.11`). The fresh-context review (10 findings; accept with fixes) is folded back in full. No row added, removed or moved; amendments lines 35–36 unchanged; dated notes on `420` `HUMAN-H37` and `425` `DOC9.1`; route `DISPATCH — R9.11`. Dispositions in `docs/build/planning/2026-12-30_round9-insert-r911.md`.
 - 2026-12-31T22:10:40Z · **inserted** `426_R9.19__script-test-robustness.md` (id `R9.19`, row `426`) after DOC9.1 (row 425) — run-time insert (BM-MANIFEST-03): `decompose-spec mode=extend` scoped to GATE-G55 items 5 and 6. Authorization: LEDGER GATE DECISIONS 2026-12-31T20:14:12Z ("Schedule one small fix ticket (Recommended)"; "Add it to the item 5 ticket (Recommended)", operator verbatim) and 2026-12-31T21:53:54Z (signature). No row renumbered, moved or superseded; no gate pre-signed. Amendments lines 37–43 (five DF-CAP9.1 rows appended; DF-CAP9.1-1 and DF-CAP9.1-5 deferred beyond Round 9). Dated note on `425` `DOC9.1`; DF-CAP9.1-3 and DF-CAP9.1-4 name R9.19 as owner. LEDGER `nextTicket` stays `DOC9.1`. Planning record `docs/build/planning/2026-12-31_round9-insert-r919.md`. Phase-4 review pending.
 - 2026-12-31T23:53:29Z · **Phase-4 fold-back** of the post-GATE-G55 insert (row `426` `R9.19`). The fresh-context review (10 findings; accept with fixes) is folded back in full; contract 426 is revised in place (not executed). No row added, removed or moved; amendments lines 37–43 unchanged. Dispositions in `docs/build/planning/2026-12-31_round9-insert-r919.md`.
+- 2027-01-02T00:23:49Z · **Round 10 extension — four cleanup items (decompose-spec mode=extend; tail=minimal):** rows 427–434 appended: GATE-G56, R10.1, R10.2, R10.3, CAP10.1, CAP10.2, GATE-G57, DOC10.1. Authorization: LEDGER GATE DECISIONS 2027-01-02T00:05:52Z ("Plan a small cleanup round (Recommended)", operator verbatim). No earlier row renumbered, moved or edited; no gate pre-signed; no spend. LEDGER `round: 10`, `nextTicket: GATE-G56`. Planning record `docs/build/planning/2027-01-02_round10-decomposition.md`; the Phase-4 review follows.
